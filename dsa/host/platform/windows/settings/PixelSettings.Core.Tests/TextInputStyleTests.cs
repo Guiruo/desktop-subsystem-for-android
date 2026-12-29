@@ -11,7 +11,7 @@ public class TextInputStyleTests
 {
     private static readonly XNamespace Wpf = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
 
-    private static readonly XNamespace Ui = "http://schemas.lepo.co/wpfui/2022/xaml";
+    private static readonly XNamespace Ui = "using:Pixel.Settings.Controls";
 
     private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
 
@@ -53,18 +53,17 @@ public class TextInputStyleTests
     private static XElement Implicit(string type) => File_("App.xaml").Descendants(Wpf + "Style")
         .Single(s => (string?)s.Attribute("TargetType") == type && s.Attribute(X + "Key") is null);
 
-    private static IEnumerable<XElement> TextBoxes(XDocument xaml) => xaml.Descendants()
-        .Where(e => e.Name == Wpf + "TextBox" || e.Name == Ui + "TextBox");
+    private static IEnumerable<XElement> TextBoxes(XDocument xaml) => xaml.Descendants(Wpf + "TextBox");
 
-    [Theory]
-    [InlineData("ui:TextBox", "DefaultUiTextBoxStyle")]
-    [InlineData("TextBox", "DefaultTextBoxStyle")]
-    public void Fr17_a_text_box_keeps_the_library_look_without_its_focus_rectangle(string type, string libraryStyle)
+    [Fact]
+    public void Fr17_a_text_box_keeps_the_library_look_without_its_focus_rectangle()
     {
-        var style = Implicit(type);
-        Assert.Equal("{StaticResource " + libraryStyle + "}", (string?)style.Attribute("BasedOn"));
-        Assert.Equal("{x:Null}", Setter(style, "FocusVisualStyle"));
-        Assert.Equal("Center", Setter(style, "VerticalContentAlignment"));
+        // WinUI's text box, based on its own style, in the app's font; no template of
+        // the app's own replaces its focus indication.
+        var style = Implicit("TextBox");
+        Assert.Equal("{StaticResource DefaultTextBoxStyle}", (string?)style.Attribute("BasedOn"));
+        Assert.Equal("{ThemeResource TextFont}", Setter(style, "FontFamily"));
+        Assert.Equal("Center", Setter(style, "VerticalAlignment"));
         Assert.DoesNotContain(style.Elements(Wpf + "Setter"), s => (string?)s.Attribute("Property") == "Template");
     }
 
@@ -72,12 +71,12 @@ public class TextInputStyleTests
     public void Fr17_a_read_only_value_is_never_the_library_text_box()
     {
         var offenders = AllXaml()
-            .SelectMany(x => x.Xaml.Descendants(Ui + "TextBox")
-                .Where(e => e.Attribute("IsTextSelectionEnabled") is not null || e.Attribute("IsReadOnly") is not null)
+            .SelectMany(x => x.Xaml.Descendants(Wpf + "TextBox")
+                .Where(e => e.Attribute("IsReadOnly") is not null)
                 .Select(e => x.File + ": " + (string?)e.Attribute("Text")))
             .ToList();
         Assert.True(offenders.Count == 0,
-            "These read-only values use the library's text box, which draws a focus rectangle around cramped text: "
+            "These read-only values use a text box, which draws a frame around cramped text: "
             + string.Join("; ", offenders));
     }
 
@@ -94,26 +93,32 @@ public class TextInputStyleTests
     }
 
     [Fact]
-    public void Fr17_every_plain_text_box_with_a_style_is_selectable_text()
+    public void Fr17_every_plain_text_box_is_editable_and_selectable_text_is_a_text_block()
     {
-        var styles = new[] { "{StaticResource SelectableText}", "{StaticResource SelectableCode}" };
+        // A TextBox is for editing; a value to read is selectable text, a TextBlock
+        // with selection on and no frame around it.
         var offenders = AllXaml()
             .SelectMany(x => x.Xaml.Descendants(Wpf + "TextBox")
-                .Where(e => !styles.Contains((string?)e.Attribute("Style")))
+                .Where(e => ((string?)e.Attribute("Style") ?? "").Contains("Selectable")
+                    || e.Attribute("IsReadOnly") is not null)
                 .Select(e => x.File + ": " + ((string?)e.Attribute(X + "Name") ?? (string?)e.Attribute("Text"))))
             .ToList();
-        Assert.True(offenders.Count == 0, "Use ui:TextBox to edit and the selectable styles to read: " + string.Join("; ", offenders));
+        Assert.True(offenders.Count == 0,
+            "Use a TextBox to edit and the selectable styles to read: " + string.Join("; ", offenders));
+        Assert.Equal("TextBlock", (string?)Style("SelectableText").Attribute("TargetType"));
+        Assert.Equal("TextBlock", (string?)Style("SelectableCode").Attribute("TargetType"));
     }
 
     [Fact]
     public void Fr17_selectable_text_has_no_frame_tab_stop_or_focus_mark()
     {
         var style = Style("SelectableText");
-        Assert.Equal("True", Setter(style, "IsReadOnly"));
-        Assert.Equal("False", Setter(style, "IsTabStop"));
-        Assert.Equal("{x:Null}", Setter(style, "FocusVisualStyle"));
-        var template = style.Descendants(Wpf + "ControlTemplate").Single();
-        Assert.Empty(template.Descendants(Wpf + "Border"));
+        Assert.Equal("TextBlock", (string?)style.Attribute("TargetType"));
+        Assert.Equal("True", Setter(style, "IsTextSelectionEnabled"));
+        Assert.Equal("{ThemeResource TextFont}", Setter(style, "FontFamily"));
+        Assert.Equal("Wrap", Setter(style, "TextWrapping"));
+        Assert.DoesNotContain(style.Elements(Wpf + "Setter"),
+            s => (string?)s.Attribute("Property") is "Template" or "BorderThickness" or "Background");
         Assert.Equal("{StaticResource SelectableText}", (string?)Style("SelectableCode").Attribute("BasedOn"));
     }
 
@@ -121,15 +126,15 @@ public class TextInputStyleTests
     public void Fr17_the_adb_command_has_its_own_filled_row_with_a_copy_button()
     {
         var block = Style("CodeBlock");
-        Assert.Equal("{DynamicResource SubtleFillColorSecondaryBrush}", Setter(block, "Background"));
+        Assert.Equal("{ThemeResource SubtleFillColorSecondaryBrush}", Setter(block, "Background"));
         Assert.Equal("4", Setter(block, "CornerRadius"));
         Assert.Equal("0,8,0,0", Setter(block, "Margin"));
 
         var page = File_(Path.Combine("Pages", "NetworkPage.xaml"));
-        var command = page.Descendants(Wpf + "TextBox").Single(e => (string?)e.Attribute(X + "Name") == "AdbCommand");
+        var command = page.Descendants(Wpf + "TextBlock").Single(e => (string?)e.Attribute(X + "Name") == "AdbCommand");
         var border = command.Ancestors(Wpf + "Border").First();
         Assert.Equal("{StaticResource CodeBlock}", (string?)border.Attribute("Style"));
-        Assert.Contains(border.Descendants(Ui + "Button"), b => (string?)b.Attribute("Click") == "OnCopyAdbCommand");
+        Assert.Contains(border.Descendants(Wpf + "Button"), b => (string?)b.Attribute("Click") == "OnCopyAdbCommand");
     }
 
     // The command line card once showed "pixel status | pixel settings | pixel memory" on one line,
@@ -140,41 +145,46 @@ public class TextInputStyleTests
     {
         var page = File_(Path.Combine("Pages", "AdvancedPage.xaml"));
         var card = page.Descendants(Wpf + "TextBlock")
-            .Single(t => (string?)t.Attribute("Text") == "{l:Text CommandLineCard.Header}")
+            .Single(t => (string?)t.Attribute("Text") == "{l:Text Key=CommandLineCard.Header}")
             .Ancestors(Ui + "CardControl").First();
-        var texts = card.Descendants(Wpf + "TextBox").Select(t => (string?)t.Attribute("Text") ?? "").ToList();
+        var texts = card.Descendants(Wpf + "TextBlock")
+            .Where(t => (string?)t.Attribute("Style") == "{StaticResource SelectableCode}")
+            .Select(t => (string?)t.Attribute("Text") ?? "").ToList();
         Assert.Equal(new[] { "pixel status", "pixel settings", "pixel memory" }, texts);
         Assert.DoesNotContain(texts, t => t.Contains(" | "));
 
-        var buttons = card.Descendants(Ui + "Button").ToList();
+        var buttons = card.Descendants(Wpf + "Button").ToList();
         Assert.Equal(texts.Count, buttons.Count);
-        foreach (var box in card.Descendants(Wpf + "TextBox"))
+        foreach (var box in card.Descendants(Wpf + "TextBlock")
+            .Where(t => (string?)t.Attribute("Style") == "{StaticResource SelectableCode}"))
         {
             Assert.Equal("{StaticResource SelectableCode}", (string?)box.Attribute("Style"));
             var border = box.Ancestors(Wpf + "Border").First();
             Assert.Equal("{StaticResource CodeBlock}", (string?)border.Attribute("Style"));
-            var button = border.Descendants(Ui + "Button").Single();
+            var button = border.Descendants(Wpf + "Button").Single();
             Assert.Equal((string?)box.Attribute("Text"), (string?)button.Attribute("Tag"));
             Assert.Equal("OnCopyCommand", (string?)button.Attribute("Click"));
-            Assert.Equal("Transparent", (string?)button.Attribute("Appearance"));
-            Assert.Equal("{ui:SymbolIcon Copy24}", (string?)button.Attribute("Icon"));
-            Assert.Equal("{l:Text CopyButton.ToolTip}", (string?)button.Attribute("ToolTip"));
+            Assert.Equal("{StaticResource SubtleButtonStyle}", (string?)button.Attribute("Style"));
+            Assert.Contains(button.Descendants(Wpf + "FontIcon"),
+                i => (string?)i.Attribute("Glyph") == "\uE8C8");
+            Assert.Equal("{l:Text Key=CopyButton.ToolTip}", (string?)button.Attribute("ToolTipService.ToolTip"));
             // The three buttons look alike, so each one's name says which command it copies.
-            Assert.Equal("{l:ItemName CopyButton.ToolTip, Path=Tag, FromSelf=True}",
+            Assert.Equal("{Binding Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ItemName}, ConverterParameter=CopyButton.ToolTip}",
                 (string?)button.Attribute(XName.Get("AutomationProperties.Name")));
         }
 
         var code = File.ReadAllText(Path.Combine(SettingsFolder(), "PixelSettings", "Pages", "AdvancedPage.xaml.cs"));
         var handler = code[code.IndexOf("void OnCopyCommand", StringComparison.Ordinal)..];
         Assert.Contains("button.Tag is not string command", handler);
-        Assert.Contains("SymbolRegular.Checkmark24", handler);
+        Assert.Contains("Shell.CopyText(command)", handler);
+        Assert.Contains("Shell.ShowCopiedAsync(button)", handler);
     }
 
     [Fact]
     public void Fr17_the_adb_port_is_a_library_box_with_a_body_text_label()
     {
         var page = File_(Path.Combine("Pages", "NetworkPage.xaml"));
-        var box = page.Descendants(Ui + "TextBox").Single(e => (string?)e.Attribute(X + "Name") == "AdbPortBox");
+        var box = page.Descendants(Wpf + "TextBox").Single(e => (string?)e.Attribute(X + "Name") == "AdbPortBox");
         var label = box.Parent!.Elements(Wpf + "TextBlock").Single();
         // The label is a text in the card's content, so it takes CardValue like every other one.
         // CardValue is body text (the card title's size and weight, not a heading) and centres
@@ -204,7 +214,7 @@ public class TextInputStyleTests
     public void Fr17_the_drag_and_drop_note_wraps_inside_a_card()
     {
         var page = File_(Path.Combine("Pages", "AdvancedPage.xaml"));
-        var note = page.Descendants(Wpf + "TextBlock").Single(e => (string?)e.Attribute("Text") == "{l:Text FilesNote.Text}");
+        var note = page.Descendants(Wpf + "TextBlock").Single(e => (string?)e.Attribute("Text") == "{l:Text Key=FilesNote.Text}");
         Assert.Equal("{StaticResource CardDescription}", (string?)note.Attribute("Style"));
         Assert.Contains(note.Ancestors(), e => e.Name == Ui + "CardControl");
     }
@@ -213,18 +223,18 @@ public class TextInputStyleTests
     public void Fr17_updates_holds_android_and_sits_above_advanced_and_logs_sits_directly_above_about_in_the_footer()
     {
         var window = File_("MainWindow.xaml");
-        var menu = window.Descendants(Ui + "NavigationView.MenuItems").Single().Elements()
-            .Select(e => ((string?)e.Attribute("Content"))?.Replace("{l:Text ", "").Replace(".Content}", ""))
+        var menu = window.Descendants(Wpf + "NavigationView.MenuItems").Single().Elements()
+            .Select(e => ((string?)e.Attribute("Content"))?.Replace("{l:Text Key=", "").Replace(".Content}", ""))
             .ToList();
         Assert.Equal(new[]
         {
-            "NavGeneral", "NavMemory", "NavApps", "NavBackground", "NavWidgets", "NavDisplay",
+            "NavGeneral", "NavMemory", "NavApps", "NavBackground", "NavWidgets", "NavGames", "NavDisplay",
             "NavIdentity", "NavNetwork", "NavUpdates", "NavAdvanced",
         }, menu);
         // Logs is not in the main list: it sits at the foot of the pane, directly above About.
-        var footer = window.Descendants(Ui + "NavigationView.FooterMenuItems").Single().Elements()
+        var footer = window.Descendants(Wpf + "NavigationView.FooterMenuItems").Single().Elements()
             .Select(e => (string?)e.Attribute("Content")).ToList();
-        Assert.Equal(new[] { "{l:Text NavLogs.Content}", "{l:Text NavAbout.Content}" }, footer);
+        Assert.Equal(new[] { "{l:Text Key=NavLogs.Content}", "{l:Text Key=NavAbout.Content}" }, footer);
         var updates = File_(Path.Combine("Pages", "UpdatesPage.xaml"));
         foreach (var name in new[] { "Choice", "CheckNowButton", "ImageSwitch", "ProgramSwitch", "PrereleaseSwitch", "UpdateNowButton" })
         {

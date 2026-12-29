@@ -15,7 +15,7 @@ public class CardSpacingTests
 
     private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
 
-    private static readonly XNamespace Ui = "http://schemas.lepo.co/wpfui/2022/xaml";
+    private static readonly XNamespace Ui = "using:Pixel.Settings.Controls";
 
     /// <summary>The kinds of box a settings page stacks: cards, a card that opens, notice bars.</summary>
     private static readonly string[] Boxes = { "CardControl", "CardAction", "CardExpander", "InfoBar" };
@@ -69,8 +69,8 @@ public class CardSpacingTests
     [Theory]
     [InlineData("ui:CardControl")]
     [InlineData("ui:CardAction")]
-    [InlineData("ui:CardExpander")]
-    [InlineData("ui:InfoBar")]
+    [InlineData("Expander")]
+    [InlineData("InfoBar")]
     public void Fr17_a_card_or_notice_bar_takes_its_spacing_from_its_style(string type)
     {
         Assert.Equal("{StaticResource CardSpacing}", Setter(TypedStyle(type), "Margin"));
@@ -79,20 +79,24 @@ public class CardSpacingTests
     [Fact]
     public void Fr17_a_card_expander_is_based_on_the_library_style()
     {
-        Assert.Equal("{StaticResource DefaultUiCardExpanderStyle}", (string?)TypedStyle("ui:CardExpander").Attribute("BasedOn"));
+        // The card expander takes WinUI's Expander style and template whole; its class
+        // only puts the icon into the header.
+        Assert.Equal("{StaticResource DefaultExpanderStyle}", (string?)TypedStyle("Expander").Attribute("BasedOn"));
+        var controls = File.ReadAllText(Path.Combine(SettingsApp(), "Controls.cs"));
+        Assert.Contains("class CardExpander : Expander", controls);
+        Assert.Contains("DefaultStyleKey = typeof(Expander);", controls);
     }
 
     [Fact]
     public void Fr17_a_closed_notice_bar_takes_no_room()
     {
-        // Collapsing the template alone keeps the bar's margin, so the trigger must be the
-        // style's and must collapse the bar itself.
-        var trigger = TypedStyle("ui:InfoBar").Elements(Wpf + "Style.Triggers").Elements(Wpf + "Trigger")
-            .SingleOrDefault(t => (string?)t.Attribute("Property") == "IsOpen" && (string?)t.Attribute("Value") == "False");
-        Assert.True(trigger is not null, "the info bar style has no IsOpen=False trigger of its own");
-        var setter = trigger!.Elements(Wpf + "Setter").SingleOrDefault(s => (string?)s.Attribute("Property") == "Visibility");
-        Assert.True(setter is not null && setter.Attribute("TargetName") is null && (string?)setter.Attribute("Value") == "Collapsed",
-            "a closed info bar must collapse itself, not only its template");
+        // WinUI's InfoBar collapses itself while closed, margin and all, so the app
+        // keeps its native template and only gives it the cards' spacing.
+        var bar = TypedStyle("InfoBar");
+        Assert.Equal("{StaticResource DefaultInfoBarStyle}", (string?)bar.Attribute("BasedOn"));
+        Assert.Equal("{StaticResource CardSpacing}", Setter(bar, "Margin"));
+        Assert.Null(Setter(bar, "Template"));
+        Assert.Null(Setter(bar, "Visibility"));
     }
 
     [Fact]
@@ -103,7 +107,8 @@ public class CardSpacingTests
         var offenders = new List<string>();
         foreach (var (file, doc) in views)
         {
-            foreach (var box in doc.Descendants().Where(e => e.Name.Namespace == Ui && Boxes.Contains(e.Name.LocalName)))
+            foreach (var box in doc.Descendants().Where(e => Boxes.Contains(e.Name.LocalName)
+                && (e.Name.Namespace == Ui || e.Name.Namespace == Wpf)))
             {
                 // The install bar is the window's, above the page, and lines up with the page
                 // header through the header's own margin resource.

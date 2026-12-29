@@ -76,22 +76,36 @@
     <value>归若的Pixel For Windows 正在更新，更新完成后请再启动 Android。</value>
   </data>
   <data name="LastReason_Virtualization" xml:space="preserve">
-    <value>这台电脑的虚拟化处于关闭状态，无法运行 Android。当前使用的 Android 版本会保留。请检查以下三项，然后重启电脑：1. 在电脑的 UEFI/BIOS 设置中开启虚拟化（Intel VT-x 或 AMD-V）；开启后，任务管理器“性能 &gt; CPU”中会显示“虚拟化: 已启用”。2. 开启 Windows 功能“虚拟机平台”（在“启用或关闭 Windows 功能”中）。3. 启动配置不能禁用虚拟机监控程序：如果 bcdedit 显示“hypervisorlaunchtype Off”，请以管理员身份运行“bcdedit /set hypervisorlaunchtype auto”。</value>
+    <value>这台电脑的虚拟化处于关闭状态，无法运行 Android。当前使用的 Android 版本会保留。
+请检查以下三项，然后重启电脑：
+1. 在电脑的 UEFI/BIOS 设置中开启虚拟化（Intel VT-x 或 AMD-V）；
+开启后，任务管理器“性能 &gt; CPU”中会显示“虚拟化: 已启用”。
+2. 开启 Windows 功能“虚拟机平台”（在“启用或关闭 Windows 功能”中）。
+3. 启动配置不能禁用虚拟机监控程序：
+如果 bcdedit 显示“hypervisorlaunchtype Off”，请以管理员身份运行“bcdedit /set hypervisorlaunchtype auto”。</value>
   </data>
   <data name="LastReason_VirtualizationOne" xml:space="preserve">
-    <value>这台电脑的虚拟化处于关闭状态，无法运行 Android。当前使用的 Android 版本会保留。{0} 然后重启电脑。</value>
+    <value>这台电脑的虚拟化处于关闭状态，无法运行 Android。当前使用的 Android 版本会保留。
+{0}
+然后重启电脑。</value>
   </data>
   <data name="LastReason_VirtualizationTwo" xml:space="preserve">
-    <value>这台电脑的虚拟化处于关闭状态，无法运行 Android。当前使用的 Android 版本会保留。请处理以下问题，然后重启电脑：1. {0} 2. {1}</value>
+    <value>这台电脑的虚拟化处于关闭状态，无法运行 Android。当前使用的 Android 版本会保留。
+请处理以下问题，然后重启电脑：
+1. {0}
+2. {1}</value>
   </data>
   <data name="LastReason_VirtualizationFirmware" xml:space="preserve">
-    <value>电脑的 UEFI/BIOS 设置中虚拟化（Intel VT-x 或 AMD-V）处于关闭状态：请在其中开启；开启后，任务管理器“性能 &gt; CPU”中会显示“虚拟化: 已启用”。</value>
+    <value>电脑的 UEFI/BIOS 设置中虚拟化（Intel VT-x 或 AMD-V）处于关闭状态：请在其中开启；
+开启后，任务管理器“性能 &gt; CPU”中会显示“虚拟化: 已启用”。</value>
   </data>
   <data name="LastReason_VirtualizationFeature" xml:space="preserve">
-    <value>Windows 功能“虚拟机平台”处于关闭状态：请将其开启（在“启用或关闭 Windows 功能”中）。</value>
+    <value>Windows 功能“虚拟机平台”处于关闭状态：请将其开启
+（在“启用或关闭 Windows 功能”中）。</value>
   </data>
   <data name="LastReason_VirtualizationLaunchOff" xml:space="preserve">
-    <value>启动配置阻止了虚拟机监控程序启动（“hypervisorlaunchtype Off”）：请以管理员身份运行“bcdedit /set hypervisorlaunchtype auto”。</value>
+    <value>启动配置阻止了虚拟机监控程序启动（“hypervisorlaunchtype Off”）：
+请以管理员身份运行“bcdedit /set hypervisorlaunchtype auto”。</value>
   </data>
   <data name="LastReason_InvalidConfiguration" xml:space="preserve">
     <value>Windows 拒绝了 Android 虚拟机的配置，请更新或重新安装 归若的Pixel For Windows。</value>
@@ -112,7 +126,9 @@
     <value>Android 未能启动。请重试；若一直失败，请查看详细信息。</value>
   </data>
   <data name="LastReason_Host" xml:space="preserve">
-    <value>这台电脑无法运行 Android。这是电脑本身的问题，与 Android 无关；当前使用的 Android 版本会保留。具体原因见详细信息。</value>
+    <value>这台电脑无法运行 Android。
+这是电脑本身的问题，与 Android 无关；
+当前使用的 Android 版本会保留。具体原因见详细信息。</value>
   </data>
   <data name="LastReasonDetails.Header" xml:space="preserve">
     <value>详细信息</value>
@@ -134,7 +150,8 @@
   </data>
   <data name="UpdateNotice_AndroidRolledBack" xml:space="preserve">
     <value>Android {0} 未能启动（{1}），已切回 Android {2}。
-当 Android {0} 有更新的版本、归若的Pixel For Windows 发布新版本，或你再次选择该版本、点“立即检查”时，会再次尝试。</value>
+当 Android {0} 有更新的版本、归若的Pixel For Windows 发布新版本，
+或你再次选择该版本、点“立即检查”时，会再次尝试。</value>
   </data>
   <data name="UpdateNotice_AndroidRolledBackNotReady" xml:space="preserve">
     <value>Android {0} 未能启动（{1}），已切回 Android {2}。
@@ -142,20 +159,26 @@ Android {2} 尚未启动完成（{3}），请再次启动 Android。</value>
   </data>
   <data name="UpdateNotice_AndroidGaveUp" xml:space="preserve">
     <value>Android {0} 未能启动（{1}），且没有其他已安装的镜像。
-如有其他镜像，归若的Pixel For Windows 会下载。要再次尝试这个镜像，请选择其版本或点“立即检查”；下一个 归若的Pixel For Windows 版本也会再次尝试。</value>
+如有其他镜像，归若的Pixel For Windows 会下载。
+要再次尝试这个镜像，请选择其版本或点“立即检查”；
+下一个 归若的Pixel For Windows 版本也会再次尝试。</value>
   </data>
   <data name="UpdateNotice_AndroidOnTrial" xml:space="preserve">
     <value>Android {0} 仍在试用期，问题不在它：{1}</value>
   </data>
   <data name="UpdateNotice_AndroidFailedHere" xml:space="preserve">
     <value>未安装 Android 镜像，因为适用于这台电脑的镜像都未能启动：{0}
-要重试，请选择一个版本或点“立即检查”（或运行 pixel android use {1}）。如果仍失败，请运行 pixel logs collect -o pixel-logs.zip 收集日志，并把该文件附在问题报告中。</value>
+要重试，请选择一个版本或点“立即检查”（或运行 pixel android use {1}）。
+如果仍失败，请运行 pixel logs collect -o pixel-logs.zip 收集日志，并把该文件附在问题报告中。</value>
   </data>
   <data name="UpdateNotice_AndroidNoImageAvailable" xml:space="preserve">
-    <value>未安装 Android 镜像，目前也没有可安装的镜像（支持的版本：Android {0}）。归若的Pixel For Windows 会持续检查。</value>
+    <value>未安装 Android 镜像，目前也没有可安装的镜像
+（支持的版本：Android {0}）。归若的Pixel For Windows 会持续检查。</value>
   </data>
   <data name="UpdateNotice_AndroidRetried" xml:space="preserve">
-    <value>Android {0} 之前在这台电脑上未能启动，现在再次尝试。现在开始下载，下次启动 Android 时使用；如果再次失败，归若的Pixel For Windows 会切回原版本。</value>
+    <value>Android {0} 之前在这台电脑上未能启动，现在再次尝试。
+现在开始下载，下次启动 Android 时使用；
+如果再次失败，归若的Pixel For Windows 会切回原版本。</value>
   </data>
   <data name="UpdateNotice_PixelUpdated" xml:space="preserve">
     <value>归若的Pixel For Windows 已更新到 {0}。</value>
@@ -299,7 +322,8 @@ Android {2} 尚未启动完成（{3}），请再次启动 Android。</value>
     <value>共享内存</value>
   </data>
   <data name="Memory_SharedDetail" xml:space="preserve">
-    <value>多个进程共用的内存，如窗口画面、图形缓冲区等；使用它们的应用关闭后即释放。</value>
+    <value>多个进程共用的内存，如窗口画面、图形缓冲区等；
+使用它们的应用关闭后即释放。</value>
   </data>
   <data name="Memory_Zram" xml:space="preserve">
     <value>压缩内存</value>
@@ -411,8 +435,10 @@ Android {2} 尚未启动完成（{3}），请再次启动 Android。</value>
     <value>在 归若的Pixel For Windows 应用窗口中关闭 Windows 触控手势</value>
   </data>
   <data name="TouchGesturesCard.Description" xml:space="preserve">
-    <value>归若的Pixel For Windows 窗口在前台时，Windows 的三指、四指手势会停用，应用最多可接收十指触控。
-默认开启。其他应用仍使用你在 Windows 设置中设定的手势。</value>
+    <value>归若的Pixel For Windows 窗口在前台时，
+Windows 的三指、四指手势会停用，应用最多可接收十指触控。
+默认开启。
+其他应用仍使用你在 Windows 设置中设定的手势。</value>
   </data>
   <data name="TouchGestures_Failed" xml:space="preserve">
     <value>此设置无法使用：Windows 拒绝更改触控手势（{0}）。你可以在 Windows 设置中为所有应用关闭这些手势。</value>
@@ -619,7 +645,8 @@ Android 应用需要存储权限，且只能做你的 Windows 账户有权做的
   <data name="ArmCard.Description" xml:space="preserve">
     <value>通过 ARM 转译，让只有 ARM 版本的应用也能在这里安装和运行。下次启动 Android 时生效。
 仅支持 64 位 ARM 应用（arm64-v8a）。
-默认使用 Android 内置的开源转译器，也可以在下方安装 Google 的转译器，或用 pixel arm-translation install 安装其他转译器。</value>
+默认使用 Android 内置的开源转译器，也可以在下方安装 Google 的转译器，或用
+pixel arm-translation install 安装其他转译器。</value>
   </data>
   <data name="ArmRestartBar.Title" xml:space="preserve">
     <value>重新启动 Android 以应用更改</value>
@@ -941,7 +968,8 @@ Android 应用需要存储权限，且只能做你的 Windows 账户有权做的
     <value>调整大小跟踪</value>
   </data>
   <data name="ResizeTraceCard.Description" xml:space="preserve">
-    <value>每个 归若的Pixel For Windows 进程都会记录每次窗口大小调整的各个阶段，以便找出变慢或闪烁发生在哪一步。默认关闭。</value>
+    <value>每个 归若的Pixel For Windows 进程都会记录每次窗口大小调整的各个阶段，以便找出变慢或闪烁发生在哪一步。
+默认关闭。</value>
   </data>
   <data name="DiagnosticsNote.Text" xml:space="preserve">
     <value>跟踪信息会写入下方的 归若的Pixel For Windows 日志并让日志变大，只在报告问题时开启。
@@ -2214,7 +2242,8 @@ Android 立即停止，下次启动时恢复为初次安装状态。Android 镜�
   </data>
   <data name="AndroidChooseNote.Text" xml:space="preserve">
     <value>这台电脑的所有用户共用同一个 Android 版本，更改需要管理员权限。
-所选版本会持续收到安全更新；支持结束后，归若的Pixel For Windows 会升级到下一个版本并保留你的应用。</value>
+所选版本会持续收到安全更新；
+支持结束后，归若的Pixel For Windows 会升级到下一个版本并保留你的应用。</value>
   </data>
   <data name="AndroidUpConfirm.Title" xml:space="preserve">
     <value>换到更新的 Android 版本？</value>
@@ -2378,7 +2407,8 @@ Android 立即停止，下次启动时恢复为初次安装状态。Android 镜�
     <value>Android 更新</value>
   </data>
   <data name="Android_UpToDate" xml:space="preserve">
-    <value>没有待安装的 Android 更新。归若的Pixel For Windows 每天检查一次；没有应用窗口打开时，会重启 Android 进入更新。</value>
+    <value>没有待安装的 Android 更新。
+归若的Pixel For Windows 每天检查一次；没有应用窗口打开时，会重启 Android 进入更新。</value>
   </data>
   <data name="AndroidCheckButton.Content" xml:space="preserve">
     <value>立即检查</value>
@@ -2401,7 +2431,8 @@ Android 立即停止，下次启动时恢复为初次安装状态。Android 镜�
     <value>自动重启 Android 以应用更新</value>
   </data>
   <data name="ImageAutoRestartCard.Description" xml:space="preserve">
-    <value>没有应用窗口打开时，立即重启 Android 以应用已下载的更新；否则 归若的Pixel For Windows 会先询问，或等你关掉窗口。
+    <value>没有应用窗口打开时，立即重启 Android 以应用已下载的更新；
+否则 归若的Pixel For Windows 会先询问，或等你关掉窗口。
 默认开启。关闭后，更新在你下次启动 Android 时使用。</value>
   </data>
   <data name="IdentitySpecsCard.Header" xml:space="preserve">
@@ -2678,7 +2709,9 @@ Android 会拒绝安装。</value>
     <value>其他应用商店</value>
   </data>
   <data name="AltStoresCard.Description" xml:space="preserve">
-    <value>归若的Pixel For Windows 从官方网站下载应用商店，核对签名者后像普通应用一样安装。归若的Pixel For Windows 不附带这些商店，各名称均为其所有者的商标。装好的商店会像普通应用一样出现在应用列表中，也在那里卸载。</value>
+    <value>归若的Pixel For Windows 从官方网站下载应用商店，核对签名者后像普通应用一样安装。
+归若的Pixel For Windows 不附带这些商店，各名称均为其所有者的商标。
+装好的商店会像普通应用一样出现在应用列表中，也在那里卸载。</value>
   </data>
   <data name="AltStore_NotInstalled" xml:space="preserve">
     <value>未安装</value>

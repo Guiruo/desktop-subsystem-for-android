@@ -76,22 +76,36 @@ Seine App-Fenster werden geschlossen. Öffnen Sie die Apps wieder, sobald es ges
     <value>Pixel wird aktualisiert. Starten Sie Android wieder, wenn das Update fertig ist.</value>
   </data>
   <data name="LastReason_Virtualization" xml:space="preserve">
-    <value>Dieser Computer kann Android nicht ausführen, weil die Virtualisierung ausgeschaltet ist. Die verwendete Android-Version bleibt erhalten. Prüfen Sie diese drei Punkte und starten Sie den Computer dann neu: 1. Schalten Sie die Virtualisierung (Intel VT-x oder AMD-V) in den UEFI/BIOS-Einstellungen des Computers ein; ist sie an, zeigt der Task-Manager unter Leistung, CPU „Virtualisierung: Aktiviert“. 2. Schalten Sie das Windows-Feature „VM-Plattform“ ein (Windows-Features aktivieren oder deaktivieren). 3. Der Hypervisor darf in der Startkonfiguration nicht ausgeschaltet sein: Zeigt bcdedit „hypervisorlaunchtype Off“, führen Sie „bcdedit /set hypervisorlaunchtype auto“ als Administrator aus.</value>
+    <value>Dieser Computer kann Android nicht ausführen, weil die Virtualisierung ausgeschaltet ist. Die verwendete Android-Version bleibt erhalten.
+Prüfen Sie diese drei Punkte und starten Sie den Computer dann neu:
+1. Schalten Sie die Virtualisierung (Intel VT-x oder AMD-V) in den UEFI/BIOS-Einstellungen des Computers ein;
+ist sie an, zeigt der Task-Manager unter Leistung, CPU „Virtualisierung: Aktiviert“.
+2. Schalten Sie das Windows-Feature „VM-Plattform“ ein (Windows-Features aktivieren oder deaktivieren).
+3. Der Hypervisor darf in der Startkonfiguration nicht ausgeschaltet sein:
+Zeigt bcdedit „hypervisorlaunchtype Off“, führen Sie „bcdedit /set hypervisorlaunchtype auto“ als Administrator aus.</value>
   </data>
   <data name="LastReason_VirtualizationOne" xml:space="preserve">
-    <value>Dieser Computer kann Android nicht ausführen, weil die Virtualisierung ausgeschaltet ist. Die verwendete Android-Version bleibt erhalten. {0} Starten Sie den Computer danach neu.</value>
+    <value>Dieser Computer kann Android nicht ausführen, weil die Virtualisierung ausgeschaltet ist. Die verwendete Android-Version bleibt erhalten.
+{0}
+Starten Sie den Computer danach neu.</value>
   </data>
   <data name="LastReason_VirtualizationTwo" xml:space="preserve">
-    <value>Dieser Computer kann Android nicht ausführen, weil die Virtualisierung ausgeschaltet ist. Die verwendete Android-Version bleibt erhalten. Beheben Sie diese Punkte und starten Sie den Computer dann neu: 1. {0} 2. {1}</value>
+    <value>Dieser Computer kann Android nicht ausführen, weil die Virtualisierung ausgeschaltet ist. Die verwendete Android-Version bleibt erhalten.
+Beheben Sie diese Punkte und starten Sie den Computer dann neu:
+1. {0}
+2. {1}</value>
   </data>
   <data name="LastReason_VirtualizationFirmware" xml:space="preserve">
-    <value>Die Virtualisierung (Intel VT-x oder AMD-V) ist in den UEFI/BIOS-Einstellungen des Computers ausgeschaltet: Schalten Sie sie dort ein; ist sie an, zeigt der Task-Manager unter Leistung, CPU „Virtualisierung: Aktiviert“.</value>
+    <value>Die Virtualisierung (Intel VT-x oder AMD-V) ist in den UEFI/BIOS-Einstellungen des Computers ausgeschaltet: Schalten Sie sie dort ein;
+ist sie an, zeigt der Task-Manager unter Leistung, CPU „Virtualisierung: Aktiviert“.</value>
   </data>
   <data name="LastReason_VirtualizationFeature" xml:space="preserve">
-    <value>Das Windows-Feature „VM-Plattform“ ist ausgeschaltet: Schalten Sie es ein (Windows-Features aktivieren oder deaktivieren).</value>
+    <value>Das Windows-Feature „VM-Plattform“ ist ausgeschaltet: Schalten Sie es ein
+(Windows-Features aktivieren oder deaktivieren).</value>
   </data>
   <data name="LastReason_VirtualizationLaunchOff" xml:space="preserve">
-    <value>Die Startkonfiguration verhindert, dass der Hypervisor startet („hypervisorlaunchtype Off“): Führen Sie „bcdedit /set hypervisorlaunchtype auto“ als Administrator aus.</value>
+    <value>Die Startkonfiguration verhindert, dass der Hypervisor startet („hypervisorlaunchtype Off“):
+Führen Sie „bcdedit /set hypervisorlaunchtype auto“ als Administrator aus.</value>
   </data>
   <data name="LastReason_InvalidConfiguration" xml:space="preserve">
     <value>Windows hat die Einstellungen für die VM von Android abgelehnt. Aktualisieren Sie Pixel oder installieren Sie es neu.</value>
@@ -112,7 +126,9 @@ Seine App-Fenster werden geschlossen. Öffnen Sie die Apps wieder, sobald es ges
     <value>Android konnte nicht starten. Versuchen Sie es erneut, und sehen Sie sich die Details an, wenn es weiter fehlschlägt.</value>
   </data>
   <data name="LastReason_Host" xml:space="preserve">
-    <value>Dieser Computer konnte Android nicht ausführen. Das Problem liegt am Computer, nicht an Android; die verwendete Android-Version bleibt erhalten. Den Grund finden Sie in den Details.</value>
+    <value>Dieser Computer konnte Android nicht ausführen.
+Das Problem liegt am Computer, nicht an Android;
+die verwendete Android-Version bleibt erhalten. Den Grund finden Sie in den Details.</value>
   </data>
   <data name="LastReasonDetails.Header" xml:space="preserve">
     <value>Details</value>
@@ -134,7 +150,8 @@ Seine App-Fenster werden geschlossen. Öffnen Sie die Apps wieder, sobald es ges
   </data>
   <data name="UpdateNotice_AndroidRolledBack" xml:space="preserve">
     <value>Android {0} ist nicht gestartet ({1}), daher wird wieder Android {2} verwendet.
-Android {0} wird erneut versucht, sobald ein neuerer Build davon oder eine neue Pixel-Version erscheint, oder wenn Sie seine Version erneut auswählen oder „Jetzt suchen“ wählen.</value>
+Android {0} wird erneut versucht, sobald ein neuerer Build davon oder eine neue Pixel-Version erscheint,
+oder wenn Sie seine Version erneut auswählen oder „Jetzt suchen“ wählen.</value>
   </data>
   <data name="UpdateNotice_AndroidRolledBackNotReady" xml:space="preserve">
     <value>Android {0} ist nicht gestartet ({1}), daher wird wieder Android {2} verwendet.
@@ -142,20 +159,26 @@ Android {2} ist noch nicht fertig gestartet ({3}). Starten Sie Android erneut.</
   </data>
   <data name="UpdateNotice_AndroidGaveUp" xml:space="preserve">
     <value>Android {0} ist nicht gestartet ({1}), und kein anderes Abbild ist installiert.
-Pixel lädt ein anderes Abbild herunter, falls es eines gibt. Um dieses erneut zu versuchen, wählen Sie seine Version aus oder wählen Sie „Jetzt suchen“. Die nächste Pixel-Version versucht es ebenfalls erneut.</value>
+Pixel lädt ein anderes Abbild herunter, falls es eines gibt.
+Um dieses erneut zu versuchen, wählen Sie seine Version aus oder wählen Sie „Jetzt suchen“.
+Die nächste Pixel-Version versucht es ebenfalls erneut.</value>
   </data>
   <data name="UpdateNotice_AndroidOnTrial" xml:space="preserve">
     <value>Android {0} bleibt in der Testphase und ist nicht die Ursache: {1}</value>
   </data>
   <data name="UpdateNotice_AndroidFailedHere" xml:space="preserve">
     <value>Kein Android-Abbild ist installiert, weil die für diesen Computer verfügbaren Abbilder darauf nicht gestartet sind: {0}
-Um es erneut zu versuchen, wählen Sie eine Version aus oder wählen Sie „Jetzt suchen“ (oder führen Sie pixel android use {1} aus). Wenn es erneut fehlschlägt, sammeln Sie die Protokolle mit pixel logs collect -o pixel-logs.zip und hängen Sie die Datei an Ihre Meldung an.</value>
+Um es erneut zu versuchen, wählen Sie eine Version aus oder wählen Sie „Jetzt suchen“ (oder führen Sie pixel android use {1} aus).
+Wenn es erneut fehlschlägt, sammeln Sie die Protokolle mit pixel logs collect -o pixel-logs.zip und hängen Sie die Datei an Ihre Meldung an.</value>
   </data>
   <data name="UpdateNotice_AndroidNoImageAvailable" xml:space="preserve">
-    <value>Kein Android-Abbild ist installiert, und noch ist keines zum Installieren verfügbar (unterstützt: Android {0}). Pixel sucht weiter.</value>
+    <value>Kein Android-Abbild ist installiert, und noch ist keines zum Installieren verfügbar
+(unterstützt: Android {0}). Pixel sucht weiter.</value>
   </data>
   <data name="UpdateNotice_AndroidRetried" xml:space="preserve">
-    <value>Android {0} ist auf diesem Computer zuvor nicht gestartet und wird erneut versucht. Pixel lädt es jetzt herunter, und es wird beim nächsten Start von Android verwendet; schlägt es wieder fehl, kehrt Pixel zurück.</value>
+    <value>Android {0} ist auf diesem Computer zuvor nicht gestartet und wird erneut versucht.
+Pixel lädt es jetzt herunter, und es wird beim nächsten Start von Android verwendet;
+schlägt es wieder fehl, kehrt Pixel zurück.</value>
   </data>
   <data name="UpdateNotice_PixelUpdated" xml:space="preserve">
     <value>Pixel wurde auf {0} aktualisiert.</value>
@@ -299,7 +322,8 @@ Um es erneut zu versuchen, wählen Sie eine Version aus oder wählen Sie „Jetz
     <value>Gemeinsamer Speicher</value>
   </data>
   <data name="Memory_SharedDetail" xml:space="preserve">
-    <value>Speicher, den mehrere Prozesse gemeinsam nutzen, etwa Fensterbilder und Grafikpuffer. Er wird frei, wenn die Apps, die ihn nutzen, geschlossen werden.</value>
+    <value>Speicher, den mehrere Prozesse gemeinsam nutzen, etwa Fensterbilder und Grafikpuffer.
+Er wird frei, wenn die Apps, die ihn nutzen, geschlossen werden.</value>
   </data>
   <data name="Memory_Zram" xml:space="preserve">
     <value>Komprimierter Speicher</value>
@@ -411,8 +435,10 @@ und melden Sie sich neu an.</value>
     <value>Windows-Touchgesten in Pixel-App-Fenstern ausschalten</value>
   </data>
   <data name="TouchGesturesCard.Description" xml:space="preserve">
-    <value>Solange ein Pixel-Fenster aktiv ist, sind die Windows-Gesten mit drei und vier Fingern aus, damit Apps bis zu zehn Finger erhalten.
-Standardmäßig ein. Andere Apps behalten die Gesten aus den Windows-Einstellungen.</value>
+    <value>Solange ein Pixel-Fenster aktiv ist,
+sind die Windows-Gesten mit drei und vier Fingern aus, damit Apps bis zu zehn Finger erhalten.
+Standardmäßig ein.
+Andere Apps behalten die Gesten aus den Windows-Einstellungen.</value>
   </data>
   <data name="TouchGestures_Failed" xml:space="preserve">
     <value>Nicht verfügbar: Windows hat das Ändern der Touchgesten abgelehnt ({0}). Schalten Sie sie in den Windows-Einstellungen für alle Apps aus.</value>
@@ -619,7 +645,8 @@ Ein Link, den eine installierte App als ihren eigenen bestätigt hat, öffnet si
   <data name="ArmCard.Description" xml:space="preserve">
     <value>Apps nur für ARM-Prozessoren über einen ARM-Übersetzer installieren und ausführen. Gilt ab dem nächsten Start von Android.
 Nur 64-Bit-ARM-Apps (arm64-v8a) laufen.
-Android nutzt den eingebauten Open-Source-Übersetzer. Ersetzen Sie ihn unten durch den von Google oder mit pixel arm-translation install.</value>
+Android nutzt den eingebauten Open-Source-Übersetzer. Ersetzen Sie ihn unten durch den von Google oder mit
+pixel arm-translation install.</value>
   </data>
   <data name="ArmRestartBar.Title" xml:space="preserve">
     <value>Android zum Übernehmen neu starten</value>
@@ -941,7 +968,8 @@ Automatisch: bis zum Arbeitsspeicher dieses PCs abzüglich dessen, was Windows b
     <value>Größenänderungs-Trace</value>
   </data>
   <data name="ResizeTraceCard.Description" xml:space="preserve">
-    <value>Jeder Pixel-Prozess protokolliert alle Phasen jeder Größenänderung, um zu finden, wo sie langsam ist oder flackert. Standardmäßig aus.</value>
+    <value>Jeder Pixel-Prozess protokolliert alle Phasen jeder Größenänderung, um zu finden, wo sie langsam ist oder flackert.
+Standardmäßig aus.</value>
   </data>
   <data name="DiagnosticsNote.Text" xml:space="preserve">
     <value>Die Traces landen in den Pixel-Protokollen unten und vergrößern sie. Schalten Sie sie daher nur ein, um ein Problem zu melden.
@@ -2214,7 +2242,8 @@ Dies kann nicht rückgängig gemacht werden.</value>
   </data>
   <data name="AndroidChooseNote.Text" xml:space="preserve">
     <value>Alle Benutzer dieses Computers verwenden dieselbe Android-Version, daher erfordert eine Änderung einen Administrator.
-Die gewählte Version erhält weiter Sicherheitsupdates. Endet der Support, wechselt Pixel zur nächsten Version und behält Ihre Apps.</value>
+Die gewählte Version erhält weiter Sicherheitsupdates.
+Endet der Support, wechselt Pixel zur nächsten Version und behält Ihre Apps.</value>
   </data>
   <data name="AndroidUpConfirm.Title" xml:space="preserve">
     <value>Zu einem neueren Android wechseln?</value>
@@ -2378,7 +2407,8 @@ Schalten Sie sie unter ARM-Apps ein, starten Sie Android neu und installieren Si
     <value>Android-Update</value>
   </data>
   <data name="Android_UpToDate" xml:space="preserve">
-    <value>Kein Android-Update wartet. Pixel prüft täglich und startet Android in ein Update neu, sobald kein App-Fenster geöffnet ist.</value>
+    <value>Kein Android-Update wartet.
+Pixel prüft täglich und startet Android in ein Update neu, sobald kein App-Fenster geöffnet ist.</value>
   </data>
   <data name="AndroidCheckButton.Content" xml:space="preserve">
     <value>Jetzt suchen</value>
@@ -2401,7 +2431,8 @@ Seine App-Fenster werden geschlossen. Öffnen Sie die Apps erneut, wenn es gesta
     <value>Android für Updates selbst neu starten</value>
   </data>
   <data name="ImageAutoRestartCard.Description" xml:space="preserve">
-    <value>Startet Android sofort in ein geladenes Update neu, wenn kein App-Fenster offen ist. Sonst fragt Pixel erst oder wartet, bis alle zu sind.
+    <value>Startet Android sofort in ein geladenes Update neu, wenn kein App-Fenster offen ist.
+Sonst fragt Pixel erst oder wartet, bis alle zu sind.
 Standardmäßig ein. Aus: Ein Update wird beim nächsten Start von Android verwendet.</value>
   </data>
   <data name="IdentitySpecsCard.Header" xml:space="preserve">
@@ -2678,7 +2709,9 @@ Laden Sie den x86_64- oder arm64-v8a-Build der App herunter.</value>
     <value>Alternative Stores</value>
   </data>
   <data name="AltStoresCard.Description" xml:space="preserve">
-    <value>Pixel lädt einen Store von seiner offiziellen Website herunter, prüft, wer ihn signiert hat, und installiert ihn wie jede andere App. Pixel liefert diese Stores nicht mit, und jeder Name ist eine Marke seines Inhabers. Installierte Stores erscheinen wie jede andere App in der App-Liste, und dort deinstallieren Sie sie auch.</value>
+    <value>Pixel lädt einen Store von seiner offiziellen Website herunter, prüft, wer ihn signiert hat, und installiert ihn wie jede andere App.
+Pixel liefert diese Stores nicht mit, und jeder Name ist eine Marke seines Inhabers.
+Installierte Stores erscheinen wie jede andere App in der App-Liste, und dort deinstallieren Sie sie auch.</value>
   </data>
   <data name="AltStore_NotInstalled" xml:space="preserve">
     <value>Nicht installiert</value>

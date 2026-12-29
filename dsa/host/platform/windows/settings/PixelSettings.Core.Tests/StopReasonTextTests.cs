@@ -266,7 +266,10 @@ public class StopReasonTextTests
             Assert.True(strings.ContainsKey(key), $"{file} has no {key}");
             // Virtualization being off is the one sentence that also says what to change on
             // the computer, step by step, so it runs longer than two lines; the bar wraps it.
-            Assert.InRange(strings[key].Length, 1, key == StopReasonText.Virtualization ? 1000 : 120);
+            // A host problem likewise says the version in use is kept and where the reason
+            // is, in three short sentences the bar wraps over two lines.
+            Assert.InRange(strings[key].Length, 1,
+                key == StopReasonText.Virtualization ? 1000 : key == StopReasonText.Host ? 200 : 120);
             Assert.DoesNotContain("0x", strings[key]);
         }
         Assert.True(strings.ContainsKey("LastReasonDetails.Header"), $"{file} has no details header");

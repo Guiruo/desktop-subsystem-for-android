@@ -190,8 +190,10 @@ public class Nfr1SettingsAppHangTests
             var code = File.ReadAllText(SettingsSources.File("PixelSettings", "Pages", page));
             Assert.Matches(@"Unloaded \+= \(_, _\) =>\s*(\{[^}]*)?ViewModel\.Release\(\)", code);
         }
-        var app = File.ReadAllText(SettingsSources.File("PixelSettings", "App.xaml"));
-        Assert.Contains("ShutdownMode=\"OnLastWindowClose\"", app);
+        // WinUI ends the app when its last window closes unless told otherwise; nothing
+        // may switch it to explicit shutdown, which would leave it running unseen.
+        var app = File.ReadAllText(SettingsSources.File("PixelSettings", "App.xaml.cs"));
+        Assert.DoesNotContain("OnExplicitShutdown", app);
     }
 
     [Fact]

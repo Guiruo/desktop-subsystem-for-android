@@ -76,22 +76,36 @@ Its app windows close. Open the apps again once it has started.</value>
     <value>Pixel is being updated. Start Android again when the update finishes.</value>
   </data>
   <data name="LastReason_Virtualization" xml:space="preserve">
-    <value>This computer cannot run Android because virtualization is off. The Android version in use is kept. Check these three, then restart the computer: 1. Turn on virtualization (Intel VT-x or AMD-V) in the computer's UEFI/BIOS settings; when it is on, Task Manager shows "Virtualization: Enabled" under Performance, CPU. 2. Turn on the Windows feature "Virtual Machine Platform" (Turn Windows features on or off). 3. The hypervisor must not be turned off in the boot configuration: if bcdedit shows "hypervisorlaunchtype Off", run "bcdedit /set hypervisorlaunchtype auto" as an administrator.</value>
+    <value>This computer cannot run Android because virtualization is off. The Android version in use is kept.
+Check these three, then restart the computer:
+1. Turn on virtualization (Intel VT-x or AMD-V) in the computer's UEFI/BIOS settings;
+when it is on, Task Manager shows "Virtualization: Enabled" under Performance, CPU.
+2. Turn on the Windows feature "Virtual Machine Platform" (Turn Windows features on or off).
+3. The hypervisor must not be turned off in the boot configuration:
+if bcdedit shows "hypervisorlaunchtype Off", run "bcdedit /set hypervisorlaunchtype auto" as an administrator.</value>
   </data>
   <data name="LastReason_VirtualizationOne" xml:space="preserve">
-    <value>This computer cannot run Android because virtualization is off. The Android version in use is kept. {0} Then restart the computer.</value>
+    <value>This computer cannot run Android because virtualization is off. The Android version in use is kept.
+{0}
+Then restart the computer.</value>
   </data>
   <data name="LastReason_VirtualizationTwo" xml:space="preserve">
-    <value>This computer cannot run Android because virtualization is off. The Android version in use is kept. Fix these, then restart the computer: 1. {0} 2. {1}</value>
+    <value>This computer cannot run Android because virtualization is off. The Android version in use is kept.
+Fix these, then restart the computer:
+1. {0}
+2. {1}</value>
   </data>
   <data name="LastReason_VirtualizationFirmware" xml:space="preserve">
-    <value>Virtualization (Intel VT-x or AMD-V) is off in the computer's UEFI/BIOS settings: turn it on there; when it is on, Task Manager shows "Virtualization: Enabled" under Performance, CPU.</value>
+    <value>Virtualization (Intel VT-x or AMD-V) is off in the computer's UEFI/BIOS settings: turn it on there;
+when it is on, Task Manager shows "Virtualization: Enabled" under Performance, CPU.</value>
   </data>
   <data name="LastReason_VirtualizationFeature" xml:space="preserve">
-    <value>The Windows feature "Virtual Machine Platform" is off: turn it on (Turn Windows features on or off).</value>
+    <value>The Windows feature "Virtual Machine Platform" is off: turn it on
+(Turn Windows features on or off).</value>
   </data>
   <data name="LastReason_VirtualizationLaunchOff" xml:space="preserve">
-    <value>The boot configuration keeps the hypervisor from starting ("hypervisorlaunchtype Off"): run "bcdedit /set hypervisorlaunchtype auto" as an administrator.</value>
+    <value>The boot configuration keeps the hypervisor from starting ("hypervisorlaunchtype Off"):
+run "bcdedit /set hypervisorlaunchtype auto" as an administrator.</value>
   </data>
   <data name="LastReason_InvalidConfiguration" xml:space="preserve">
     <value>Windows refused the settings for Android's virtual machine. Update or reinstall Pixel.</value>
@@ -112,7 +126,9 @@ Its app windows close. Open the apps again once it has started.</value>
     <value>Android could not start. Try again, and check the details if it keeps failing.</value>
   </data>
   <data name="LastReason_Host" xml:space="preserve">
-    <value>This computer could not run Android. This is a problem with the computer, not with Android; the Android version in use is kept. See the details for the reason.</value>
+    <value>This computer could not run Android.
+This is a problem with the computer, not with Android;
+the Android version in use is kept. See the details for the reason.</value>
   </data>
   <data name="LastReasonDetails.Header" xml:space="preserve">
     <value>Details</value>
@@ -134,7 +150,8 @@ Its app windows close. Open the apps again once it has started.</value>
   </data>
   <data name="UpdateNotice_AndroidRolledBack" xml:space="preserve">
     <value>Android {0} did not start ({1}), so Android {2} is in use again.
-Android {0} is tried again once a newer build of it or a new Pixel version is out, or when you choose its version again or select Check now.</value>
+Android {0} is tried again once a newer build of it or a new Pixel version is out,
+or when you choose its version again or select Check now.</value>
   </data>
   <data name="UpdateNotice_AndroidRolledBackNotReady" xml:space="preserve">
     <value>Android {0} did not start ({1}), so Android {2} is in use again.
@@ -142,20 +159,26 @@ Android {2} has not finished starting yet ({3}). Start Android again to boot it.
   </data>
   <data name="UpdateNotice_AndroidGaveUp" xml:space="preserve">
     <value>Android {0} did not start ({1}), and no other image is installed.
-Pixel downloads another image if there is one. To try this one again, choose its version or select Check now. The next Pixel version also tries it again.</value>
+Pixel downloads another image if there is one.
+To try this one again, choose its version or select Check now.
+The next Pixel version also tries it again.</value>
   </data>
   <data name="UpdateNotice_AndroidOnTrial" xml:space="preserve">
     <value>Android {0} is kept on trial and is not to blame: {1}</value>
   </data>
   <data name="UpdateNotice_AndroidFailedHere" xml:space="preserve">
     <value>No Android image is installed, because the images available for this computer failed to start on it: {0}
-To try again, choose a version or select Check now (or run pixel android use {1}). If it fails again, collect the logs with pixel logs collect -o pixel-logs.zip and attach the file to your report.</value>
+To try again, choose a version or select Check now (or run pixel android use {1}).
+If it fails again, collect the logs with pixel logs collect -o pixel-logs.zip and attach the file to your report.</value>
   </data>
   <data name="UpdateNotice_AndroidNoImageAvailable" xml:space="preserve">
-    <value>No Android image is installed, and no image to install is available yet (supported: Android {0}). Pixel keeps checking.</value>
+    <value>No Android image is installed, and no image to install is available yet
+(supported: Android {0}). Pixel keeps checking.</value>
   </data>
   <data name="UpdateNotice_AndroidRetried" xml:space="preserve">
-    <value>Android {0} did not start on this computer before and is tried again. Pixel downloads it now, and it is used the next time Android starts; Pixel goes back if it fails again.</value>
+    <value>Android {0} did not start on this computer before and is tried again.
+Pixel downloads it now, and it is used the next time Android starts;
+Pixel goes back if it fails again.</value>
   </data>
   <data name="UpdateNotice_PixelUpdated" xml:space="preserve">
     <value>Pixel was updated to {0}.</value>
@@ -299,7 +322,8 @@ To try again, choose a version or select Check now (or run pixel android use {1}
     <value>Shared memory</value>
   </data>
   <data name="Memory_SharedDetail" xml:space="preserve">
-    <value>Memory that several processes use together, such as window images and graphics buffers. It is freed when the apps using it close.</value>
+    <value>Memory that several processes use together, such as window images and graphics buffers.
+It is freed when the apps using it close.</value>
   </data>
   <data name="Memory_Zram" xml:space="preserve">
     <value>Compressed memory</value>
@@ -411,8 +435,10 @@ then sign out and in again.</value>
     <value>Turn off Windows touch gestures in Pixel app windows</value>
   </data>
   <data name="TouchGesturesCard.Description" xml:space="preserve">
-    <value>While a Pixel window is in front, Windows' three- and four-finger gestures are off, so apps get up to ten fingers.
-On by default. Other apps keep the gestures you set in Windows Settings.</value>
+    <value>While a Pixel window is in front,
+Windows' three- and four-finger gestures are off, so apps get up to ten fingers.
+On by default.
+Other apps keep the gestures you set in Windows Settings.</value>
   </data>
   <data name="TouchGestures_Failed" xml:space="preserve">
     <value>This setting can't be used: Windows refused to change its touch gestures ({0}). You can turn them off for every app in Windows Settings.</value>
@@ -619,7 +645,8 @@ A link an installed app has verified as its own always opens in that app.</value
   <data name="ArmCard.Description" xml:space="preserve">
     <value>Lets apps built only for ARM processors install and run here, through an ARM translator. Applies from the next start of Android.
 Only 64-bit ARM apps (arm64-v8a) run.
-Android uses its built-in open source translator, unless you install Google's below or another with pixel arm-translation install.</value>
+Android uses its built-in open source translator, unless you install Google's below or another with
+pixel arm-translation install.</value>
   </data>
   <data name="ArmRestartBar.Title" xml:space="preserve">
     <value>Restart Android to apply</value>
@@ -941,7 +968,8 @@ Automatic: up to this PC's memory less what Windows keeps. Applies from the next
     <value>Resize trace</value>
   </data>
   <data name="ResizeTraceCard.Description" xml:space="preserve">
-    <value>Every Pixel process writes each stage of each window resize, to find where a resize is slow or flickers. Off by default.</value>
+    <value>Every Pixel process writes each stage of each window resize, to find where a resize is slow or flickers.
+Off by default.</value>
   </data>
   <data name="DiagnosticsNote.Text" xml:space="preserve">
     <value>The traces go to the Pixel logs below and make them grow, so turn them on only to report a problem.
@@ -2214,7 +2242,8 @@ This cannot be undone.</value>
   </data>
   <data name="AndroidChooseNote.Text" xml:space="preserve">
     <value>Every user of this computer runs the same Android version, so changing it needs an administrator.
-The chosen version keeps getting security updates. When its support ends, Pixel moves to the next version and keeps your apps.</value>
+The chosen version keeps getting security updates.
+When its support ends, Pixel moves to the next version and keeps your apps.</value>
   </data>
   <data name="AndroidUpConfirm.Title" xml:space="preserve">
     <value>Move to a newer Android?</value>
@@ -2378,7 +2407,8 @@ Turn it on under ARM apps, restart Android, and install the app again.</value>
     <value>Android update</value>
   </data>
   <data name="Android_UpToDate" xml:space="preserve">
-    <value>No Android update is waiting. Pixel checks every day, and restarts Android into an update once no app window is open.</value>
+    <value>No Android update is waiting.
+Pixel checks every day, and restarts Android into an update once no app window is open.</value>
   </data>
   <data name="AndroidCheckButton.Content" xml:space="preserve">
     <value>Check now</value>
@@ -2401,7 +2431,8 @@ Its app windows close. Open the apps again once it has started.</value>
     <value>Restart Android into updates by itself</value>
   </data>
   <data name="ImageAutoRestartCard.Description" xml:space="preserve">
-    <value>Restarts Android into a downloaded update at once when no app window is open. Otherwise Pixel asks first, or waits until you close them.
+    <value>Restarts Android into a downloaded update at once when no app window is open.
+Otherwise Pixel asks first, or waits until you close them.
 On by default. Off, an update is used the next time you start Android.</value>
   </data>
   <data name="IdentitySpecsCard.Header" xml:space="preserve">
@@ -2679,7 +2710,9 @@ Get the app's x86_64 or arm64-v8a build.</value>
     <value>Alternative stores</value>
   </data>
   <data name="AltStoresCard.Description" xml:space="preserve">
-    <value>Pixel downloads a store from its official site, checks who signed it, and installs it like any other app. Pixel does not ship these stores, and each name is a trademark of its owner. Installed stores appear in the app list like any other app, and you uninstall them there.</value>
+    <value>Pixel downloads a store from its official site, checks who signed it, and installs it like any other app.
+Pixel does not ship these stores, and each name is a trademark of its owner.
+Installed stores appear in the app list like any other app, and you uninstall them there.</value>
   </data>
   <data name="AltStore_NotInstalled" xml:space="preserve">
     <value>Not installed</value>

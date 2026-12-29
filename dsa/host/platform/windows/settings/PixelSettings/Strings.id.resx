@@ -76,22 +76,36 @@ Jendela aplikasinya ditutup. Buka aplikasi lagi setelah Android selesai dimulai.
     <value>Pixel sedang diperbarui. Mulai Android lagi setelah pembaruan selesai.</value>
   </data>
   <data name="LastReason_Virtualization" xml:space="preserve">
-    <value>Komputer ini tidak dapat menjalankan Android karena virtualisasi mati. Versi Android yang digunakan tetap dipertahankan. Periksa tiga hal ini, lalu mulai ulang komputer: 1. Aktifkan virtualisasi (Intel VT-x atau AMD-V) di pengaturan UEFI/BIOS komputer; jika sudah aktif, Pengelola Tugas menampilkan "Virtualisasi: Diaktifkan" di Kinerja, CPU. 2. Aktifkan fitur Windows "Platform Mesin Virtual" (Aktifkan atau nonaktifkan fitur Windows). 3. Hypervisor tidak boleh dimatikan di konfigurasi boot: jika bcdedit menampilkan "hypervisorlaunchtype Off", jalankan "bcdedit /set hypervisorlaunchtype auto" sebagai administrator.</value>
+    <value>Komputer ini tidak dapat menjalankan Android karena virtualisasi mati. Versi Android yang digunakan tetap dipertahankan.
+Periksa tiga hal ini, lalu mulai ulang komputer:
+1. Aktifkan virtualisasi (Intel VT-x atau AMD-V) di pengaturan UEFI/BIOS komputer;
+jika sudah aktif, Pengelola Tugas menampilkan "Virtualisasi: Diaktifkan" di Kinerja, CPU.
+2. Aktifkan fitur Windows "Platform Mesin Virtual" (Aktifkan atau nonaktifkan fitur Windows).
+3. Hypervisor tidak boleh dimatikan di konfigurasi boot:
+jika bcdedit menampilkan "hypervisorlaunchtype Off", jalankan "bcdedit /set hypervisorlaunchtype auto" sebagai administrator.</value>
   </data>
   <data name="LastReason_VirtualizationOne" xml:space="preserve">
-    <value>Komputer ini tidak dapat menjalankan Android karena virtualisasi mati. Versi Android yang digunakan tetap dipertahankan. {0} Lalu mulai ulang komputer.</value>
+    <value>Komputer ini tidak dapat menjalankan Android karena virtualisasi mati. Versi Android yang digunakan tetap dipertahankan.
+{0}
+Lalu mulai ulang komputer.</value>
   </data>
   <data name="LastReason_VirtualizationTwo" xml:space="preserve">
-    <value>Komputer ini tidak dapat menjalankan Android karena virtualisasi mati. Versi Android yang digunakan tetap dipertahankan. Perbaiki hal-hal ini, lalu mulai ulang komputer: 1. {0} 2. {1}</value>
+    <value>Komputer ini tidak dapat menjalankan Android karena virtualisasi mati. Versi Android yang digunakan tetap dipertahankan.
+Perbaiki hal-hal ini, lalu mulai ulang komputer:
+1. {0}
+2. {1}</value>
   </data>
   <data name="LastReason_VirtualizationFirmware" xml:space="preserve">
-    <value>Virtualisasi (Intel VT-x atau AMD-V) mati di pengaturan UEFI/BIOS komputer: aktifkan di sana; jika sudah aktif, Pengelola Tugas menampilkan "Virtualisasi: Diaktifkan" di Kinerja, CPU.</value>
+    <value>Virtualisasi (Intel VT-x atau AMD-V) mati di pengaturan UEFI/BIOS komputer: aktifkan di sana;
+jika sudah aktif, Pengelola Tugas menampilkan "Virtualisasi: Diaktifkan" di Kinerja, CPU.</value>
   </data>
   <data name="LastReason_VirtualizationFeature" xml:space="preserve">
-    <value>Fitur Windows "Platform Mesin Virtual" mati: aktifkan (Aktifkan atau nonaktifkan fitur Windows).</value>
+    <value>Fitur Windows "Platform Mesin Virtual" mati: aktifkan
+(Aktifkan atau nonaktifkan fitur Windows).</value>
   </data>
   <data name="LastReason_VirtualizationLaunchOff" xml:space="preserve">
-    <value>Konfigurasi boot mencegah hypervisor berjalan ("hypervisorlaunchtype Off"): jalankan "bcdedit /set hypervisorlaunchtype auto" sebagai administrator.</value>
+    <value>Konfigurasi boot mencegah hypervisor berjalan ("hypervisorlaunchtype Off"):
+jalankan "bcdedit /set hypervisorlaunchtype auto" sebagai administrator.</value>
   </data>
   <data name="LastReason_InvalidConfiguration" xml:space="preserve">
     <value>Windows menolak pengaturan untuk mesin virtual Android. Perbarui atau instal ulang Pixel.</value>
@@ -112,7 +126,9 @@ Jendela aplikasinya ditutup. Buka aplikasi lagi setelah Android selesai dimulai.
     <value>Android tidak dapat dimulai. Coba lagi, dan periksa detailnya jika terus gagal.</value>
   </data>
   <data name="LastReason_Host" xml:space="preserve">
-    <value>Komputer ini tidak dapat menjalankan Android. Ini masalah komputer, bukan Android; versi Android yang digunakan tetap dipertahankan. Lihat alasannya di detail.</value>
+    <value>Komputer ini tidak dapat menjalankan Android.
+Ini masalah komputer, bukan Android;
+versi Android yang digunakan tetap dipertahankan. Lihat alasannya di detail.</value>
   </data>
   <data name="LastReasonDetails.Header" xml:space="preserve">
     <value>Detail</value>
@@ -134,7 +150,8 @@ Jendela aplikasinya ditutup. Buka aplikasi lagi setelah Android selesai dimulai.
   </data>
   <data name="UpdateNotice_AndroidRolledBack" xml:space="preserve">
     <value>Android {0} tidak dapat dimulai ({1}), jadi Android {2} digunakan lagi.
-Android {0} dicoba lagi setelah build yang lebih baru darinya atau versi Pixel baru tersedia, atau saat Anda memilih versinya lagi atau memilih Periksa sekarang.</value>
+Android {0} dicoba lagi setelah build yang lebih baru darinya atau versi Pixel baru tersedia,
+atau saat Anda memilih versinya lagi atau memilih Periksa sekarang.</value>
   </data>
   <data name="UpdateNotice_AndroidRolledBackNotReady" xml:space="preserve">
     <value>Android {0} tidak dapat dimulai ({1}), jadi Android {2} digunakan lagi.
@@ -142,20 +159,26 @@ Android {2} belum selesai dimulai ({3}). Mulai Android lagi untuk mem-boot-nya.<
   </data>
   <data name="UpdateNotice_AndroidGaveUp" xml:space="preserve">
     <value>Android {0} tidak dapat dimulai ({1}), dan tidak ada image lain yang terinstal.
-Pixel mengunduh image lain jika ada. Untuk mencoba image ini lagi, pilih versinya atau pilih Periksa sekarang. Versi Pixel berikutnya juga mencobanya lagi.</value>
+Pixel mengunduh image lain jika ada.
+Untuk mencoba image ini lagi, pilih versinya atau pilih Periksa sekarang.
+Versi Pixel berikutnya juga mencobanya lagi.</value>
   </data>
   <data name="UpdateNotice_AndroidOnTrial" xml:space="preserve">
     <value>Android {0} tetap dalam masa uji dan bukan penyebabnya: {1}</value>
   </data>
   <data name="UpdateNotice_AndroidFailedHere" xml:space="preserve">
     <value>Tidak ada image Android yang terinstal, karena image yang tersedia untuk komputer ini tidak dapat dimulai di sini: {0}
-Untuk mencoba lagi, pilih versi atau pilih Periksa sekarang (atau jalankan pixel android use {1}). Jika gagal lagi, kumpulkan log dengan pixel logs collect -o pixel-logs.zip dan lampirkan filenya ke laporan Anda.</value>
+Untuk mencoba lagi, pilih versi atau pilih Periksa sekarang (atau jalankan pixel android use {1}).
+Jika gagal lagi, kumpulkan log dengan pixel logs collect -o pixel-logs.zip dan lampirkan filenya ke laporan Anda.</value>
   </data>
   <data name="UpdateNotice_AndroidNoImageAvailable" xml:space="preserve">
-    <value>Tidak ada image Android yang terinstal, dan belum ada image yang tersedia untuk diinstal (didukung: Android {0}). Pixel terus memeriksa.</value>
+    <value>Tidak ada image Android yang terinstal, dan belum ada image yang tersedia untuk diinstal
+(didukung: Android {0}). Pixel terus memeriksa.</value>
   </data>
   <data name="UpdateNotice_AndroidRetried" xml:space="preserve">
-    <value>Android {0} sebelumnya tidak dapat dimulai di komputer ini dan dicoba lagi. Pixel mengunduhnya sekarang, dan versi ini digunakan saat Android dimulai berikutnya; jika gagal lagi, Pixel kembali ke sebelumnya.</value>
+    <value>Android {0} sebelumnya tidak dapat dimulai di komputer ini dan dicoba lagi.
+Pixel mengunduhnya sekarang, dan versi ini digunakan saat Android dimulai berikutnya;
+jika gagal lagi, Pixel kembali ke sebelumnya.</value>
   </data>
   <data name="UpdateNotice_PixelUpdated" xml:space="preserve">
     <value>Pixel telah diperbarui ke {0}.</value>
@@ -299,7 +322,8 @@ Untuk mencoba lagi, pilih versi atau pilih Periksa sekarang (atau jalankan pixel
     <value>Memori bersama</value>
   </data>
   <data name="Memory_SharedDetail" xml:space="preserve">
-    <value>Memori yang dipakai bersama oleh beberapa proses, seperti gambar jendela dan buffer grafis. Dilepas saat aplikasi yang memakainya ditutup.</value>
+    <value>Memori yang dipakai bersama oleh beberapa proses, seperti gambar jendela dan buffer grafis.
+Dilepas saat aplikasi yang memakainya ditutup.</value>
   </data>
   <data name="Memory_Zram" xml:space="preserve">
     <value>Memori terkompresi</value>
@@ -411,8 +435,10 @@ lalu keluar dan masuk lagi.</value>
     <value>Matikan gerakan sentuh Windows di jendela aplikasi Pixel</value>
   </data>
   <data name="TouchGesturesCard.Description" xml:space="preserve">
-    <value>Selama jendela Pixel berada di depan, gerakan tiga dan empat jari Windows dimatikan, sehingga aplikasi menerima hingga sepuluh jari.
-Aktif secara bawaan. Aplikasi lain tetap memakai gerakan yang Anda atur di Pengaturan Windows.</value>
+    <value>Selama jendela Pixel berada di depan,
+gerakan tiga dan empat jari Windows dimatikan, sehingga aplikasi menerima hingga sepuluh jari.
+Aktif secara bawaan.
+Aplikasi lain tetap memakai gerakan yang Anda atur di Pengaturan Windows.</value>
   </data>
   <data name="TouchGestures_Failed" xml:space="preserve">
     <value>Tidak dapat dipakai: Windows menolak mengubah gerakan sentuhnya ({0}). Anda dapat mematikannya untuk semua aplikasi di Pengaturan Windows.</value>
@@ -619,7 +645,8 @@ Tautan yang telah diverifikasi aplikasi terinstal sebagai miliknya selalu terbuk
   <data name="ArmCard.Description" xml:space="preserve">
     <value>Aplikasi khusus prosesor ARM dapat diinstal dan berjalan di sini lewat penerjemah ARM. Berlaku saat Android dimulai berikutnya.
 Hanya aplikasi ARM 64-bit (arm64-v8a) yang berjalan.
-Penerjemah sumber terbuka bawaan dipakai, kecuali Anda menginstal milik Google di bawah atau lainnya via pixel arm-translation install.</value>
+Penerjemah sumber terbuka bawaan dipakai, kecuali Anda menginstal milik Google di bawah atau lainnya via
+pixel arm-translation install.</value>
   </data>
   <data name="ArmRestartBar.Title" xml:space="preserve">
     <value>Mulai ulang Android untuk menerapkan</value>
@@ -941,7 +968,8 @@ Otomatis: hingga memori PC ini dikurangi bagian yang disimpan Windows. Berlaku s
     <value>Pelacakan ubah ukuran</value>
   </data>
   <data name="ResizeTraceCard.Description" xml:space="preserve">
-    <value>Setiap proses Pixel mencatat tiap tahap pengubahan ukuran jendela, untuk menemukan bagian yang lambat atau berkedip. Nonaktif secara bawaan.</value>
+    <value>Setiap proses Pixel mencatat tiap tahap pengubahan ukuran jendela, untuk menemukan bagian yang lambat atau berkedip.
+Nonaktif secara bawaan.</value>
   </data>
   <data name="DiagnosticsNote.Text" xml:space="preserve">
     <value>Pelacakan masuk ke log Pixel di bawah dan membuatnya membesar, jadi aktifkan hanya untuk melaporkan masalah.
@@ -2214,7 +2242,8 @@ Tindakan ini tidak dapat dibatalkan.</value>
   </data>
   <data name="AndroidChooseNote.Text" xml:space="preserve">
     <value>Setiap pengguna komputer ini menjalankan versi Android yang sama, jadi mengubahnya memerlukan administrator.
-Versi terpilih terus mendapat pembaruan keamanan. Saat dukungannya berakhir, Pixel pindah ke versi berikutnya dan aplikasi Anda tetap ada.</value>
+Versi terpilih terus mendapat pembaruan keamanan.
+Saat dukungannya berakhir, Pixel pindah ke versi berikutnya dan aplikasi Anda tetap ada.</value>
   </data>
   <data name="AndroidUpConfirm.Title" xml:space="preserve">
     <value>Pindah ke Android yang lebih baru?</value>
@@ -2378,7 +2407,8 @@ Aktifkan di Aplikasi ARM, mulai ulang Android, lalu instal aplikasi lagi.</value
     <value>Pembaruan Android</value>
   </data>
   <data name="Android_UpToDate" xml:space="preserve">
-    <value>Tidak ada pembaruan Android tertunda. Pixel memeriksa tiap hari dan memulai ulang Android ke pembaruan saat tak ada jendela aplikasi terbuka.</value>
+    <value>Tidak ada pembaruan Android tertunda.
+Pixel memeriksa tiap hari dan memulai ulang Android ke pembaruan saat tak ada jendela aplikasi terbuka.</value>
   </data>
   <data name="AndroidCheckButton.Content" xml:space="preserve">
     <value>Periksa sekarang</value>
@@ -2401,7 +2431,8 @@ Jendela aplikasinya tertutup. Buka lagi aplikasinya setelah Android dimulai.</va
     <value>Mulai ulang Android ke pembaruan secara otomatis</value>
   </data>
   <data name="ImageAutoRestartCard.Description" xml:space="preserve">
-    <value>Bila tak ada jendela aplikasi terbuka, Android langsung dimulai ulang ke pembaruan. Jika ada, Pixel bertanya atau menunggu jendela ditutup.
+    <value>Bila tak ada jendela aplikasi terbuka, Android langsung dimulai ulang ke pembaruan.
+Jika ada, Pixel bertanya atau menunggu jendela ditutup.
 Aktif secara bawaan. Jika nonaktif, pembaruan dipakai saat Anda memulai Android berikutnya.</value>
   </data>
   <data name="IdentitySpecsCard.Header" xml:space="preserve">
@@ -2678,7 +2709,9 @@ Dapatkan build x86_64 atau arm64-v8a dari aplikasi tersebut.</value>
     <value>Toko alternatif</value>
   </data>
   <data name="AltStoresCard.Description" xml:space="preserve">
-    <value>Pixel mengunduh toko dari situs resminya, memeriksa siapa yang menandatanganinya, lalu memasangnya seperti aplikasi lain. Pixel tidak menyertakan toko-toko ini, dan setiap nama adalah merek dagang pemiliknya. Toko yang terpasang muncul di daftar aplikasi seperti aplikasi lain, dan Anda mencopotnya dari sana.</value>
+    <value>Pixel mengunduh toko dari situs resminya, memeriksa siapa yang menandatanganinya, lalu memasangnya seperti aplikasi lain.
+Pixel tidak menyertakan toko-toko ini, dan setiap nama adalah merek dagang pemiliknya.
+Toko yang terpasang muncul di daftar aplikasi seperti aplikasi lain, dan Anda mencopotnya dari sana.</value>
   </data>
   <data name="AltStore_NotInstalled" xml:space="preserve">
     <value>Tidak terpasang</value>

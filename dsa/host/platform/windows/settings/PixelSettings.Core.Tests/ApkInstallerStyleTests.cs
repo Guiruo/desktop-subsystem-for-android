@@ -10,9 +10,8 @@ public class ApkInstallerStyleTests
 {
     private static readonly XNamespace Wpf = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
     private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
-    private static readonly XNamespace Ui = "http://schemas.lepo.co/wpfui/2022/xaml";
-
-    private static XDocument Xaml(string file)
+    
+    private static string XamlPath(string file)
     {
         // The tests run from dsa/target/settings/..., outside the source tree, so each folder
         // above is tried both as the settings folder and as the repository's dsa folder.
@@ -24,8 +23,10 @@ public class ApkInstallerStyleTests
             found = relative.Select(r => Path.Combine(dir.FullName, r)).FirstOrDefault(File.Exists);
         }
         Assert.True(found is not null, file + " was not found above " + AppContext.BaseDirectory);
-        return XDocument.Load(found!);
+        return found!;
     }
+
+    private static XDocument Xaml(string file) => XDocument.Load(XamlPath(file));
 
     private static XDocument AppXaml() => Xaml("App.xaml");
 
@@ -45,11 +46,11 @@ public class ApkInstallerStyleTests
 
     [Theory]
     // The WinUI type ramp: Title for the app's name, Body Strong, Body and Caption.
-    [InlineData("AppNameText", "28", "36", "Normal", "{DynamicResource StrongDisplayFont}")]
-    [InlineData("SectionHeader", "14", "20", "Normal", "{DynamicResource StrongTextFont}")]
-    [InlineData("DetailLine", "14", "20", "Normal", "{StaticResource TextFont}")]
-    [InlineData("BodyText", "14", "20", "Normal", "{StaticResource TextFont}")]
-    [InlineData("CaptionText", "12", "16", "Normal", "{StaticResource TextFont}")]
+    [InlineData("AppNameText", "28", "36", "Normal", "{ThemeResource StrongDisplayFont}")]
+    [InlineData("SectionHeader", "14", "20", "Normal", "{ThemeResource StrongTextFont}")]
+    [InlineData("DetailLine", "14", "20", "Normal", "{ThemeResource TextFont}")]
+    [InlineData("BodyText", "14", "20", "Normal", "{ThemeResource TextFont}")]
+    [InlineData("CaptionText", "12", "16", "Normal", "{ThemeResource TextFont}")]
     public void Fr11_installer_text_follows_the_windows_type_ramp(string key, string size, string line, string weight, string font)
     {
         var style = KeyedStyle(key);
@@ -81,16 +82,28 @@ public class ApkInstallerStyleTests
     public void Fr11_installer_window_has_mica_and_its_own_title_bar()
     {
         var root = Window().Root!;
-        Assert.Equal(Ui + "FluentWindow", root.Name);
-        Assert.Equal("Mica", (string?)root.Attribute("WindowBackdropType"));
-        Assert.Equal("True", (string?)root.Attribute("ExtendsContentIntoTitleBar"));
-        Assert.Equal("Round", (string?)root.Attribute("WindowCornerPreference"));
+        Assert.Equal(Wpf + "Window", root.Name);
         // The installer tests find the window by this id.
-        Assert.Equal("ApkInstallWindow", (string?)root.Attribute(XName.Get("AutomationProperties.AutomationId")));
-        var bar = Window().Descendants(Ui + "TitleBar").Single();
-        Assert.Equal("False", (string?)bar.Attribute("ShowMaximize"));
-        // Only the title's words: no icon in the title bar.
-        Assert.Empty(bar.Descendants());
+        var grid = Window().Descendants().Single(e => (string?)e.Attribute(X + "Name") == "Root");
+        Assert.Equal("ApkInstallWindow", (string?)grid.Attribute(XName.Get("AutomationProperties.AutomationId")));
+        // Its own title bar in the window: the installer's icon and name on one line.
+        var bar = Named(Window(), "TitleBar");
+        Assert.Equal("0", (string?)bar.Attribute("Grid.Row"));
+        Assert.NotNull(Named(Window(), "TitleBarIcon"));
+        Assert.NotNull(Named(Window(), "TitleBarTitle"));
+        // Mica, the content extended into the title bar and no maximize button come from
+        // the frame both windows share (WindowChrome.cs, linked into this app), set up
+        // not resizable and not maximizable.
+        var code = File.ReadAllText(Path.Combine(
+            Path.GetDirectoryName(XamlPath("InstallerWindow.xaml"))!, "InstallerWindow.xaml.cs"));
+        Assert.Contains("Pixel.Settings.WindowChrome.Setup(this, TitleBar,", code);
+        Assert.Contains("resizable: false, maximizable: false", code);
+        var chrome = File.ReadAllText(Path.Combine(
+            Path.GetDirectoryName(XamlPath("InstallerWindow.xaml"))!, "..", "PixelSettings", "WindowChrome.cs"));
+        Assert.Contains("new MicaBackdrop { Kind = MicaKind.Base }", chrome);
+        Assert.Contains("window.ExtendsContentIntoTitleBar = true;", chrome);
+        Assert.Contains("window.SetTitleBar(titleBar);", chrome);
+        Assert.Contains("presenter.IsMaximizable = maximizable;", chrome);
     }
 
     [Fact]
@@ -110,7 +123,7 @@ public class ApkInstallerStyleTests
         Assert.Equal("{StaticResource DetailLine}", (string?)Named(doc, "VersionChip").Attribute("Style"));
         Assert.Equal("{StaticResource DetailLine}", (string?)Named(doc, "SourceText").Attribute("Style"));
         // The lines are in the normal text colour.
-        Assert.Equal("{DynamicResource TextFillColorPrimaryBrush}", Setter(KeyedStyle("DetailLine"), "Foreground"));
+        Assert.Equal("{ThemeResource TextFillColorPrimaryBrush}", Setter(KeyedStyle("DetailLine"), "Foreground"));
         var tile = Named(doc, "AppIconTile");
         Assert.Equal("1", (string?)tile.Attribute("Grid.Column"));
         Assert.Equal("Top", (string?)tile.Attribute("VerticalAlignment"));
@@ -122,8 +135,10 @@ public class ApkInstallerStyleTests
         var icon = Named(doc, "AppIcon");
         Assert.Equal(tile, icon.Parent);
         Assert.Equal("{StaticResource AppIconSize}", (string?)icon.Attribute("Width"));
-        var clip = icon.Descendants(Wpf + "RectangleGeometry").Single();
-        Assert.Equal("12", (string?)clip.Attribute("RadiusX"));
+        // The icon is drawn into the tile's grid by the window (its image, or its
+        // adaptive layers masked to a rounded square); the tile rounds its corners.
+        Assert.Equal("8", (string?)tile.Attribute("CornerRadius"));
+        Assert.Equal(Wpf + "Grid", icon.Name);
     }
 
     [Fact]
@@ -251,13 +266,13 @@ public class ApkInstallerStyleTests
         Assert.Equal("1", (string?)buttons.Attribute("Grid.Column"));
         Assert.Equal("Right", (string?)buttons.Attribute("HorizontalAlignment"));
         // The main buttons come first, in the accent colour, and all have one width.
-        Assert.Equal(Wpf + "UniformGrid", buttons.Name);
-        Assert.Equal("1", (string?)buttons.Attribute("Rows"));
+        Assert.Equal(Wpf + "StackPanel", buttons.Name);
+        Assert.Equal("Horizontal", (string?)buttons.Attribute("Orientation"));
         var order = buttons.Elements().Select(b => (string?)b.Attribute(X + "Name")).ToList();
         Assert.Equal(new[] { "InstallButton", "OpenButton", "CancelButton", "CloseButton" }, order);
         foreach (var name in new[] { "InstallButton", "OpenButton" })
         {
-            Assert.Equal("Primary", (string?)Named(doc, name).Attribute("Appearance"));
+            Assert.Equal("{StaticResource AccentButtonStyle}", (string?)Named(doc, name).Attribute("Style"));
         }
         foreach (var button in buttons.Elements())
         {

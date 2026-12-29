@@ -18,7 +18,7 @@ public class NavigationPaneWidthTests
 {
     private const double IconColumn = 40, LabelGap = 4, TrailingGap = 12;
 
-    private const double OpenPaneLength = 236;
+    private const double OpenPaneLength = 264;
 
     private static readonly Dictionary<char, double> Latin = new()
     {
@@ -80,7 +80,7 @@ public class NavigationPaneWidthTests
     private static IEnumerable<string> Labels()
     {
         var xaml = File.ReadAllText(SettingsFile("MainWindow.xaml"));
-        var keys = Regex.Matches(xaml, @"<l:PaneItem Content=""\{l:Text (Nav\w+\.Content)\}""")
+        var keys = Regex.Matches(xaml, @"<NavigationViewItem Content=""\{l:Text Key=(Nav\w+\.Content)\}""")
             .Select(m => m.Groups[1].Value).ToList();
         Assert.NotEmpty(keys);
         foreach (var resx in Tables)
@@ -101,11 +101,15 @@ public class NavigationPaneWidthTests
         var xaml = File.ReadAllText(SettingsFile("MainWindow.xaml"));
         Assert.Contains($"OpenPaneLength=\"{OpenPaneLength}\"", xaml);
 
-        // English and Korean set the pane's width; every other language has to fit in it
-        // (the next test), so a long translation is shortened rather than widening the pane.
+        // English and Korean set the width the labels need; every other language has to
+        // fit in the pane too (the next test). The WinUI pane is wider than the labels
+        // alone need because its header carries the logo, the app's name and a subtitle
+        // beside it, but it stays within a header's room of the labels' width, so a long
+        // translation is shortened rather than widening the pane.
         var longest = Labels().Take(2 * Labels().Count() / Tables.Length).Max(Width);
         var needed = Math.Ceiling((IconColumn + LabelGap + longest + TrailingGap) / 4) * 4;
-        Assert.Equal(OpenPaneLength, Math.Max(200, needed));
+        Assert.True(needed <= OpenPaneLength, $"the longest label needs {needed} px, the pane is {OpenPaneLength}");
+        Assert.True(OpenPaneLength <= needed + 32, $"the pane is {OpenPaneLength} px for labels needing {needed}");
     }
 
     [Fact]

@@ -56,7 +56,7 @@ public class ApkInstallerLanguageTests
         Assert.DoesNotContain("InvariantCulture", source);
         // --lang still shows the window in another language than the display language.
         var app = File.ReadAllText(Find("PixelApkInstaller", "App.xaml.cs"));
-        Assert.Contains("Array.IndexOf(e.Args, \"--lang\")", app);
+        Assert.Contains("Array.IndexOf(arguments, \"--lang\")", app);
         Assert.Contains("CultureInfo.CurrentUICulture = culture", app);
     }
 
@@ -109,8 +109,15 @@ public class ApkInstallerLanguageTests
     {
         // Both places the title shows (the window and the file picker) take the settings app's
         // name for the window, so there is one source for it in every language.
-        Assert.Contains("Title = App.Text.Get(\"ApkWindow_Caption\")", File.ReadAllText(Find("PixelApkInstaller", "InstallerWindow.xaml.cs")));
-        Assert.Contains("Title = Text.Get(\"ApkWindow_Caption\")", File.ReadAllText(Find("PixelApkInstaller", "App.xaml.cs")));
+        // The window's title comes through Brand.WindowTitle, which takes the caption from
+        // the tables (and names the fork in Chinese); the picker's host window takes the
+        // same title, so there is one source for it in every language.
+        var window = File.ReadAllText(Find("PixelApkInstaller", "InstallerWindow.xaml.cs"));
+        Assert.Contains("var title = Brand.WindowTitle(App.Text);", window);
+        Assert.Contains("TitleBarTitle.Text = title;", window);
+        var text = File.ReadAllText(Find("PixelApkInstaller", "Text.cs"));
+        Assert.Contains("text.Get(\"ApkWindow_Caption\")", text);
+        Assert.Contains("var title = Brand.WindowTitle(Text);", File.ReadAllText(Find("PixelApkInstaller", "App.xaml.cs")));
         Assert.False(File.Exists(Path.Combine(Find("PixelSettings.Core"), "ApkInstallerTitle.cs")),
             "a second title lookup beside the string tables would drift from them");
         Assert.Equal("APK Installer", TableText.Of("Strings.resx").Get("ApkWindow_Caption"));
@@ -142,13 +149,16 @@ public class ApkInstallerLanguageTests
     }
 
     [Fact]
-    public void Fr11_the_file_picker_names_its_choices_in_the_users_language()
+    public void Fr11_the_file_picker_offers_the_apk_files_and_all_files()
     {
+        // WinUI's FileOpenPicker takes extensions, not named filters: Windows names each
+        // choice in the user's language itself. The picker offers the four APK extensions
+        // and, after them, every file.
         var app = File.ReadAllText(Find("PixelApkInstaller", "App.xaml.cs"));
-        Assert.Contains("Filter = PickerFilter(Text)", app);
-        Assert.Contains("text.Get(\"ApkWindow_PickerApks\")", app);
-        Assert.Contains("text.Get(\"ApkWindow_PickerAllFiles\")", app);
-        Assert.Contains("|*.apk;*.xapk;*.apks;*.apkm|", app);
+        Assert.Contains("new Windows.Storage.Pickers.FileOpenPicker", app);
+        Assert.Contains("foreach (var extension in new[] { \".apk\", \".xapk\", \".apks\", \".apkm\" })", app);
+        Assert.Contains("picker.FileTypeFilter.Add(extension);", app);
+        Assert.Contains("picker.FileTypeFilter.Add(\"*\");", app);
     }
 
     [Fact]

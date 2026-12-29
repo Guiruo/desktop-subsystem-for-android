@@ -17,7 +17,7 @@ public class CardAlignmentTests
 
     private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
 
-    private static readonly XNamespace Ui = "http://schemas.lepo.co/wpfui/2022/xaml";
+    private static readonly XNamespace Ui = "using:Pixel.Settings.Controls";
 
     private const string CardControls = "{StaticResource CardControls}";
 
@@ -84,9 +84,14 @@ public class CardAlignmentTests
     [Fact]
     public void Fr17_a_toggle_switch_sits_against_the_card_right_edge()
     {
-        var toggle = TypedStyle("ui:ToggleSwitch");
-        Assert.Equal("Right", Setter(toggle, "HorizontalAlignment"));
-        Assert.Equal("Center", Setter(toggle, "VerticalAlignment"));
+        // WinUI's switch is sealed, so the pages' ui:ToggleSwitch wraps one (Controls.cs);
+        // the wrapper and the switch inside it both sit against the right edge, centred.
+        var controls = File.ReadAllText(Path.Combine(SettingsApp(), "Controls.cs"));
+        Assert.Contains("class ToggleSwitch : ContentControl", controls);
+        Assert.Contains("new Microsoft.UI.Xaml.Controls.ToggleSwitch", controls);
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(controls,
+            "HorizontalAlignment = HorizontalAlignment.Right").Count);
+        Assert.Contains("VerticalAlignment = VerticalAlignment.Center", controls);
 
         // A row of controls in one card is right-aligned too, so a switch at its end reaches the
         // edge whether or not the controls before it are shown.
@@ -151,42 +156,27 @@ public class CardAlignmentTests
     [Fact]
     public void Fr17_a_notice_bar_lines_up_with_the_cards_icon_and_title_columns()
     {
-        var card = TypedStyle("ui:CardControl");
-        var bar = TypedStyle("ui:InfoBar");
-
         // The card: border, padding, then a 20 px icon with its margins, then the title.
+        var card = TypedStyle("ui:CardControl");
         var cardBorder = Thickness(Setter(card, "BorderThickness"))[0];
         var cardPadding = Thickness(Setter(card, "Padding"))[0];
-        var cardIcon = Named(card, "ControlIcon");
+        var cardIcon = Named(card, "IconPresenter");
         var cardIconMargin = Thickness((string?)cardIcon.Attribute("Margin"));
         var cardIconWidth = double.Parse(((string?)cardIcon.Attribute("FontSize"))!, CultureInfo.InvariantCulture);
+        Assert.Equal(19, cardBorder + cardPadding + cardIconMargin[0]);
+        Assert.Equal(59, cardBorder + cardPadding + cardIconMargin[0] + cardIconWidth + cardIconMargin[2]);
 
-        // The bar: the same, with its icon centred in a box as wide as the card's icon.
-        Assert.Equal("{TemplateBinding Padding}", (string?)Named(bar, "ContentBorder").Attribute("Padding"));
-        Assert.Equal("{TemplateBinding BorderThickness}", (string?)Named(bar, "ContentBorder").Attribute("BorderThickness"));
-        var barBorder = Thickness(Setter(bar, "BorderThickness"))[0];
-        var barPadding = Thickness(Setter(bar, "Padding"));
-        var iconBox = Named(bar, "IconBox");
-        var iconBoxMargin = Thickness((string?)iconBox.Attribute("Margin"));
-        var iconBoxWidth = double.Parse(((string?)iconBox.Attribute("Width"))!, CultureInfo.InvariantCulture);
-        Assert.Equal("0", (string?)iconBox.Attribute("Grid.Column"));
-        Assert.Equal("Center", (string?)Named(bar, "SymbolIcon").Attribute("HorizontalAlignment"));
-
-        var cardIconLeft = cardBorder + cardPadding + cardIconMargin[0];
-        var cardTitleLeft = cardIconLeft + cardIconWidth + cardIconMargin[2];
-        var barIconLeft = barBorder + barPadding[0] + iconBoxMargin[0];
-        var barTitleLeft = barIconLeft + iconBoxWidth + iconBoxMargin[2];
-        Assert.Equal(19, cardIconLeft);
-        Assert.Equal(59, cardTitleLeft);
-        Assert.Equal(cardIconLeft, barIconLeft);
-        Assert.Equal(cardIconWidth, iconBoxWidth);
-        Assert.Equal(cardTitleLeft, barTitleLeft);
-        // The right side matches the card's too, so a message wraps where a card's text does.
-        Assert.Equal(cardPadding, barPadding[2]);
-
-        // No bar on a page moves its own content.
+        // WinUI's InfoBar draws its own icon and title columns; the app keeps the native
+        // template (no template of its own in the style) and gives the bar the cards'
+        // spacing and font, so it sits in the stack of cards as one of them. A bar on a
+        // page may not move its own content either.
+        var bar = TypedStyle("InfoBar");
+        Assert.Equal("{StaticResource DefaultInfoBarStyle}", (string?)bar.Attribute("BasedOn"));
+        Assert.Equal("{StaticResource CardSpacing}", Setter(bar, "Margin"));
+        Assert.Null(Setter(bar, "Template"));
+        Assert.Null(Setter(bar, "Padding"));
         var offenders = Pages()
-            .SelectMany(p => p.doc.Descendants(Ui + "InfoBar")
+            .SelectMany(p => p.doc.Descendants(Wpf + "InfoBar")
                 .Where(b => b.Attribute("Padding") is not null || b.Attribute("Style") is not null
                     || b.Attribute("Template") is not null || b.Attribute("BorderThickness") is not null)
                 .Select(b => $"{p.file}: {(string?)b.Attribute("Title")}"))

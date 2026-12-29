@@ -76,22 +76,36 @@ Sus ventanas de aplicaciones se cierran. Vuelve a abrir las aplicaciones cuando 
     <value>Pixel se está actualizando. Vuelva a iniciar Android cuando termine la actualización.</value>
   </data>
   <data name="LastReason_Virtualization" xml:space="preserve">
-    <value>Este equipo no puede ejecutar Android porque la virtualización está desactivada. Se conserva la versión de Android en uso. Compruebe estos tres puntos y reinicie el equipo: 1. Active la virtualización (Intel VT-x o AMD-V) en la configuración UEFI/BIOS del equipo; cuando está activada, el Administrador de tareas muestra "Virtualización: Habilitado" en Rendimiento, CPU. 2. Active la característica de Windows "Plataforma de máquina virtual" (Activar o desactivar las características de Windows). 3. El hipervisor no debe estar desactivado en la configuración de arranque: si bcdedit muestra "hypervisorlaunchtype Off", ejecute "bcdedit /set hypervisorlaunchtype auto" como administrador.</value>
+    <value>Este equipo no puede ejecutar Android porque la virtualización está desactivada. Se conserva la versión de Android en uso.
+Compruebe estos tres puntos y reinicie el equipo:
+1. Active la virtualización (Intel VT-x o AMD-V) en la configuración UEFI/BIOS del equipo;
+cuando está activada, el Administrador de tareas muestra "Virtualización: Habilitado" en Rendimiento, CPU.
+2. Active la característica de Windows "Plataforma de máquina virtual" (Activar o desactivar las características de Windows).
+3. El hipervisor no debe estar desactivado en la configuración de arranque:
+si bcdedit muestra "hypervisorlaunchtype Off", ejecute "bcdedit /set hypervisorlaunchtype auto" como administrador.</value>
   </data>
   <data name="LastReason_VirtualizationOne" xml:space="preserve">
-    <value>Este equipo no puede ejecutar Android porque la virtualización está desactivada. Se conserva la versión de Android en uso. {0} Después, reinicie el equipo.</value>
+    <value>Este equipo no puede ejecutar Android porque la virtualización está desactivada. Se conserva la versión de Android en uso.
+{0}
+Después, reinicie el equipo.</value>
   </data>
   <data name="LastReason_VirtualizationTwo" xml:space="preserve">
-    <value>Este equipo no puede ejecutar Android porque la virtualización está desactivada. Se conserva la versión de Android en uso. Corrija estos puntos y reinicie el equipo: 1. {0} 2. {1}</value>
+    <value>Este equipo no puede ejecutar Android porque la virtualización está desactivada. Se conserva la versión de Android en uso.
+Corrija estos puntos y reinicie el equipo:
+1. {0}
+2. {1}</value>
   </data>
   <data name="LastReason_VirtualizationFirmware" xml:space="preserve">
-    <value>La virtualización (Intel VT-x o AMD-V) está desactivada en la configuración UEFI/BIOS del equipo: actívela allí; cuando está activada, el Administrador de tareas muestra "Virtualización: Habilitado" en Rendimiento, CPU.</value>
+    <value>La virtualización (Intel VT-x o AMD-V) está desactivada en la configuración UEFI/BIOS del equipo: actívela allí;
+cuando está activada, el Administrador de tareas muestra "Virtualización: Habilitado" en Rendimiento, CPU.</value>
   </data>
   <data name="LastReason_VirtualizationFeature" xml:space="preserve">
-    <value>La característica de Windows "Plataforma de máquina virtual" está desactivada: actívela (Activar o desactivar las características de Windows).</value>
+    <value>La característica de Windows "Plataforma de máquina virtual" está desactivada: actívela
+(Activar o desactivar las características de Windows).</value>
   </data>
   <data name="LastReason_VirtualizationLaunchOff" xml:space="preserve">
-    <value>La configuración de arranque impide que se inicie el hipervisor ("hypervisorlaunchtype Off"): ejecute "bcdedit /set hypervisorlaunchtype auto" como administrador.</value>
+    <value>La configuración de arranque impide que se inicie el hipervisor ("hypervisorlaunchtype Off"):
+ejecute "bcdedit /set hypervisorlaunchtype auto" como administrador.</value>
   </data>
   <data name="LastReason_InvalidConfiguration" xml:space="preserve">
     <value>Windows rechazó la configuración de la máquina virtual de Android. Actualice o reinstale Pixel.</value>
@@ -112,7 +126,9 @@ Sus ventanas de aplicaciones se cierran. Vuelve a abrir las aplicaciones cuando 
     <value>No se pudo iniciar Android. Inténtelo de nuevo y, si sigue fallando, revise los detalles.</value>
   </data>
   <data name="LastReason_Host" xml:space="preserve">
-    <value>Este equipo no pudo ejecutar Android. Es un problema del equipo, no de Android; se conserva la versión de Android en uso. Consulta los detalles para ver el motivo.</value>
+    <value>Este equipo no pudo ejecutar Android.
+Es un problema del equipo, no de Android;
+se conserva la versión de Android en uso. Consulta los detalles para ver el motivo.</value>
   </data>
   <data name="LastReasonDetails.Header" xml:space="preserve">
     <value>Detalles</value>
@@ -134,7 +150,8 @@ Sus ventanas de aplicaciones se cierran. Vuelve a abrir las aplicaciones cuando 
   </data>
   <data name="UpdateNotice_AndroidRolledBack" xml:space="preserve">
     <value>Android {0} no se inició ({1}), así que se vuelve a usar Android {2}.
-Android {0} se volverá a probar cuando haya una compilación más reciente o una nueva versión de Pixel, o cuando vuelva a elegir su versión o seleccione Buscar ahora.</value>
+Android {0} se volverá a probar cuando haya una compilación más reciente o una nueva versión de Pixel,
+o cuando vuelva a elegir su versión o seleccione Buscar ahora.</value>
   </data>
   <data name="UpdateNotice_AndroidRolledBackNotReady" xml:space="preserve">
     <value>Android {0} no se inició ({1}), así que se vuelve a usar Android {2}.
@@ -142,20 +159,26 @@ Android {2} aún no ha terminado de iniciarse ({3}). Vuelva a iniciar Android pa
   </data>
   <data name="UpdateNotice_AndroidGaveUp" xml:space="preserve">
     <value>Android {0} no se inició ({1}) y no hay otra imagen instalada.
-Pixel descarga otra imagen si la hay. Para volver a probar esta, elija su versión o seleccione Buscar ahora. La próxima versión de Pixel también volverá a probarla.</value>
+Pixel descarga otra imagen si la hay.
+Para volver a probar esta, elija su versión o seleccione Buscar ahora.
+La próxima versión de Pixel también volverá a probarla.</value>
   </data>
   <data name="UpdateNotice_AndroidOnTrial" xml:space="preserve">
     <value>Android {0} sigue a prueba y no es la causa: {1}</value>
   </data>
   <data name="UpdateNotice_AndroidFailedHere" xml:space="preserve">
     <value>No hay ninguna imagen de Android instalada, porque las imágenes disponibles para este equipo no se iniciaron en él: {0}
-Para volver a intentarlo, elija una versión o seleccione Buscar ahora (o ejecute pixel android use {1}). Si vuelve a fallar, recopile los registros con pixel logs collect -o pixel-logs.zip y adjunte el archivo a su informe.</value>
+Para volver a intentarlo, elija una versión o seleccione Buscar ahora (o ejecute pixel android use {1}).
+Si vuelve a fallar, recopile los registros con pixel logs collect -o pixel-logs.zip y adjunte el archivo a su informe.</value>
   </data>
   <data name="UpdateNotice_AndroidNoImageAvailable" xml:space="preserve">
-    <value>No hay ninguna imagen de Android instalada y todavía no hay ninguna disponible para instalar (compatibles: Android {0}). Pixel sigue buscando.</value>
+    <value>No hay ninguna imagen de Android instalada y todavía no hay ninguna disponible para instalar
+(compatibles: Android {0}). Pixel sigue buscando.</value>
   </data>
   <data name="UpdateNotice_AndroidRetried" xml:space="preserve">
-    <value>Android {0} no se inició antes en este equipo y se vuelve a probar. Pixel lo descarga ahora y se usará la próxima vez que se inicie Android; si vuelve a fallar, Pixel vuelve atrás.</value>
+    <value>Android {0} no se inició antes en este equipo y se vuelve a probar.
+Pixel lo descarga ahora y se usará la próxima vez que se inicie Android;
+si vuelve a fallar, Pixel vuelve atrás.</value>
   </data>
   <data name="UpdateNotice_PixelUpdated" xml:space="preserve">
     <value>Pixel se actualizó a {0}.</value>
@@ -299,7 +322,8 @@ Para volver a intentarlo, elija una versión o seleccione Buscar ahora (o ejecut
     <value>Memoria compartida</value>
   </data>
   <data name="Memory_SharedDetail" xml:space="preserve">
-    <value>Memoria que comparten varios procesos, como las imágenes de las ventanas y los búferes gráficos. Se libera al cerrar las apps que la usan.</value>
+    <value>Memoria que comparten varios procesos, como las imágenes de las ventanas y los búferes gráficos.
+Se libera al cerrar las apps que la usan.</value>
   </data>
   <data name="Memory_Zram" xml:space="preserve">
     <value>Memoria comprimida</value>
@@ -411,8 +435,10 @@ y vuelva a iniciar sesión.</value>
     <value>Desactivar los gestos táctiles de Windows en las ventanas de Pixel</value>
   </data>
   <data name="TouchGesturesCard.Description" xml:space="preserve">
-    <value>Con una ventana de Pixel delante, los gestos de tres y cuatro dedos de Windows se desactivan y las aplicaciones reciben hasta diez dedos.
-Activado de forma predeterminada. Las demás aplicaciones conservan los gestos de Configuración de Windows.</value>
+    <value>Con una ventana de Pixel delante,
+los gestos de tres y cuatro dedos de Windows se desactivan y las aplicaciones reciben hasta diez dedos.
+Activado de forma predeterminada.
+Las demás aplicaciones conservan los gestos de Configuración de Windows.</value>
   </data>
   <data name="TouchGestures_Failed" xml:space="preserve">
     <value>No se puede usar: Windows no permitió cambiar sus gestos táctiles ({0}). Puede desactivarlos para todas las aplicaciones en Configuración.</value>
@@ -619,7 +645,8 @@ Un vínculo que una aplicación instalada ha verificado como suyo se abre siempr
   <data name="ArmCard.Description" xml:space="preserve">
     <value>Permite instalar y ejecutar aquí aplicaciones solo para ARM mediante un traductor ARM. Se aplica desde el próximo inicio de Android.
 Solo se ejecutan las aplicaciones ARM de 64 bits (arm64-v8a).
-Android usa su traductor de código abierto integrado, salvo que instale el de Google (abajo) u otro con pixel arm-translation install.</value>
+Android usa su traductor de código abierto integrado, salvo que instale el de Google (abajo) u otro con
+pixel arm-translation install.</value>
   </data>
   <data name="ArmRestartBar.Title" xml:space="preserve">
     <value>Reinicie Android para aplicarlo</value>
@@ -941,7 +968,8 @@ Automático: hasta la memoria de este equipo menos lo que reserva Windows. Se ap
     <value>Seguimiento del cambio de tamaño</value>
   </data>
   <data name="ResizeTraceCard.Description" xml:space="preserve">
-    <value>Cada proceso de Pixel anota cada fase de cada cambio de tamaño de ventana, para ver dónde va lento o parpadea. Desactivado por defecto.</value>
+    <value>Cada proceso de Pixel anota cada fase de cada cambio de tamaño de ventana, para ver dónde va lento o parpadea.
+Desactivado por defecto.</value>
   </data>
   <data name="DiagnosticsNote.Text" xml:space="preserve">
     <value>Los seguimientos van a los registros de Pixel de abajo y los hacen crecer, así que actívelos solo para informar de un problema.
@@ -2214,7 +2242,8 @@ Esta acción no se puede deshacer.</value>
   </data>
   <data name="AndroidChooseNote.Text" xml:space="preserve">
     <value>Todos los usuarios de este equipo usan la misma versión de Android, así que cambiarla requiere un administrador.
-La versión elegida recibe actualizaciones de seguridad. Al acabar su soporte, Pixel pasa a la siguiente y conserva las aplicaciones.</value>
+La versión elegida recibe actualizaciones de seguridad.
+Al acabar su soporte, Pixel pasa a la siguiente y conserva las aplicaciones.</value>
   </data>
   <data name="AndroidUpConfirm.Title" xml:space="preserve">
     <value>¿Pasar a un Android más reciente?</value>
@@ -2378,7 +2407,8 @@ Actívela en Aplicaciones ARM, reinicie Android y vuelva a instalar la aplicaci�
     <value>Actualización de Android</value>
   </data>
   <data name="Android_UpToDate" xml:space="preserve">
-    <value>No hay actualizaciones de Android pendientes. Pixel busca cada día y reinicia Android para actualizar cuando no hay ventanas abiertas.</value>
+    <value>No hay actualizaciones de Android pendientes.
+Pixel busca cada día y reinicia Android para actualizar cuando no hay ventanas abiertas.</value>
   </data>
   <data name="AndroidCheckButton.Content" xml:space="preserve">
     <value>Buscar ahora</value>
@@ -2401,7 +2431,8 @@ Sus ventanas de aplicaciones se cierran. Vuelva a abrir las aplicaciones cuando 
     <value>Reiniciar Android automáticamente para actualizar</value>
   </data>
   <data name="ImageAutoRestartCard.Description" xml:space="preserve">
-    <value>Reinicia Android al instante con la actualización si no hay ventanas abiertas. Si las hay, Pixel pregunta o espera a que las cierre.
+    <value>Reinicia Android al instante con la actualización si no hay ventanas abiertas.
+Si las hay, Pixel pregunta o espera a que las cierre.
 Activado por defecto. Desactivado, la actualización se usa la próxima vez que inicie Android.</value>
   </data>
   <data name="IdentitySpecsCard.Header" xml:space="preserve">
@@ -2678,7 +2709,9 @@ Obtenga la compilación x86_64 o arm64-v8a de la aplicación.</value>
     <value>Tiendas alternativas</value>
   </data>
   <data name="AltStoresCard.Description" xml:space="preserve">
-    <value>Pixel descarga una tienda desde su sitio oficial, comprueba quién la firmó y la instala como cualquier otra app. Pixel no incluye estas tiendas y cada nombre es una marca de su propietario. Las tiendas instaladas aparecen en la lista de apps como cualquier otra app, y se desinstalan desde allí.</value>
+    <value>Pixel descarga una tienda desde su sitio oficial, comprueba quién la firmó y la instala como cualquier otra app.
+Pixel no incluye estas tiendas y cada nombre es una marca de su propietario.
+Las tiendas instaladas aparecen en la lista de apps como cualquier otra app, y se desinstalan desde allí.</value>
   </data>
   <data name="AltStore_NotInstalled" xml:space="preserve">
     <value>No instalada</value>

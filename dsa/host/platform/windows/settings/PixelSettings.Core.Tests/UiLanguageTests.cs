@@ -211,7 +211,7 @@ public class UiLanguageTests
         Assert.Contains("UiLanguage.Resolve(CultureInfo.CurrentUICulture).Culture", source);
         // --lang still shows the app in another language than the display language.
         var app = File.ReadAllText(Settings("PixelSettings", "App.xaml.cs"));
-        Assert.Contains("Array.IndexOf(e.Args, \"--lang\")", app);
+        Assert.Contains("Array.IndexOf(arguments, \"--lang\")", app);
         Assert.Contains("CultureInfo.CurrentUICulture = culture", app);
     }
 

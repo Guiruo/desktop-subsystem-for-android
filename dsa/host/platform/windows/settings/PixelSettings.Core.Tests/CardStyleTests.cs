@@ -1,5 +1,3 @@
-using System.Reflection;
-using System.Text;
 using System.Text.RegularExpressions;
 using Xunit;
 using System.Xml.Linq;
@@ -44,8 +42,8 @@ public class CardStyleTests
         string? Setter(string property) => style!.Elements(Wpf + "Setter")
             .FirstOrDefault(s => (string?)s.Attribute("Property") == property)?.Attribute("Value")?.Value;
 
-        Assert.Equal("{DynamicResource CardBackgroundFillColorDefaultBrush}", Setter("Background"));
-        Assert.Equal("{DynamicResource CardStrokeColorDefaultBrush}", Setter("BorderBrush"));
+        Assert.Equal("{ThemeResource CardBackgroundFillColorDefaultBrush}", Setter("Background"));
+        Assert.Equal("{ThemeResource CardStrokeColorDefaultBrush}", Setter("BorderBrush"));
         Assert.Equal("1", Setter("BorderThickness"));
 
         var border = style!.Descendants(Wpf + "ControlTemplate").Single()
@@ -69,7 +67,7 @@ public class CardStyleTests
         var code = File.ReadAllText(XamlPath(app, "App.xaml.cs"));
         Assert.Contains("var language = UiLanguage.Resolve(", code);
         Assert.Contains("UiFonts.For(language)", code);
-        Assert.Contains("Resources[\"TextFont\"] = new System.Windows.Media.FontFamily(fonts.Text)", code);
+        Assert.Contains("Resources[\"TextFont\"] = new FontFamily(fonts.Text)", code);
         Assert.Contains("if (UiFonts.HasNoSemibold(language))", code);
         Assert.Contains("Resources[\"StrongTextFont\"] = Resources[\"TextFont\"]", code);
         Assert.Contains("Resources[\"StrongDisplayFont\"] = Resources[\"DisplayFont\"]", code);
@@ -170,18 +168,22 @@ public class CardStyleTests
         var style = TypedStyle(type);
         Assert.Equal("16", Setter(style, "Padding"));
         Assert.Equal("68", Setter(style, "MinHeight"));
-        var icon = style.Descendants(Wpf + "ContentControl").Single(e => (string?)e.Attribute(X + "Name") == "ControlIcon");
+        var icon = style.Descendants(Wpf + "ContentPresenter").Single(e => (string?)e.Attribute(X + "Name") == "IconPresenter");
+        Assert.Equal("Segoe Fluent Icons", (string?)icon.Attribute("FontFamily"));
         Assert.Equal("20", (string?)icon.Attribute("FontSize"));
         Assert.Equal("2,0,20,0", (string?)icon.Attribute("Margin"));
     }
 
     [Fact]
-    public void Fr17_a_card_control_keeps_120_px_for_its_control()
+    public void Fr17_a_card_control_puts_its_control_24_px_after_the_header()
     {
+        // The control sits in the card's right column, 24 px after the header, against
+        // the card's right edge; the header takes what is left.
         var presenter = TypedStyle("ui:CardControl").Descendants(Wpf + "ContentPresenter")
-            .Single(e => (string?)e.Attribute(X + "Name") == "ContentPresenter");
-        Assert.Equal("120", (string?)presenter.Attribute("MinWidth"));
+            .Single(e => (string?)e.Attribute("Content") == "{TemplateBinding Content}");
+        Assert.Equal("2", (string?)presenter.Attribute("Grid.Column"));
         Assert.Equal("24,0,0,0", (string?)presenter.Attribute("Margin"));
+        Assert.Equal("Right", (string?)presenter.Attribute("HorizontalAlignment"));
     }
 
     [Fact]
@@ -195,17 +197,21 @@ public class CardStyleTests
     [Fact]
     public void Fr17_buttons_are_at_least_120_px_wide()
     {
-        Assert.Equal("120", Setter(TypedStyle("ui:Button"), "MinWidth"));
+        Assert.Equal("120", Setter(TypedStyle("Button"), "MinWidth"));
     }
 
     [Theory]
-    [InlineData("ui:Button", "DefaultUiButtonStyle")]
-    [InlineData("ui:CardControl", "DefaultUiCardControlStyle")]
-    [InlineData("ui:CardAction", "DefaultUiCardActionStyle")]
-    [InlineData("ui:ToggleSwitch", "DefaultUiToggleSwitchStyle")]
-    [InlineData("ui:NavigationViewItem", "NavigationViewItemDefaultStyle")]
-    [InlineData("ToolTip", "DefaultToolTipStyle")]
-    [InlineData("ContextMenu", "UiContextMenu")]
+    // Every native control the app restyles is based on WinUI's own style for it, so it
+    // keeps the native template and states; the app's own cards carry their templates
+    // in App.xaml instead (the tests above).
+    [InlineData("Button", "DefaultButtonStyle")]
+    [InlineData("TextBox", "DefaultTextBoxStyle")]
+    [InlineData("ComboBox", "DefaultComboBoxStyle")]
+    [InlineData("CheckBox", "DefaultCheckBoxStyle")]
+    [InlineData("ToggleButton", "DefaultToggleButtonStyle")]
+    [InlineData("HyperlinkButton", "DefaultHyperlinkButtonStyle")]
+    [InlineData("InfoBar", "DefaultInfoBarStyle")]
+    [InlineData("Expander", "DefaultExpanderStyle")]
     public void Fr17_a_restyled_control_is_based_on_the_library_style(string type, string libraryStyle)
     {
         Assert.Equal("{StaticResource " + libraryStyle + "}", (string?)TypedStyle(type).Attribute("BasedOn"));
@@ -214,7 +220,7 @@ public class CardStyleTests
     [Fact]
     public void Fr17_a_button_keeps_the_library_template()
     {
-        Assert.DoesNotContain(TypedStyle("ui:Button").Elements(Wpf + "Setter"),
+        Assert.DoesNotContain(TypedStyle("Button").Elements(Wpf + "Setter"),
             s => (string?)s.Attribute("Property") == "Template");
     }
 
@@ -234,79 +240,64 @@ public class CardStyleTests
     [Fact]
     public void Fr17_text_boxes_and_combo_boxes_are_32_px_high()
     {
-        Assert.Equal("32", Resource("TextControlThemeMinHeight"));
+        // WinUI's own text and combo boxes are 32 px high; the app's styles set only
+        // their font and alignment, never a height of their own.
+        foreach (var type in new[] { "TextBox", "ComboBox" })
+        {
+            var style = TypedStyle(type);
+            Assert.Null(Setter(style, "Height"));
+            Assert.Null(Setter(style, "MinHeight"));
+            Assert.Equal("{ThemeResource TextFont}", Setter(style, "FontFamily"));
+        }
     }
 
     [Fact]
     public void Fr17_a_toggle_switch_puts_on_and_off_left_of_the_switch()
     {
-        var template = TypedStyle("ui:ToggleSwitch").Descendants(Wpf + "ControlTemplate").Single();
-        var text = template.Descendants(Wpf + "ContentPresenter").Single(e => (string?)e.Attribute(X + "Name") == "ContentPresenter");
-        Assert.Equal("0", (string?)text.Attribute("Grid.Column"));
-        Assert.Equal("0,0,12,0", (string?)text.Attribute("Margin"));
+        // The pages' switch wraps WinUI's, whose template puts the on/off words left of
+        // the switch; the wrapper gives it those words in the app's language.
+        var controls = File.ReadAllText(XamlPath("PixelSettings", "Controls.cs"));
+        Assert.Contains("new Microsoft.UI.Xaml.Controls.ToggleSwitch", controls);
+        Assert.Contains("OnContent = App.Text.Get(\"Toggle.On\")", controls);
+        Assert.Contains("OffContent = App.Text.Get(\"Toggle.Off\")", controls);
     }
 
     [Fact]
-    public void Fr17_every_dynamic_resource_in_the_app_styles_exists()
+    public void Fr17_every_theme_resource_in_the_app_styles_exists()
     {
-        // WPF says nothing about a key it cannot find: the property keeps its default, and a
-        // state that only that key paints never shows. The library's compiled XAML stores each
-        // key as a string with its length before it.
-        var path = typeof(CardStyleTests).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
-            .Single(a => a.Key == "WpfUiAssembly").Value!;
-        Assert.True(File.Exists(path), "WPF UI 3.0.5 was not found at " + path);
-        var library = Encoding.Latin1.GetString(File.ReadAllBytes(path));
-        bool InLibrary(string key) => library.Contains((char)key.Length + key, StringComparison.Ordinal);
-
-        Assert.True(InLibrary("ToggleSwitchFillOn"), "the search does not find a key the library has");
-        Assert.False(InLibrary("ToggleSwitchFill"), "the search matches part of a longer key");
-
+        // A ThemeResource key WinUI cannot find leaves the property at its default, and
+        // a state that only that key paints never shows. Every key App.xaml names is
+        // either its own or one of WinUI's theme brushes.
+        string[] winUi =
+        {
+            "AccentTextFillColorPrimaryBrush", "CardBackgroundFillColorDefaultBrush",
+            "CardBackgroundFillColorDisabledBrush", "CardBackgroundFillColorSecondaryBrush",
+            "CardStrokeColorDefaultBrush", "FocusStrokeColorOuterBrush",
+            "SubtleFillColorSecondaryBrush", "SubtleFillColorTertiaryBrush",
+            "TextFillColorPrimaryBrush", "TextFillColorSecondaryBrush",
+        };
         var app = AppXaml();
         var own = app.Descendants().Select(e => (string?)e.Attribute(X + "Key")).OfType<string>().ToHashSet();
         var missing = app.Descendants().SelectMany(e => e.Attributes())
-            .SelectMany(a => Regex.Matches(a.Value, @"\{DynamicResource (\w+)\}").Select(m => m.Groups[1].Value))
+            .SelectMany(a => Regex.Matches(a.Value, @"\{ThemeResource (\w+)\}").Select(m => m.Groups[1].Value))
             .Distinct()
-            .Where(key => !own.Contains(key) && !InLibrary(key))
+            .Where(key => !own.Contains(key) && !winUi.Contains(key))
             .ToList();
         Assert.True(missing.Count == 0,
-            "App.xaml uses resource keys that neither it nor WPF UI 3.0.5 defines: " + string.Join(", ", missing));
+            "App.xaml uses theme resource keys that neither it nor WinUI defines: " + string.Join(", ", missing));
+        // No WPF DynamicResource survives in the styles.
+        Assert.DoesNotContain(app.Descendants().SelectMany(e => e.Attributes()),
+            a => a.Value.Contains("{DynamicResource", StringComparison.Ordinal));
     }
 
     [Fact]
     public void Fr17_an_on_switch_takes_the_accent_fill_from_the_library_style()
     {
-        // Based on anything else, Background is the system toggle button's #DDDDDD until the
-        // pointer-over trigger paints it, which is an on switch that is accent only under the mouse.
-        var style = TypedStyle("ui:ToggleSwitch");
-        Assert.Equal("{StaticResource DefaultUiToggleSwitchStyle}", (string?)style.Attribute("BasedOn"));
-        Assert.Null(Setter(style, "Background"));
-        var track = style.Descendants(Wpf + "Rectangle").Single(e => (string?)e.Attribute(X + "Name") == "ActiveToggleRectangle");
-        Assert.Equal("{TemplateBinding Background}", (string?)track.Attribute("Fill"));
-    }
-
-    [Theory]
-    [InlineData("ToggleEllipse", "False", "17", "3,0,0,0")]
-    [InlineData("ActiveToggleEllipse", "True", "17", "0,0,3,0")]
-    public void Fr17_a_toggle_knob_grows_as_in_windows_11(string knob, string isChecked, string pressedWidth, string pressedMargin)
-    {
-        var style = TypedStyle("ui:ToggleSwitch");
-        var rest = style.Descendants(Wpf + "Ellipse").Single(e => (string?)e.Attribute(X + "Name") == knob);
-        Assert.Equal("12", (string?)rest.Attribute("Width"));
-        Assert.Equal("12", (string?)rest.Attribute("Height"));
-        Assert.Equal("-10", (string?)rest.Descendants(Wpf + "TranslateTransform").Single().Attribute("X"));
-
-        string? When(string condition, string property) => style.Descendants(Wpf + "MultiTrigger")
-            .Where(t => t.Descendants(Wpf + "Condition").Any(c => (string?)c.Attribute("Property") == condition)
-                && t.Descendants(Wpf + "Condition").Any(c => (string?)c.Attribute("Property") == "IsChecked" && (string?)c.Attribute("Value") == isChecked))
-            .SelectMany(t => t.Elements(Wpf + "Setter"))
-            .FirstOrDefault(s => (string?)s.Attribute("TargetName") == knob && (string?)s.Attribute("Property") == property)
-            ?.Attribute("Value")?.Value;
-
-        Assert.Equal("14", When("IsMouseOver", "Width"));
-        Assert.Equal("14", When("IsMouseOver", "Height"));
-        Assert.Equal(pressedWidth, When("IsPressed", "Width"));
-        Assert.Equal("14", When("IsPressed", "Height"));
-        Assert.Equal(pressedMargin, When("IsPressed", "Margin"));
+        // WinUI's switch fills its on state with the system accent, which App.xaml sets
+        // to Pixel's green; nothing paints the switch another colour.
+        Assert.Equal("#1C8A5C", Resource("SystemAccentColor"));
+        var controls = File.ReadAllText(XamlPath("PixelSettings", "Controls.cs"));
+        Assert.DoesNotContain("Background =", controls);
     }
 
     [Fact]
@@ -315,20 +306,12 @@ public class CardStyleTests
         Assert.Equal("1000", Resource("PageMaxWidth"));
         Assert.Equal("36,16,36,20", Resource("PageHeaderMargin"));
         Assert.Equal("36,0,36,24", Resource("PageContentMargin"));
-        Assert.Equal("{DynamicResource PageContentMargin}", Setter(KeyedStyle("PageContent"), "Margin"));
-        Assert.Equal("{DynamicResource PageHeaderMargin}", Setter(KeyedStyle("PageHeader"), "Margin"));
+        Assert.Equal("{ThemeResource PageContentMargin}", Setter(KeyedStyle("PageContent"), "Margin"));
+        Assert.Equal("{ThemeResource PageHeaderMargin}", Setter(KeyedStyle("PageHeader"), "Margin"));
     }
-
-    private static readonly XNamespace Ui = "http://schemas.lepo.co/wpfui/2022/xaml";
 
     private static XElement Named(XDocument doc, string name) =>
         doc.Descendants().Single(e => (string?)e.Attribute(X + "Name") == name);
-
-    private static XElement PaneTemplate(XDocument doc) => doc.Descendants(Wpf + "ControlTemplate")
-        .Single(e => (string?)e.Attribute(X + "Key") == "PaneTemplate");
-
-    private static XElement PaneItemTemplate(XDocument doc) => doc.Descendants(Wpf + "ControlTemplate")
-        .Single(e => (string?)e.Attribute(X + "Key") == "PaneItemTemplate");
 
     private static double[] Thickness(string? value) => value!.Split(',').Select(double.Parse).ToArray();
 
@@ -336,84 +319,70 @@ public class CardStyleTests
     public void Fr17_the_navigation_pane_has_no_back_button()
     {
         var window = Xaml("MainWindow.xaml");
-        var nav = window.Descendants(Ui + "NavigationView").Single();
+        var nav = window.Descendants(Wpf + "NavigationView").Single();
         Assert.Equal("Collapsed", (string?)nav.Attribute("IsBackButtonVisible"));
-        Assert.Equal("{StaticResource PaneTemplate}", (string?)nav.Attribute("Template"));
-        Assert.Equal("{StaticResource PaneItemTemplate}", (string?)nav.Attribute("ItemTemplate"));
-        Assert.DoesNotContain(window.Descendants(), e => (string?)e.Attribute(X + "Name") == "PART_BackButton");
+        Assert.Equal("False", (string?)nav.Attribute("IsSettingsVisible"));
+        Assert.Equal("Left", (string?)nav.Attribute("PaneDisplayMode"));
     }
 
     [Fact]
     public void Fr17_the_title_bar_lines_up_with_the_navigation_pane()
     {
         var window = Xaml("MainWindow.xaml");
-        var bar = window.Descendants(Ui + "TitleBar").Single();
-        Assert.Equal("48", (string?)bar.Attribute("Height"));
-        Assert.Null(bar.Attribute("Padding")); // the library's 16 px from the window's edge
-
-        const double titleBarPadding = 16;
-        const double titleBarIconGap = 12; // the library's, after the icon
-        var icon = window.Descendants(Ui + "ImageIcon").Single();
-        var iconWidth = double.Parse(((string?)icon.Attribute("Width"))!);
-        var iconRight = Thickness((string?)icon.Attribute("Margin"))[2];
-
-        var paneLeft = Thickness((string?)Named(window, "PaneGrid").Attribute("Margin"))[0];
-        var iconColumn = double.Parse(((string?)PaneItemTemplate(window).Descendants(Wpf + "ColumnDefinition").First().Attribute("Width"))!);
-        var labelMargin = Thickness((string?)Named(window, "ElementContentPresenter").Attribute("Margin"))[0];
-        var toggle = Named(window, "PART_ToggleButton");
-
-        // The icon column: title bar, hamburger and items share one centre line, which stays
-        // where it is when the pane closes to the icon column's width.
-        Assert.Equal(24, titleBarPadding + iconWidth / 2);
-        Assert.Equal(24, paneLeft + iconColumn / 2);
-        Assert.Equal(24, paneLeft + double.Parse(((string?)toggle.Attribute("Width"))!) / 2);
-        Assert.Contains("To=\"40\"", PaneTemplate(window).ToString());
-
-        // The label column: the title starts where the labels do, twice the icon's width from
-        // the icon's left edge.
-        var titleLeft = titleBarPadding + iconWidth + iconRight + titleBarIconGap;
-        Assert.Equal(48, titleLeft);
-        Assert.Equal(48, paneLeft + iconColumn + labelMargin);
-        Assert.Equal(2 * iconWidth, titleLeft - titleBarPadding);
+        // The title bar is the window's first row, 40 px, its icon 16 px from the edge
+        // and its title 12 px after the icon, both centred on the row.
+        var bar = Named(window, "TitleBar");
+        Assert.Equal("0", (string?)bar.Attribute("Grid.Row"));
+        Assert.Equal(16, Thickness((string?)bar.Attribute("Padding"))[0]);
+        var icon = Named(window, "TitleBarIcon");
+        Assert.Equal("16", (string?)icon.Attribute("Width"));
+        Assert.Equal("16", (string?)icon.Attribute("Height"));
+        var title = Named(window, "TitleBarTitle");
+        Assert.Equal(12, Thickness((string?)title.Attribute("Margin"))[0]);
+        Assert.Equal("12", (string?)title.Attribute("FontSize"));
+        // The pane under it opens to its designed width and closes to the icon column.
+        var nav = window.Descendants(Wpf + "NavigationView").Single();
+        Assert.Equal("264", (string?)nav.Attribute("OpenPaneLength"));
+        Assert.Equal("48", (string?)nav.Attribute("CompactPaneLength"));
     }
 
     [Fact]
     public void Fr17_the_pane_and_the_page_start_right_under_the_title_bar()
     {
         var window = Xaml("MainWindow.xaml");
-        // A closed install bar must not leave its margins between the title bar and the pane.
-        Assert.Equal("{Binding IsOpen, Converter={StaticResource Visible}}",
-            (string?)Named(window, "InstallBar").Attribute("Visibility"));
-        var card = Named(window, "ContentCard");
-        Assert.Equal("8,0,0,0", (string?)card.Attribute("CornerRadius"));
-        Assert.Equal("{TemplateBinding FrameMargin}", (string?)card.Attribute("Margin"));
-        Assert.Equal("0", (string?)Named(window, "PART_ToggleButton").Attribute("Grid.Row"));
+        // Title bar, then the install bar, then the navigation: a closed InfoBar
+        // collapses itself in WinUI, so it leaves no gap between bar and pane.
+        Assert.Equal("0", (string?)Named(window, "TitleBar").Attribute("Grid.Row"));
+        var install = Named(window, "InstallBar");
+        Assert.Equal("1", (string?)install.Attribute("Grid.Row"));
+        Assert.Equal("{Binding IsOpen, Mode=TwoWay}", (string?)install.Attribute("IsOpen"));
+        Assert.Equal("2", (string?)window.Descendants(Wpf + "NavigationView").Single().Attribute("Grid.Row"));
     }
 
     [Fact]
     public void Fr17_navigation_items_have_task_managers_spacing_and_selection()
     {
-        var style = TypedStyle("ui:NavigationViewItem");
-        Assert.Equal("36", Setter(style, "MinHeight"));
-        Assert.Equal("0,2,0,2", Setter(style, "Margin"));
-
-        var window = Xaml("MainWindow.xaml");
-        Assert.Equal("36", (string?)Named(window, "MainBorder").Attribute("Height"));
-        Assert.Equal("{DynamicResource ControlCornerRadius}", (string?)Named(window, "MainBorder").Attribute("CornerRadius"));
-        var pill = Named(window, "ActiveRectangle");
-        Assert.Equal("3", (string?)pill.Attribute("Width"));
-        Assert.Equal("16", (string?)pill.Attribute("Height"));
-        Assert.Equal("{DynamicResource NavigationViewSelectionIndicatorForeground}", (string?)pill.Attribute("Fill"));
-        var triggers = PaneItemTemplate(window).ToString();
-        Assert.Contains("NavigationViewItemBackgroundSelected", triggers);
-        Assert.Contains("NavigationViewItemBackgroundPointerOver", triggers);
+        // WinUI's NavigationViewItem keeps its native spacing and selection pill; the
+        // app colours the selected and hovered item in its own green tints, and the
+        // indicator takes the accent.
+        Assert.Equal("#1C8A5C", Resource("SystemAccentColor"));
+        string? Brush(string key) => AppXaml().Descendants(Wpf + "SolidColorBrush")
+            .FirstOrDefault(e => (string?)e.Attribute(X + "Key") == key)?.Attribute("Color")?.Value;
+        Assert.Equal("#E2F1E9", Brush("NavigationViewItemBackgroundSelected"));
+        Assert.Equal("#EEF6F1", Brush("NavigationViewItemBackgroundPointerOver"));
+        Assert.Equal("#D3E9DC", Brush("NavigationViewItemBackgroundPressed"));
     }
 
     [Fact]
     public void Fr17_the_window_keeps_its_pane_width_and_backdrop()
     {
         var window = Xaml("MainWindow.xaml");
-        Assert.Equal("236", (string?)window.Descendants(Ui + "NavigationView").Single().Attribute("OpenPaneLength"));
-        Assert.Equal("Mica", (string?)window.Root!.Attribute("WindowBackdropType"));
+        Assert.Equal("264", (string?)window.Descendants(Wpf + "NavigationView").Single().Attribute("OpenPaneLength"));
+        // Light Mica behind everything, from the frame both windows share.
+        var code = File.ReadAllText(XamlPath("PixelSettings", "MainWindow.xaml.cs"));
+        Assert.Contains("WindowChrome.Setup(this, TitleBar,", code);
+        var chrome = File.ReadAllText(XamlPath("PixelSettings", "WindowChrome.cs"));
+        Assert.Contains("new MicaBackdrop { Kind = MicaKind.Base }", chrome);
+        Assert.Contains("window.ExtendsContentIntoTitleBar = true;", chrome);
     }
 }

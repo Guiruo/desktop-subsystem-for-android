@@ -12,7 +12,6 @@ public class TitleBarActivationTests
 {
     private static readonly XNamespace Wpf = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
     private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
-    private static readonly XNamespace Ui = "http://schemas.lepo.co/wpfui/2022/xaml";
 
     private static string FilePath(string app, string file)
     {
@@ -31,59 +30,40 @@ public class TitleBarActivationTests
 
     private static XDocument Xaml(string app, string file) => XDocument.Load(FilePath(app, file));
 
-    private static XElement KeyedStyle(string key) => Xaml("PixelSettings", "TitleBarStyle.xaml")
-        .Descendants(Wpf + "Style").Single(s => (string?)s.Attribute(X + "Key") == key);
-
     private static Dictionary<string, string?> Setters(XElement parent) => parent.Elements(Wpf + "Setter")
         .ToDictionary(s => (string)s.Attribute("Property")!, s => (string?)s.Attribute("Value"));
-
-    /// <summary>The style's trigger on its window losing the focus.</summary>
-    private static XElement InactiveTrigger(XElement style)
-    {
-        var trigger = style.Descendants(Wpf + "DataTrigger").Single();
-        var binding = (string?)trigger.Attribute("Binding");
-        Assert.Equal("{Binding IsActive, RelativeSource={RelativeSource AncestorType={x:Type Window}}}", binding);
-        Assert.Equal("False", (string?)trigger.Attribute("Value"));
-        return trigger;
-    }
 
     [Theory]
     [InlineData("PixelApkInstaller", "InstallerWindow")]
     [InlineData("PixelSettings", "MainWindow")]
     public void Fr17_the_title_bar_follows_the_windows_activation(string app, string window)
     {
-        // WPF UI's title bar looked the same whether its window had the focus or not, so the
-        // installer's stayed grey and full strength behind other windows.
-        var bar = Xaml(app, window + ".xaml").Descendants(Ui + "TitleBar").Single();
-        Assert.Equal("{StaticResource WindowTitleBar}", (string?)bar.Attribute("Style"));
-
-        var style = KeyedStyle("WindowTitleBar");
-        Assert.Equal("ui:TitleBar", (string?)style.Attribute("TargetType"));
-        // It colours the library's title bar and keeps its template.
-        Assert.Equal("{StaticResource {x:Type ui:TitleBar}}", (string?)style.Attribute("BasedOn"));
-        Assert.Equal(new Dictionary<string, string?>
-        {
-            ["Background"] = "{DynamicResource TitleBarActiveBackground}",
-            ["Foreground"] = "{DynamicResource TitleBarActiveForeground}",
-            ["ButtonsForeground"] = "{DynamicResource TitleBarActiveForeground}",
-        }, Setters(style));
-        Assert.Equal(new Dictionary<string, string?>
-        {
-            ["Background"] = "{DynamicResource TitleBarInactiveBackground}",
-            ["Foreground"] = "{DynamicResource TitleBarInactiveForeground}",
-            ["ButtonsForeground"] = "{DynamicResource TitleBarInactiveForeground}",
-        }, Setters(InactiveTrigger(style)));
-
-        // The app loads the style, and the window fills the colours it names.
-        var merged = Xaml(app, "App.xaml").Descendants(Wpf + "ResourceDictionary")
-            .Select(d => (string?)d.Attribute("Source"));
-        Assert.Contains("/TitleBarStyle.xaml", merged);
-        Assert.Contains("TitleBarActivation.Attach(this", File.ReadAllText(FilePath(app, window + ".xaml.cs")));
+        // Each window draws its own title bar (icon and title in a 40 px row) and the
+        // shared frame colours the caption buttons for the window's activation and
+        // dims the title while another window has the focus.
+        var doc = Xaml(app, window + ".xaml");
+        var bar = doc.Descendants().Single(e => (string?)e.Attribute(X + "Name") == "TitleBar");
+        Assert.Equal("0", (string?)bar.Attribute("Grid.Row"));
+        Assert.NotNull(doc.Descendants().SingleOrDefault(e => (string?)e.Attribute(X + "Name") == "TitleBarIcon"));
+        Assert.NotNull(doc.Descendants().SingleOrDefault(e => (string?)e.Attribute(X + "Name") == "TitleBarTitle"));
+        var code = File.ReadAllText(FilePath(app, window + ".xaml.cs"));
+        Assert.Contains("WindowChrome.Setup(this, TitleBar,", code);
+        Assert.Contains("TitleBarTitle.Opacity = active ? 1 : 0.5;", code);
+        Assert.Contains("TitleBarIcon.Opacity = active", code);
+        Assert.Contains("DimmedIconOpacity", code);
+        // The frame applies the look on every activation and extends the content
+        // into the title bar over the Mica.
+        var chrome = File.ReadAllText(FilePath("PixelSettings", "WindowChrome.cs"));
+        Assert.Contains("window.Activated +=", chrome);
+        Assert.Contains("TitleBarActivation.Apply(window, active);", chrome);
+        Assert.Contains("window.ExtendsContentIntoTitleBar = true;", chrome);
+        Assert.Contains("window.SetTitleBar(titleBar);", chrome);
         var colours = File.ReadAllText(FilePath("PixelSettings", "TitleBarActivation.cs"));
-        foreach (var key in new[] { "TitleBarActiveBackground", "TitleBarActiveForeground", "TitleBarInactiveBackground",
-            "TitleBarInactiveForeground", "TitleBarInactiveIconOpacity" })
+        foreach (var part in new[] { "TitleBarLook.For(ReadSystem())", "titleBar.BackgroundColor",
+            "titleBar.InactiveBackgroundColor", "titleBar.ButtonForegroundColor",
+            "titleBar.ButtonInactiveForegroundColor", "ColorPrevalence", "AccentColor" })
         {
-            Assert.Contains("\"" + key + "\"", colours);
+            Assert.Contains(part, colours);
         }
     }
 
@@ -91,31 +71,34 @@ public class TitleBarActivationTests
     public void Fr17_the_installer_builds_the_settings_apps_title_bar()
     {
         var project = Xaml("PixelApkInstaller", "PixelApkInstaller.csproj");
-        Assert.Contains(project.Descendants("Compile"),
-            e => (string?)e.Attribute("Include") == @"..\PixelSettings\TitleBarActivation.cs");
-        Assert.Contains(project.Descendants("Page"),
-            e => (string?)e.Attribute("Include") == @"..\PixelSettings\TitleBarStyle.xaml"
-                && (string?)e.Attribute("Link") == "TitleBarStyle.xaml");
+        foreach (var file in new[] { "TitleBarActivation.cs", "WindowChrome.cs" })
+        {
+            Assert.Contains(project.Descendants("Compile"),
+                e => (string?)e.Attribute("Include") == "..\\PixelSettings\\" + file);
+        }
     }
 
     [Fact]
     public void Fr17_the_settings_title_bar_icon_dims_with_its_title()
     {
-        var icon = Xaml("PixelSettings", "MainWindow.xaml").Descendants(Ui + "ImageIcon").Single();
-        Assert.Equal("{StaticResource WindowTitleBarIcon}", (string?)icon.Attribute("Style"));
-        Assert.Equal(new Dictionary<string, string?> { ["Opacity"] = "{DynamicResource TitleBarInactiveIconOpacity}" },
-            Setters(InactiveTrigger(KeyedStyle("WindowTitleBarIcon"))));
+        var icon = Xaml("PixelSettings", "MainWindow.xaml").Descendants()
+            .Single(e => (string?)e.Attribute(X + "Name") == "TitleBarIcon");
+        Assert.Equal("16", (string?)icon.Attribute("Width"));
+        var code = File.ReadAllText(FilePath("PixelSettings", "MainWindow.xaml.cs"));
+        Assert.Contains("TitleBarTitle.Opacity = active ? 1 : 0.5;", code);
+        Assert.Contains("Pixel.Settings.Core.TitleBarLook.DimmedIconOpacity", code);
     }
 
     [Fact]
     public void Fr17_the_installer_icon_tile_follows_the_windows_activation_and_theme()
     {
         // The tile stayed the same flat grey whether the window had the focus or not, which
-        // looked dull while it was active.
+        // looked dull while it was active. It is lifted while active and dimmed while
+        // not; the window swaps its colours on activation. The app is light Mica only,
+        // so one pair of colours serves.
         var tile = Xaml("PixelApkInstaller", "InstallerWindow.xaml").Descendants()
             .Single(e => (string?)e.Attribute(X + "Name") == "AppIconTile");
         Assert.Equal("{StaticResource AppIconTile}", (string?)tile.Attribute("Style"));
-        // A colour on the tile itself would win over the style's trigger.
         Assert.Null(tile.Attribute("Background"));
         Assert.Null(tile.Attribute("BorderBrush"));
 
@@ -123,48 +106,23 @@ public class TitleBarActivationTests
         var style = app.Descendants(Wpf + "Style").Single(s => (string?)s.Attribute(X + "Key") == "AppIconTile");
         Assert.Equal("Border", (string?)style.Attribute("TargetType"));
         var active = Setters(style);
-        Assert.Equal("{DynamicResource AppIconTileActiveBackground}", active["Background"]);
-        Assert.Equal("{DynamicResource AppIconTileActiveBorder}", active["BorderBrush"]);
-        Assert.Equal(new Dictionary<string, string?>
-        {
-            ["Background"] = "{DynamicResource AppIconTileInactiveBackground}",
-            ["BorderBrush"] = "{DynamicResource AppIconTileInactiveBorder}",
-        }, Setters(InactiveTrigger(style)));
+        Assert.Equal("{ThemeResource AppIconTileActiveBackground}", active["Background"]);
+        Assert.Equal("{ThemeResource AppIconTileActiveBorder}", active["BorderBrush"]);
 
-        // Each colour is defined for the light, the dark and the high contrast theme, and the
-        // window has them copied in for the current one.
-        string[] keys = { "AppIconTileActiveBackground", "AppIconTileActiveBorder",
-            "AppIconTileInactiveBackground", "AppIconTileInactiveBorder" };
         var brushes = app.Descendants(Wpf + "SolidColorBrush").Where(b => b.Attribute(X + "Key") is not null)
             .ToDictionary(b => (string)b.Attribute(X + "Key")!, b => (string?)b.Attribute("Color"));
-        foreach (var key in keys)
+        foreach (var key in new[] { "AppIconTileActiveBackground", "AppIconTileActiveBorder",
+            "AppIconTileInactiveBackground", "AppIconTileInactiveBorder" })
         {
-            foreach (var variant in new[] { ".Light", ".Dark", ".HighContrast" })
-            {
-                Assert.True(brushes.ContainsKey(key + variant), key + variant + " is not defined");
-            }
-            Assert.StartsWith("{DynamicResource {x:Static SystemColors.", brushes[key + ".HighContrast"]);
+            Assert.True(brushes.ContainsKey(key), key + " is not defined");
         }
-        // One flat colour for both themes is what this replaces.
-        Assert.DoesNotContain(brushes.Keys, k => k == "AppIconTileBrush");
-        foreach (var theme in new[] { ".Light", ".Dark" })
-        {
-            // Active, the tile is lifted above its inactive grey and has an edge.
-            Assert.NotEqual(brushes["AppIconTileInactiveBackground" + theme], brushes["AppIconTileActiveBackground" + theme]);
-            Assert.NotEqual("Transparent", brushes["AppIconTileActiveBorder" + theme]);
-        }
-        Assert.Equal("#E6E6E6", brushes["AppIconTileInactiveBackground.Light"]);
+        Assert.NotEqual(brushes["AppIconTileInactiveBackground"], brushes["AppIconTileActiveBackground"]);
+        Assert.NotEqual("Transparent", brushes["AppIconTileActiveBorder"]);
+        Assert.Equal("#E6E6E6", brushes["AppIconTileInactiveBackground"]);
 
         var code = File.ReadAllText(FilePath("PixelApkInstaller", "InstallerWindow.xaml.cs"));
-        Assert.Contains("TitleBarActivation.Attach(this, AppIconTileColours);", code);
-        foreach (var key in keys)
-        {
-            Assert.Contains("\"" + key + "\"", code);
-        }
-        var activation = File.ReadAllText(FilePath("PixelSettings", "TitleBarActivation.cs"));
-        Assert.Contains("\".Light\"", activation);
-        Assert.Contains("\".Dark\"", activation);
-        Assert.Contains("\".HighContrast\"", activation);
+        Assert.Contains("active ? \"AppIconTileActiveBackground\" : \"AppIconTileInactiveBackground\"", code);
+        Assert.Contains("active ? \"AppIconTileActiveBorder\" : \"AppIconTileInactiveBorder\"", code);
     }
 
     private static TitleBarSystem Reported(bool highContrast = false, bool accentOn = false, uint? accent = null,

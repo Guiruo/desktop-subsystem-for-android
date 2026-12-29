@@ -14,13 +14,13 @@ namespace Pixel.Settings.Core.Tests;
 public class Fr18SettingsAccessibilityTests
 {
     private static readonly XNamespace Wpf = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
-    private static readonly XNamespace Ui = "http://schemas.lepo.co/wpfui/2022/xaml";
+    private static readonly XNamespace Ui = "using:Pixel.Settings.Controls";
     private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
     private static readonly XNamespace Local = "using:Pixel.Settings";
     private static readonly XName AutomationName = XName.Get("AutomationProperties.Name");
     private static readonly XName LabeledBy = XName.Get("AutomationProperties.LabeledBy");
     private static readonly XName HelpText = XName.Get("AutomationProperties.HelpText");
-    private const string Shield = "{l:Text AdminShield.ToolTip}";
+    private const string Shield = "{l:Text Key=AdminShield.ToolTip}";
 
     private static string SettingsFolder()
     {
@@ -84,12 +84,12 @@ public class Fr18SettingsAccessibilityTests
 
     private static readonly XName[] Buttons =
     {
-        Wpf + "Button", Ui + "Button", Wpf + "ToggleButton", Wpf + "RepeatButton", Ui + "HyperlinkButton",
+        Wpf + "Button", Wpf + "ToggleButton", Wpf + "RepeatButton", Wpf + "HyperlinkButton",
     };
 
     private static readonly XName[] RowControls =
     {
-        Wpf + "Button", Ui + "Button", Ui + "HyperlinkButton", Ui + "ToggleSwitch", Wpf + "ComboBox", Wpf + "CheckBox",
+        Wpf + "Button", Wpf + "HyperlinkButton", Ui + "ToggleSwitch", Wpf + "ComboBox", Wpf + "CheckBox",
     };
 
     [Fact]
@@ -104,8 +104,8 @@ public class Fr18SettingsAccessibilityTests
     [Fact]
     public void Fr18_every_combo_and_search_box_has_an_automation_name()
     {
-        var offenders = Unnamed(Wpf + "ComboBox", Ui + "AutoSuggestBox", Ui + "TextBox", Ui + "NumberBox",
-            Ui + "PasswordBox", Wpf + "PasswordBox", Wpf + "TextBox");
+        var offenders = Unnamed(Wpf + "ComboBox", Wpf + "AutoSuggestBox", Wpf + "NumberBox",
+            Wpf + "PasswordBox", Wpf + "TextBox");
         Assert.True(offenders.Count == 0,
             "these boxes have no AutomationProperties.Name; a placeholder or a label beside them is not their name: "
             + string.Join("; ", offenders));
@@ -114,7 +114,7 @@ public class Fr18SettingsAccessibilityTests
     [Fact]
     public void Fr18_every_progress_indicator_has_a_name()
     {
-        var offenders = Unnamed(Wpf + "ProgressBar", Ui + "ProgressRing", Local + "ProgressStrip");
+        var offenders = Unnamed(Wpf + "ProgressBar", Wpf + "ProgressRing", Local + "ProgressStrip");
         Assert.True(offenders.Count == 0,
             "these progress indicators have no name, so a screen reader cannot say what is in progress: "
             + string.Join("; ", offenders));
@@ -150,7 +150,7 @@ public class Fr18SettingsAccessibilityTests
 
     private static bool NamesItsItem(XElement e) =>
         ((string?)e.Attribute(AutomationName) ?? "") is var name
-        && (name.StartsWith("{l:ItemName ", StringComparison.Ordinal) || name.StartsWith("{Binding", StringComparison.Ordinal));
+        && name.StartsWith("{Binding", StringComparison.Ordinal);
 
     [Fact]
     public void Fr18_repeated_item_buttons_name_their_item()
@@ -216,13 +216,13 @@ public class Fr18SettingsAccessibilityTests
         var app = Xaml("App.xaml");
         Assert.Equal("using:Pixel.Settings", (string?)app.Root!.Attribute(XNamespace.Xmlns + "l"));
         var style = app.Descendants(Wpf + "Style")
-            .Single(s => (string?)s.Attribute("TargetType") == "ui:InfoBar" && s.Attribute(X + "Key") is null);
+            .Single(s => (string?)s.Attribute("TargetType") == "InfoBar" && s.Attribute(X + "Key") is null);
         Assert.Contains(style.Elements(Wpf + "Setter"),
             s => (string?)s.Attribute("Property") == "l:Announce.Changes" && (string?)s.Attribute("Value") == "True");
 
         // A bar with a style of its own would lose the announcement the implicit style gives it.
         var restyled = AllXaml()
-            .SelectMany(x => x.Xaml.Descendants(Ui + "InfoBar").Where(b => b.Attribute("Style") is not null)
+            .SelectMany(x => x.Xaml.Descendants(Wpf + "InfoBar").Where(b => b.Attribute("Style") is not null)
                 .Select(b => Where(x.File, b)))
             .ToList();
         Assert.True(restyled.Count == 0, "these notice bars replace the style that announces them: " + string.Join("; ", restyled));
@@ -242,7 +242,7 @@ public class Fr18SettingsAccessibilityTests
         var shields = 0;
         foreach (var (file, xaml) in AllXaml())
         {
-            foreach (var shield in xaml.Descendants().Where(e => (string?)e.Attribute("ToolTip") == Shield))
+            foreach (var shield in xaml.Descendants().Where(e => (string?)e.Attribute("ToolTipService.ToolTip") == Shield))
             {
                 shields++;
                 if ((string?)shield.Attribute(AutomationName) != Shield && (string?)shield.Attribute(HelpText) != Shield)
@@ -279,10 +279,13 @@ public class Fr18SettingsAccessibilityTests
         Assert.Equal(line.Text, line.ToString());
         Assert.DoesNotContain("LogLine {", line.ToString());
 
-        // The log page sets each row's name to those words.
-        var setter = Xaml(Path.Combine("Pages", "LogsPage.xaml")).Descendants(Wpf + "ListBox.ItemContainerStyle")
-            .Descendants(Wpf + "Setter").Single(s => (string?)s.Attribute("Property") == "AutomationProperties.Name");
-        Assert.Contains("LogLineName", (string?)setter.Attribute("Value"));
+        // The log page sets each row's name to those words, on its container in code:
+        // WinUI does not evaluate a Binding in a style setter's value.
+        var page = Xaml(Path.Combine("Pages", "LogsPage.xaml"));
+        var list = page.Descendants(Wpf + "ListView").Single();
+        Assert.Equal("OnLineContainerChanging", (string?)list.Attribute("ContainerContentChanging"));
+        var code = Code(Path.Combine("Pages", "LogsPage.xaml.cs"));
+        Assert.Contains("AutomationProperties.SetName(e.ItemContainer, line.Spoken(App.Text));", code);
     }
 
     [Theory]
@@ -328,14 +331,17 @@ public class Fr18SettingsAccessibilityTests
         var english = Strings("Strings.resx");
         var korean = Strings("Strings.ko.resx");
         var keys = new HashSet<string>(StringComparer.Ordinal);
-        var used = new Regex(@"\{l:(?:Text|ItemName) ([A-Za-z0-9_.]+)|\bItem=([A-Za-z0-9_.]+)");
+        var used = new Regex(@"\{l:Text Key=([A-Za-z0-9_.]+)|ConverterParameter='?([A-Za-z][A-Za-z0-9_.]+)(?:\|([A-Za-z][A-Za-z0-9_.]+))?'?[,}]");
         foreach (var (_, xaml) in AllXaml())
         {
             foreach (var attribute in xaml.Descendants().Attributes())
             {
                 foreach (Match m in used.Matches(attribute.Value))
                 {
-                    keys.Add(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value);
+                    foreach (var group in m.Groups.Cast<Group>().Skip(1).Where(g => g.Success))
+                    {
+                        keys.Add(group.Value);
+                    }
                 }
             }
         }
@@ -366,15 +372,18 @@ public class Fr18SettingsAccessibilityTests
     [Fact]
     public void Fr18_the_title_bar_and_navigation_buttons_have_names()
     {
-        var code = Code("MainWindow.xaml.cs");
-        Assert.Contains("NameTitleBarButtons();", code);
-        foreach (var key in new[] { "A11y_Minimize", "A11y_Maximize", "A11y_Restore", "A11y_Close" })
-        {
-            Assert.Contains("\"" + key + "\"", code);
-        }
-        var toggle = Xaml("MainWindow.xaml").Descendants(Wpf + "Button")
-            .Single(b => (string?)b.Attribute(X + "Name") == "PART_ToggleButton");
-        Assert.Equal("{l:Text A11y_NavToggle}", (string?)toggle.Attribute(AutomationName));
+        // The caption buttons are the system's own, named by Windows in the user's
+        // language, and the pane toggle is WinUI's NavigationView button, likewise
+        // named by the framework; the app draws neither itself. The window extends
+        // its content into the title bar and shows the toggle.
+        var window = Xaml("MainWindow.xaml");
+        var nav = window.Descendants(Wpf + "NavigationView").Single();
+        Assert.Equal("True", (string?)nav.Attribute("IsPaneToggleButtonVisible"));
+        Assert.DoesNotContain(window.Descendants(),
+            e => ((string?)e.Attribute(X + "Name") ?? "").StartsWith("PART_", StringComparison.Ordinal));
+        var chrome = Code("WindowChrome.cs");
+        Assert.Contains("window.ExtendsContentIntoTitleBar = true;", chrome);
+        Assert.Contains("window.SetTitleBar(titleBar);", chrome);
     }
 
     [Fact]
@@ -385,8 +394,8 @@ public class Fr18SettingsAccessibilityTests
         Assert.Equal("ProgressMarquee", (string?)strip.Attribute(X + "Name"));
         Assert.NotNull(strip.Attribute(AutomationName));
         var code = Code("UninstallAppWindow.xaml.cs");
-        Assert.Contains("Announce.Say(this", code);
-        Assert.Contains("CloseButton.Focus()", code);
+        Assert.Contains("Announce.Say(Root,", code);
+        Assert.Contains("CloseButton.Focus(FocusState.Programmatic)", code);
         Assert.Contains("AutomationControlType.ProgressBar", Code("Accessible.cs"));
     }
 }

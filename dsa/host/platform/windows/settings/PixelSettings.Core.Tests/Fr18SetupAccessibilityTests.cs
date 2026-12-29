@@ -85,8 +85,10 @@ public class Fr18SetupAccessibilityTests
             var name = Name(button)!;
             Assert.True(code.Contains($"this.{name}.Content =") || IsNamed(button, code), name + " shows no words and has no name");
         }
-        Assert.Contains("AutomationProperties.SetName(this.CaptionMinimize, Text.Minimize)", code);
-        Assert.Contains("AutomationProperties.SetName(this.CaptionClose, Text.CloseButton)", code);
+        // The caption buttons are the system's own, named by Windows; setup draws
+        // none of its own.
+        Assert.DoesNotContain("CaptionMinimize", code);
+        Assert.DoesNotContain("CaptionClose", code);
         // The folder boxes are named by their labels.
         foreach (var box in doc.Descendants(Wpf + "TextBox"))
         {
@@ -156,12 +158,12 @@ public class Fr18SetupAccessibilityTests
         Assert.Contains("ScreenReader.FirstControl<UIElement>(", focus);
         Assert.Contains("this.ProgramFolderBox", focus);
         Assert.Contains("this.Footer.Children.OfType<Button>()", focus);
-        Assert.Contains("button.IsDefault", focus);
-        Assert.Contains("first.Focus();", focus);
+        Assert.Contains("button == this.defaultButton", focus);
+        Assert.Contains("first.Focus(FocusState.Programmatic);", focus);
         // No screen picks its own button any more, so none can be left out.
         foreach (var screen in new[] { "internal void ShowInstall()", "internal void ShowMaintenance()" })
         {
-            Assert.DoesNotContain(".Focus()", Method(code, screen));
+            Assert.DoesNotContain(".Focus(", Method(code, screen));
         }
     }
 
@@ -194,15 +196,13 @@ public class Fr18SetupAccessibilityTests
         Assert.Contains("this.Announce(announcement);", failure);
         Assert.Contains("this.Announce(ScreenReader.Announcement(Text.NewerHeader, Text.NewerText));",
             Method(code, "internal void ShowNewer()"));
-        // A UI Automation notification where the framework has one, else the result title's
-        // live region, which says it changed.
+        // A UI Automation notification, with the result title's live region as the
+        // fallback when the notification cannot be raised.
         var announce = Method(code, "private void Announce(string words)");
-        Assert.Contains("RaiseNotification(peer, words)", announce);
+        Assert.Contains("peer.RaiseNotificationEvent(", announce);
+        Assert.Contains("AutomationNotificationKind.ActionCompleted", announce);
+        Assert.Contains("AutomationNotificationProcessing.ImportantMostRecent", announce);
         Assert.Contains("AutomationEvents.LiveRegionChanged", announce);
-        var notify = Method(code, "private static bool RaiseNotification(");
-        Assert.Contains("\"RaiseNotificationEvent\"", notify);
-        Assert.Contains("\"ActionCompleted\"", notify);
-        Assert.Contains("\"ImportantMostRecent\"", notify);
         var title = Window().Descendants().Single(e => Name(e) == "ResultTitle");
         Assert.Equal("Assertive", (string?)title.Attribute(XName.Get("AutomationProperties.LiveSetting")));
     }

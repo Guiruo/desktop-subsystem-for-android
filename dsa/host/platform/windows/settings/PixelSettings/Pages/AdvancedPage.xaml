@@ -371,10 +371,10 @@
 
                 <TextBlock Text="{l:Text Key=AltStoresHeader.Text}" Style="{StaticResource SectionHeader}" />
                 <TextBlock Text="{l:Text Key=AltStoresCard.Description}" Style="{StaticResource CardDescription}" Margin="0,0,0,8" />
-                <ItemsControl ItemsSource="{Binding AltStores, Mode=OneWay}" IsTabStop="False">
-                    <ItemsControl.ItemTemplate>
+                <l:RowList ItemsSource="{Binding AltStores, Mode=OneWay}">
+                    <l:RowList.ItemTemplate>
                         <DataTemplate>
-                            <ui:CardControl Icon="&#xE719;" Margin="0,0,0,4">
+                            <ui:CardControl Icon="&#xE719;">
                                 <ui:CardControl.Header>
                                     <StackPanel>
                                         <TextBlock Text="{Binding Name, Mode=OneWay}" Style="{StaticResource CardTitle}" />
@@ -387,16 +387,16 @@
                                                      AutomationProperties.Name="{Binding Name, Mode=OneWay}" />
                                     <Button Content="{l:Text Key=AltStoreInstallButton.Content}" Click="OnInstallStore" Tag="{Binding Id}"
                                                IsEnabled="{Binding CanInstall, Mode=OneWay}"
-                                               AutomationProperties.HelpText="{Binding Name, Mode=OneWay}" />
+                                               AutomationProperties.Name="{Binding Name, Mode=OneWay, Converter={StaticResource ItemName}, ConverterParameter=AltStoreInstallButton.Content}" />
                                     <Button Content="{l:Text Key=AltStoreOpenButton.Content}" Click="OnOpenStore" Tag="{Binding Id}" Margin="8,0,0,0"
                                                IsEnabled="{Binding CanOpen, Mode=OneWay}"
                                                Visibility="{Binding IsInstalled, Converter={StaticResource Visible}}"
-                                               AutomationProperties.HelpText="{Binding Name, Mode=OneWay}" />
+                                               AutomationProperties.Name="{Binding Name, Mode=OneWay, Converter={StaticResource ItemName}, ConverterParameter=AltStoreOpenButton.Content}" />
                                 </StackPanel>
                             </ui:CardControl>
                         </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                    </l:RowList.ItemTemplate>
+                </l:RowList>
 
                 <TextBlock Text="{l:Text Key=WidevineHeader.Text}" Style="{StaticResource SectionHeader}" />
                 <ui:CardControl Icon="&#xE714;">

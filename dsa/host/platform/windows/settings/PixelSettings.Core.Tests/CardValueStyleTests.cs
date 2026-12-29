@@ -14,7 +14,7 @@ public class CardValueStyleTests
 
     private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
 
-    private static readonly XNamespace Ui = "http://schemas.lepo.co/wpfui/2022/xaml";
+    private static readonly XNamespace Ui = "using:Pixel.Settings.Controls";
 
     private static string SettingsApp()
     {
@@ -79,7 +79,10 @@ public class CardValueStyleTests
                 && !file.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar))
             .SelectMany(file => XDocument.Load(file).Descendants(Ui + "CardControl")
                 .SelectMany(card => card.Elements().Where(e => !e.Name.LocalName.Contains('.')))
-                .SelectMany(content => content.DescendantsAndSelf(Wpf + "TextBlock"))
+                // A button's own words are its label, not a value the card shows.
+                .SelectMany(content => content.DescendantsAndSelf(Wpf + "TextBlock")
+                    .Where(text => !text.Ancestors().Any(a => a.Name == Wpf + "Button"
+                        || a.Name == Wpf + "HyperlinkButton" || a.Name == Ui + "CardAction")))
                 .Select(text => (Path.GetFileName(file), text)))
             .ToList();
     }

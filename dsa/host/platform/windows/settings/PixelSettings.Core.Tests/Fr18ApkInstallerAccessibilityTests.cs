@@ -82,10 +82,14 @@ public class Fr18ApkInstallerAccessibilityTests
             Assert.True(control.Attribute("Content") is not null || code.Contains(name + ".Content =") || IsNamed(control, code),
                 name + " shows no words and has no name");
         }
-        // The app's icon is the one image, and it says whose it is.
+        // The app's icon is drawn into its tile's grid, and it says whose it is; the
+        // one image in the window is the installer's own title bar icon.
+        var icon = doc.Descendants().Single(e => Name(e) == "AppIcon");
+        Assert.True(IsNamed(icon, code), "the app icon has no UI Automation name");
+        Assert.Contains("AutomationProperties.SetName(AppIcon,", code);
         var images = doc.Descendants(Wpf + "Image").ToList();
         Assert.Single(images);
-        Assert.True(IsNamed(images[0], code), "the app icon has no UI Automation name");
+        Assert.Equal("TitleBarIcon", Name(images[0]));
     }
 
     private sealed record Control(string Id, bool Visible = true, bool Enabled = true, bool Main = false);
@@ -116,13 +120,13 @@ public class Fr18ApkInstallerAccessibilityTests
         var code = Code();
         // Each new page, and only a new page, moves the focus, after it is laid out.
         Assert.Contains("if (_focusedPage != page)", code);
-        Assert.Contains("Dispatcher.InvokeAsync(FocusFirstControl", code);
+        Assert.Contains("DispatcherQueue.TryEnqueue(FocusFirstControl);", code);
         // The candidates are the footer's buttons, in their order, and the main one is the one
         // Enter presses.
         Assert.Contains("ScreenReader.FirstControl(", code);
-        Assert.Contains("Buttons.Children.OfType<System.Windows.Controls.Button>()", code);
-        Assert.Contains("b => b.IsDefault", code);
-        Assert.Contains("first.Focus()", code);
+        Assert.Contains("Buttons.Children.OfType<Button>()", code);
+        Assert.Contains("b => ReferenceEquals(b, _defaultButton)", code);
+        Assert.Contains("first?.Focus(FocusState.Programmatic);", code);
     }
 
     [Fact]

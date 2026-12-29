@@ -10,7 +10,7 @@ public class LogsPageStyleTests
 {
     private static readonly XNamespace Wpf = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
 
-    private static XDocument Page()
+    private static string PagePath()
     {
         // The tests run from dsa/target/settings/..., outside the source tree, so each folder
         // above is tried both as the settings folder and as the repository's dsa folder.
@@ -22,8 +22,10 @@ public class LogsPageStyleTests
             found = relative.Select(r => Path.Combine(dir.FullName, r)).FirstOrDefault(File.Exists);
         }
         Assert.True(found is not null, "LogsPage.xaml was not found above " + AppContext.BaseDirectory);
-        return XDocument.Load(found!);
+        return found!;
     }
+
+    private static XDocument Page() => XDocument.Load(PagePath());
 
     private static IEnumerable<string> FontFamilies(XDocument page) =>
         page.Descendants().Attributes("FontFamily").Select(a => a.Value)
@@ -46,12 +48,15 @@ public class LogsPageStyleTests
     [Fact]
     public void Fr21_log_lines_select_several_and_copy_with_ctrl_c_and_the_menu()
     {
-        var list = Page().Descendants(Wpf + "ListBox").Single();
+        var list = Page().Descendants(Wpf + "ListView").Single();
         Assert.Equal("Extended", (string?)list.Attribute("SelectionMode"));
-        Assert.Contains(list.Descendants(Wpf + "CommandBinding"),
-            b => (string?)b.Attribute("Command") == "ApplicationCommands.Copy");
-        Assert.Contains(list.Descendants(Wpf + "MenuItem"),
-            m => (string?)m.Attribute("Command") == "ApplicationCommands.Copy");
+        Assert.Equal("OnLinesKeyDown", (string?)list.Attribute("KeyDown"));
+        Assert.Contains(list.Descendants(Wpf + "MenuFlyoutItem"),
+            m => (string?)m.Attribute("Click") == "OnCopyMenu");
+        var code = File.ReadAllText(Path.Combine(
+            Path.GetDirectoryName(PagePath())!, "LogsPage.xaml.cs"));
+        Assert.Contains("VirtualKey.Control", code);
+        Assert.Contains("CopySelected();", code);
     }
 
     [Fact]
@@ -62,7 +67,7 @@ public class LogsPageStyleTests
         string? Setter(string property) => cell.Elements(Wpf + "Setter")
             .FirstOrDefault(s => (string?)s.Attribute("Property") == property)?.Attribute("Value")?.Value;
 
-        Assert.Equal("{StaticResource TextFont}", Setter("FontFamily"));
+        Assert.Equal("{ThemeResource TextFont}", Setter("FontFamily"));
         Assert.Equal("14", Setter("FontSize"));
         // Malgun Gothic needs about 18.6 px at 14 px; a fixed line also keeps every row one height.
         Assert.Equal("20", Setter("LineHeight"));

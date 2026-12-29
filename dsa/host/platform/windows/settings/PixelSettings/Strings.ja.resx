@@ -76,22 +76,36 @@
     <value>Pixel を更新しています。更新が終わったら Android を再び開始してください。</value>
   </data>
   <data name="LastReason_Virtualization" xml:space="preserve">
-    <value>仮想化がオフになっているため、このコンピューターで Android を実行できません。使用中の Android のバージョンはそのまま保たれます。次の 3 つを確認してから、コンピューターを再起動してください。1. コンピューターの UEFI/BIOS 設定で仮想化 (Intel VT-x または AMD-V) をオンにします。オンのときは、タスク マネージャーの [パフォーマンス] の CPU に「仮想化: 有効」と表示されます。2. Windows の機能「仮想マシン プラットフォーム」をオンにします ([Windows の機能の有効化または無効化])。3. ブート構成でハイパーバイザーがオフになっていてはいけません。bcdedit に「hypervisorlaunchtype Off」と表示される場合は、管理者として「bcdedit /set hypervisorlaunchtype auto」を実行します。</value>
+    <value>仮想化がオフになっているため、このコンピューターで Android を実行できません。使用中の Android のバージョンはそのまま保たれます。
+次の 3 つを確認してから、コンピューターを再起動してください。
+1. コンピューターの UEFI/BIOS 設定で仮想化 (Intel VT-x または AMD-V) をオンにします。
+オンのときは、タスク マネージャーの [パフォーマンス] の CPU に「仮想化: 有効」と表示されます。
+2. Windows の機能「仮想マシン プラットフォーム」をオンにします ([Windows の機能の有効化または無効化])。
+3. ブート構成でハイパーバイザーがオフになっていてはいけません。
+bcdedit に「hypervisorlaunchtype Off」と表示される場合は、管理者として「bcdedit /set hypervisorlaunchtype auto」を実行します。</value>
   </data>
   <data name="LastReason_VirtualizationOne" xml:space="preserve">
-    <value>仮想化がオフになっているため、このコンピューターで Android を実行できません。使用中の Android のバージョンはそのまま保たれます。{0}その後、コンピューターを再起動してください。</value>
+    <value>仮想化がオフになっているため、このコンピューターで Android を実行できません。使用中の Android のバージョンはそのまま保たれます。
+{0}
+その後、コンピューターを再起動してください。</value>
   </data>
   <data name="LastReason_VirtualizationTwo" xml:space="preserve">
-    <value>仮想化がオフになっているため、このコンピューターで Android を実行できません。使用中の Android のバージョンはそのまま保たれます。次の点を直してから、コンピューターを再起動してください。1. {0}2. {1}</value>
+    <value>仮想化がオフになっているため、このコンピューターで Android を実行できません。使用中の Android のバージョンはそのまま保たれます。
+次の点を直してから、コンピューターを再起動してください。
+1. {0}
+2. {1}</value>
   </data>
   <data name="LastReason_VirtualizationFirmware" xml:space="preserve">
-    <value>コンピューターの UEFI/BIOS 設定で仮想化 (Intel VT-x または AMD-V) がオフになっています。そこでオンにしてください。オンのときは、タスク マネージャーの [パフォーマンス] の CPU に「仮想化: 有効」と表示されます。</value>
+    <value>コンピューターの UEFI/BIOS 設定で仮想化 (Intel VT-x または AMD-V) がオフになっています。そこでオンにしてください。
+オンのときは、タスク マネージャーの [パフォーマンス] の CPU に「仮想化: 有効」と表示されます。</value>
   </data>
   <data name="LastReason_VirtualizationFeature" xml:space="preserve">
-    <value>Windows の機能「仮想マシン プラットフォーム」がオフになっています。[Windows の機能の有効化または無効化] でオンにしてください。</value>
+    <value>Windows の機能「仮想マシン プラットフォーム」がオフになっています。
+[Windows の機能の有効化または無効化] でオンにしてください。</value>
   </data>
   <data name="LastReason_VirtualizationLaunchOff" xml:space="preserve">
-    <value>ブート構成でハイパーバイザーが起動しないようになっています (「hypervisorlaunchtype Off」)。管理者として「bcdedit /set hypervisorlaunchtype auto」を実行してください。</value>
+    <value>ブート構成でハイパーバイザーが起動しないようになっています (「hypervisorlaunchtype Off」)。
+管理者として「bcdedit /set hypervisorlaunchtype auto」を実行してください。</value>
   </data>
   <data name="LastReason_InvalidConfiguration" xml:space="preserve">
     <value>Windows が Android の仮想マシンの設定を拒否しました。Pixel を更新するか、再インストールしてください。</value>
@@ -112,7 +126,9 @@
     <value>Android を開始できませんでした。もう一度お試しください。失敗が続く場合は詳細を確認してください。</value>
   </data>
   <data name="LastReason_Host" xml:space="preserve">
-    <value>このコンピューターで Android を実行できませんでした。Android ではなくコンピューター側の問題で、使用中の Android のバージョンはそのまま保たれます。理由は詳細を確認してください。</value>
+    <value>このコンピューターで Android を実行できませんでした。
+Android ではなくコンピューター側の問題で、使用中の Android のバージョンはそのまま保たれます。
+理由は詳細を確認してください。</value>
   </data>
   <data name="LastReasonDetails.Header" xml:space="preserve">
     <value>詳細</value>
@@ -134,7 +150,8 @@
   </data>
   <data name="UpdateNotice_AndroidRolledBack" xml:space="preserve">
     <value>Android {0} が起動しなかったため ({1})、Android {2} を再び使っています。
-Android {0} は、その新しいビルドか Pixel の新しいバージョンが出たとき、またはそのバージョンをもう一度選ぶか [今すぐ確認] を選んだときにもう一度試します。</value>
+Android {0} は、その新しいビルドか Pixel の新しいバージョンが出たとき、
+またはそのバージョンをもう一度選ぶか [今すぐ確認] を選んだときにもう一度試します。</value>
   </data>
   <data name="UpdateNotice_AndroidRolledBackNotReady" xml:space="preserve">
     <value>Android {0} が起動しなかったため ({1})、Android {2} を再び使っています。
@@ -142,20 +159,26 @@ Android {2} はまだ起動を完了していません ({3})。Android を再び
   </data>
   <data name="UpdateNotice_AndroidGaveUp" xml:space="preserve">
     <value>Android {0} が起動せず ({1})、ほかのイメージはインストールされていません。
-ほかのイメージがあれば Pixel がダウンロードします。このイメージをもう一度試すには、そのバージョンを選ぶか [今すぐ確認] を選んでください。次の Pixel のバージョンでももう一度試します。</value>
+ほかのイメージがあれば Pixel がダウンロードします。
+このイメージをもう一度試すには、そのバージョンを選ぶか [今すぐ確認] を選んでください。
+次の Pixel のバージョンでももう一度試します。</value>
   </data>
   <data name="UpdateNotice_AndroidOnTrial" xml:space="preserve">
     <value>Android {0} は試用中のままで、問題の原因ではありません: {1}</value>
   </data>
   <data name="UpdateNotice_AndroidFailedHere" xml:space="preserve">
     <value>このコンピューターで使えるイメージが起動しなかったため、Android のイメージがインストールされていません: {0}
-もう一度試すには、バージョンを選ぶか [今すぐ確認] を選んでください (または pixel android use {1} を実行します)。再び失敗したら、pixel logs collect -o pixel-logs.zip でログを集め、そのファイルを報告に添付してください。</value>
+もう一度試すには、バージョンを選ぶか [今すぐ確認] を選んでください (または pixel android use {1} を実行します)。
+再び失敗したら、pixel logs collect -o pixel-logs.zip でログを集め、そのファイルを報告に添付してください。</value>
   </data>
   <data name="UpdateNotice_AndroidNoImageAvailable" xml:space="preserve">
-    <value>Android のイメージがインストールされておらず、インストールできるイメージもまだありません (対応: Android {0})。Pixel は確認を続けます。</value>
+    <value>Android のイメージがインストールされておらず、インストールできるイメージもまだありません
+(対応: Android {0})。Pixel は確認を続けます。</value>
   </data>
   <data name="UpdateNotice_AndroidRetried" xml:space="preserve">
-    <value>Android {0} は以前このコンピューターで起動しなかったため、もう一度試します。Pixel が今すぐダウンロードし、次に Android を開始するときに使います。再び失敗した場合は元に戻します。</value>
+    <value>Android {0} は以前このコンピューターで起動しなかったため、もう一度試します。
+Pixel が今すぐダウンロードし、次に Android を開始するときに使います。
+再び失敗した場合は元に戻します。</value>
   </data>
   <data name="UpdateNotice_PixelUpdated" xml:space="preserve">
     <value>Pixel を {0} に更新しました。</value>
@@ -299,7 +322,8 @@ Android {2} はまだ起動を完了していません ({3})。Android を再び
     <value>共有メモリ</value>
   </data>
   <data name="Memory_SharedDetail" xml:space="preserve">
-    <value>複数のプロセスが共有するメモリです。ウィンドウの画像やグラフィックスのバッファが含まれます。使っているアプリを閉じると解放されます。</value>
+    <value>複数のプロセスが共有するメモリです。ウィンドウの画像やグラフィックスのバッファが含まれます。
+使っているアプリを閉じると解放されます。</value>
   </data>
   <data name="Memory_Zram" xml:space="preserve">
     <value>圧縮メモリ</value>
@@ -411,8 +435,10 @@ Microsoft Store か winget install Microsoft.OpenCLGLVulkanCompatibilityPack で
     <value>Pixel のアプリ ウィンドウで Windows のタッチ ジェスチャをオフにする</value>
   </data>
   <data name="TouchGesturesCard.Description" xml:space="preserve">
-    <value>Pixel のウィンドウが前面にある間は Windows の 3 本指と 4 本指のジェスチャがオフになり、アプリは最大 10 本の指を使えます。
-既定でオンです。ほかのアプリでは、Windows の設定で指定したジェスチャがそのまま使われます。</value>
+    <value>Pixel のウィンドウが前面にある間は
+Windows の 3 本指と 4 本指のジェスチャがオフになり、アプリは最大 10 本の指を使えます。
+既定でオンです。
+ほかのアプリでは、Windows の設定で指定したジェスチャがそのまま使われます。</value>
   </data>
   <data name="TouchGestures_Failed" xml:space="preserve">
     <value>この設定は使えません: Windows がタッチ ジェスチャの変更を拒否しました ({0})。Windows の設定で、すべてのアプリに対してオフにできます。</value>
@@ -619,7 +645,8 @@ Android アプリには Android のストレージの権限が必要で、Window
   <data name="ArmCard.Description" xml:space="preserve">
     <value>ARM プロセッサ専用のアプリを、ARM 変換ツールでここにインストールして実行できます。Android の次回起動時から適用されます。
 動作するのは 64 ビットの ARM アプリ (arm64-v8a) だけです。
-既定は内蔵のオープンソース変換ツールです。下の Google 版か pixel arm-translation install で入れたものがあれば、それを使います。</value>
+既定は内蔵のオープンソース変換ツールです。下の Google 版か
+pixel arm-translation install で入れたものがあれば、それを使います。</value>
   </data>
   <data name="ArmRestartBar.Title" xml:space="preserve">
     <value>適用するには Android を再起動してください</value>
@@ -941,7 +968,8 @@ adb disconnect の後は、adb サーバーが再起動するまで接続しま�
     <value>サイズ変更トレース</value>
   </data>
   <data name="ResizeTraceCard.Description" xml:space="preserve">
-    <value>すべての Pixel プロセスがウィンドウのサイズ変更の各段階を記録し、遅い箇所やちらつく箇所を見つけられるようにします。既定でオフです。</value>
+    <value>すべての Pixel プロセスがウィンドウのサイズ変更の各段階を記録し、遅い箇所やちらつく箇所を見つけられるようにします。
+既定でオフです。</value>
   </data>
   <data name="DiagnosticsNote.Text" xml:space="preserve">
     <value>トレースは下の Pixel のログに書き込まれてログが大きくなるため、問題を報告するときだけオンにしてください。
@@ -2214,7 +2242,8 @@ Android は今すぐ停止し、次回は最初にインストールしたとき
   </data>
   <data name="AndroidChooseNote.Text" xml:space="preserve">
     <value>このコンピューターのすべてのユーザーが同じ Android のバージョンを使うため、変更には管理者が必要です。
-選んだバージョンには、引き続きセキュリティ更新が届きます。サポートが終わると、Pixel は次のバージョンに移り、アプリはそのまま残ります。</value>
+選んだバージョンには、引き続きセキュリティ更新が届きます。
+サポートが終わると、Pixel は次のバージョンに移り、アプリはそのまま残ります。</value>
   </data>
   <data name="AndroidUpConfirm.Title" xml:space="preserve">
     <value>新しい Android に移行しますか?</value>
@@ -2378,7 +2407,8 @@ Android は今すぐ停止し、次回は最初にインストールしたとき
     <value>Android の更新</value>
   </data>
   <data name="Android_UpToDate" xml:space="preserve">
-    <value>保留中の Android の更新はありません。Pixel は毎日確認し、アプリのウィンドウが開いていないときに Android を再起動して更新を適用します。</value>
+    <value>保留中の Android の更新はありません。
+Pixel は毎日確認し、アプリのウィンドウが開いていないときに Android を再起動して更新を適用します。</value>
   </data>
   <data name="AndroidCheckButton.Content" xml:space="preserve">
     <value>今すぐ確認</value>
@@ -2401,7 +2431,8 @@ Android は今すぐ停止し、次回は最初にインストールしたとき
     <value>自動で再起動して更新を適用する</value>
   </data>
   <data name="ImageAutoRestartCard.Description" xml:space="preserve">
-    <value>アプリ ウィンドウが開いていなければ、ダウンロードした更新ですぐに Android を再起動します。開いていれば先に確認するか、閉じるまで待ちます。
+    <value>アプリ ウィンドウが開いていなければ、ダウンロードした更新ですぐに Android を再起動します。
+開いていれば先に確認するか、閉じるまで待ちます。
 既定でオンです。オフの場合、更新は次に Android を開始したときに使われます。</value>
   </data>
   <data name="IdentitySpecsCard.Header" xml:space="preserve">
@@ -2678,7 +2709,9 @@ Android はこれを拒否します。</value>
     <value>代替ストア</value>
   </data>
   <data name="AltStoresCard.Description" xml:space="preserve">
-    <value>Pixel はストアを公式サイトからダウンロードし、署名者を確認してから、ほかのアプリと同じようにインストールします。Pixel にはこれらのストアは含まれておらず、各名称はその所有者の商標です。インストールしたストアは他のアプリと同じようにアプリの一覧に表示され、削除もアプリの一覧から行います。</value>
+    <value>Pixel はストアを公式サイトからダウンロードし、署名者を確認してから、ほかのアプリと同じようにインストールします。
+Pixel にはこれらのストアは含まれておらず、各名称はその所有者の商標です。
+インストールしたストアは他のアプリと同じようにアプリの一覧に表示され、削除もアプリの一覧から行います。</value>
   </data>
   <data name="AltStore_NotInstalled" xml:space="preserve">
     <value>未インストール</value>

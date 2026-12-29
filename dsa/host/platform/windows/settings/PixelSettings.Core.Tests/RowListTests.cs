@@ -52,7 +52,7 @@ public class RowListTests
         Assert.Empty(page.Descendants(Wpf + "ItemsControl"));
     }
 
-    private static readonly XNamespace Ui = "http://schemas.lepo.co/wpfui/2022/xaml";
+    private static readonly XNamespace Ui = "using:Pixel.Settings.Controls";
 
     private static readonly XName AutomationName = XName.Get("AutomationProperties.Name");
 
@@ -65,15 +65,15 @@ public class RowListTests
         var app = Assert.Single(page.Descendants(Ui + "CardExpander"));
         Assert.Equal("{Binding Name}", (string?)app.Attribute(AutomationName));
         Assert.Equal("{Binding CountText}", (string?)app.Attribute(XName.Get("AutomationProperties.HelpText")));
-        Assert.Equal("OnAppExpanded", (string?)app.Attribute("Expanded"));
+        Assert.Equal("OnAppExpanding", (string?)app.Attribute("Expanding"));
         Assert.Equal("OnAppCollapsed", (string?)app.Attribute("Collapsed"));
         // An open app's widgets wrap as a grid, each a button that places its widget, named by
         // the widget and described by its size; the arrow keys stay within the grid.
         var grid = page.Descendants(XName.Get("RowList", Local))
             .Single(e => (string?)e.Attribute("ItemsSource") == "{Binding Cards, Mode=OneWay}");
-        Assert.Single(grid.Descendants(Wpf + "WrapPanel"));
-        Assert.Equal("Contained", (string?)grid.Attribute(XName.Get("KeyboardNavigation.DirectionalNavigation")));
-        var card = grid.Descendants(Ui + "Button").Single(b => (string?)b.Attribute("Click") == "OnAdd");
+        Assert.Single(grid.Descendants(Ui + "WrapPanel"));
+        Assert.Equal("Enabled", (string?)grid.Attribute("XYFocusKeyboardNavigation"));
+        var card = grid.Descendants(Wpf + "Button").Single(b => (string?)b.Attribute("Click") == "OnAdd");
         Assert.Equal("{Binding Label}", (string?)card.Attribute(AutomationName));
         Assert.Equal("{Binding Detail}", (string?)card.Attribute(XName.Get("AutomationProperties.HelpText")));
         Assert.Contains(card.Descendants(Wpf + "Image"), i => ((string?)i.Attribute("Source") ?? "").Contains("Preview"));
