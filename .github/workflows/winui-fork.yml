@@ -79,7 +79,7 @@ jobs:
         shell: pwsh
         run: |
           msbuild dsa/host/platform/windows/installer/setup-ui/PixelSetup.csproj /restore /v:n /p:Configuration=Release /p:Platform=x64 /p:RuntimeIdentifier=win-x64 /p:SelfContained=true /p:PublishSingleFile=false /p:Version=$env:PACKAGE_VERSION /p:InformationalVersion=$env:VERSION /p:PublishDir=$PWD/publish/PixelSetup/ /t:Publish
-          foreach ($file in @("PixelSetup.exe", "PixelSetup.pri", "mbanative.dll", "Microsoft.UI.Xaml.dll")) {
+          foreach ($file in @("PixelSetup.exe", "resources.pri", "mbanative.dll", "Microsoft.UI.Xaml.dll")) {
             if (-not (Test-Path "publish/PixelSetup/$file")) { throw "the setup screens have no $file" }
           }
 
@@ -88,14 +88,14 @@ jobs:
         shell: pwsh
         run: |
           msbuild dsa/host/platform/windows/settings/PixelSettings/PixelSettings.csproj /restore /v:n /p:Configuration=Release /p:Platform=x64 /p:RuntimeIdentifier=win-x64 /p:SelfContained=true /p:PublishSingleFile=false /p:Version=$env:PACKAGE_VERSION /p:InformationalVersion=$env:VERSION /p:PublishDir=$PWD/publish/PixelSettings/ /t:Publish
-          foreach ($file in @("PixelSettings.exe", "PixelSettings.pri")) { if (-not (Test-Path "publish/PixelSettings/$file")) { throw "Pixel Settings has no $file" } }
+          foreach ($file in @("PixelSettings.exe", "resources.pri")) { if (-not (Test-Path "publish/PixelSettings/$file")) { throw "Pixel Settings has no $file" } }
 
       - name: Publish the APK Installer
         continue-on-error: false
         shell: pwsh
         run: |
           msbuild dsa/host/platform/windows/settings/PixelApkInstaller/PixelApkInstaller.csproj /restore /v:n /p:Configuration=Release /p:Platform=x64 /p:RuntimeIdentifier=win-x64 /p:SelfContained=true /p:PublishSingleFile=false /p:Version=$env:PACKAGE_VERSION /p:InformationalVersion=$env:VERSION /p:PublishDir=$PWD/publish/PixelApkInstaller/ /t:Publish
-          foreach ($file in @("PixelApkInstaller.exe", "PixelApkInstaller.pri")) { if (-not (Test-Path "publish/PixelApkInstaller/$file")) { throw "the APK Installer has no $file" } }
+          foreach ($file in @("PixelApkInstaller.exe", "resources.pri")) { if (-not (Test-Path "publish/PixelApkInstaller/$file")) { throw "the APK Installer has no $file" } }
 
       - name: XamlCompiler diagnostics
         if: failure()
