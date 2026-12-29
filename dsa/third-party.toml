@@ -91,7 +91,7 @@ source = "https://github.com/dotnet/runtime"
 [[component]]
 name = "Windows App SDK (WinUI 3)"
 package = "Microsoft.WindowsAppSDK"
-version = "1.7.250310001"
+version = "1.7.260224002"
 license = "MIT"
 part = "settings"
 distribution = "linked"

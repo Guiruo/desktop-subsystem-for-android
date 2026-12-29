@@ -94,9 +94,19 @@ jobs:
         if: failure()
         shell: pwsh
         run: |
-          dotnet --list-sdks; dotnet --version
-          Get-ChildItem -Recurse dsa/target,dsa/host/platform/windows -Include input.json,output.json -ErrorAction SilentlyContinue |
-            ForEach-Object { "===== $($_.FullName) ($($_.Length) bytes)"; Get-Content -Raw $_.FullName }
+          dotnet --version
+          Get-ChildItem -Recurse dsa/target -Include input.json -ErrorAction SilentlyContinue | ForEach-Object {
+            "===== $($_.FullName) ($($_.Length) bytes)"
+            $j = Get-Content -Raw $_.FullName | ConvertFrom-Json
+            $j.PSObject.Properties | ForEach-Object {
+              if ($_.Value -is [System.Array]) { "$($_.Name): $($_.Value.Count) items"; $_.Value | Select-Object -First 40 | ForEach-Object { "  $_" } }
+              else { "$($_.Name): $($_.Value)" }
+            }
+            foreach ($r in @($j.ReferenceAssemblies)) { if (-not (Test-Path $r)) { "MISSING REF: $r" } }
+          }
+          Get-WinEvent -LogName Application -MaxEvents 50 -ErrorAction SilentlyContinue |
+            Where-Object { $_.Message -match "XamlCompiler" } |
+            ForEach-Object { "EVENT $($_.Id) $($_.ProviderName)"; $_.Message }
       - name: Core tests
         shell: pwsh
         run: |

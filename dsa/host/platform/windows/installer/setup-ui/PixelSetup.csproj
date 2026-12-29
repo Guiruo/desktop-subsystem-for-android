@@ -50,7 +50,7 @@
   <ItemGroup>
     <!-- The same Windows App SDK as the settings app and the APK Installer, so all
          three WinUI programs in the package are built on one version. -->
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.7.250310001" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.7.260224002" />
     <PackageReference Include="WixToolset.BootstrapperApplicationApi" Version="5.0.2" />
     <!-- WMI, for reading before installing whether virtualization is off. -->
     <PackageReference Include="System.Management" Version="8.0.0" />
