@@ -114,8 +114,8 @@ public sealed class ProgressStripAutomationPeer : FrameworkElementAutomationPeer
 
     protected override bool IsContentElementCore() => true;
 
-    public override object? GetPattern(PatternInterface patternInterface) =>
-        patternInterface == PatternInterface.RangeValue ? this : base.GetPattern(patternInterface);
+    protected override object GetPatternCore(PatternInterface patternInterface) =>
+        patternInterface == PatternInterface.RangeValue ? this : base.GetPatternCore(patternInterface);
 
     // A list of children would expose the strip's two drawn borders as unnamed parts.
     protected override IList<AutomationPeer>? GetChildrenCore() => null;

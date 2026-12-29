@@ -2,11 +2,8 @@ using System.ComponentModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
-using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
 using Windows.Foundation;
-using Windows.System;
 
 namespace Pixel.Settings.Controls;
 
@@ -89,6 +86,9 @@ public class CardExpander : Expander
     public CardExpander()
     {
         DefaultStyleKey = typeof(Expander);
+        // WinUI's Expander has no OnHeaderChanged to override; its Header is a dependency
+        // property, so the header the page gives is watched through its change callback.
+        RegisterPropertyChangedCallback(HeaderProperty, OnHeaderChanged);
     }
 
     /// <summary>A Segoe Fluent Icons glyph, as a one-character string.</summary>
@@ -104,12 +104,11 @@ public class CardExpander : Expander
         set => SetValue(ContentPaddingProperty, value);
     }
 
-    protected override void OnHeaderChanged(object oldHeader, object newHeader)
+    private void OnHeaderChanged(DependencyObject sender, DependencyProperty property)
     {
-        base.OnHeaderChanged(oldHeader, newHeader);
         if (!_placing)
         {
-            _header = newHeader;
+            _header = Header;
             PlaceIcon();
         }
     }
@@ -132,6 +131,13 @@ public class CardExpander : Expander
             Margin = new Thickness(2, 0, 20, 0),
             VerticalAlignment = VerticalAlignment.Center,
         };
+        // The header may already sit in the grid an earlier placing made (the icon set
+        // after the header, or changed): an element has one parent, so it leaves that
+        // grid before it joins this one.
+        if (header.Parent is Panel placed)
+        {
+            placed.Children.Remove(header);
+        }
         Grid.SetColumn(header, 1);
         grid.Children.Add(icon);
         grid.Children.Add(header);
@@ -141,59 +147,65 @@ public class CardExpander : Expander
     }
 }
 
-/// <summary>WinUI's ToggleSwitch as the settings pages use it. The pages bind
+/// <summary>WinUI's ToggleSwitch as the settings pages use it. WinUI's switch is sealed,
+/// so this wraps one by composition and keeps the pages' surface: they bind
 /// <see cref="IsChecked"/> one way to the setting and answer <see cref="Click"/>; only a
-/// change the user makes (pointer, keyboard, or UI Automation's Toggle) raises Click, so
-/// the binding showing what the service keeps never sends the setting back. "On" and "Off"
-/// beside the switch are in the app's language.</summary>
-public class ToggleSwitch : Microsoft.UI.Xaml.Controls.ToggleSwitch
+/// change the user makes (pointer, keyboard, or UI Automation's Toggle on the switch
+/// inside) raises Click, so the binding showing what the service keeps never sends the
+/// setting back. "On" and "Off" beside the switch are in the app's language, and the
+/// name, help text and tool tip the page sets on this control are passed to the switch
+/// inside, which is the element UI Automation and the pointer meet.</summary>
+public class ToggleSwitch : ContentControl
 {
     public static readonly DependencyProperty IsCheckedProperty = DependencyProperty.Register(
         nameof(IsChecked), typeof(bool), typeof(ToggleSwitch),
         new PropertyMetadata(false, (d, e) =>
         {
             var toggle = (ToggleSwitch)d;
-            if (toggle.IsOn != (bool)e.NewValue)
+            if (toggle._switch.IsOn != (bool)e.NewValue)
             {
-                toggle.IsOn = (bool)e.NewValue;
+                toggle._switch.IsOn = (bool)e.NewValue;
             }
         }));
 
-    private bool _user;
+    private readonly Microsoft.UI.Xaml.Controls.ToggleSwitch _switch;
 
     public ToggleSwitch()
     {
-        DefaultStyleKey = typeof(Microsoft.UI.Xaml.Controls.ToggleSwitch);
-        OnContent = App.Text.Get("Toggle.On");
-        OffContent = App.Text.Get("Toggle.Off");
+        // The wrapper takes ContentControl's template, which only presents the switch.
+        DefaultStyleKey = typeof(ContentControl);
+        _switch = new Microsoft.UI.Xaml.Controls.ToggleSwitch
+        {
+            OnContent = App.Text.Get("Toggle.On"),
+            OffContent = App.Text.Get("Toggle.Off"),
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        Content = _switch;
         HorizontalAlignment = HorizontalAlignment.Right;
         VerticalAlignment = VerticalAlignment.Center;
-        PointerPressed += (_, _) => _user = true;
-        PointerReleased += (_, _) => DispatcherQueue.TryEnqueue(() => _user = false);
-        PointerCanceled += (_, _) => _user = false;
-        KeyDown += (_, e) =>
+        // Tab reaches the switch inside, not this wrapper around it.
+        IsTabStop = false;
+        _switch.Toggled += (_, _) =>
         {
-            if (e.Key is VirtualKey.Space or VirtualKey.Enter)
+            // A change the binding made has already brought IsChecked to the switch's new
+            // state before the switch was set, so IsChecked still holding the old state
+            // is what marks a change as the user's own, however they made it.
+            var user = IsChecked != _switch.IsOn;
+            if (user)
             {
-                _user = true;
-            }
-        };
-        Toggled += (_, _) =>
-        {
-            if (IsChecked != IsOn)
-            {
-                SetValue(IsCheckedProperty, IsOn);
-            }
-            if (FrameworkElementAutomationPeer.FromElement(this) is ToggleSwitchPeer peer)
-            {
-                peer.RaiseToggleStateChanged(!IsOn, IsOn);
-            }
-            if (_user)
-            {
-                _user = false;
+                SetValue(IsCheckedProperty, _switch.IsOn);
                 Click?.Invoke(this, new RoutedEventArgs());
             }
         };
+        RegisterPropertyChangedCallback(AutomationProperties.NameProperty,
+            (_, _) => AutomationProperties.SetName(_switch, AutomationProperties.GetName(this)));
+        RegisterPropertyChangedCallback(AutomationProperties.HelpTextProperty,
+            (_, _) => AutomationProperties.SetHelpText(_switch, AutomationProperties.GetHelpText(this)));
+        RegisterPropertyChangedCallback(AutomationProperties.AutomationIdProperty,
+            (_, _) => AutomationProperties.SetAutomationId(_switch, AutomationProperties.GetAutomationId(this)));
+        RegisterPropertyChangedCallback(ToolTipService.ToolTipProperty,
+            (_, _) => ToolTipService.SetToolTip(_switch, ToolTipService.GetToolTip(this)));
     }
 
     public bool IsChecked
@@ -205,44 +217,21 @@ public class ToggleSwitch : Microsoft.UI.Xaml.Controls.ToggleSwitch
     /// <summary>The user changed the switch.</summary>
     public event RoutedEventHandler? Click;
 
-    internal void MarkUser() => _user = true;
-
     protected override AutomationPeer OnCreateAutomationPeer() => new ToggleSwitchPeer(this);
 }
 
-/// <summary>The switch to UI Automation: a button with a toggle state, whose Toggle presses
-/// it as the user would.</summary>
-internal sealed class ToggleSwitchPeer : FrameworkElementAutomationPeer, IToggleProvider
+/// <summary>The wrapper to UI Automation: not an element of its own in the control or
+/// content view, so a screen reader meets the switch inside directly, with its native
+/// toggle pattern and state, and no unnamed box around it.</summary>
+internal sealed class ToggleSwitchPeer : FrameworkElementAutomationPeer
 {
     public ToggleSwitchPeer(ToggleSwitch owner) : base(owner)
     {
     }
 
-    private ToggleSwitch Switch => (ToggleSwitch)Owner;
+    protected override bool IsControlElementCore() => false;
 
-    protected override string GetClassNameCore() => nameof(ToggleSwitch);
-
-    protected override AutomationControlType GetAutomationControlTypeCore() =>
-        AutomationControlType.Button;
-
-    public override object? GetPattern(PatternInterface patternInterface) =>
-        patternInterface == PatternInterface.Toggle ? this : base.GetPattern(patternInterface);
-
-    public ToggleState ToggleState => Switch.IsOn ? ToggleState.On : ToggleState.Off;
-
-    public void Toggle()
-    {
-        if (!Switch.IsEnabled)
-        {
-            throw new ElementNotEnabledException();
-        }
-        Switch.MarkUser();
-        Switch.IsOn = !Switch.IsOn;
-    }
-
-    internal void RaiseToggleStateChanged(bool was, bool now) =>
-        RaisePropertyChangedEvent(TogglePatternIdentifiers.ToggleStateProperty,
-            was ? ToggleState.On : ToggleState.Off, now ? ToggleState.On : ToggleState.Off);
+    protected override bool IsContentElementCore() => false;
 }
 
 /// <summary>A panel that lays its children in rows, wrapping to the next row when one is

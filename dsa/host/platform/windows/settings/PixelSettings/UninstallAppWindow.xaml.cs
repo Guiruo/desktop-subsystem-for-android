@@ -90,7 +90,7 @@ public partial class UninstallAppWindow : Window
             (int)Math.Round(460 * scale), (int)Math.Round(height * scale)));
     }
 
-    private static Visibility Visible(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
+    private static Visibility VisibilityOf(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
 
     private void Render()
     {
@@ -98,14 +98,14 @@ public partial class UninstallAppWindow : Window
         HeroTitle.Text = _vm.Title;
         HeroPackage.Text = _vm.Package;
         VersionChip.Text = _vm.VersionChip;
-        VersionBorder.Visibility = Visible(_vm.VersionChip.Length > 0);
+        VersionBorder.Visibility = VisibilityOf(_vm.VersionChip.Length > 0);
         SizeChip.Text = _vm.SizeChip;
-        SizeBorder.Visibility = Visible(_vm.SizeChip.Length > 0);
-        Chips.Visibility = Visible(_vm.VersionChip.Length > 0 || _vm.SizeChip.Length > 0);
+        SizeBorder.Visibility = VisibilityOf(_vm.SizeChip.Length > 0);
+        Chips.Visibility = VisibilityOf(_vm.VersionChip.Length > 0 || _vm.SizeChip.Length > 0);
         AppIcon.Source = IconImage(_vm.App?.IconPng);
 
-        ProgressPanel.Visibility = Visible(page == UninstallPage.Progress);
-        ResultPanel.Visibility = Visible(page is UninstallPage.Done or UninstallPage.Failed);
+        ProgressPanel.Visibility = VisibilityOf(page == UninstallPage.Progress);
+        ResultPanel.Visibility = VisibilityOf(page is UninstallPage.Done or UninstallPage.Failed);
         ProgressTitle.Text = _vm.ProgressTitle;
 
         var good = page == UninstallPage.Done;

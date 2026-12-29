@@ -175,7 +175,7 @@ public partial class InstallerWindow : Window
         }
     }
 
-    private static Visibility Visible(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
+    private static Visibility VisibilityOf(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
 
     private void Render()
     {
@@ -205,7 +205,7 @@ public partial class InstallerWindow : Window
         VersionChip.Text = _vm.VersionValue;
         SourceText.Text = _vm.SourceValue;
         ToolTipService.SetToolTip(SourceText, _vm.SourceLine);
-        DetailRows.Visibility = Visible(read);
+        DetailRows.Visibility = VisibilityOf(read);
         // A screen reader says each line whole, its label with its value.
         AutomationProperties.SetName(HeroPackage, _vm.PackageLine);
         AutomationProperties.SetName(PublisherText, _vm.PublisherLine);
@@ -235,8 +235,8 @@ public partial class InstallerWindow : Window
         AutomationProperties.SetName(AppIcon, _iconShown ? _vm.IconName : Title);
 
         var showDetails = page is ApkInstallPage.Details or ApkInstallPage.Progress;
-        SummaryPanel.Visibility = Visible(showDetails);
-        SummaryBox.Visibility = Visible(_vm.Summary.Length > 0);
+        SummaryPanel.Visibility = VisibilityOf(showDetails);
+        SummaryBox.Visibility = VisibilityOf(_vm.Summary.Length > 0);
         SummaryTitle.Text = _vm.SummaryTitle;
         SummaryText.Text = _vm.Summary;
         // Android refuses what is blocked; the rest is for the user to know.
@@ -245,27 +245,27 @@ public partial class InstallerWindow : Window
             _vm.IsBlocked ? "SystemFillColorCriticalBrush" : "SystemFillColorAttentionBrush"];
         SummaryBox.Background = (Brush)Application.Current.Resources[
             _vm.IsBlocked ? "InfoBarErrorSeverityBackgroundBrush" : "InfoBarInformationalSeverityBackgroundBrush"];
-        CompatibilityBox.Visibility = Visible(_vm.CompatibilityWarning.Length > 0);
+        CompatibilityBox.Visibility = VisibilityOf(_vm.CompatibilityWarning.Length > 0);
         CompatibilityTitle.Text = _vm.CompatibilityTitle;
         CompatibilityText.Text = _vm.CompatibilityWarning;
 
-        ReadingPanel.Visibility = Visible(page == ApkInstallPage.Reading);
-        DetailsPanel.Visibility = Visible(showDetails);
-        ResultPanel.Visibility = Visible(page is ApkInstallPage.Done or ApkInstallPage.Failed);
+        ReadingPanel.Visibility = VisibilityOf(page == ApkInstallPage.Reading);
+        DetailsPanel.Visibility = VisibilityOf(showDetails);
+        ResultPanel.Visibility = VisibilityOf(page is ApkInstallPage.Done or ApkInstallPage.Failed);
 
         FactList.ItemsSource = _vm.Facts;
         PermissionsHeader.Text = _vm.PermissionsHeader;
         PermissionPreview.ItemsSource = _vm.PermissionPreview;
         PermissionList.ItemsSource = _vm.Permissions;
-        PermissionPreview.Visibility = Visible(!_vm.IsExpanded);
-        PermissionList.Visibility = Visible(_vm.IsExpanded);
-        ExpandedPanel.Visibility = Visible(_vm.IsExpanded);
+        PermissionPreview.Visibility = VisibilityOf(!_vm.IsExpanded);
+        PermissionList.Visibility = VisibilityOf(_vm.IsExpanded);
+        ExpandedPanel.Visibility = VisibilityOf(_vm.IsExpanded);
         MoreLink.Content = _vm.MoreLabel;
         MoreLink.IsExpanded = _vm.IsExpanded;
 
-        LaunchWhenReady.Visibility = Visible(page is ApkInstallPage.Reading or ApkInstallPage.Details);
+        LaunchWhenReady.Visibility = VisibilityOf(page is ApkInstallPage.Reading or ApkInstallPage.Details);
         LaunchWhenReady.IsEnabled = !_vm.IsBlocked;
-        ProgressPanel.Visibility = Visible(page == ApkInstallPage.Progress);
+        ProgressPanel.Visibility = VisibilityOf(page == ApkInstallPage.Progress);
         ProgressTitle.Text = _vm.ProgressTitle;
         ProgressDetail.Text = _vm.ProgressDetail;
         Progress.IsIndeterminate = _vm.ProgressPercent is null;
@@ -286,12 +286,12 @@ public partial class InstallerWindow : Window
         ResultText.Text = _vm.ResultText;
 
         InstallButton.Content = _vm.InstallButton;
-        InstallButton.Visibility = Visible(page is ApkInstallPage.Reading or ApkInstallPage.Details);
+        InstallButton.Visibility = VisibilityOf(page is ApkInstallPage.Reading or ApkInstallPage.Details);
         InstallButton.IsEnabled = _vm.CanInstall;
-        CancelButton.Visibility = Visible(page is ApkInstallPage.Reading or ApkInstallPage.Details or ApkInstallPage.Progress);
+        CancelButton.Visibility = VisibilityOf(page is ApkInstallPage.Reading or ApkInstallPage.Details or ApkInstallPage.Progress);
         CancelButton.IsEnabled = page != ApkInstallPage.Progress || _vm.CanCancel;
-        OpenButton.Visibility = Visible(_vm.CanOpen);
-        CloseButton.Visibility = Visible(page is ApkInstallPage.Done or ApkInstallPage.Failed);
+        OpenButton.Visibility = VisibilityOf(_vm.CanOpen);
+        CloseButton.Visibility = VisibilityOf(page is ApkInstallPage.Done or ApkInstallPage.Failed);
 
         // Enter presses the screen's main button; Escape its way out.
         _defaultButton = _vm.CanInstall ? InstallButton

@@ -58,8 +58,8 @@ internal sealed class ExpandLinkPeer : ButtonAutomationPeer, IExpandCollapseProv
 
     private ExpandLink Link => (ExpandLink)Owner;
 
-    public override object GetPattern(PatternInterface patternInterface) =>
-        patternInterface == PatternInterface.ExpandCollapse ? this : base.GetPattern(patternInterface);
+    protected override object GetPatternCore(PatternInterface patternInterface) =>
+        patternInterface == PatternInterface.ExpandCollapse ? this : base.GetPatternCore(patternInterface);
 
     public ExpandCollapseState ExpandCollapseState => ExpandLink.State(Link.IsExpanded);
 
