@@ -4,9 +4,9 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
-using Microsoft.UI.Xaml.Shapes;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Storage;
 using Windows.UI;
@@ -42,7 +42,7 @@ public partial class InstallerWindow : Window
         // small for that it opens smaller, inside the work area. The height then follows
         // the content, up to the placed height (FitHeight), and the details scroll inside.
         Pixel.Settings.WindowChrome.Setup(this, TitleBar,
-            Path.Combine(AppContext.BaseDirectory, "Assets", "apk-installer.ico"),
+            System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "apk-installer.ico"),
             title,
             width: 600, height: 580, minWidth: 480, minHeight: 420,
             resizable: false, maximizable: false,
@@ -60,7 +60,9 @@ public partial class InstallerWindow : Window
         TitleBarTitle.Text = title;
         // Memory goes back to Windows while the window is minimised or hidden.
         Pixel.Settings.WorkingSetTrim.Attach(this);
-        Resources["SensitiveText"] = App.Text.Get("ApkWindow_Sensitive");
+        // A WinUI Window has no Resources of its own: the chip's word lives in the
+        // application's, where the template's ThemeResource finds it.
+        Application.Current.Resources["SensitiveText"] = App.Text.Get("ApkWindow_Sensitive");
         ReadingText.Text = App.Text.Get("ApkWindow_Reading");
         // The bar is named for what it shows, so a screen reader says "Reading the file".
         AutomationProperties.SetName(ReadingProgress, ReadingText.Text);
@@ -374,12 +376,7 @@ public partial class InstallerWindow : Window
                 {
                     Width = 84,
                     Height = 84,
-                    Clip = new RectangleGeometry
-                    {
-                        Rect = new Windows.Foundation.Rect(0, 0, 84, 84),
-                        RadiusX = 12,
-                        RadiusY = 12,
-                    },
+                    Clip = RoundedSquareClip(84, 12),
                 };
                 var drawn = false;
                 foreach (var layer in new[] { icon.Background, icon.Foreground })
@@ -443,6 +440,52 @@ public partial class InstallerWindow : Window
         return null;
     }
 
+    /// <summary>A rounded square of <paramref name="size"/> px with corners of
+    /// <paramref name="radius"/> px, to clip the adaptive icon's layers as a launcher masks
+    /// them. WinUI's rectangle geometry has no corner radius, so the outline is drawn with
+    /// lines and quarter arcs instead.</summary>
+    private static PathGeometry RoundedSquareClip(double size, double radius)
+    {
+        var far = size - radius;
+        var arc = new Windows.Foundation.Size(radius, radius);
+        var figure = new PathFigure
+        {
+            StartPoint = new Windows.Foundation.Point(radius, 0),
+            IsClosed = true,
+        };
+        figure.Segments.Add(new LineSegment { Point = new Windows.Foundation.Point(far, 0) });
+        figure.Segments.Add(new ArcSegment
+        {
+            Point = new Windows.Foundation.Point(size, radius),
+            Size = arc,
+            SweepDirection = SweepDirection.Clockwise,
+        });
+        figure.Segments.Add(new LineSegment { Point = new Windows.Foundation.Point(size, far) });
+        figure.Segments.Add(new ArcSegment
+        {
+            Point = new Windows.Foundation.Point(far, size),
+            Size = arc,
+            SweepDirection = SweepDirection.Clockwise,
+        });
+        figure.Segments.Add(new LineSegment { Point = new Windows.Foundation.Point(radius, size) });
+        figure.Segments.Add(new ArcSegment
+        {
+            Point = new Windows.Foundation.Point(0, far),
+            Size = arc,
+            SweepDirection = SweepDirection.Clockwise,
+        });
+        figure.Segments.Add(new LineSegment { Point = new Windows.Foundation.Point(0, radius) });
+        figure.Segments.Add(new ArcSegment
+        {
+            Point = new Windows.Foundation.Point(radius, 0),
+            Size = arc,
+            SweepDirection = SweepDirection.Clockwise,
+        });
+        var geometry = new PathGeometry();
+        geometry.Figures.Add(figure);
+        return geometry;
+    }
+
     private static FrameworkElement Scaled(FrameworkElement element, double scale)
     {
         element.HorizontalAlignment = HorizontalAlignment.Left;
@@ -485,7 +528,7 @@ public partial class InstallerWindow : Window
                     pathGeometry.FillRule = path.EvenOdd ? FillRule.EvenOdd : FillRule.Nonzero;
                 }
                 var t = path.Transform;
-                var shape = new Path
+                var shape = new Microsoft.UI.Xaml.Shapes.Path
                 {
                     Data = geometry,
                     Fill = path.Fill is { } f ? new SolidColorBrush(Argb(f)) : null,
@@ -495,7 +538,7 @@ public partial class InstallerWindow : Window
                     StrokeThickness = path.StrokeWidth,
                     RenderTransform = new MatrixTransform
                     {
-                        Matrix = new Windows.UI.Xaml.Media.Matrix(
+                        Matrix = new Microsoft.UI.Xaml.Media.Matrix(
                             inner / vector.Width * t[0], inner / vector.Width * t[1],
                             inner / vector.Height * t[2], inner / vector.Height * t[3],
                             size * vector.Inset + inner / vector.Width * t[4],
