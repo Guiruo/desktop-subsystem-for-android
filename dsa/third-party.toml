@@ -442,3 +442,12 @@ distribution = "data"
 modified = true
 source = "https://www.naturalearthdata.com/"
 notice = "Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com. Natural Earth is in the public domain (https://www.naturalearthdata.com/about/terms-of-use/)."
+
+[[component]]
+name = "Microsoft.Windows.SDK.BuildTools (PRI/XAML build tasks)"
+package = "Microsoft.Windows.SDK.BuildTools"
+version = "10.0.22621.756"
+license = "MIT"
+part = "settings"
+distribution = "linked"
+source = "https://www.nuget.org/packages/Microsoft.Windows.SDK.BuildTools"
