@@ -41,11 +41,12 @@
             Condition="$(BundleCondition)">
         <BootstrapperApplication SourceFile="$(SetupUiDir)\PixelSetup.exe">
             <!-- Everything the self-contained publish put beside the exe, harvested so a
-                 Windows App SDK update cannot leave a file behind. The exe itself is the
-                 SourceFile above, so it is excluded here. -->
-            <Payloads Include="$(SetupUiDir)\**">
-                <Exclude Files="$(SetupUiDir)\PixelSetup.exe" />
-            </Payloads>
+                 Windows App SDK update cannot leave a file behind. WiX 5 has no
+                 harvesting element here, so build.ps1 enumerates the publish folder
+                 into a generated payloads.wxs (the SetupUiPayloads group, passed to
+                 wix build beside this file); the exe itself is the SourceFile above,
+                 so it is excluded there. -->
+            <PayloadGroupRef Id="SetupUiPayloads" />
         </BootstrapperApplication>
 
         <!-- Overridable: setup.exe InstallFolder=... DataFolder=... sets them. Persisted, so
