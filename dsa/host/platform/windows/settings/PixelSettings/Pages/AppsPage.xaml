@@ -129,7 +129,7 @@
                                             </StackPanel>
                                             <TextBlock Grid.Column="2" Text="{Binding Size}" Style="{StaticResource CardDescription}"
                                                        VerticalAlignment="Center" Margin="16,0,0,0" />
-                                            <l:WrapPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,4,0,0" HorizontalAlignment="Right">
+                                            <ui:WrapPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,4,0,0" HorizontalAlignment="Right">
                                                 <!-- Every card repeats these controls, so each one's name
                                                      says whose it is: "Open, Notes", not "Open". -->
                                                 <Button Tag="{Binding Package}" Click="OnOpen" Margin="8,4,0,0"
@@ -142,7 +142,7 @@
                                                            ToolTipService.ShowOnDisabled="True"
                                                            ToolTipService.ToolTip="{Binding UninstallTip, TargetNullValue={x:Null}}"
                                                            AutomationProperties.Name="{Binding Label, Converter={StaticResource ItemName}, ConverterParameter=AppsUninstallButton.Content}"><StackPanel Orientation="Horizontal"><FontIcon Glyph="&#xE74D;" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0" /><TextBlock Text="{l:Text AppsUninstallButton.Content}" VerticalAlignment="Center" /></StackPanel></Button>
-                                            </l:WrapPanel>
+                                            </ui:WrapPanel>
                                         </Grid>
                                     </ui:CardExpander.Header>
                                     <!-- The app's options, one full-width row each: the name and

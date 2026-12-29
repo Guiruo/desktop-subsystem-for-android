@@ -95,7 +95,7 @@
                                                    AutomationProperties.Name="{Binding Name}">
                                             <l:RowList.ItemsPanel>
                                                 <ItemsPanelTemplate>
-                                                    <l:WrapPanel Orientation="Horizontal" />
+                                                    <ui:WrapPanel />
                                                 </ItemsPanelTemplate>
                                             </l:RowList.ItemsPanel>
                                             <l:RowList.ItemTemplate>

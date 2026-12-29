@@ -46,7 +46,7 @@
                         <StackPanel>
                             <TextBlock Text="{l:Text SharedFoldersCard.Header}" Style="{StaticResource CardTitle}" />
                             <TextBlock Text="{l:Text SharedFoldersCard.Description}" Style="{StaticResource CardDescription}" />
-                            <l:WrapPanel Margin="0,6,0,0">
+                            <ui:WrapPanel Margin="0,6,0,0">
                                 <CheckBox x:Name="ShareDocumentsBox" Tag="Documents" Content="{l:Text Folder_Documents}" Margin="0,0,16,4"
                                           IsChecked="{Binding ShareDocuments, Mode=OneWay}" IsEnabled="{Binding CanChooseFolders, Mode=OneWay}"
                                           Click="OnFolderToggled" />
@@ -65,7 +65,7 @@
                                 <CheckBox x:Name="ShareDesktopBox" Tag="Desktop" Content="{l:Text Folder_Desktop}" Margin="0,0,16,4"
                                           IsChecked="{Binding ShareDesktop, Mode=OneWay}" IsEnabled="{Binding CanChooseFolders, Mode=OneWay}"
                                           Click="OnFolderToggled" />
-                            </l:WrapPanel>
+                            </ui:WrapPanel>
                         </StackPanel>
                     </ui:CardControl.Header>
                 </ui:CardControl>
