@@ -1,5 +1,6 @@
 using Pixel.Settings.Core;
 using Microsoft.UI.Dispatching;
+using Windows.Foundation;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;

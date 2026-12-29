@@ -117,7 +117,7 @@ public class CardExpander : Expander
     /// icon, then the header. Without an icon the header is left as it was given.</summary>
     private void PlaceIcon()
     {
-        if (Icon is not string glyph || glyph.Length == 0 || _header is not UIElement header)
+        if (Icon is not string glyph || glyph.Length == 0 || _header is not FrameworkElement header)
         {
             return;
         }

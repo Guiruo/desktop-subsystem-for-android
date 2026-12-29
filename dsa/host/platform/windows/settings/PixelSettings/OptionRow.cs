@@ -69,7 +69,7 @@ public sealed class OptionRow : Panel
         }
         if (Control is not { } control)
         {
-            text.Arrange(new Rect(final));
+            text.Arrange(new Rect(0, 0, final.Width, final.Height));
             return final;
         }
         if (SideBySide(final.Width, _controlWidth))
