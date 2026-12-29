@@ -23,6 +23,9 @@
     <UseWinUI>true</UseWinUI>
     <!-- Unpackaged: Burn extracts and starts the exe; there is no MSIX identity. -->
     <WindowsPackageType>None</WindowsPackageType>
+    <!-- True even unpackaged: generates the .pri XAML resource index;
+         without it InitializeComponent throws XamlParseException. -->
+    <EnableMsixTooling>true</EnableMsixTooling>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <!-- The bundle is x64, and mbanative.dll must match the process. -->
     <Platforms>x64</Platforms>

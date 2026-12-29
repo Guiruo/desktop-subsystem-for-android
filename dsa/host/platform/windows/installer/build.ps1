@@ -288,7 +288,7 @@ Remove-Item -Recurse -Force $setupUi -ErrorAction SilentlyContinue
     /p:Configuration=Release /p:Platform=x64 /p:RuntimeIdentifier=win-x64 /p:SelfContained=true `
     /p:Version=$packageVersion /p:InformationalVersion=$Version "/p:PublishDir=$setupUi/"
 if ($LASTEXITCODE -ne 0) { throw "building the setup screens failed" }
-foreach ($file in @("PixelSetup.exe", "mbanative.dll", "WixToolset.BootstrapperApplicationApi.dll", "Microsoft.UI.Xaml.dll")) {
+foreach ($file in @("PixelSetup.exe", "PixelSetup.pri", "mbanative.dll", "WixToolset.BootstrapperApplicationApi.dll", "Microsoft.UI.Xaml.dll")) {
     if (-not (Test-Path (Join-Path $setupUi $file))) { throw "the setup screens have no $file" }
 }
 # WiX 5 has no harvesting element under BootstrapperApplication (a <Payloads Include>
@@ -331,14 +331,14 @@ Remove-Item -Recurse -Force $settingsApp -ErrorAction SilentlyContinue
     /p:Configuration=Release /p:Platform=$Arch /p:RuntimeIdentifier=win-$Arch /p:SelfContained=true `
     /p:Version=$packageVersion /p:InformationalVersion=$Version "/p:PublishDir=$settingsApp/"
 if ($LASTEXITCODE -ne 0) { throw "building the settings app failed" }
-if (-not (Test-Path (Join-Path $settingsApp "PixelSettings.exe"))) { throw "the settings app has no PixelSettings.exe" }
+foreach ($file in @("PixelSettings.exe", "PixelSettings.pri")) { if (-not (Test-Path (Join-Path $settingsApp $file))) { throw "the settings app has no $file" } }
 # The APK Installer, the program .apk files open in: published into the same folder, where it
 # shares the settings app's copy of the .NET and Windows App SDK runtimes.
 & $msbuild (Join-Path $installer "..\settings\PixelApkInstaller\PixelApkInstaller.csproj") /restore /t:Publish `
     /p:Configuration=Release /p:Platform=$Arch /p:RuntimeIdentifier=win-$Arch /p:SelfContained=true `
     /p:Version=$packageVersion /p:InformationalVersion=$Version "/p:PublishDir=$settingsApp/"
 if ($LASTEXITCODE -ne 0) { throw "building the APK Installer failed" }
-if (-not (Test-Path (Join-Path $settingsApp "PixelApkInstaller.exe"))) { throw "the settings folder has no PixelApkInstaller.exe" }
+foreach ($file in @("PixelApkInstaller.exe", "PixelApkInstaller.pri")) { if (-not (Test-Path (Join-Path $settingsApp $file))) { throw "the settings folder has no $file" } }
 
 $balVersion = "5.0.2"
 $balDir = Join-Path $out "ext\bal-$balVersion"

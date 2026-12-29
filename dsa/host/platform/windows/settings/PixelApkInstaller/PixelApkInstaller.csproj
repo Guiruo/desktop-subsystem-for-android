@@ -22,7 +22,9 @@
          runtime ships in the folder beside the .NET runtime. -->
     <WindowsPackageType>None</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
-    <EnableMsixTooling>false</EnableMsixTooling>
+    <!-- True even unpackaged: generates the .pri XAML resource index;
+         without it InitializeComponent throws XamlParseException. -->
+    <EnableMsixTooling>true</EnableMsixTooling>
     <RootNamespace>Pixel.ApkInstaller</RootNamespace>
     <AssemblyName>PixelApkInstaller</AssemblyName>
     <AssemblyTitle>APK Installer</AssemblyTitle>
