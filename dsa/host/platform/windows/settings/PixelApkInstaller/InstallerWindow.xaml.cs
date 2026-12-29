@@ -376,7 +376,7 @@ public partial class InstallerWindow : Window
                 {
                     Width = 84,
                     Height = 84,
-                    Clip = RoundedSquareClip(84, 12),
+                    Clip = new RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, 84, 84) },
                 };
                 var drawn = false;
                 foreach (var layer in new[] { icon.Background, icon.Foreground })
@@ -429,7 +429,7 @@ public partial class InstallerWindow : Window
                     }
                 }
                 // A white square alone is not the app's icon.
-                return drawn ? host : null;
+                return drawn ? new Border { Width = 84, Height = 84, CornerRadius = new CornerRadius(12), Child = host } : null;
             }
         }
         catch (Exception e) when (e is NotSupportedException or IOException or ArgumentException
@@ -440,51 +440,6 @@ public partial class InstallerWindow : Window
         return null;
     }
 
-    /// <summary>A rounded square of <paramref name="size"/> px with corners of
-    /// <paramref name="radius"/> px, to clip the adaptive icon's layers as a launcher masks
-    /// them. WinUI's rectangle geometry has no corner radius, so the outline is drawn with
-    /// lines and quarter arcs instead.</summary>
-    private static PathGeometry RoundedSquareClip(double size, double radius)
-    {
-        var far = size - radius;
-        var arc = new Windows.Foundation.Size(radius, radius);
-        var figure = new PathFigure
-        {
-            StartPoint = new Windows.Foundation.Point(radius, 0),
-            IsClosed = true,
-        };
-        figure.Segments.Add(new LineSegment { Point = new Windows.Foundation.Point(far, 0) });
-        figure.Segments.Add(new ArcSegment
-        {
-            Point = new Windows.Foundation.Point(size, radius),
-            Size = arc,
-            SweepDirection = SweepDirection.Clockwise,
-        });
-        figure.Segments.Add(new LineSegment { Point = new Windows.Foundation.Point(size, far) });
-        figure.Segments.Add(new ArcSegment
-        {
-            Point = new Windows.Foundation.Point(far, size),
-            Size = arc,
-            SweepDirection = SweepDirection.Clockwise,
-        });
-        figure.Segments.Add(new LineSegment { Point = new Windows.Foundation.Point(radius, size) });
-        figure.Segments.Add(new ArcSegment
-        {
-            Point = new Windows.Foundation.Point(0, far),
-            Size = arc,
-            SweepDirection = SweepDirection.Clockwise,
-        });
-        figure.Segments.Add(new LineSegment { Point = new Windows.Foundation.Point(0, radius) });
-        figure.Segments.Add(new ArcSegment
-        {
-            Point = new Windows.Foundation.Point(radius, 0),
-            Size = arc,
-            SweepDirection = SweepDirection.Clockwise,
-        });
-        var geometry = new PathGeometry();
-        geometry.Figures.Add(figure);
-        return geometry;
-    }
 
     private static FrameworkElement Scaled(FrameworkElement element, double scale)
     {
