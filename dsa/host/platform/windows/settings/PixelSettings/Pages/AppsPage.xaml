@@ -2,8 +2,8 @@
     x:Class="Pixel.Settings.Pages.AppsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ui="clr-namespace:Pixel.Settings.Controls"
-    xmlns:l="clr-namespace:Pixel.Settings">
+    xmlns:ui="using:Pixel.Settings.Controls"
+    xmlns:l="using:Pixel.Settings">
     <Page.Resources>
         <!-- One of an app's options inside its card, as an item of a WinUI settings expander:
              a full-width row with a line between it and the row above, its text lined up with

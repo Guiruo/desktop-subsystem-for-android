@@ -2,8 +2,8 @@
     x:Class="Pixel.Settings.Pages.UpdatesPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ui="clr-namespace:Pixel.Settings.Controls"
-    xmlns:l="clr-namespace:Pixel.Settings">
+    xmlns:ui="using:Pixel.Settings.Controls"
+    xmlns:l="using:Pixel.Settings">
     <!-- Two parts, each with its own view model: Android (the image: the version that runs,
          the version it follows, its update and the version choice) and Pixel itself. -->
     <Grid>

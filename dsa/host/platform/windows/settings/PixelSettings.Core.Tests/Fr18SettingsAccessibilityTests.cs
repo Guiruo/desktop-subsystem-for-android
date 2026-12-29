@@ -16,7 +16,7 @@ public class Fr18SettingsAccessibilityTests
     private static readonly XNamespace Wpf = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
     private static readonly XNamespace Ui = "http://schemas.lepo.co/wpfui/2022/xaml";
     private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
-    private static readonly XNamespace Local = "clr-namespace:Pixel.Settings";
+    private static readonly XNamespace Local = "using:Pixel.Settings";
     private static readonly XName AutomationName = XName.Get("AutomationProperties.Name");
     private static readonly XName LabeledBy = XName.Get("AutomationProperties.LabeledBy");
     private static readonly XName HelpText = XName.Get("AutomationProperties.HelpText");
@@ -214,7 +214,7 @@ public class Fr18SettingsAccessibilityTests
     public void Fr18_every_info_bar_announces()
     {
         var app = Xaml("App.xaml");
-        Assert.Equal("clr-namespace:Pixel.Settings", (string?)app.Root!.Attribute(XNamespace.Xmlns + "l"));
+        Assert.Equal("using:Pixel.Settings", (string?)app.Root!.Attribute(XNamespace.Xmlns + "l"));
         var style = app.Descendants(Wpf + "Style")
             .Single(s => (string?)s.Attribute("TargetType") == "ui:InfoBar" && s.Attribute(X + "Key") is null);
         Assert.Contains(style.Elements(Wpf + "Setter"),

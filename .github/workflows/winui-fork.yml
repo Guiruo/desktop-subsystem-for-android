@@ -44,7 +44,7 @@ jobs:
         with:
           dotnet-version: "8.0.x"
 
-      # dotnet publish, not msbuild: the projects are SDK-style and carry no packaging
+      # dotnet publish -v:n, not msbuild: the projects are SDK-style and carry no packaging
       # project, and windows-latest has the Windows SDK the XAML compiler needs. The
       # Windows App SDK comes from NuGet on restore. Platform=x64 is stated because the
       # projects build x64 only; without it publish defaults to AnyCPU and the Windows
@@ -52,7 +52,7 @@ jobs:
       - name: Publish Pixel Settings
         shell: pwsh
         run: |
-          dotnet publish dsa/host/platform/windows/settings/PixelSettings/PixelSettings.csproj `
+          dotnet publish -v:n dsa/host/platform/windows/settings/PixelSettings/PixelSettings.csproj `
             -c Release -r win-x64 -p:Platform=x64 --self-contained true `
             -p:Version=$env:PACKAGE_VERSION -p:InformationalVersion=$env:VERSION `
             -o publish/PixelSettings
@@ -61,7 +61,7 @@ jobs:
       - name: Publish the APK Installer
         shell: pwsh
         run: |
-          dotnet publish dsa/host/platform/windows/settings/PixelApkInstaller/PixelApkInstaller.csproj `
+          dotnet publish -v:n dsa/host/platform/windows/settings/PixelApkInstaller/PixelApkInstaller.csproj `
             -c Release -r win-x64 -p:Platform=x64 --self-contained true `
             -p:Version=$env:PACKAGE_VERSION -p:InformationalVersion=$env:VERSION `
             -o publish/PixelApkInstaller
@@ -70,7 +70,7 @@ jobs:
       - name: Publish the setup screens
         shell: pwsh
         run: |
-          dotnet publish dsa/host/platform/windows/installer/setup-ui/PixelSetup.csproj `
+          dotnet publish -v:n dsa/host/platform/windows/installer/setup-ui/PixelSetup.csproj `
             -c Release -r win-x64 -p:Platform=x64 --self-contained true `
             -p:Version=$env:PACKAGE_VERSION -p:InformationalVersion=$env:VERSION `
             -o publish/PixelSetup
@@ -78,6 +78,12 @@ jobs:
             if (-not (Test-Path "publish/PixelSetup/$file")) { throw "the setup screens have no $file" }
           }
 
+      - name: XamlCompiler diagnostics
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-ChildItem -Recurse dsa/target -Include input.json,output.json -ErrorAction SilentlyContinue |
+            ForEach-Object { "===== $($_.FullName)"; Get-Content -Raw $_.FullName }
       - name: Core tests
         shell: pwsh
         run: |

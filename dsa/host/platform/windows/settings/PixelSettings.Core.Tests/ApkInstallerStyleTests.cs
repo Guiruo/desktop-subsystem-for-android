@@ -187,7 +187,7 @@ public class ApkInstallerStyleTests
         // nothing could fold the list again.
         var doc = Window();
         var link = Named(doc, "MoreLink");
-        Assert.Equal(XNamespace.Get("clr-namespace:Pixel.ApkInstaller") + "ExpandLink", link.Name);
+        Assert.Equal(XNamespace.Get("using:Pixel.ApkInstaller") + "ExpandLink", link.Name);
         Assert.Single(doc.Descendants(), e => (string?)e.Attribute(X + "Name") == "MoreLink");
         foreach (var hidden in new[] { "PermissionPreview", "PermissionList", "ExpandedPanel" })
         {

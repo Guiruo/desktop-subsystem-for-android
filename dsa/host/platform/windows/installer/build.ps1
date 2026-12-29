@@ -272,13 +272,13 @@ foreach ($file in @("PixelSetup.exe", "mbanative.dll", "WixToolset.BootstrapperA
 # in the program folder's settings\ folder beside pixel.exe.
 $settingsApp = Join-Path $out "settings-app"
 Remove-Item -Recurse -Force $settingsApp -ErrorAction SilentlyContinue
-dotnet publish (Join-Path $installer "..\settings\PixelSettings\PixelSettings.csproj") -c Release -r win-$Arch `
+dotnet publish (Join-Path $installer "..\settings\PixelSettings\PixelSettings.csproj") -c Release -r win-$Arch -p:Platform=$Arch `
     -p:Version=$packageVersion -p:InformationalVersion=$Version -o $settingsApp
 if ($LASTEXITCODE -ne 0) { throw "building the settings app failed" }
 if (-not (Test-Path (Join-Path $settingsApp "PixelSettings.exe"))) { throw "the settings app has no PixelSettings.exe" }
 # The APK Installer, the program .apk files open in: published into the same folder, where it
 # shares the settings app's copy of the .NET and Windows App SDK runtimes.
-dotnet publish (Join-Path $installer "..\settings\PixelApkInstaller\PixelApkInstaller.csproj") -c Release -r win-$Arch `
+dotnet publish (Join-Path $installer "..\settings\PixelApkInstaller\PixelApkInstaller.csproj") -c Release -r win-$Arch -p:Platform=$Arch `
     -p:Version=$packageVersion -p:InformationalVersion=$Version -o $settingsApp
 if ($LASTEXITCODE -ne 0) { throw "building the APK Installer failed" }
 if (-not (Test-Path (Join-Path $settingsApp "PixelApkInstaller.exe"))) { throw "the settings folder has no PixelApkInstaller.exe" }

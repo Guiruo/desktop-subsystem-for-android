@@ -2,8 +2,8 @@
     x:Class="Pixel.Settings.Pages.LogsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ui="clr-namespace:Pixel.Settings.Controls"
-    xmlns:l="clr-namespace:Pixel.Settings">
+    xmlns:ui="using:Pixel.Settings.Controls"
+    xmlns:l="using:Pixel.Settings">
     <!-- Android's log as it comes. Android sends it only while this page is shown. The page
          scrolls nothing itself, and keeps the navigation
          view from wrapping it in a scroll viewer (the library wraps a page when it is true):

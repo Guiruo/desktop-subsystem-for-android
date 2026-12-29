@@ -12,7 +12,7 @@ public class RowListTests
 {
     private static readonly XNamespace Wpf = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
 
-    private const string Local = "clr-namespace:Pixel.Settings";
+    private const string Local = "using:Pixel.Settings";
 
     private static string SettingsApp()
     {

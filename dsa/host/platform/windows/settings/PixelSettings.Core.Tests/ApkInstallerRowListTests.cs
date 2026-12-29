@@ -13,7 +13,7 @@ public class ApkInstallerRowListTests
     private static readonly XNamespace Wpf = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
     private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
 
-    private static readonly XName RowList = XName.Get("RowList", "clr-namespace:Pixel.Settings");
+    private static readonly XName RowList = XName.Get("RowList", "using:Pixel.Settings");
 
     private static string InstallerApp()
     {

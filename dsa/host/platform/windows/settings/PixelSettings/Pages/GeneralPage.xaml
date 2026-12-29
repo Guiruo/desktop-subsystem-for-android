@@ -2,8 +2,8 @@
     x:Class="Pixel.Settings.Pages.GeneralPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ui="clr-namespace:Pixel.Settings.Controls"
-    xmlns:l="clr-namespace:Pixel.Settings">
+    xmlns:ui="using:Pixel.Settings.Controls"
+    xmlns:l="using:Pixel.Settings">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
