@@ -182,6 +182,14 @@ jobs:
           dsa/host/platform/windows/installer/build.ps1 -Arch x64 -Version $env:VERSION -PlaceholderKernel
           if ($LASTEXITCODE -ne 0) { throw "build.ps1 failed" }
 
+      - name: Smoke test setup.exe (BA connects and shows its window)
+        if: steps.build.outcome == 'success'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dsa/target/installer/setup-test-*.exe | Select-Object -First 1
+          if (-not $setup) { throw 'no test setup.exe to smoke test' }
+          .github/scripts/pixel-setup-smoke.ps1 -SetupPath $setup.FullName
+
       - name: Report a failed test package
         if: steps.build.outcome == 'failure'
         shell: pwsh
@@ -348,6 +356,13 @@ jobs:
           if ($cfgJson.update.PSObject.Properties.Name -contains 'program_list_url') { throw "program self-update must stay off in this fork" }
           if ($cfgJson.test_package) { throw "this is marked a test package" }
           "package inspection passed"
+
+      - name: Smoke test the real setup.exe (BA connects and shows its window)
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist-real/Guiruo-Pixel-For-Windows-*-setup.exe | Select-Object -First 1
+          if (-not $setup) { throw 'no real setup.exe to smoke test' }
+          .github/scripts/pixel-setup-smoke.ps1 -SetupPath $setup.FullName
 
       - uses: actions/upload-artifact@v4
         with:

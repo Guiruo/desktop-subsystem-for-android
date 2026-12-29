@@ -1,6 +1,7 @@
 namespace Pixel.Setup
 {
     using System;
+    using System.IO;
     using WixToolset.BootstrapperApplicationApi;
 
     internal static class Program
@@ -15,9 +16,41 @@ namespace Pixel.Setup
         [STAThread]
         private static int Main()
         {
-            WinRT.ComWrappersSupport.InitializeComWrappers();
-            ManagedBootstrapperApplication.Run(new SetupApplication());
+            // A BA that dies before connecting Burn's pipe leaves no window and
+            // only 0x80070080 in Burn's log. Leave a trail in %TEMP% from the
+            // first managed instruction so a field failure says where it died;
+            // no file at all means the process never reached managed code.
+            Log("PixelSetup Main entered, base directory " + AppContext.BaseDirectory);
+            AppDomain.CurrentDomain.UnhandledException += (sender, e) =>
+                Log("unhandled: " + e.ExceptionObject);
+            try
+            {
+                WinRT.ComWrappersSupport.InitializeComWrappers();
+                Log("ComWrappers initialized, connecting to the Burn engine");
+                ManagedBootstrapperApplication.Run(new SetupApplication());
+                Log("Burn engine done");
+            }
+            catch (Exception e)
+            {
+                Log("failed: " + e);
+                return 1;
+            }
+
             return 0;
+        }
+
+        internal static void Log(string message)
+        {
+            try
+            {
+                File.AppendAllText(
+                    Path.Combine(Path.GetTempPath(), "PixelSetup-crash.log"),
+                    DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") + " " + message + Environment.NewLine);
+            }
+            catch (Exception)
+            {
+                // Logging must never take setup down with it.
+            }
         }
     }
 }
