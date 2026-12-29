@@ -518,7 +518,7 @@ pub fn exists(name: &str) -> bool {
 /// Deletes the registration of the service `name`, which must already be stopped.
 /// Returns whether there was one to delete.
 pub fn delete_service(name: &str) -> Result<bool, String> {
-    use windows_sys::Win32::Foundation::DELETE;
+    use windows_sys::Win32::Storage::FileSystem::DELETE;
     if !exists(name) {
         return Ok(false);
     }
