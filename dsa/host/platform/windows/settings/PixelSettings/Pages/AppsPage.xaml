@@ -68,7 +68,7 @@
                     <ComboBox ItemsSource="{Binding RootChoices}" DisplayMemberPath="Label" MinWidth="240" MaxWidth="320"
                               SelectedIndex="{Binding AdbShellRootIndex, Mode=OneWay}"
                               IsEnabled="{Binding CanChangeAdbShellRoot}" ToolTipService.ToolTip="{Binding AdbShellRootTip}"
-                              ToolTipService.ShowOnDisabled="True"
+                             
                               Tag="com.android.shell" SelectionChanged="OnRoot"
                               AutomationProperties.Name="{l:Text AppsAdbShell.Text}" />
                 </ui:CardControl>
@@ -139,7 +139,7 @@
                                                 <Button Tag="{Binding Package}" Click="OnDesktopShortcut" Margin="8,4,0,0"
                                                            AutomationProperties.Name="{Binding Label, Converter={StaticResource ItemName}, ConverterParameter=AppsDesktopShortcutButton.Content}"><StackPanel Orientation="Horizontal"><FontIcon Glyph="&#xE7F4;" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0" /><TextBlock Text="{l:Text AppsDesktopShortcutButton.Content}" VerticalAlignment="Center" /></StackPanel></Button>
                                                 <Button Tag="{Binding Package}" Click="OnUninstall" IsEnabled="{Binding CanUninstall}" Margin="8,4,0,0"
-                                                           ToolTipService.ShowOnDisabled="True"
+                                                          
                                                            ToolTipService.ToolTip="{Binding UninstallTip, TargetNullValue={x:Null}}"
                                                            AutomationProperties.Name="{Binding Label, Converter={StaticResource ItemName}, ConverterParameter=AppsUninstallButton.Content}"><StackPanel Orientation="Horizontal"><FontIcon Glyph="&#xE74D;" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0" /><TextBlock Text="{l:Text AppsUninstallButton.Content}" VerticalAlignment="Center" /></StackPanel></Button>
                                             </ui:WrapPanel>
@@ -264,7 +264,7 @@
                                                 <ui:ToggleSwitch Tag="{Binding Package}"
                                                                  IsChecked="{Binding RunAsArm, Mode=OneWay}" Click="OnRunAsArm"
                                                                  IsEnabled="{Binding CanRunAsArm}"
-                                                                 ToolTipService.ShowOnDisabled="True"
+                                                                
                                                                  ToolTipService.ToolTip="{Binding RunAsArmTip, TargetNullValue={x:Null}}"
                                                                  AutomationProperties.Name="{Binding Label, Converter={StaticResource ItemName}, ConverterParameter=AppsRunAsArm.Content}"
                                                                  AutomationProperties.HelpText="{Binding RunAsArmTip}" />
@@ -289,7 +289,7 @@
                                                           SelectedIndex="{Binding RootIndex, Mode=OneWay}"
                                                           IsEnabled="{Binding CanChangeRoot}"
                                                           SelectionChanged="OnRoot"
-                                                          ToolTipService.ShowOnDisabled="True"
+                                                         
                                                           ToolTipService.ToolTip="{Binding RootTip, TargetNullValue={x:Null}}"
                                                           AutomationProperties.Name="{Binding Label, Converter={StaticResource ItemName}, ConverterParameter=AppsRoot.Name}"
                                                           AutomationProperties.HelpText="{Binding RootTip}" />
