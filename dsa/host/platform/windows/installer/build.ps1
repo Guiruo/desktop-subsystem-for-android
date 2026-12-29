@@ -1,6 +1,8 @@
 # Builds the Pixel package (pixel-<version>.msi) and setup.exe (setup-<version>.exe) into
-# dsa\target\installer. Needs Rust, the .NET 8 SDK (for the setup screens in setup-ui\ and
-# the settings app in ..\settings\), and WiX 5:
+# dsa\target\installer. Needs Rust, Visual Studio's MSBuild and the .NET 8 SDK (for the
+# setup screens in setup-ui\ and the settings app in ..\settings\) and WiX 5. The WinUI
+# programs are published with MSBuild, not dotnet publish: PriGen's ExpandPriContent task
+# is in Visual Studio's MSBuild only, and the dotnet CLI fails on it (MSB4062):
 #
 #   dotnet tool install --global wix --version 5.0.2
 #
@@ -122,6 +124,28 @@ $installer = $PSScriptRoot
 $pixel = Resolve-Path (Join-Path $installer "..\..\..\..")
 $out = Join-Path $pixel "target\installer"
 $stage = Join-Path $out "stage"
+
+# Visual Studio's MSBuild, which publishes the WinUI programs below (see the header):
+# the one on PATH when there is one (CI's microsoft/setup-msbuild puts it there), else
+# the newest Visual Studio installation vswhere finds that carries MSBuild.
+$msbuild = $null
+$msbuildCommand = Get-Command msbuild -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($msbuildCommand) {
+    $msbuild = $msbuildCommand.Source
+} else {
+    $vswhere = if (${env:ProgramFiles(x86)}) {
+        Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+    }
+    if ($vswhere -and (Test-Path $vswhere)) {
+        $found = & $vswhere -latest -products "*" -requires Microsoft.Component.MSBuild `
+            -find "MSBuild\**\Bin\MSBuild.exe" | Select-Object -First 1
+        if ($found -and (Test-Path $found)) { $msbuild = $found }
+    }
+}
+if (-not $msbuild) {
+    throw "Visual Studio's MSBuild was not found on PATH or by vswhere; install Visual Studio (or its Build Tools) with MSBuild and the .NET 8 SDK, since dotnet publish cannot publish the WinUI programs (PriGen's ExpandPriContent task is in Visual Studio's MSBuild only)"
+}
+
 Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $stage | Out-Null
 
@@ -260,8 +284,9 @@ $package | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8NoBOM (Join-Path 
 # They stay x64 in both packages; ARM64 Windows 11 runs them under emulation.
 $setupUi = Join-Path $out "setup-ui"
 Remove-Item -Recurse -Force $setupUi -ErrorAction SilentlyContinue
-dotnet publish (Join-Path $installer "setup-ui\PixelSetup.csproj") -c Release -r win-x64 -p:Platform=x64 --self-contained true `
-    -p:Version=$packageVersion -p:InformationalVersion=$Version -o $setupUi
+& $msbuild (Join-Path $installer "setup-ui\PixelSetup.csproj") /restore /t:Publish `
+    /p:Configuration=Release /p:Platform=x64 /p:RuntimeIdentifier=win-x64 /p:SelfContained=true `
+    /p:Version=$packageVersion /p:InformationalVersion=$Version "/p:PublishDir=$setupUi/"
 if ($LASTEXITCODE -ne 0) { throw "building the setup screens failed" }
 foreach ($file in @("PixelSetup.exe", "mbanative.dll", "WixToolset.BootstrapperApplicationApi.dll", "Microsoft.UI.Xaml.dll")) {
     if (-not (Test-Path (Join-Path $setupUi $file))) { throw "the setup screens have no $file" }
@@ -272,14 +297,16 @@ foreach ($file in @("PixelSetup.exe", "mbanative.dll", "WixToolset.BootstrapperA
 # in the program folder's settings\ folder beside pixel.exe.
 $settingsApp = Join-Path $out "settings-app"
 Remove-Item -Recurse -Force $settingsApp -ErrorAction SilentlyContinue
-dotnet publish (Join-Path $installer "..\settings\PixelSettings\PixelSettings.csproj") -c Release -r win-$Arch -p:Platform=$Arch `
-    -p:Version=$packageVersion -p:InformationalVersion=$Version -o $settingsApp
+& $msbuild (Join-Path $installer "..\settings\PixelSettings\PixelSettings.csproj") /restore /t:Publish `
+    /p:Configuration=Release /p:Platform=$Arch /p:RuntimeIdentifier=win-$Arch /p:SelfContained=true `
+    /p:Version=$packageVersion /p:InformationalVersion=$Version "/p:PublishDir=$settingsApp/"
 if ($LASTEXITCODE -ne 0) { throw "building the settings app failed" }
 if (-not (Test-Path (Join-Path $settingsApp "PixelSettings.exe"))) { throw "the settings app has no PixelSettings.exe" }
 # The APK Installer, the program .apk files open in: published into the same folder, where it
 # shares the settings app's copy of the .NET and Windows App SDK runtimes.
-dotnet publish (Join-Path $installer "..\settings\PixelApkInstaller\PixelApkInstaller.csproj") -c Release -r win-$Arch -p:Platform=$Arch `
-    -p:Version=$packageVersion -p:InformationalVersion=$Version -o $settingsApp
+& $msbuild (Join-Path $installer "..\settings\PixelApkInstaller\PixelApkInstaller.csproj") /restore /t:Publish `
+    /p:Configuration=Release /p:Platform=$Arch /p:RuntimeIdentifier=win-$Arch /p:SelfContained=true `
+    /p:Version=$packageVersion /p:InformationalVersion=$Version "/p:PublishDir=$settingsApp/"
 if ($LASTEXITCODE -ne 0) { throw "building the APK Installer failed" }
 if (-not (Test-Path (Join-Path $settingsApp "PixelApkInstaller.exe"))) { throw "the settings folder has no PixelApkInstaller.exe" }
 

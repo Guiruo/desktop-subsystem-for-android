@@ -157,6 +157,12 @@ jobs:
           $version = dotnet --version
           "dotnet --version: $version"
           if ($version -notlike "8.0.*") { throw "expected a .NET 8 SDK, got $version" }
+
+      # build.ps1 publishes the WinUI programs with Visual Studio's MSBuild, as the
+      # winui job does: PriGen's ExpandPriContent task is not in the dotnet CLI
+      # (MSB4062), so dotnet publish cannot build them.
+      - uses: microsoft/setup-msbuild@v2
+
       - name: Install WiX
         shell: pwsh
         run: dotnet tool install --global wix --version 5.0.2
