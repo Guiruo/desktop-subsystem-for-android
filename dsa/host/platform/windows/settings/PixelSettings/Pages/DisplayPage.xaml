@@ -10,18 +10,18 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <Grid Style="{StaticResource PageHeader}">
-            <TextBlock Text="{l:Text DisplayTitle.Text}" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="{l:Text Key=DisplayTitle.Text}" Style="{StaticResource PageTitle}" />
         </Grid>
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Style="{StaticResource PageContent}">
-                <InfoBar Title="{l:Text SettingsErrorBar.Title}" Severity="Error" IsClosable="False"
+                <InfoBar Title="{l:Text Key=SettingsErrorBar.Title}" Severity="Error" IsClosable="False"
                             IsOpen="{Binding HasError, Mode=OneWay}" Message="{Binding Error, Mode=OneWay}" />
 
                 <ui:CardControl Icon="&#xE7F4;">
                     <ui:CardControl.Header>
                         <StackPanel>
-                            <TextBlock Text="{l:Text RenderGpuCard.Header}" Style="{StaticResource CardTitle}" />
-                            <TextBlock Text="{l:Text RenderGpuCard.Description}" Style="{StaticResource CardDescription}" />
+                            <TextBlock Text="{l:Text Key=RenderGpuCard.Header}" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="{l:Text Key=RenderGpuCard.Description}" Style="{StaticResource CardDescription}" />
                         </StackPanel>
                     </ui:CardControl.Header>
                     <ComboBox x:Name="GpuBox" MinWidth="280"
@@ -30,13 +30,13 @@
                               SelectedIndex="{Binding SelectedGpuIndex, Mode=OneWay}"
                               IsEnabled="{Binding CanChange, Mode=OneWay}"
                               SelectionChanged="OnGpuChosen"
-                              AutomationProperties.Name="{l:Text RenderGpuCard.Header}" />
+                              AutomationProperties.Name="{l:Text Key=RenderGpuCard.Header}" />
                 </ui:CardControl>
                 <ui:CardControl Icon="&#xE756;">
                     <ui:CardControl.Header>
                         <StackPanel>
-                            <TextBlock Text="{l:Text DisplayGpuCard.Header}" Style="{StaticResource CardTitle}" />
-                            <TextBlock Text="{l:Text DisplayGpuCard.Description}" Style="{StaticResource CardDescription}" />
+                            <TextBlock Text="{l:Text Key=DisplayGpuCard.Header}" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="{l:Text Key=DisplayGpuCard.Description}" Style="{StaticResource CardDescription}" />
                         </StackPanel>
                     </ui:CardControl.Header>
                     <TextBlock Text="{Binding DisplayGpuName, Mode=OneWay}" Style="{StaticResource CardValue}" />
@@ -47,11 +47,11 @@
                 <ui:CardControl Icon="&#xE7B8;">
                     <ui:CardControl.Header>
                         <StackPanel>
-                            <TextBlock Text="{l:Text VulkanDriverCard.Header}" Style="{StaticResource CardTitle}" />
-                            <TextBlock Text="{l:Text VulkanDriverCard.Description}" Style="{StaticResource CardDescription}" />
+                            <TextBlock Text="{l:Text Key=VulkanDriverCard.Header}" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="{l:Text Key=VulkanDriverCard.Description}" Style="{StaticResource CardDescription}" />
                             <TextBlock Text="{Binding GraphicsStatusText, Mode=OneWay}" Style="{StaticResource CardDescription}"
                                        Margin="0,4,0,0" TextWrapping="Wrap" />
-                            <HyperlinkButton Content="{l:Text CompatibilityPackLink.Content}" Click="OnOpenCompatibilityPack"
+                            <HyperlinkButton Content="{l:Text Key=CompatibilityPackLink.Content}" Click="OnOpenCompatibilityPack"
                                                 Padding="0" Margin="0,4,0,0" HorizontalAlignment="Left"
                                                 Visibility="{Binding OffersCompatibilityPack, Converter={StaticResource Visible}}" />
                         </StackPanel>
@@ -62,19 +62,19 @@
                               SelectedIndex="{Binding VulkanDriverIndex, Mode=OneWay}"
                               IsEnabled="{Binding CanChange, Mode=OneWay}"
                               SelectionChanged="OnVulkanDriverChosen"
-                              AutomationProperties.Name="{l:Text VulkanDriverCard.Header}" />
+                              AutomationProperties.Name="{l:Text Key=VulkanDriverCard.Header}" />
                 </ui:CardControl>
-                <InfoBar Title="{l:Text CpuRenderingBar.Title}" Message="{l:Text CpuRenderingBar.Message}" Severity="Warning"
+                <InfoBar Title="{l:Text Key=CpuRenderingBar.Title}" Message="{l:Text Key=CpuRenderingBar.Message}" Severity="Warning"
                             IsClosable="False" IsOpen="{Binding DrawsOnCpu, Mode=OneWay}" />
 
-                <InfoBar Title="{l:Text RenderGpuAppliesBar.Title}" Message="{l:Text RenderGpuAppliesBar.Message}" Severity="Informational" IsClosable="False" IsOpen="True" />
+                <InfoBar Title="{l:Text Key=RenderGpuAppliesBar.Title}" Message="{l:Text Key=RenderGpuAppliesBar.Message}" Severity="Informational" IsClosable="False" IsOpen="True" />
 
                 <!-- Where an app's full screen shows, for every app without its own choice. -->
                 <ui:CardControl Icon="&#xE740;">
                     <ui:CardControl.Header>
                         <StackPanel>
-                            <TextBlock Text="{l:Text AppFullScreenCard.Header}" Style="{StaticResource CardTitle}" />
-                            <TextBlock Text="{l:Text AppFullScreenCard.Description}" Style="{StaticResource CardDescription}" />
+                            <TextBlock Text="{l:Text Key=AppFullScreenCard.Header}" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="{l:Text Key=AppFullScreenCard.Description}" Style="{StaticResource CardDescription}" />
                         </StackPanel>
                     </ui:CardControl.Header>
                     <ComboBox x:Name="AppFullScreenBox" MinWidth="200"
@@ -83,13 +83,13 @@
                               SelectedIndex="{Binding AppFullScreenIndex, Mode=OneWay}"
                               IsEnabled="{Binding CanChange, Mode=OneWay}"
                               SelectionChanged="OnAppFullScreen"
-                              AutomationProperties.Name="{l:Text AppFullScreenCard.Header}" />
+                              AutomationProperties.Name="{l:Text Key=AppFullScreenCard.Header}" />
                 </ui:CardControl>
                 <ui:CardControl Icon="&#xE740;">
                     <ui:CardControl.Header>
                         <StackPanel>
-                            <TextBlock Text="{l:Text AppImmersiveCard.Header}" Style="{StaticResource CardTitle}" />
-                            <TextBlock Text="{l:Text AppImmersiveCard.Description}" Style="{StaticResource CardDescription}" />
+                            <TextBlock Text="{l:Text Key=AppImmersiveCard.Header}" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="{l:Text Key=AppImmersiveCard.Description}" Style="{StaticResource CardDescription}" />
                         </StackPanel>
                     </ui:CardControl.Header>
                     <ComboBox x:Name="AppImmersiveBox" MinWidth="200"
@@ -98,36 +98,36 @@
                               SelectedIndex="{Binding AppImmersiveIndex, Mode=OneWay}"
                               IsEnabled="{Binding CanChange, Mode=OneWay}"
                               SelectionChanged="OnAppImmersive"
-                              AutomationProperties.Name="{l:Text AppImmersiveCard.Header}" />
+                              AutomationProperties.Name="{l:Text Key=AppImmersiveCard.Header}" />
                 </ui:CardControl>
 
                 <ui:CardControl Icon="&#xE815;"
                                 Visibility="{Binding ShowTouchGestures, Converter={StaticResource Visible}}">
                     <ui:CardControl.Header>
                         <StackPanel>
-                            <TextBlock Text="{l:Text TouchGesturesCard.Header}" Style="{StaticResource CardTitle}" />
-                            <TextBlock Text="{l:Text TouchGesturesCard.Description}" Style="{StaticResource CardDescription}" />
+                            <TextBlock Text="{l:Text Key=TouchGesturesCard.Header}" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="{l:Text Key=TouchGesturesCard.Description}" Style="{StaticResource CardDescription}" />
                             <TextBlock Text="{Binding TouchGesturesProblemText, Mode=OneWay}" Style="{StaticResource CardDescription}"
                                        Foreground="{ThemeResource SystemFillColorCriticalBrush}" Margin="0,4,0,0"
                                        Visibility="{Binding TouchGesturesFailed, Converter={StaticResource Visible}}" />
-                            <HyperlinkButton Content="{l:Text TouchSettingsLink.Content}" Click="OnOpenTouchSettings"
+                            <HyperlinkButton Content="{l:Text Key=TouchSettingsLink.Content}" Click="OnOpenTouchSettings"
                                                 Padding="0" Margin="0,4,0,0" HorizontalAlignment="Left"
                                                 Visibility="{Binding TouchGesturesFailed, Converter={StaticResource Visible}}" />
                         </StackPanel>
                     </ui:CardControl.Header>
                     <ui:ToggleSwitch x:Name="TouchGesturesSwitch" IsChecked="{Binding TouchGesturesOff, Mode=OneWay}"
                                      IsEnabled="{Binding CanChangeTouchGestures, Mode=OneWay}" Click="OnTouchGesturesToggled"
-                                     AutomationProperties.Name="{l:Text TouchGesturesCard.Header}" />
+                                     AutomationProperties.Name="{l:Text Key=TouchGesturesCard.Header}" />
                 </ui:CardControl>
 
                 <ui:CardControl Icon="&#xE72C;">
                     <ui:CardControl.Header>
                         <StackPanel>
-                            <TextBlock Text="{l:Text RestartWindowManagerCard.Header}" Style="{StaticResource CardTitle}" />
-                            <TextBlock Text="{l:Text RestartWindowManagerCard.Description}" Style="{StaticResource CardDescription}" />
+                            <TextBlock Text="{l:Text Key=RestartWindowManagerCard.Header}" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="{l:Text Key=RestartWindowManagerCard.Description}" Style="{StaticResource CardDescription}" />
                         </StackPanel>
                     </ui:CardControl.Header>
-                    <Button Content="{l:Text RestartWindowManagerButton.Content}" Click="OnRestartWindowManager" />
+                    <Button Content="{l:Text Key=RestartWindowManagerButton.Content}" Click="OnRestartWindowManager" />
                 </ui:CardControl>
             </StackPanel>
         </ScrollViewer>

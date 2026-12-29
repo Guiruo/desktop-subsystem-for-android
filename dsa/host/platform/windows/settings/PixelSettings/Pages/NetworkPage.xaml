@@ -10,24 +10,24 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <Grid Style="{StaticResource PageHeader}">
-            <TextBlock Text="{l:Text NetworkTitle.Text}" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="{l:Text Key=NetworkTitle.Text}" Style="{StaticResource PageTitle}" />
         </Grid>
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Style="{StaticResource PageContent}">
-                <InfoBar Title="{l:Text SettingsErrorBar.Title}" Severity="Error" IsClosable="False"
+                <InfoBar Title="{l:Text Key=SettingsErrorBar.Title}" Severity="Error" IsClosable="False"
                             IsOpen="{Binding HasError, Mode=OneWay}" Message="{Binding Error, Mode=OneWay}" />
 
                 <ui:CardControl Icon="&#xE774;">
                     <ui:CardControl.Header>
                         <StackPanel>
-                            <TextBlock Text="{l:Text NetworkStatusCard.Header}" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="{l:Text Key=NetworkStatusCard.Header}" Style="{StaticResource CardTitle}" />
                             <TextBlock Text="{Binding NetworkModeText, Mode=OneWay}" Style="{StaticResource CardDescription}" />
                         </StackPanel>
                     </ui:CardControl.Header>
                     <Button
-                               Click="OnRefresh"><StackPanel Orientation="Horizontal"><FontIcon Glyph="&#xE72C;" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0" /><TextBlock Text="{l:Text NetworkRefreshButton.Content}" VerticalAlignment="Center" /></StackPanel></Button>
+                               Click="OnRefresh"><StackPanel Orientation="Horizontal"><FontIcon Glyph="&#xE72C;" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0" /><TextBlock Text="{l:Text Key=NetworkRefreshButton.Content}" VerticalAlignment="Center" /></StackPanel></Button>
                 </ui:CardControl>
-                <InfoBar Title="{l:Text NetworkProblemBar.Title}" Severity="Warning" IsClosable="False"
+                <InfoBar Title="{l:Text Key=NetworkProblemBar.Title}" Severity="Warning" IsClosable="False"
                             IsOpen="{Binding HasNetworkProblem, Mode=OneWay}" Message="{Binding NetworkProblem, Mode=OneWay}" />
 
                 <ui:CardControl Icon="&#xE946;"
@@ -43,50 +43,50 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{l:Text NetworkAddressLabel.Text}" Margin="0,0,16,4" />
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{l:Text Key=NetworkAddressLabel.Text}" Margin="0,0,16,4" />
                             <TextBlock Style="{StaticResource SelectableText}" Grid.Row="0" Grid.Column="1" Margin="0,0,0,4" Text="{Binding NetworkAddresses, Mode=OneWay}"
-                                     AutomationProperties.Name="{l:Text NetworkAddressLabel.Text}" />
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="{l:Text NetworkDnsLabel.Text}" Margin="0,0,16,4" />
+                                     AutomationProperties.Name="{l:Text Key=NetworkAddressLabel.Text}" />
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="{l:Text Key=NetworkDnsLabel.Text}" Margin="0,0,16,4" />
                             <TextBlock Style="{StaticResource SelectableText}" Grid.Row="1" Grid.Column="1" Margin="0,0,0,4" Text="{Binding NetworkDns, Mode=OneWay}"
-                                     AutomationProperties.Name="{l:Text NetworkDnsLabel.Text}" />
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="{l:Text NetworkGatewayLabel.Text}" Margin="0,0,16,0" />
+                                     AutomationProperties.Name="{l:Text Key=NetworkDnsLabel.Text}" />
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="{l:Text Key=NetworkGatewayLabel.Text}" Margin="0,0,16,0" />
                             <TextBlock Style="{StaticResource SelectableText}" Grid.Row="2" Grid.Column="1" Text="{Binding NetworkGateway, Mode=OneWay}"
-                                     AutomationProperties.Name="{l:Text NetworkGatewayLabel.Text}" />
+                                     AutomationProperties.Name="{l:Text Key=NetworkGatewayLabel.Text}" />
                         </Grid>
                     </ui:CardControl.Header>
                 </ui:CardControl>
 
-                <TextBlock Text="{l:Text NetworkAdvancedHeader.Text}" Style="{StaticResource SectionHeader}" />
+                <TextBlock Text="{l:Text Key=NetworkAdvancedHeader.Text}" Style="{StaticResource SectionHeader}" />
                 <ui:CardControl Icon="&#xE703;">
                     <ui:CardControl.Header>
                         <StackPanel>
-                            <TextBlock Text="{l:Text AdvancedNetworkingCard.Header}" Style="{StaticResource CardTitle}" />
-                            <TextBlock Text="{l:Text AdvancedNetworkingCard.Description}" Style="{StaticResource CardDescription}" />
+                            <TextBlock Text="{l:Text Key=AdvancedNetworkingCard.Header}" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="{l:Text Key=AdvancedNetworkingCard.Description}" Style="{StaticResource CardDescription}" />
                         </StackPanel>
                     </ui:CardControl.Header>
                     <ui:ToggleSwitch x:Name="AdvancedNetworkingSwitch" IsChecked="{Binding AdvancedNetworking, Mode=OneWay}"
                                      IsEnabled="{Binding CanChange, Mode=OneWay}" Click="OnAdvancedNetworkingToggled"
-                                     AutomationProperties.Name="{l:Text AdvancedNetworkingCard.Header}" />
+                                     AutomationProperties.Name="{l:Text Key=AdvancedNetworkingCard.Header}" />
                 </ui:CardControl>
-                <InfoBar Title="{l:Text NetworkRestartBar.Title}" Message="{l:Text NetworkRestartBar.Message}"
+                <InfoBar Title="{l:Text Key=NetworkRestartBar.Title}" Message="{l:Text Key=NetworkRestartBar.Message}"
                             Severity="Informational" IsClosable="False"
                             IsOpen="{Binding NetworkRestartNeeded, Mode=OneWay}" />
 
                 <!-- The root certificates a user or an administrator added to this PC, which
                      Android trusts while the switch is on. The change applies at once. -->
-                <TextBlock Text="{l:Text NetworkCertificatesHeader.Text}" Style="{StaticResource SectionHeader}" />
+                <TextBlock Text="{l:Text Key=NetworkCertificatesHeader.Text}" Style="{StaticResource SectionHeader}" />
                 <ui:CardControl Icon="&#xEA18;">
                     <ui:CardControl.Header>
                         <StackPanel>
-                            <TextBlock Text="{l:Text HostCertificatesCard.Header}" Style="{StaticResource CardTitle}" />
-                            <TextBlock Text="{l:Text HostCertificatesCard.Description}" Style="{StaticResource CardDescription}" />
+                            <TextBlock Text="{l:Text Key=HostCertificatesCard.Header}" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="{l:Text Key=HostCertificatesCard.Description}" Style="{StaticResource CardDescription}" />
                         </StackPanel>
                     </ui:CardControl.Header>
                     <ui:ToggleSwitch x:Name="HostCertificatesSwitch" IsChecked="{Binding HostCertificates, Mode=OneWay}"
                                      IsEnabled="{Binding CanChange, Mode=OneWay}" Click="OnHostCertificatesToggled"
-                                     AutomationProperties.Name="{l:Text HostCertificatesCard.Header}" />
+                                     AutomationProperties.Name="{l:Text Key=HostCertificatesCard.Header}" />
                 </ui:CardControl>
-                <TextBlock Text="{l:Text CertificatesNone.Text}" Style="{StaticResource Note}"
+                <TextBlock Text="{l:Text Key=CertificatesNone.Text}" Style="{StaticResource Note}"
                            Visibility="{Binding HasNoImportedCertificates, Converter={StaticResource Visible}}" />
                 <l:RowList ItemsSource="{Binding ImportedCertificates, Mode=OneWay}">
                     <l:RowList.ItemTemplate>
@@ -107,36 +107,36 @@
                     </l:RowList.ItemTemplate>
                 </l:RowList>
 
-                <TextBlock Text="{l:Text DeveloperHeader.Text}" Style="{StaticResource SectionHeader}" />
+                <TextBlock Text="{l:Text Key=DeveloperHeader.Text}" Style="{StaticResource SectionHeader}" />
                 <ui:CardControl Icon="&#xE756;">
                     <ui:CardControl.Header>
                         <StackPanel>
-                            <TextBlock Text="{l:Text DeveloperModeCard.Header}" Style="{StaticResource CardTitle}" />
-                            <TextBlock Text="{l:Text DeveloperModeCard.Description}" Style="{StaticResource CardDescription}" />
+                            <TextBlock Text="{l:Text Key=DeveloperModeCard.Header}" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="{l:Text Key=DeveloperModeCard.Description}" Style="{StaticResource CardDescription}" />
                         </StackPanel>
                     </ui:CardControl.Header>
                     <ui:ToggleSwitch x:Name="DeveloperModeSwitch" IsChecked="{Binding DeveloperMode, Mode=OneWay}"
                                      IsEnabled="{Binding CanChange, Mode=OneWay}" Click="OnDeveloperModeToggled"
-                                     AutomationProperties.Name="{l:Text DeveloperModeCard.Header}" />
+                                     AutomationProperties.Name="{l:Text Key=DeveloperModeCard.Header}" />
                 </ui:CardControl>
                 <ui:CardControl Icon="&#xE895;">
                     <ui:CardControl.Header>
                         <StackPanel>
-                            <TextBlock Text="{l:Text AdbAutoConnectCard.Header}" Style="{StaticResource CardTitle}" />
-                            <TextBlock Text="{l:Text AdbAutoConnectCard.Description}" Style="{StaticResource CardDescription}" />
+                            <TextBlock Text="{l:Text Key=AdbAutoConnectCard.Header}" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="{l:Text Key=AdbAutoConnectCard.Description}" Style="{StaticResource CardDescription}" />
                             <TextBlock Text="{Binding AdbAutoConnectStateText, Mode=OneWay}"
                                        Style="{StaticResource CardDescription}" Margin="0,4,0,0" />
                         </StackPanel>
                     </ui:CardControl.Header>
                     <ui:ToggleSwitch x:Name="AdbAutoConnectSwitch" IsChecked="{Binding AdbAutoConnect, Mode=OneWay}"
                                      IsEnabled="{Binding CanChange, Mode=OneWay}" Click="OnAdbAutoConnectToggled"
-                                     AutomationProperties.Name="{l:Text AdbAutoConnectCard.Header}" />
+                                     AutomationProperties.Name="{l:Text Key=AdbAutoConnectCard.Header}" />
                 </ui:CardControl>
                 <ui:CardControl Icon="&#xE703;">
                     <ui:CardControl.Header>
                         <StackPanel>
-                            <TextBlock Text="{l:Text AdbCard.Header}" Style="{StaticResource CardTitle}" />
-                            <TextBlock Text="{l:Text AdbCard.Description}" Style="{StaticResource CardDescription}" />
+                            <TextBlock Text="{l:Text Key=AdbCard.Header}" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="{l:Text Key=AdbCard.Description}" Style="{StaticResource CardDescription}" />
                             <Border Style="{StaticResource CodeBlock}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -145,19 +145,19 @@
                                     </Grid.ColumnDefinitions>
                                     <TextBlock x:Name="AdbCommand" Style="{StaticResource SelectableCode}" VerticalAlignment="Center"
                                              Text="{Binding AdbConnect, Mode=OneWay}"
-                                             AutomationProperties.Name="{l:Text AdbCard.Header}" />
+                                             AutomationProperties.Name="{l:Text Key=AdbCard.Header}" />
                                     <Button Style="{StaticResource SubtleButtonStyle}" x:Name="AdbCopyButton" Grid.Column="1" Margin="8,0,0,0" MinWidth="32" Width="32" Height="32" Padding="0" Click="OnCopyAdbCommand"
-                                               ToolTipService.ToolTip="{l:Text CopyButton.ToolTip}"
+                                               ToolTipService.ToolTip="{l:Text Key=CopyButton.ToolTip}"
                                                AutomationProperties.Name="{Binding Converter={StaticResource ItemName}, ConverterParameter='CopyButton.ToolTip|AdbCard.Header'}"><FontIcon Glyph="&#xE8C8;" FontSize="16" /></Button>
                                 </Grid>
                             </Border>
                         </StackPanel>
                     </ui:CardControl.Header>
                     <StackPanel Style="{StaticResource CardControls}">
-                        <TextBlock Text="{l:Text AdbPortLabel.Text}" Style="{StaticResource CardValue}" Margin="0,0,8,0" />
+                        <TextBlock Text="{l:Text Key=AdbPortLabel.Text}" Style="{StaticResource CardValue}" Margin="0,0,8,0" />
                         <TextBox x:Name="AdbPortBox" Width="90" Text="{Binding AdbPort, Mode=OneWay}"
                                     IsEnabled="{Binding CanChange, Mode=OneWay}" LostFocus="OnAdbPortChanged"
-                                    KeyDown="OnAdbPortKeyDown" AutomationProperties.Name="{l:Text AdbPortLabel.Text}" />
+                                    KeyDown="OnAdbPortKeyDown" AutomationProperties.Name="{l:Text Key=AdbPortLabel.Text}" />
                     </StackPanel>
                 </ui:CardControl>
             </StackPanel>

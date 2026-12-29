@@ -94,7 +94,7 @@
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button x:Name="CloseButton" Margin="8,0,0,0"
-                        Content="{l:Text UninstallWindow_Close}"
+                        Content="{l:Text Key=UninstallWindow_Close}"
                         Click="OnClose" AutomationProperties.AutomationId="CloseButton" />
             </StackPanel>
         </Border>

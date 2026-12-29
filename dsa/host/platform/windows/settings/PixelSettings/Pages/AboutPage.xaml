@@ -10,7 +10,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <Grid Style="{StaticResource PageHeader}">
-            <TextBlock Text="{l:Text AboutTitle.Text}" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="{l:Text Key=AboutTitle.Text}" Style="{StaticResource PageTitle}" />
         </Grid>
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Style="{StaticResource PageContent}">
@@ -18,10 +18,10 @@
                     <ui:CardControl.Header>
                         <StackPanel Orientation="Horizontal">
                             <Image Source="ms-appx:///Assets/logo.png" Width="32" Height="32" Margin="0,0,16,0"
-                                   AutomationProperties.Name="{l:Text AboutProductCard.Header}" />
+                                   AutomationProperties.Name="{l:Text Key=AboutProductCard.Header}" />
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock x:Name="ProductName" Text="{l:Text AboutProductCard.Header}" Style="{StaticResource CardTitle}" />
-                                <TextBlock x:Name="ProductPublisher" Text="{l:Text AboutProductCard.Description}" Style="{StaticResource CardDescription}" />
+                                <TextBlock x:Name="ProductName" Text="{l:Text Key=AboutProductCard.Header}" Style="{StaticResource CardTitle}" />
+                                <TextBlock x:Name="ProductPublisher" Text="{l:Text Key=AboutProductCard.Description}" Style="{StaticResource CardDescription}" />
                             </StackPanel>
                         </StackPanel>
                     </ui:CardControl.Header>
@@ -29,43 +29,43 @@
                 </ui:CardControl>
                 <ui:CardControl>
                     <ui:CardControl.Header>
-                        <TextBlock x:Name="AppVersionCardTitle" Text="{l:Text AboutAppVersionCard.Header}" Style="{StaticResource CardTitle}" />
+                        <TextBlock x:Name="AppVersionCardTitle" Text="{l:Text Key=AboutAppVersionCard.Header}" Style="{StaticResource CardTitle}" />
                     </ui:CardControl.Header>
                     <TextBlock x:Name="AppVersionText" Style="{StaticResource CardValue}" />
                 </ui:CardControl>
                 <ui:CardControl>
                     <ui:CardControl.Header>
-                        <TextBlock x:Name="ServiceVersionCardTitle" Text="{l:Text AboutServiceVersionCard.Header}" Style="{StaticResource CardTitle}" />
+                        <TextBlock x:Name="ServiceVersionCardTitle" Text="{l:Text Key=AboutServiceVersionCard.Header}" Style="{StaticResource CardTitle}" />
                     </ui:CardControl.Header>
                     <TextBlock Text="{Binding ServiceVersion, Mode=OneWay}" Style="{StaticResource CardValue}" />
                 </ui:CardControl>
                 <ui:CardControl IsEnabled="{Binding HasAndroidVersion, Mode=OneWay}">
                     <ui:CardControl.Header>
                         <StackPanel>
-                            <TextBlock Text="{l:Text AboutAndroidVersionCard.Header}" Style="{StaticResource CardTitle}" />
-                            <TextBlock Text="{l:Text AboutAndroidVersionCard.Description}" Style="{StaticResource CardDescription}" />
+                            <TextBlock Text="{l:Text Key=AboutAndroidVersionCard.Header}" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="{l:Text Key=AboutAndroidVersionCard.Description}" Style="{StaticResource CardDescription}" />
                         </StackPanel>
                     </ui:CardControl.Header>
                     <TextBlock Text="{Binding AndroidVersion, Mode=OneWay}" Style="{StaticResource CardValue}" />
                 </ui:CardControl>
                 <ui:CardAction Click="OnOpenLicenses"
-                               AutomationProperties.Name="{l:Text AboutLicenseCard.Header}"
-                               AutomationProperties.HelpText="{l:Text AboutLicenseCard.Description}">
+                               AutomationProperties.Name="{l:Text Key=AboutLicenseCard.Header}"
+                               AutomationProperties.HelpText="{l:Text Key=AboutLicenseCard.Description}">
                     <StackPanel>
-                        <TextBlock Text="{l:Text AboutLicenseCard.Header}" Style="{StaticResource CardTitle}" />
-                        <TextBlock x:Name="LicenseDescription" Text="{l:Text AboutLicenseCard.Description}" Style="{StaticResource CardDescription}" />
+                        <TextBlock Text="{l:Text Key=AboutLicenseCard.Header}" Style="{StaticResource CardTitle}" />
+                        <TextBlock x:Name="LicenseDescription" Text="{l:Text Key=AboutLicenseCard.Description}" Style="{StaticResource CardDescription}" />
                     </StackPanel>
                 </ui:CardAction>
                 <ui:CardControl>
                     <ui:CardControl.Header>
-                        <TextBlock Text="{l:Text AboutSourceCard.Header}" Style="{StaticResource CardTitle}" />
+                        <TextBlock Text="{l:Text Key=AboutSourceCard.Header}" Style="{StaticResource CardTitle}" />
                     </ui:CardControl.Header>
                     <HyperlinkButton Content="github.com/Guiruo/desktop-subsystem-for-android"
                                         NavigateUri="https://github.com/Guiruo/desktop-subsystem-for-android" />
                 </ui:CardControl>
 
-                <TextBlock Text="{l:Text AboutIndependent.Text}" Style="{StaticResource Note}" Margin="1,16,0,0" Visibility="Collapsed" />
-                <TextBlock Text="{l:Text AboutTrademark.Text}" Style="{StaticResource Note}" Visibility="Collapsed" />
+                <TextBlock Text="{l:Text Key=AboutIndependent.Text}" Style="{StaticResource Note}" Margin="1,16,0,0" Visibility="Collapsed" />
+                <TextBlock Text="{l:Text Key=AboutTrademark.Text}" Style="{StaticResource Note}" Visibility="Collapsed" />
             </StackPanel>
         </ScrollViewer>
     </Grid>

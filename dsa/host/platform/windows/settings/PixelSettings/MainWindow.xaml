@@ -63,57 +63,57 @@
                 </Grid>
             </NavigationView.PaneHeader>
             <NavigationView.MenuItems>
-                <NavigationViewItem Content="{l:Text NavGeneral.Content}" Tag="general">
+                <NavigationViewItem Content="{l:Text Key=NavGeneral.Content}" Tag="general">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE80F;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="{l:Text NavMemory.Content}" Tag="memory">
+                <NavigationViewItem Content="{l:Text Key=NavMemory.Content}" Tag="memory">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xEEA0;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="{l:Text NavApps.Content}" Tag="apps">
+                <NavigationViewItem Content="{l:Text Key=NavApps.Content}" Tag="apps">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE8FD;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="{l:Text NavBackground.Content}" Tag="background">
+                <NavigationViewItem Content="{l:Text Key=NavBackground.Content}" Tag="background">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE768;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="{l:Text NavWidgets.Content}" Tag="widgets">
+                <NavigationViewItem Content="{l:Text Key=NavWidgets.Content}" Tag="widgets">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE71D;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="{l:Text NavGames.Content}" Tag="games">
+                <NavigationViewItem Content="{l:Text Key=NavGames.Content}" Tag="games">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE7FC;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="{l:Text NavDisplay.Content}" Tag="display">
+                <NavigationViewItem Content="{l:Text Key=NavDisplay.Content}" Tag="display">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE7F4;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="{l:Text NavIdentity.Content}" Tag="device">
+                <NavigationViewItem Content="{l:Text Key=NavIdentity.Content}" Tag="device">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE8EA;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="{l:Text NavNetwork.Content}" Tag="network">
+                <NavigationViewItem Content="{l:Text Key=NavNetwork.Content}" Tag="network">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE774;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="{l:Text NavUpdates.Content}" Tag="updates">
+                <NavigationViewItem Content="{l:Text Key=NavUpdates.Content}" Tag="updates">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE895;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="{l:Text NavAdvanced.Content}" Tag="advanced">
+                <NavigationViewItem Content="{l:Text Key=NavAdvanced.Content}" Tag="advanced">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE713;" />
                     </NavigationViewItem.Icon>
@@ -121,12 +121,12 @@
             </NavigationView.MenuItems>
             <!-- Logs sits directly above About at the foot of the pane. -->
             <NavigationView.FooterMenuItems>
-                <NavigationViewItem Content="{l:Text NavLogs.Content}" Tag="logs">
+                <NavigationViewItem Content="{l:Text Key=NavLogs.Content}" Tag="logs">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE8A5;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="{l:Text NavAbout.Content}" Tag="about">
+                <NavigationViewItem Content="{l:Text Key=NavAbout.Content}" Tag="about">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE946;" />
                     </NavigationViewItem.Icon>

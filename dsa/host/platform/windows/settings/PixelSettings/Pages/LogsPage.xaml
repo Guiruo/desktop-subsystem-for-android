@@ -19,17 +19,17 @@
         </Grid.RowDefinitions>
 
         <Grid Grid.Row="0" Margin="0,0,0,20">
-            <TextBlock Text="{l:Text LogsTitle.Text}" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="{l:Text Key=LogsTitle.Text}" Style="{StaticResource PageTitle}" />
             <Button HorizontalAlignment="Right" VerticalAlignment="Center" Click="OnSaveDiagnostics"
-                       IsEnabled="{Binding CanSave, Mode=OneWay}"><StackPanel Orientation="Horizontal"><FontIcon Glyph="&#xE7B8;" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0" /><TextBlock Text="{l:Text LogsSaveButton.Content}" VerticalAlignment="Center" /></StackPanel></Button>
+                       IsEnabled="{Binding CanSave, Mode=OneWay}"><StackPanel Orientation="Horizontal"><FontIcon Glyph="&#xE7B8;" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0" /><TextBlock Text="{l:Text Key=LogsSaveButton.Content}" VerticalAlignment="Center" /></StackPanel></Button>
         </Grid>
 
-        <TextBlock Grid.Row="1" Text="{l:Text LogsNote.Text}" Style="{StaticResource Note}" TextWrapping="Wrap" />
+        <TextBlock Grid.Row="1" Text="{l:Text Key=LogsNote.Text}" Style="{StaticResource Note}" TextWrapping="Wrap" />
 
         <StackPanel Grid.Row="2">
-            <InfoBar Title="{l:Text LogsErrorBar.Title}" Severity="Error" IsClosable="False"
+            <InfoBar Title="{l:Text Key=LogsErrorBar.Title}" Severity="Error" IsClosable="False"
                         IsOpen="{Binding HasError, Mode=OneWay}" Message="{Binding Error, Mode=OneWay}" />
-            <InfoBar Title="{l:Text LogsStatusBar.Title}" Severity="Informational" IsClosable="False"
+            <InfoBar Title="{l:Text Key=LogsStatusBar.Title}" Severity="Informational" IsClosable="False"
                         IsOpen="{Binding HasStatus, Mode=OneWay}" Message="{Binding Status, Mode=OneWay}" />
         </StackPanel>
 
@@ -39,14 +39,14 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBox Grid.Column="0" PlaceholderText="{l:Text LogsFilter.PlaceholderText}"
+            <TextBox Grid.Column="0" PlaceholderText="{l:Text Key=LogsFilter.PlaceholderText}"
                         Text="{Binding Filter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                        AutomationProperties.Name="{l:Text LogsFilter.PlaceholderText}" />
+                        AutomationProperties.Name="{l:Text Key=LogsFilter.PlaceholderText}" />
             <ComboBox x:Name="PriorityBox" Grid.Column="1" Margin="8,0,0,0" MinWidth="140"
                       SelectionChanged="OnPriorityChanged"
-                      AutomationProperties.Name="{l:Text A11y_LogPriority}" />
+                      AutomationProperties.Name="{l:Text Key=A11y_LogPriority}" />
             <ToggleButton Grid.Column="2" Margin="8,0,0,0" MinWidth="110"
-                          IsChecked="{Binding Paused, Mode=TwoWay}" Content="{l:Text LogsPause.Content}" />
+                          IsChecked="{Binding Paused, Mode=TwoWay}" Content="{l:Text Key=LogsPause.Content}" />
         </Grid>
 
         <Grid Grid.Row="4">
@@ -61,7 +61,7 @@
                       KeyDown="OnLinesKeyDown">
                 <ListView.ContextFlyout>
                     <MenuFlyout>
-                        <MenuFlyoutItem Text="{l:Text CopyButton.ToolTip}" Click="OnCopyMenu" />
+                        <MenuFlyoutItem Text="{l:Text Key=CopyButton.ToolTip}" Click="OnCopyMenu" />
                     </MenuFlyout>
                 </ListView.ContextFlyout>
                 <ListView.Resources>

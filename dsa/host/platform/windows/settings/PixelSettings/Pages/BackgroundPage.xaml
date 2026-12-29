@@ -10,24 +10,24 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <Grid Style="{StaticResource PageHeader}">
-            <TextBlock Text="{l:Text BackgroundTitle.Text}" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="{l:Text Key=BackgroundTitle.Text}" Style="{StaticResource PageTitle}" />
             <Button HorizontalAlignment="Right" VerticalAlignment="Center" Click="OnRefresh"
-                       IsEnabled="{Binding IsIdle, Mode=OneWay}"><StackPanel Orientation="Horizontal"><FontIcon Glyph="&#xE72C;" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0" /><TextBlock Text="{l:Text BackgroundRefreshButton.Content}" VerticalAlignment="Center" /></StackPanel></Button>
+                       IsEnabled="{Binding IsIdle, Mode=OneWay}"><StackPanel Orientation="Horizontal"><FontIcon Glyph="&#xE72C;" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0" /><TextBlock Text="{l:Text Key=BackgroundRefreshButton.Content}" VerticalAlignment="Center" /></StackPanel></Button>
         </Grid>
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Style="{StaticResource PageContent}">
-                <TextBlock Text="{l:Text BackgroundIntro.Text}" Style="{StaticResource PageIntro}" />
+                <TextBlock Text="{l:Text Key=BackgroundIntro.Text}" Style="{StaticResource PageIntro}" />
 
                 <ProgressBar IsIndeterminate="True" Margin="0,8,0,0"
                              Visibility="{Binding IsBusy, Converter={StaticResource Visible}}"
-                             AutomationProperties.Name="{l:Text A11y_Loading}" />
-                <InfoBar Title="{l:Text BackgroundErrorBar.Title}" Severity="Error" IsClosable="False"
+                             AutomationProperties.Name="{l:Text Key=A11y_Loading}" />
+                <InfoBar Title="{l:Text Key=BackgroundErrorBar.Title}" Severity="Error" IsClosable="False"
                             IsOpen="{Binding HasError, Mode=OneWay}" Message="{Binding Error, Mode=OneWay}" />
-                <InfoBar Title="{l:Text BackgroundDoneBar.Title}" Severity="Success" IsClosable="False"
+                <InfoBar Title="{l:Text Key=BackgroundDoneBar.Title}" Severity="Success" IsClosable="False"
                             IsOpen="{Binding HasMessage, Mode=OneWay}" Message="{Binding Message, Mode=OneWay}" />
 
-                <TextBlock Text="{l:Text BackgroundAppsHeader.Text}" Style="{StaticResource SectionHeader}" />
-                <TextBlock Text="{l:Text BackgroundNone.Text}" Style="{StaticResource Note}"
+                <TextBlock Text="{l:Text Key=BackgroundAppsHeader.Text}" Style="{StaticResource SectionHeader}" />
+                <TextBlock Text="{l:Text Key=BackgroundNone.Text}" Style="{StaticResource Note}"
                            Visibility="{Binding HasNone, Converter={StaticResource Visible}}" />
                 <l:RowList ItemsSource="{Binding Apps, Mode=OneWay}">
                     <l:RowList.ItemTemplate>
@@ -46,26 +46,26 @@
                                 </ui:CardControl.Header>
                                 <StackPanel Style="{StaticResource CardControls}">
                                     <Button Tag="{Binding Package}" Click="OnOpen" Margin="0,0,8,0"
-                                               AutomationProperties.Name="{Binding Label, Converter={StaticResource ItemName}, ConverterParameter=BackgroundOpenButton.Content}"><StackPanel Orientation="Horizontal"><FontIcon Glyph="&#xE8A7;" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0" /><TextBlock Text="{l:Text BackgroundOpenButton.Content}" VerticalAlignment="Center" /></StackPanel></Button>
+                                               AutomationProperties.Name="{Binding Label, Converter={StaticResource ItemName}, ConverterParameter=BackgroundOpenButton.Content}"><StackPanel Orientation="Horizontal"><FontIcon Glyph="&#xE8A7;" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0" /><TextBlock Text="{l:Text Key=BackgroundOpenButton.Content}" VerticalAlignment="Center" /></StackPanel></Button>
                                     <Button Tag="{Binding Package}" Click="OnStop"
-                                               AutomationProperties.Name="{Binding Label, Converter={StaticResource ItemName}, ConverterParameter=BackgroundStopButton.Content}"><StackPanel Orientation="Horizontal"><FontIcon Glyph="&#xE71A;" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0" /><TextBlock Text="{l:Text BackgroundStopButton.Content}" VerticalAlignment="Center" /></StackPanel></Button>
+                                               AutomationProperties.Name="{Binding Label, Converter={StaticResource ItemName}, ConverterParameter=BackgroundStopButton.Content}"><StackPanel Orientation="Horizontal"><FontIcon Glyph="&#xE71A;" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0" /><TextBlock Text="{l:Text Key=BackgroundStopButton.Content}" VerticalAlignment="Center" /></StackPanel></Button>
                                 </StackPanel>
                             </ui:CardControl>
                         </DataTemplate>
                     </l:RowList.ItemTemplate>
                 </l:RowList>
 
-                <TextBlock Text="{l:Text BackgroundStoppingHeader.Text}" Style="{StaticResource SectionHeader}" />
+                <TextBlock Text="{l:Text Key=BackgroundStoppingHeader.Text}" Style="{StaticResource SectionHeader}" />
                 <ui:CardControl Icon="&#xE897;">
                     <ui:CardControl.Header>
                         <StackPanel>
-                            <TextBlock Text="{l:Text BackgroundAskCard.Header}" Style="{StaticResource CardTitle}" />
-                            <TextBlock Text="{l:Text BackgroundAskCard.Description}" Style="{StaticResource CardDescription}" />
+                            <TextBlock Text="{l:Text Key=BackgroundAskCard.Header}" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="{l:Text Key=BackgroundAskCard.Description}" Style="{StaticResource CardDescription}" />
                         </StackPanel>
                     </ui:CardControl.Header>
                     <ui:ToggleSwitch IsChecked="{Binding AskBeforeStop, Mode=OneWay}" Click="OnAskChanged"
                                      IsEnabled="{Binding IsIdle, Mode=OneWay}"
-                                     AutomationProperties.Name="{l:Text BackgroundAskCard.Header}" />
+                                     AutomationProperties.Name="{l:Text Key=BackgroundAskCard.Header}" />
                 </ui:CardControl>
             </StackPanel>
         </ScrollViewer>
