@@ -61,7 +61,7 @@
                             <Grid>
                                 <ui:CardExpander Tag="{Binding Package}" ContentPadding="12"
                                                  IsExpanded="{Binding IsExpanded, Mode=OneWay}"
-                                                 Expanded="OnAppExpanded" Collapsed="OnAppCollapsed"
+                                                 Expanding="OnAppExpanding" Collapsed="OnAppCollapsed"
                                                  AutomationProperties.Name="{Binding Name}"
                                                  AutomationProperties.HelpText="{Binding CountText}">
                                     <ui:CardExpander.Header>

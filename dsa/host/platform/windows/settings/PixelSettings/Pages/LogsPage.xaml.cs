@@ -1,5 +1,6 @@
 using System.Collections.Specialized;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Pixel.Settings.Core;
@@ -30,6 +31,17 @@ public partial class LogsPage : Page
             ViewModel.Lines.CollectionChanged -= OnLinesChanged;
             ViewModel.Release();
         };
+    }
+
+    /// <summary>Names each row for a screen reader as the line reads as a sentence: the time,
+    /// the priority as a word, the tag and the message. Set here, on the container, because
+    /// WinUI does not evaluate a Binding in a Style Setter's Value.</summary>
+    private void OnLineContainerChanging(ListViewBase sender, ContainerContentChangingEventArgs e)
+    {
+        if (e.Item is LogLine line)
+        {
+            AutomationProperties.SetName(e.ItemContainer, line.Spoken(App.Text));
+        }
     }
 
     /// <summary>Keeps the newest line in view while the log is not paused.</summary>

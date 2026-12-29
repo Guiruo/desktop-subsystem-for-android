@@ -57,6 +57,7 @@
                       SelectionMode="Extended" IsItemClickEnabled="False"
                       ScrollViewer.HorizontalScrollBarVisibility="Auto"
                       ScrollViewer.HorizontalScrollMode="Enabled"
+                      ContainerContentChanging="OnLineContainerChanging"
                       KeyDown="OnLinesKeyDown">
                 <ListView.ContextFlyout>
                     <MenuFlyout>
@@ -71,16 +72,17 @@
                         <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
                         <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
                     </Style>
-                    <l:LogLineNameConverter x:Key="LogLineName" />
                 </ListView.Resources>
+                <!-- A screen reader reads each row as a sentence: the time, the priority as a
+                     word, the tag and the message. That name is set on each container in code
+                     (OnLineContainerChanging): WinUI does not evaluate a Binding in a Style
+                     Setter's Value, as WPF did, so a setter for AutomationProperties.Name
+                     here would silently do nothing. -->
                 <ListView.ItemContainerStyle>
                     <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
                         <Setter Property="Padding" Value="6,0" />
                         <Setter Property="Margin" Value="0" />
                         <Setter Property="MinHeight" Value="0" />
-                        <!-- A screen reader reads each row as a sentence: the time, the
-                             priority as a word, the tag and the message. -->
-                        <Setter Property="AutomationProperties.Name" Value="{Binding Converter={StaticResource LogLineName}, Mode=OneTime}" />
                     </Style>
                 </ListView.ItemContainerStyle>
                 <ListView.ItemTemplate>

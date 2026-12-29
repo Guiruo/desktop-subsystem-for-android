@@ -69,18 +69,20 @@ public partial class AppsPage : Page
     }
 
     /// <summary>Remembers that the user opened an app's card, so it is still open when the list
-    /// is drawn again after a change.</summary>
-    private void OnCardExpanded(object sender, RoutedEventArgs e)
+    /// is drawn again after a change. WinUI's Expander has Expanding and Collapsed, not WPF's
+    /// Expanded/Collapsed routed events, and they do not bubble, so the sender is the card
+    /// itself and needs no OriginalSource check.</summary>
+    private void OnCardExpanding(Expander sender, ExpanderExpandingEventArgs e)
     {
-        if (ReferenceEquals(e.OriginalSource, sender) && PackageOf(sender) is { } package)
+        if (PackageOf(sender) is { } package)
         {
             ViewModel.SetExpanded(package, true);
         }
     }
 
-    private void OnCardCollapsed(object sender, RoutedEventArgs e)
+    private void OnCardCollapsed(Expander sender, ExpanderCollapsedEventArgs e)
     {
-        if (ReferenceEquals(e.OriginalSource, sender) && PackageOf(sender) is { } package)
+        if (PackageOf(sender) is { } package)
         {
             ViewModel.SetExpanded(package, false);
         }

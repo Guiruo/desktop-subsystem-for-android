@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Pixel.Settings.Core;
@@ -29,21 +30,39 @@ public partial class UpdatesPage : Page
         AndroidStatus.DataContext = Android;
         AndroidChoice.DataContext = Android;
         ProgramProgress.DataContext = ProgramUpdate;
-        // The gate follows the update; the button inside it follows the settings.
+        // The ring follows the update; the button is gated by both view models (below).
         UpdateNowGate.DataContext = ProgramUpdate;
         UpdateNowButton.DataContext = ViewModel;
+        UpdateUpdateNowButton();
         _androidTimer.Tick += PollingTimers.Once(Android.RefreshAsync);
         _programTimer.Tick += PollingTimers.Once(ProgramUpdate.PollAsync);
         PollingTimers.Attach(this, _androidTimer, _programTimer);
         Loaded += async (_, _) =>
         {
             ProgramUpdate.CameBack += OnServiceBack;
+            ViewModel.PropertyChanged += OnGateChanged;
+            ProgramUpdate.PropertyChanged += OnGateChanged;
+            UpdateUpdateNowButton();
             await ProgramUpdate.PollAsync();
             await Task.WhenAll(ViewModel.LoadAsync(), Android.LoadAsync());
             await ShowNoticeAsync();
         };
-        Unloaded += (_, _) => ProgramUpdate.CameBack -= OnServiceBack;
+        Unloaded += (_, _) =>
+        {
+            ProgramUpdate.CameBack -= OnServiceBack;
+            ViewModel.PropertyChanged -= OnGateChanged;
+            ProgramUpdate.PropertyChanged -= OnGateChanged;
+        };
     }
+
+    /// <summary>The install-now button may be pressed only where the settings allow an update
+    /// and no update is already running. The two halves live in two view models and WinUI has
+    /// no multi-binding (nor IsEnabled on the panel around the button, as WPF had), so the
+    /// page ANDs them here whenever either view model changes.</summary>
+    private void OnGateChanged(object? sender, PropertyChangedEventArgs e) => UpdateUpdateNowButton();
+
+    private void UpdateUpdateNowButton() =>
+        UpdateNowButton.IsEnabled = ViewModel.CanUpdateNow && ProgramUpdate.CanStartUpdate;
 
     private async Task ShowNoticeAsync()
     {

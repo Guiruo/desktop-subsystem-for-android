@@ -54,18 +54,19 @@ public partial class WidgetsPage : Page
 
     private static string? PackageOf(object sender) => (sender as FrameworkElement)?.Tag as string;
 
-    private async void OnAppExpanded(object sender, RoutedEventArgs e)
+    // WinUI's Expander has Expanding and Collapsed, not WPF's Expanded/Collapsed routed
+    // events, and they do not bubble, so the sender is the app's card itself.
+    private async void OnAppExpanding(Expander sender, ExpanderExpandingEventArgs e)
     {
-        // A card's own expanders would bubble here too; only the app's counts.
-        if (ReferenceEquals(e.OriginalSource, sender) && PackageOf(sender) is { } package)
+        if (PackageOf(sender) is { } package)
         {
             await ViewModel.SetExpandedAsync(package, true);
         }
     }
 
-    private async void OnAppCollapsed(object sender, RoutedEventArgs e)
+    private async void OnAppCollapsed(Expander sender, ExpanderCollapsedEventArgs e)
     {
-        if (ReferenceEquals(e.OriginalSource, sender) && PackageOf(sender) is { } package)
+        if (PackageOf(sender) is { } package)
         {
             await ViewModel.SetExpandedAsync(package, false);
         }

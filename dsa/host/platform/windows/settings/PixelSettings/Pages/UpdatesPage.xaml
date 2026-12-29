@@ -218,14 +218,17 @@
                         </StackPanel>
                     </ui:CardControl.Header>
                     <!-- The update's own view model turns the button off while an update runs; the
-                         settings say whether this installation can update at all. -->
-                    <StackPanel x:Name="UpdateNowGate" Style="{StaticResource CardControls}"
-                                IsEnabled="{Binding CanStartUpdate, Mode=OneWay}">
+                         settings say whether this installation can update at all. WinUI's
+                         StackPanel has no IsEnabled (that is WPF's UIElement property; here it
+                         belongs to Control alone), and one binding cannot AND the two view
+                         models, so the page sets the button's IsEnabled from both in code
+                         (UpdatesPage.xaml.cs). This panel only carries the update view model
+                         for the ring. -->
+                    <StackPanel x:Name="UpdateNowGate" Style="{StaticResource CardControls}">
                         <ProgressRing IsIndeterminate="True" Width="20" Height="20" Margin="0,0,12,0"
                                          Visibility="{Binding InProgress, Converter={StaticResource Visible}}"
                                          AutomationProperties.Name="{l:Text UpdateNowCard.Header}" />
-                        <Button x:Name="UpdateNowButton" Content="{l:Text UpdateNowButton.Content}" Click="OnUpdateNow"
-                                   IsEnabled="{Binding CanUpdateNow, Mode=OneWay}" />
+                        <Button x:Name="UpdateNowButton" Content="{l:Text UpdateNowButton.Content}" Click="OnUpdateNow" />
                     </StackPanel>
                 </ui:CardControl>
                 <TextBlock Text="{l:Text UpdatesMachineNote.Text}" Style="{StaticResource Note}" />

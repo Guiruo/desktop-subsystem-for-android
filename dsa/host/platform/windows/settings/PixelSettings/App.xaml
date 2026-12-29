@@ -223,6 +223,20 @@
                                     BorderBrush="{TemplateBinding BorderBrush}"
                                     BorderThickness="{TemplateBinding BorderThickness}"
                                     CornerRadius="{StaticResource CardCornerRadius}">
+                                <!-- VisualStateManager.VisualStateGroups is an attached property of
+                                     the template root, so it sits inside the Border, not beside it
+                                     as a second child of the ControlTemplate. -->
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="ContentBorder.Background" Value="{ThemeResource CardBackgroundFillColorDisabledBrush}" />
+                                                <Setter Target="ContentBorder.BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
                                 <Grid VerticalAlignment="Center">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
@@ -245,17 +259,6 @@
                                                       Visibility="{Binding Content, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NotNullVisible}}" />
                                 </Grid>
                             </Border>
-                            <VisualStateManager.VisualStateGroups>
-                                <VisualStateGroup x:Name="CommonStates">
-                                    <VisualState x:Name="Normal" />
-                                    <VisualState x:Name="Disabled">
-                                        <VisualState.Setters>
-                                            <Setter Target="ContentBorder.Background" Value="{ThemeResource CardBackgroundFillColorDisabledBrush}" />
-                                            <Setter Target="ContentBorder.BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
-                                        </VisualState.Setters>
-                                    </VisualState>
-                                </VisualStateGroup>
-                            </VisualStateManager.VisualStateGroups>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
@@ -277,6 +280,38 @@
                     <Setter.Value>
                         <ControlTemplate TargetType="ui:CardAction">
                             <Grid>
+                                <!-- VisualStateManager.VisualStateGroups is an attached property of
+                                     the template root, so it sits inside the Grid, not beside it
+                                     as a second child of the ControlTemplate. -->
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="ContentBorder.Background" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="ContentBorder.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="ContentBorder.Background" Value="{ThemeResource CardBackgroundFillColorDisabledBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                    <VisualStateGroup x:Name="FocusStates">
+                                        <VisualState x:Name="Focused">
+                                            <VisualState.Setters>
+                                                <Setter Target="FocusVisual.Visibility" Value="Visible" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Unfocused" />
+                                        <VisualState x:Name="PointerFocused" />
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
                                 <Border x:Name="ContentBorder"
                                         MinHeight="{TemplateBinding MinHeight}"
                                         Padding="{TemplateBinding Padding}"
@@ -309,35 +344,6 @@
                                         BorderBrush="{ThemeResource FocusStrokeColorOuterBrush}"
                                         Margin="-3" Visibility="Collapsed" IsHitTestVisible="False" />
                             </Grid>
-                            <VisualStateManager.VisualStateGroups>
-                                <VisualStateGroup x:Name="CommonStates">
-                                    <VisualState x:Name="Normal" />
-                                    <VisualState x:Name="PointerOver">
-                                        <VisualState.Setters>
-                                            <Setter Target="ContentBorder.Background" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}" />
-                                        </VisualState.Setters>
-                                    </VisualState>
-                                    <VisualState x:Name="Pressed">
-                                        <VisualState.Setters>
-                                            <Setter Target="ContentBorder.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
-                                        </VisualState.Setters>
-                                    </VisualState>
-                                    <VisualState x:Name="Disabled">
-                                        <VisualState.Setters>
-                                            <Setter Target="ContentBorder.Background" Value="{ThemeResource CardBackgroundFillColorDisabledBrush}" />
-                                        </VisualState.Setters>
-                                    </VisualState>
-                                </VisualStateGroup>
-                                <VisualStateGroup x:Name="FocusStates">
-                                    <VisualState x:Name="Focused">
-                                        <VisualState.Setters>
-                                            <Setter Target="FocusVisual.Visibility" Value="Visible" />
-                                        </VisualState.Setters>
-                                    </VisualState>
-                                    <VisualState x:Name="Unfocused" />
-                                    <VisualState x:Name="PointerFocused" />
-                                </VisualStateGroup>
-                            </VisualStateManager.VisualStateGroups>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>

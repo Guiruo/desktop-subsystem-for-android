@@ -61,25 +61,16 @@ jobs:
       # Windows App SDK comes from NuGet on restore. Platform=x64 is stated because the
       # projects build x64 only; without it publish defaults to AnyCPU and the Windows
       # App SDK's native files do not land.
-      - name: Publish Pixel Settings
-        shell: pwsh
-        run: |
-          dotnet publish -v:n dsa/host/platform/windows/settings/PixelSettings/PixelSettings.csproj `
-            -c Release -r win-x64 -p:Platform=x64 --self-contained true `
-            -p:Version=$env:PACKAGE_VERSION -p:InformationalVersion=$env:VERSION `
-            -o publish/PixelSettings
-          if (-not (Test-Path publish/PixelSettings/PixelSettings.exe)) { throw "no PixelSettings.exe" }
-
-      - name: Publish the APK Installer
-        shell: pwsh
-        run: |
-          dotnet publish -v:n dsa/host/platform/windows/settings/PixelApkInstaller/PixelApkInstaller.csproj `
-            -c Release -r win-x64 -p:Platform=x64 --self-contained true `
-            -p:Version=$env:PACKAGE_VERSION -p:InformationalVersion=$env:VERSION `
-            -o publish/PixelApkInstaller
-          if (-not (Test-Path publish/PixelApkInstaller/PixelApkInstaller.exe)) { throw "no PixelApkInstaller.exe" }
-
+      #
+      # The setup screens publish first, as the control: their XAML is the plainest of the
+      # three (two files at the project root, no custom markup extensions, no control
+      # templates, no pages in a subfolder), so if they build and Pixel Settings then
+      # fails in XamlCompiler, the fault is in the settings app's XAML and not in the
+      # toolchain; if they fail too, it is the toolchain. All three steps keep
+      # continue-on-error: false, so the first failure stops the job and the diagnostics
+      # step below reads that failure's input.json.
       - name: Publish the setup screens
+        continue-on-error: false
         shell: pwsh
         run: |
           dotnet publish -v:n dsa/host/platform/windows/installer/setup-ui/PixelSetup.csproj `
@@ -89,6 +80,26 @@ jobs:
           foreach ($file in @("PixelSetup.exe", "mbanative.dll", "Microsoft.UI.Xaml.dll")) {
             if (-not (Test-Path "publish/PixelSetup/$file")) { throw "the setup screens have no $file" }
           }
+
+      - name: Publish Pixel Settings
+        continue-on-error: false
+        shell: pwsh
+        run: |
+          dotnet publish -v:n dsa/host/platform/windows/settings/PixelSettings/PixelSettings.csproj `
+            -c Release -r win-x64 -p:Platform=x64 --self-contained true `
+            -p:Version=$env:PACKAGE_VERSION -p:InformationalVersion=$env:VERSION `
+            -o publish/PixelSettings
+          if (-not (Test-Path publish/PixelSettings/PixelSettings.exe)) { throw "no PixelSettings.exe" }
+
+      - name: Publish the APK Installer
+        continue-on-error: false
+        shell: pwsh
+        run: |
+          dotnet publish -v:n dsa/host/platform/windows/settings/PixelApkInstaller/PixelApkInstaller.csproj `
+            -c Release -r win-x64 -p:Platform=x64 --self-contained true `
+            -p:Version=$env:PACKAGE_VERSION -p:InformationalVersion=$env:VERSION `
+            -o publish/PixelApkInstaller
+          if (-not (Test-Path publish/PixelApkInstaller/PixelApkInstaller.exe)) { throw "no PixelApkInstaller.exe" }
 
       - name: XamlCompiler diagnostics
         if: failure()

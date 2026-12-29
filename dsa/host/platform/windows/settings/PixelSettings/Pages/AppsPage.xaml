@@ -98,7 +98,7 @@
                             <Grid>
                                 <ui:CardExpander Tag="{Binding Package}" ContentPadding="0"
                                                  IsExpanded="{Binding IsExpanded, Mode=OneWay}"
-                                                 Expanded="OnCardExpanded" Collapsed="OnCardCollapsed"
+                                                 Expanding="OnCardExpanding" Collapsed="OnCardCollapsed"
                                                  AutomationProperties.Name="{Binding Label}"
                                                  AutomationProperties.HelpText="{Binding Detail}">
                                     <ui:CardExpander.Header>
