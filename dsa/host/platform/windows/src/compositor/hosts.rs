@@ -28,29 +28,29 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::background::MediaCommand;
-use dsa_host_core::compositor::blank_windows::BlankWatch;
-use dsa_host_core::compositor::early_frames::EarlyFrames;
-use dsa_host_core::compositor::frame_buffers::texture_fits;
-use dsa_host_core::compositor::frame_stall::{FrameStall, Stall};
-use dsa_host_core::compositor::gpu_reset::{GpuResetWindows, Report};
-use dsa_host_core::compositor::idle_device::IdleDevice;
-use dsa_host_core::compositor::program_exit::{describe_exit, ended_by_crash, CrashRestarts};
-use dsa_host_core::compositor::resize_queue::DrawnFrames;
-use dsa_host_core::compositor::shown_windows::{CoverWatch, ShownWindows};
-use dsa_host_core::compositor::task_windows::{TaskWindows, WindowChange};
-use dsa_host_core::compositor::window_hosts::{
+use pixel_host_core::background::MediaCommand;
+use pixel_host_core::compositor::blank_windows::BlankWatch;
+use pixel_host_core::compositor::early_frames::EarlyFrames;
+use pixel_host_core::compositor::frame_buffers::texture_fits;
+use pixel_host_core::compositor::frame_stall::{FrameStall, Stall};
+use pixel_host_core::compositor::gpu_reset::{GpuResetWindows, Report};
+use pixel_host_core::compositor::idle_device::IdleDevice;
+use pixel_host_core::compositor::program_exit::{describe_exit, ended_by_crash, CrashRestarts};
+use pixel_host_core::compositor::resize_queue::DrawnFrames;
+use pixel_host_core::compositor::shown_windows::{CoverWatch, ShownWindows};
+use pixel_host_core::compositor::task_windows::{TaskWindows, WindowChange};
+use pixel_host_core::compositor::window_hosts::{
     accept_window_host, answer_attached, report_from_wire, to_wire, FromHost, HostAction, HostId,
     MediaButtons, MenuWork, ToHost, WindowHosts,
 };
-use dsa_host_core::compositor::window_monitor::{
+use pixel_host_core::compositor::window_monitor::{
     opening_monitor, remember_closed_size, remembered_closed_size, remembered_monitor,
 };
-use dsa_host_core::memory::IdleTrim;
-use dsa_host_core::tasks::{AppInfo, TaskEvent, TaskRequest};
-use dsa_protocol::window_host::types::{envelope::Body, Frame, SurfaceAnswer, SurfaceCall};
-use dsa_protocol::window_host::{decode, encode_body};
-use dsa_transport::{Connection, FrameSender, Listener, TransportError};
+use pixel_host_core::memory::IdleTrim;
+use pixel_host_core::tasks::{AppInfo, TaskEvent, TaskRequest};
+use pixel_protocol::window_host::types::{envelope::Body, Frame, SurfaceAnswer, SurfaceCall};
+use pixel_protocol::window_host::{decode, encode_body};
+use pixel_transport::{Connection, FrameSender, Listener, TransportError};
 use windows_sys::Win32::Foundation::{CloseHandle, DuplicateHandle, DUPLICATE_SAME_ACCESS, HANDLE};
 use windows_sys::Win32::System::Threading::{
     GetCurrentProcess, GetExitCodeProcess, OpenProcess, WaitForSingleObject, PROCESS_DUP_HANDLE,
@@ -64,33 +64,33 @@ use super::log::{
 };
 use super::present::{Gpu, SharedTexture};
 use super::surfaces::{Surfaces, WindowSurfaces};
-use dsa_host_core::resize_trace::millis;
+use pixel_host_core::resize_trace::millis;
 
 /// The build the window manager names itself by to the window hosts.
-const BUILD: &str = "dsa-wm";
+const BUILD: &str = "pixel-wm";
 
 /// How long a window host may take over its handshake.
 const HANDSHAKE: Duration = Duration::from_secs(5);
 
 // How long the renderer waits for a window host to copy a frame out of its texture, and how
 // often the manager looks for window hosts that are late: the same on every host.
-use dsa_host_core::compositor::window_sizing::{MANAGER_TICK as TICK, PRESENT_WAIT};
+use pixel_host_core::compositor::window_sizing::{MANAGER_TICK as TICK, PRESENT_WAIT};
 
 /// How often the manager looks at which task windows are covered by other windows.
 const COVERS_CHECK: Duration = Duration::from_secs(1);
 
 /// The name of the pipe the window hosts of session `session` dial.
 pub fn pipe_name(session: u32) -> String {
-    format!("dsa-wm-{session}")
+    format!("pixel-wm-{session}")
 }
 
-/// Opens DSA's settings (the settings app installed beside this window manager) on the Apps
+/// Opens Pixel's settings (the settings app installed beside this window manager) on the Apps
 /// page at `package`, as the system menu's App info does. The settings app runs on its own;
 /// nothing waits for it.
 fn open_app_page(package: &str) -> Result<(), String> {
     let program =
         crate::start_menu::default_uninstaller().ok_or("the settings app's place is not known")?;
-    dsa_host_core::links::open_app_page_with(&program, package)
+    pixel_host_core::links::open_app_page_with(&program, package)
 }
 
 /// What the other threads tell the manager.
@@ -117,7 +117,7 @@ pub enum ManagerEvent {
     /// ended with it.
     Gone { host: HostId, exit: Option<u32> },
     /// The user's window settings for each app, as the service has them now.
-    AppWindows(dsa_host_core::app_windows::AppWindows),
+    AppWindows(pixel_host_core::app_windows::AppWindows),
     /// The app's media session changed, or ended (`None`): the media buttons in the taskbar
     /// preview of its windows follow it.
     Media {
@@ -286,7 +286,7 @@ impl HostLink {
             }
         };
         let answers = window.call(call, texture, &|handle| self.place(handle));
-        if call.op == dsa_host_core::compositor::surface_calls::SURFACE_OP_RELEASE_ALL {
+        if call.op == pixel_host_core::compositor::surface_calls::SURFACE_OP_RELEASE_ALL {
             surfaces.remove(&call.task_id);
         }
         answers
@@ -741,7 +741,7 @@ pub fn accept_hosts(
         let gpu = gpu.clone();
         let adapter_luid = adapter_luid();
         let _ = thread::Builder::new()
-            .name("dsa-wm-host".into())
+            .name("pixel-wm-host".into())
             .spawn(move || serve_host(connection, id, events, adapter_luid, gpu, stop, logger));
     }
 }
@@ -1045,7 +1045,7 @@ impl Manager {
         }
         let logger = self.setup.logger.clone();
         let spawned = thread::Builder::new()
-            .name("dsa-wm-device".into())
+            .name("pixel-wm-device".into())
             .spawn(move || {
                 if let Err(why) = gpu.prepare() {
                     note(
@@ -1753,7 +1753,7 @@ impl Manager {
 mod tests {
     #[test]
     fn nfr8_the_windows_manager_keeps_the_shared_timing() {
-        use dsa_host_core::compositor::window_sizing::vectors::TIMING;
+        use pixel_host_core::compositor::window_sizing::vectors::TIMING;
         assert_eq!(super::TICK, TIMING.tick);
         assert_eq!(super::PRESENT_WAIT, TIMING.present_wait);
     }
@@ -1761,7 +1761,7 @@ mod tests {
     #[test]
     fn fr22_app_info_opens_the_apps_page_at_the_app() {
         assert_eq!(
-            dsa_host_core::links::app_page_arguments("com.example.clock"),
+            pixel_host_core::links::app_page_arguments("com.example.clock"),
             ["--page", "apps", "--app", "com.example.clock"].map(String::from)
         );
     }

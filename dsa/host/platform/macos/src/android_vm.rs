@@ -15,21 +15,21 @@
 //! as it grows ([`ConsoleWatch`]); a kernel panic or a new boot on it counts as the guest
 //! ending, and the VM is stopped at once.
 
-use dsa_host_core::guest_crash::ConsoleWatch;
-use dsa_host_core::start_failure::FailureSide;
+use pixel_host_core::guest_crash::ConsoleWatch;
+use pixel_host_core::start_failure::FailureSide;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use dsa_host_core::boot_signs::{
+use pixel_host_core::boot_signs::{
     explain_unfinished_boot, explain_unreachable_agent, BootSigns, BootWords,
 };
-use dsa_host_core::bootconfig;
-use dsa_host_core::device_identity::{append_overlay, ramdisk_overlay};
-use dsa_host_core::memory::growth_failed_line;
-use dsa_host_core::session::{GuestLauncher, GuestStall};
-use dsa_protocol::auth::{bootconfig_entry, BootSecret};
+use pixel_host_core::bootconfig;
+use pixel_host_core::device_identity::{append_overlay, ramdisk_overlay};
+use pixel_host_core::memory::growth_failed_line;
+use pixel_host_core::session::{GuestLauncher, GuestStall};
+use pixel_protocol::auth::{bootconfig_entry, BootSecret};
 
 use crate::host_memory::{vm_processes, VmProcess};
 use crate::vm_config::MacVmConfig;
@@ -86,9 +86,9 @@ impl Drop for TransientFile {
 /// What this host tells the user about a late boot that no other host would.
 const BOOT_WORDS: BootWords<'static> = BootWords {
     renderer_note:
-        "The renderer (dsa-gfx) is started by DSA's window manager (dsa-wm), which must \
-                    run in your login session; its log is in DSA's logs folder.",
-    start_over: "run `dsa stop` and move",
+        "The renderer (pixel-gfx) is started by Pixel's window manager (pixel-wm), which must \
+                    run in your login session; its log is in Pixel's logs folder.",
+    start_over: "run `pixel stop` and move",
 };
 
 /// How many lines of the console a failed start reports.
@@ -230,7 +230,7 @@ impl MacVmLauncher {
 
     /// Reads what the console printed since the last look into the watch, and returns what
     /// it showed of a crash, the first time.
-    fn read_console(&mut self) -> Option<dsa_host_core::guest_crash::ConsoleEvent> {
+    fn read_console(&mut self) -> Option<pixel_host_core::guest_crash::ConsoleEvent> {
         let log = self.console_log.as_ref()?;
         let mut file = std::fs::File::open(log).ok()?;
         file.seek(SeekFrom::Start(self.console_read)).ok()?;
@@ -381,12 +381,12 @@ impl GuestLauncher for MacVmLauncher {
     /// A Mac runs the VM through Apple's Virtualization framework, which has no firmware
     /// switch, feature or boot setting to read (its support is checked before each start), so
     /// nothing is read here and the surfaces name all three causes.
-    fn host_virtualization(&mut self) -> dsa_host_core::host_virtualization::HostVirtualization {
+    fn host_virtualization(&mut self) -> pixel_host_core::host_virtualization::HostVirtualization {
         eprintln!(
             "virtualization: not read on macOS (the Virtualization framework's support is \
              checked before each start); the user is told every cause"
         );
-        dsa_host_core::host_virtualization::HostVirtualization::unknown()
+        pixel_host_core::host_virtualization::HostVirtualization::unknown()
     }
 
     fn vm_id(&self) -> Option<String> {

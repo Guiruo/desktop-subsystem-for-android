@@ -15,25 +15,25 @@
 //! Every entry this host writes carries [`PACKAGE_KEY`], so an entry of an app that is gone
 //! is found and removed, in both folders, without touching anything else in them.
 
-use dsa_host_core::apps::shortcut_tag;
+use pixel_host_core::apps::shortcut_tag;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use dsa_host_core::compositor::window_hosts::is_valid_package;
-use dsa_host_core::tasks::{is_valid_shortcut_id, jump_list_shortcuts, AppInfo, AppShortcut};
-use dsa_host_core::ui_language::UiLanguage;
+use pixel_host_core::compositor::window_hosts::is_valid_package;
+use pixel_host_core::tasks::{is_valid_shortcut_id, jump_list_shortcuts, AppInfo, AppShortcut};
+use pixel_host_core::ui_language::UiLanguage;
 
 use crate::interface_language::locale_keys;
 
 /// The key each entry names its package with.
-pub const PACKAGE_KEY: &str = "X-DSA-Package";
+pub const PACKAGE_KEY: &str = "X-Pixel-Package";
 
 /// The key a pinned shortcut's entry names the shortcut's ID with.
-pub const SHORTCUT_KEY: &str = "X-DSA-Shortcut";
+pub const SHORTCUT_KEY: &str = "X-Pixel-Shortcut";
 
 /// The prefix of every entry's ID.
-pub const PREFIX: &str = "dsa-";
+pub const PREFIX: &str = "pixel-";
 
 /// The argument of this host's compositor that starts one of an app's shortcuts:
 /// `--launch-shortcut <package> <id>`.
@@ -117,7 +117,7 @@ pub fn uninstall_name(language: UiLanguage) -> &'static str {
 
 /// The lines of the key `key` in every interface language: the English value under the key
 /// itself, then each translation under its locale keys (`Name[ko]`, `Name[zh_TW]`), so the
-/// desktop shows the entry in its own language whatever language DSA runs in.
+/// desktop shows the entry in its own language whatever language Pixel runs in.
 fn translated(key: &str, words: fn(UiLanguage) -> &'static str) -> String {
     let mut lines = format!("{key}={}\n", escape(words(UiLanguage::English)));
     for language in UiLanguage::ALL {
@@ -182,7 +182,7 @@ pub fn entry_with(
     text.push_str("Type=Application\n");
     text.push_str("Version=1.5\n");
     text.push_str(&format!("Name={}\n", escape(name)));
-    text.push_str("Comment=Desktop Subsystem for Android\n");
+    text.push_str("Comment=归若的Pixel For Windows\n");
     if let Some(icon) = icon {
         text.push_str(&format!("Icon={}\n", escape(&icon.to_string_lossy())));
     }
@@ -348,7 +348,7 @@ impl Folders {
             .or_else(|| home.map(|home| home.join(".local/share")))?;
         Some(Folders {
             applications: data.join("applications"),
-            icons: data.join("dsa/icons"),
+            icons: data.join("pixel/icons"),
             theme_icons: data.join("icons/hicolor"),
             desktop: None,
         })
@@ -383,7 +383,7 @@ pub fn sync(folders: &Folders, apps: &[AppInfo], program: &Path) -> io::Result<u
             None
         } else {
             let path = folders.icons.join(format!("{}.png", app.package_name));
-            dsa_host_core::file_write::replace_if_changed(&path, &app.icon_png, "partial")?;
+            pixel_host_core::file_write::replace_if_changed(&path, &app.icon_png, "partial")?;
             write_theme_icon(&folders.theme_icons, &app.package_name, &app.icon_png)?;
             Some(path)
         };
@@ -391,7 +391,7 @@ pub fn sync(folders: &Folders, apps: &[AppInfo], program: &Path) -> io::Result<u
         for shortcut in jump_list_shortcuts(&app.shortcuts) {
             if !shortcut.icon_png.is_empty() {
                 let path = shortcut_icon_path(&folders.icons, &app.package_name, &shortcut.id);
-                dsa_host_core::file_write::replace_if_changed(
+                pixel_host_core::file_write::replace_if_changed(
                     &path,
                     &shortcut.icon_png,
                     "partial",
@@ -401,7 +401,7 @@ pub fn sync(folders: &Folders, apps: &[AppInfo], program: &Path) -> io::Result<u
         }
         remove_shortcut_icons(folders, &app.package_name, &kept_icons);
         let text = entry_with(app, program, icon.as_deref(), Some(&folders.icons));
-        dsa_host_core::file_write::replace_if_changed(
+        pixel_host_core::file_write::replace_if_changed(
             &folders.applications.join(file_name(&app.package_name)),
             text.as_bytes(),
             "partial",
@@ -528,14 +528,14 @@ pub fn place_on_desktop_in(folders: &Folders, app: &AppInfo) -> Result<PathBuf, 
     let source = folders.applications.join(file_name(&app.package_name));
     let text = fs::read_to_string(&source).map_err(|e| {
         format!(
-            "the app menu entry of {} is not made yet ({}: {e}); the DSA compositor makes it \
+            "the app menu entry of {} is not made yet ({}: {e}); the Pixel compositor makes it \
              once it runs",
             app.label,
             source.display()
         )
     })?;
     if package_of(&text) != Some(app.package_name.as_str()) {
-        return Err(format!("{} is not DSA's entry", source.display()));
+        return Err(format!("{} is not Pixel's entry", source.display()));
     }
     fs::create_dir_all(desktop).map_err(|e| format!("{}: {e}", desktop.display()))?;
     let path = desktop.join(file_name(&app.package_name));
@@ -588,7 +588,7 @@ pub fn place_pinned_in(
         app_icon.exists().then_some(app_icon)
     } else {
         let path = shortcut_icon_path(&folders.icons, package, &shortcut.id);
-        dsa_host_core::file_write::replace_if_changed(&path, &shortcut.icon_png, "partial")
+        pixel_host_core::file_write::replace_if_changed(&path, &shortcut.icon_png, "partial")
             .map_err(|e| format!("{}: {e}", path.display()))?;
         Some(path)
     };
@@ -602,7 +602,7 @@ pub fn place_pinned_in(
 /// Writes a desktop entry to the desktop folder: executable, as file managers want before
 /// they start one, and marked trusted for GNOME's, which asks otherwise.
 fn write_desktop_file(path: &Path, content: &[u8]) -> io::Result<()> {
-    dsa_host_core::file_write::replace_if_changed(path, content, "partial")?;
+    pixel_host_core::file_write::replace_if_changed(path, content, "partial")?;
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -665,7 +665,7 @@ fn write_theme_icon(theme: &Path, package: &str, png: &[u8]) -> io::Result<()> {
     if let Some(folder) = path.parent() {
         fs::create_dir_all(folder)?;
     }
-    dsa_host_core::file_write::replace_if_changed(&path, png, "partial")?;
+    pixel_host_core::file_write::replace_if_changed(&path, png, "partial")?;
     for other in THEME_SIZES.into_iter().filter(|other| *other != size) {
         let _ = fs::remove_file(theme_icon_path(theme, package, other));
     }
@@ -697,7 +697,7 @@ mod tests {
 
     /// A fresh folder of the user's folders under the system's temporary folder.
     fn temp_folders(name: &str) -> (PathBuf, Folders) {
-        let root = std::env::temp_dir().join(format!("dsa-{name}-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("pixel-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let mut folders = Folders::of_user(Some(root.join("data")), None).unwrap();
         folders.desktop = Some(root.join("Desktop"));
@@ -708,16 +708,16 @@ mod tests {
     fn fr7_each_app_gets_an_entry_with_its_name_icon_and_window_class() {
         let text = entry(
             &app("com.example.notes", "Notes"),
-            Path::new("/usr/lib/dsa/dsa-compositor"),
+            Path::new("/usr/lib/pixel/pixel-compositor"),
             Some(Path::new(
-                "/home/me/.local/share/dsa/icons/com.example.notes.png",
+                "/home/me/.local/share/pixel/icons/com.example.notes.png",
             )),
         );
         assert!(text.starts_with("[Desktop Entry]\n"));
         assert!(text.contains("\nName=Notes\n"));
-        assert!(text.contains("\nIcon=/home/me/.local/share/dsa/icons/com.example.notes.png\n"));
-        assert!(text.contains("\nExec=/usr/lib/dsa/dsa-compositor --launch com.example.notes\n"));
-        assert!(text.contains("\nStartupWMClass=dsa-com.example.notes\n"));
+        assert!(text.contains("\nIcon=/home/me/.local/share/pixel/icons/com.example.notes.png\n"));
+        assert!(text.contains("\nExec=/usr/lib/pixel/pixel-compositor --launch com.example.notes\n"));
+        assert!(text.contains("\nStartupWMClass=pixel-com.example.notes\n"));
         assert!(text.contains("--app-settings com.example.notes"));
         assert!(text.contains("--uninstall com.example.notes"));
         assert!(text.contains("\nActions=settings;uninstall;\n"));
@@ -728,7 +728,7 @@ mod tests {
     fn fr17_an_apps_entry_names_its_actions_in_every_interface_language() {
         let text = entry(
             &app("com.example.notes", "Notes"),
-            Path::new("/usr/lib/dsa/dsa-compositor"),
+            Path::new("/usr/lib/pixel/pixel-compositor"),
             None,
         );
         assert!(text.contains("\nName=App settings\n"));
@@ -764,7 +764,7 @@ mod tests {
                 );
             }
         }
-        // The app's own name is its label, in no language of DSA's.
+        // The app's own name is its label, in no language of Pixel's.
         assert!(!text.contains("\nName[ko]=Notes\n"));
     }
 
@@ -772,11 +772,11 @@ mod tests {
     fn fr7_a_name_or_a_path_with_special_characters_is_escaped() {
         let text = entry(
             &app("com.example.a", "Two\nLines \\ here"),
-            Path::new("/opt/My Apps/dsa-compositor"),
+            Path::new("/opt/My Apps/pixel-compositor"),
             None,
         );
         assert!(text.contains("\nName=Two\\nLines \\\\ here\n"));
-        assert!(text.contains("\nExec=\"/opt/My Apps/dsa-compositor\" --launch com.example.a\n"));
+        assert!(text.contains("\nExec=\"/opt/My Apps/pixel-compositor\" --launch com.example.a\n"));
         assert!(!text.contains("Icon="));
     }
 
@@ -788,8 +788,8 @@ mod tests {
 
     #[test]
     fn fr7_the_window_class_matches_the_entry() {
-        assert_eq!(app_id("com.example.c"), "dsa-com.example.c");
-        assert_eq!(file_name("com.example.c"), "dsa-com.example.c.desktop");
+        assert_eq!(app_id("com.example.c"), "pixel-com.example.c");
+        assert_eq!(file_name("com.example.c"), "pixel-com.example.c.desktop");
     }
 
     #[test]
@@ -800,7 +800,7 @@ mod tests {
             PathBuf::from("/home/me/.local/share/applications")
         );
         let folders = Folders::of_user(Some(PathBuf::from("/data")), None).unwrap();
-        assert_eq!(folders.icons, PathBuf::from("/data/dsa/icons"));
+        assert_eq!(folders.icons, PathBuf::from("/data/pixel/icons"));
         assert_eq!(folders.theme_icons, PathBuf::from("/data/icons/hicolor"));
         assert_eq!(
             Folders::of_user(Some(PathBuf::from("relative")), None),
@@ -823,7 +823,7 @@ mod tests {
         ];
         let text = entry_with(
             &chat,
-            Path::new("/usr/lib/dsa/dsa-compositor"),
+            Path::new("/usr/lib/pixel/pixel-compositor"),
             None,
             Some(Path::new("/icons")),
         );
@@ -856,7 +856,7 @@ mod tests {
             shortcut_tag("new-chat")
         )));
         assert!(text[first..second].contains(
-            "\nExec=/usr/lib/dsa/dsa-compositor --launch-shortcut com.example.chat new-chat\n"
+            "\nExec=/usr/lib/pixel/pixel-compositor --launch-shortcut com.example.chat new-chat\n"
         ));
         assert!(text[second..].contains("\nName=Ana\n"));
         assert!(
@@ -910,7 +910,7 @@ mod tests {
     #[test]
     fn fr7_app_shortcuts_are_jump_list_tasks_and_desktop_shortcuts() {
         let (root, folders) = temp_folders("fr7-desktop");
-        let program = Path::new("/usr/lib/dsa/dsa-compositor");
+        let program = Path::new("/usr/lib/pixel/pixel-compositor");
         let mut chat = app("com.example.chat", "Chat");
         chat.icon_png = vec![0x89, b'P', b'N', b'G'];
         chat.shortcuts = vec![shortcut("new-chat", "New chat", 0)];
@@ -925,7 +925,7 @@ mod tests {
         // Create desktop shortcut: a copy of the app's entry on the desktop.
         let desktop = folders.desktop.clone().unwrap();
         let placed = place_on_desktop_in(&folders, &chat).unwrap();
-        assert_eq!(placed, desktop.join("dsa-com.example.chat.desktop"));
+        assert_eq!(placed, desktop.join("pixel-com.example.chat.desktop"));
         assert_eq!(fs::read_to_string(&placed).unwrap(), entry_text);
         #[cfg(unix)]
         {
@@ -944,7 +944,7 @@ mod tests {
         let pinned_text = fs::read_to_string(&pinned).unwrap();
         assert!(pinned_text.contains("\nName=Ana\n"));
         assert!(pinned_text.contains("--launch-shortcut com.example.chat ana"));
-        assert!(pinned_text.contains("\nX-DSA-Shortcut=ana\n"));
+        assert!(pinned_text.contains("\nX-Pixel-Shortcut=ana\n"));
         assert!(is_pinned_entry(&pinned_text));
 
         // The app's shortcuts change: the entry and its desktop copy follow, and the pinned
@@ -961,7 +961,7 @@ mod tests {
         assert!(shortcut_icon_path(&folders.icons, "com.example.chat", "ana").is_file());
 
         // Someone else's files on the desktop are never touched.
-        let theirs = desktop.join("dsa-mine.desktop");
+        let theirs = desktop.join("pixel-mine.desktop");
         fs::write(&theirs, "[Desktop Entry]\nName=Mine\n").unwrap();
         let other = desktop.join("notes.txt");
         fs::write(&other, "keep").unwrap();
@@ -1007,13 +1007,13 @@ mod tests {
 
     #[test]
     fn fr35_each_apps_icon_is_also_in_the_icon_theme_by_its_name() {
-        assert_eq!(icon_name("com.example.d"), "dsa-com.example.d");
+        assert_eq!(icon_name("com.example.d"), "pixel-com.example.d");
         assert_eq!(theme_size(&png_of_width(192)), 192);
         assert_eq!(theme_size(&png_of_width(200)), 192);
         assert_eq!(theme_size(&png_of_width(1000)), 512);
         assert_eq!(theme_size(b"not a png"), 256);
 
-        let root = std::env::temp_dir().join(format!("dsa-theme-icons-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("pixel-theme-icons-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let folders = Folders::of_user(Some(root.clone()), None).unwrap();
         let mut notes = app("com.example.d", "Notes");
@@ -1022,7 +1022,7 @@ mod tests {
         let themed = theme_icon_path(&folders.theme_icons, "com.example.d", 96);
         assert_eq!(
             themed,
-            root.join("icons/hicolor/96x96/apps/dsa-com.example.d.png")
+            root.join("icons/hicolor/96x96/apps/pixel-com.example.d.png")
         );
         assert!(themed.is_file());
         // Gone with the app.

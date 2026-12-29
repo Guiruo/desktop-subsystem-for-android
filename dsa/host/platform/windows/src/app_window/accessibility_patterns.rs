@@ -677,7 +677,7 @@ impl NodeProvider {
     fn headers(
         &self,
         grid: u32,
-        wanted: impl Fn(&dsa_host_core::accessibility::CollectionItem) -> bool,
+        wanted: impl Fn(&pixel_host_core::accessibility::CollectionItem) -> bool,
     ) -> windows::core::Result<*mut SAFEARRAY> {
         let ids = {
             let state = self.shared.lock();
@@ -842,7 +842,7 @@ impl ILegacyIAccessibleProvider_Impl for NodeProvider_Impl {
     }
 
     fn Role(&self) -> windows::core::Result<u32> {
-        use dsa_host_core::accessibility::Role;
+        use pixel_host_core::accessibility::Role;
         self.with_node(|_, node| match node.role() {
             Role::Button | Role::Switch => 0x2b,
             Role::CheckBox => 0x2c,
@@ -1193,7 +1193,7 @@ impl IVirtualizedItemProvider_Impl for VirtualItem_Impl {
 /// selection changes of editable nodes, live regions that changed, and dialogs and pop-ups
 /// that opened.
 pub(super) fn raise_node_events(shared: &Arc<Shared>, epoch: u32, changes: &Changes) {
-    use dsa_host_core::accessibility::LiveRegion;
+    use pixel_host_core::accessibility::LiveRegion;
     let mut events: Vec<(u32, UIA_EVENT_ID)> = Vec::new();
     {
         let state = shared.lock();
@@ -1266,9 +1266,9 @@ pub(super) fn raise_announcement(root: &IRawElementProviderSimple, announcement:
         NotificationProcessing_All
     };
     let activity = BSTR::from(if announcement.toast {
-        "dsa.android.toast"
+        "pixel.android.toast"
     } else {
-        "dsa.android.announcement"
+        "pixel.android.announcement"
     });
     // SAFETY: UI Automation's event call, with the window's own root.
     unsafe {

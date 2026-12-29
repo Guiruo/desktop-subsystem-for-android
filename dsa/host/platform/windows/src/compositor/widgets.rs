@@ -47,7 +47,7 @@
 //! wait for Android to boot, and the widgets the service remembers come back.
 //!
 //! The geometry, the gestures, the menu's choices and the watch are the platform-neutral ones
-//! every host shares (`dsa_host_core::widget_windows`); what is here is Windows' own: the
+//! every host shares (`pixel_host_core::widget_windows`); what is here is Windows' own: the
 //! layered windows, their place in the z-order and their Fluent drawing.
 
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -55,19 +55,19 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-use dsa_host_core::widget_windows;
-pub use dsa_host_core::widget_windows::geometry::*;
-pub use dsa_host_core::widget_windows::gesture::*;
-pub use dsa_host_core::widget_windows::service::{
+use pixel_host_core::widget_windows;
+pub use pixel_host_core::widget_windows::geometry::*;
+pub use pixel_host_core::widget_windows::gesture::*;
+pub use pixel_host_core::widget_windows::service::{
     coalesce, command_of, placed_report, reconfigure, starts_android_at_sign_in, WidgetWindows,
     WindowCommand, WindowReport,
 };
-use dsa_transport::Connector;
+use pixel_transport::Connector;
 
 use crate::compositor::log::{note, CompositorLogger};
 
 /// What the window manager calls itself to the service.
-const BUILD: &str = "dsa-wm widgets";
+const BUILD: &str = "pixel-wm widgets";
 
 /// The window style and extended style of a widget window: a popup with no frame, layered
 /// so it can be partly see-through, a tool window so it is neither in the taskbar nor in
@@ -405,7 +405,7 @@ impl WindowsWidgetWindows {
         let controller = Arc::new(std::sync::atomic::AtomicIsize::new(0));
         let slot = Arc::clone(&controller);
         let thread = thread::Builder::new()
-            .name("dsa-wm-widget-windows".into())
+            .name("pixel-wm-widget-windows".into())
             .spawn(move || win::run(slot, command_rx, report_tx, ready_tx, logger, trees))
             .map_err(|e| format!("could not start the widgets' thread: {e}"))?;
         match ready.recv() {
@@ -459,8 +459,8 @@ mod win {
     use std::sync::mpsc::{Receiver, Sender};
     use std::sync::{Arc, Mutex};
 
-    use dsa_host_core::widgets::{Placement, Widget, WidgetFrame};
-    use dsa_protocol::host_api::types::PointerAction;
+    use pixel_host_core::widgets::{Placement, Widget, WidgetFrame};
+    use pixel_protocol::host_api::types::PointerAction;
     use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, SIZE, WPARAM};
     use windows_sys::Win32::Graphics::Gdi::{
         CreateCompatibleDC, CreateDIBSection, DeleteDC, DeleteObject, GetDC, GetMonitorInfoW,
@@ -499,7 +499,7 @@ mod win {
 
     use std::time::Instant;
 
-    use dsa_host_core::widget_windows::keyboard::{self, KeyStep, KeyboardEdit, KeyboardMode};
+    use pixel_host_core::widget_windows::keyboard::{self, KeyStep, KeyboardEdit, KeyboardMode};
 
     use super::{
         context_menu_at, draw_lifted, edit_layout, edit_look, edit_margin, frame_overdue, hit_test,
@@ -995,8 +995,8 @@ mod win {
                 None
             }
         };
-        let controller_class = wide(&format!("DsaWmWidgets_{}", std::process::id()));
-        let class = wide(&format!("DsaWmWidget_{}", std::process::id()));
+        let controller_class = wide(&format!("PixelWmWidgets_{}", std::process::id()));
+        let class = wide(&format!("PixelWmWidget_{}", std::process::id()));
         // SAFETY: the module handle of this process.
         let instance = unsafe { GetModuleHandleW(null()) };
         for (name, proc_) in [
@@ -2480,7 +2480,7 @@ pub(crate) mod png {
         result
     }
 
-    pub(crate) use dsa_host_core::png::size;
+    pub(crate) use pixel_host_core::png::size;
 
     impl Decoder {
         pub(crate) fn new() -> Result<Decoder, String> {
@@ -2577,10 +2577,10 @@ mod tests {
     use super::*;
     use std::time::Instant;
 
-    use dsa_host_core::host_api::HostApiClient;
-    use dsa_host_core::session::SessionState;
-    use dsa_host_core::widgets::{self, Placement, Widget, WidgetEvent, WidgetFrame};
-    use dsa_protocol::host_api::types::PointerAction;
+    use pixel_host_core::host_api::HostApiClient;
+    use pixel_host_core::session::SessionState;
+    use pixel_host_core::widgets::{self, Placement, Widget, WidgetEvent, WidgetFrame};
+    use pixel_protocol::host_api::types::PointerAction;
 
     #[test]
     fn fr10_the_window_manager_starts_a_stopped_android_at_sign_in() {
@@ -2594,7 +2594,7 @@ mod tests {
             assert!(!starts_android_at_sign_in(running), "{running:?}");
         }
     }
-    use dsa_host_core::widgets::WidgetProvider;
+    use pixel_host_core::widgets::WidgetProvider;
 
     fn clock() -> WidgetProvider {
         WidgetProvider {
@@ -2690,7 +2690,7 @@ mod tests {
             assert_eq!(android_density(dpi), density);
             // The window reports this size, and Android is told the same dp it was placed at.
             assert_eq!(placement_of(536, 258, width, height, dpi), placement);
-            let size = dsa_host_core::widgets::WidgetSize::of_pixels(
+            let size = pixel_host_core::widgets::WidgetSize::of_pixels(
                 width as u32,
                 height as u32,
                 android_density(dpi),
@@ -2727,7 +2727,7 @@ mod tests {
     /// the arrows, Enter and Esc go to that, Ctrl making a step fine, and no menu opens over it.
     #[test]
     fn fr18_shift_f10_and_menu_key_open_the_widget_menu() {
-        use dsa_host_core::widget_windows::keyboard::Key;
+        use pixel_host_core::widget_windows::keyboard::Key;
         const VK_APPS: u16 = 0x5D;
         const VK_F10: u16 = 0x79;
         assert_eq!(key_of_vk(VK_APPS), Key::Menu);
@@ -2913,7 +2913,7 @@ mod tests {
             needs_configuration: true,
             ..clock()
         };
-        let text = widget_menu::menu_text(dsa_host_core::ui_language::UiLanguage::English);
+        let text = widget_menu::menu_text(pixel_host_core::ui_language::UiLanguage::English);
         let placement = Placement {
             x: 0,
             y: 0,
@@ -2955,9 +2955,9 @@ mod tests {
 
         // Choosing it: the window's report goes through the window manager's watch to the
         // service, which opens the widget's setup in Android for the same widget.
-        use dsa_host_core::host_api_conformance::{FakeAndroids, RunningService};
+        use pixel_host_core::host_api_conformance::{FakeAndroids, RunningService};
         let wait = Duration::from_secs(10);
-        let (listener, connector) = dsa_transport::local::pair();
+        let (listener, connector) = pixel_transport::local::pair();
         let androids = Arc::new(FakeAndroids::default());
         let _service = RunningService::start(Box::new(listener), androids.clone());
         let mut client =
@@ -3687,8 +3687,8 @@ mod tests {
     /// which draws the widget at it. At 200% for the 5 by 2 music widget.
     #[test]
     fn fr12_an_edge_resize_reaches_android_as_the_widgets_new_size() {
-        use dsa_host_core::host_api_conformance::{FakeAndroids, RunningService};
-        use dsa_host_core::widgets::WidgetSize;
+        use pixel_host_core::host_api_conformance::{FakeAndroids, RunningService};
+        use pixel_host_core::widgets::WidgetSize;
         let dpi = 192;
         let provider = music();
         let (width, height) = window_size(
@@ -3737,7 +3737,7 @@ mod tests {
 
         // Through the window manager's watch and the service, to Android.
         let wait = Duration::from_secs(10);
-        let (listener, connector) = dsa_transport::local::pair();
+        let (listener, connector) = pixel_transport::local::pair();
         let androids = Arc::new(FakeAndroids::default());
         let _service = RunningService::start(Box::new(listener), androids.clone());
         let mut client =
@@ -3785,7 +3785,7 @@ mod tests {
 
     /// Pictures of the widget menu (its first level and its Resize submenu) and of a widget
     /// being edited with its menu under it, in the light and the dark theme at 100% and 150%,
-    /// kept with the Test run when `DSA_WIDGET_MENU_PICTURES` names a folder.
+    /// kept with the Test run when `PIXEL_WIDGET_MENU_PICTURES` names a folder.
     #[cfg(windows)]
     #[test]
     fn fr12_pictures_of_the_widget_menu() {
@@ -3794,7 +3794,7 @@ mod tests {
         use crate::compositor::fluent_menu::{self, metrics, Look, MenuEntry};
         use crate::compositor::widget_menu;
 
-        let folder = std::env::var_os("DSA_WIDGET_MENU_PICTURES").map(std::path::PathBuf::from);
+        let folder = std::env::var_os("PIXEL_WIDGET_MENU_PICTURES").map(std::path::PathBuf::from);
         let desktop = [0xA5, 0x6E, 0x3A];
         let sizes = widget_menu::size_choices(&clock());
         let placement = Placement {
@@ -3814,7 +3814,7 @@ mod tests {
             };
             let palette = menu_palette(&theme);
             for dpi in [96, 144] {
-                let words = widget_menu::menu_text(dsa_host_core::ui_language::UiLanguage::English);
+                let words = widget_menu::menu_text(pixel_host_core::ui_language::UiLanguage::English);
                 // The menu of a widget that can be set up again: every item it may have.
                 let entries = widget_menu::entries(&words, &sizes, &placement, true);
                 let submenu = entries

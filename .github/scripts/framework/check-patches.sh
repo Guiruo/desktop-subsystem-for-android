@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks that DSA's patches for one Android version apply to the pinned source, without the
+# Checks that Pixel's patches for one Android version apply to the pinned source, without the
 # rest of the tree: it fetches only the folders the patches change, each project at the
 # commit dsa/guest/framework/framework-lock.json pins, and runs apply-patches.py --check.
 #

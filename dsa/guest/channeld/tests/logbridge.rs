@@ -7,18 +7,18 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_guest_channeld::logbridge::{
+use pixel_guest_channeld::logbridge::{
     DiagnosticFiles, LogBridge, LogPackets, LogSource, PortConnector,
 };
-use dsa_guest_channeld::logd::{event_text, parse_entry, request, threadtime};
-use dsa_guest_channeld::router::{Peer, Router, SendError};
-use dsa_protocol::control::{
+use pixel_guest_channeld::logd::{event_text, parse_entry, request, threadtime};
+use pixel_guest_channeld::router::{Peer, Router, SendError};
+use pixel_protocol::control::{
     envelope::Body, CollectDiagnostics, DiagnosticsDone, DiagnosticsFile, Envelope, LogDump,
     LogRecord, LogStream,
 };
-use dsa_protocol::{decode, encode};
-use dsa_transport::memory::{self, MemoryListener};
-use dsa_transport::{Connection, Connector, Listener, TransportError};
+use pixel_protocol::{decode, encode};
+use pixel_transport::memory::{self, MemoryListener};
+use pixel_transport::{Connection, Connector, Listener, TransportError};
 
 const WAIT: Duration = Duration::from_secs(10);
 
@@ -470,7 +470,7 @@ impl LogPackets for Packets {
 impl LogSource for KernelLogd {
     fn open(&self, request: &str) -> Result<Box<dyn LogPackets>, String> {
         self.requests.lock().unwrap().push(request.to_string());
-        let mark = dsa_guest_channeld::memory_report::MARK;
+        let mark = pixel_guest_channeld::memory_report::MARK;
         let kernel = |text: &str, sec| packet(7, 4, "dsa-channeld", &format!("{mark}{text}"), sec);
         let packets = if request.ends_with("lids=7") {
             vec![
@@ -512,7 +512,7 @@ impl DiagnosticFiles for ReportFiles {
     }
 
     fn kernel_log_files(&self, log: &[String]) -> Vec<(String, Result<Vec<u8>, String>)> {
-        use dsa_guest_channeld::memory_report::{last_report, REPORT_FILE};
+        use pixel_guest_channeld::memory_report::{last_report, REPORT_FILE};
         self.events
             .lock()
             .unwrap()

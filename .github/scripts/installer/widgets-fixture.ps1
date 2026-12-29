@@ -1,13 +1,13 @@
-# A stand-in for dsa.exe for the pictures of the settings app's Widgets page. The installer
+# A stand-in for pixel.exe for the pictures of the settings app's Widgets page. The installer
 # test has no real Android image, so nothing in it offers a widget; this answers
-# `dsa widgets list --json` with three widgets (one with a preview, one that asks to be set up,
+# `pixel widgets list --json` with three widgets (one with a preview, one that asks to be set up,
 # one with no picture at all, which shows the stand-in icon) and one placed widget, answers
-# `dsa widgets watch --json` with the placed widget and then waits, writes every command to
-# calls.txt beside itself, and hands every other command to the real dsa.exe. Dot-source it,
+# `pixel widgets watch --json` with the placed widget and then waits, writes every command to
+# calls.txt beside itself, and hands every other command to the real pixel.exe. Dot-source it,
 # then:
 #
-#   $fake = New-WidgetsFixture "$env:RUNNER_TEMP\widgets" "$env:PROGRAM_DIR\dsa.exe"
-#   $env:DSA_CLI = $fake
+#   $fake = New-WidgetsFixture "$env:RUNNER_TEMP\widgets" "$env:PROGRAM_DIR\pixel.exe"
+#   $env:PIXEL_CLI = $fake
 
 Add-Type -AssemblyName System.Drawing
 
@@ -38,7 +38,7 @@ function New-WidgetPreview([int]$Width, [int]$Height, [string]$Color, [string]$T
     [Convert]::ToBase64String($stream.ToArray())
 }
 
-# Writes the stand-in to `$Dir` and returns the path of the command to run as dsa.
+# Writes the stand-in to `$Dir` and returns the path of the command to run as pixel.
 function New-WidgetsFixture([string]$Dir, [string]$RealDsa) {
     New-Item -ItemType Directory -Force $Dir | Out-Null
     $clock = New-WidgetPreview 160 96 '#2F6FDE' '10:42'
@@ -77,6 +77,6 @@ if "%~1 %~2"=="widgets watch" (
 )
 "$RealDsa" %*
 "@
-    Set-Content -Encoding ascii "$Dir\dsa.cmd" $cmd
-    "$Dir\dsa.cmd"
+    Set-Content -Encoding ascii "$Dir\pixel.cmd" $cmd
+    "$Dir\pixel.cmd"
 }

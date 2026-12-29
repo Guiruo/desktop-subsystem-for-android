@@ -4,8 +4,8 @@
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::adb_discovery::fake::FakeAdbServer;
-use dsa_host_core::adb_discovery::{AutoConnect, AutoConnectState, AutoConnectWatcher, Wanted};
+use pixel_host_core::adb_discovery::fake::FakeAdbServer;
+use pixel_host_core::adb_discovery::{AutoConnect, AutoConnectState, AutoConnectWatcher, Wanted};
 
 const PORT: u16 = 58526;
 const SERIAL: &str = "127.0.0.1:58526";
@@ -33,7 +33,7 @@ fn settle() {
 }
 
 #[test]
-fn fr20_auto_connect_attaches_dsa_when_developer_mode_turns_on() {
+fn fr20_auto_connect_attaches_pixel_when_developer_mode_turns_on() {
     let server = FakeAdbServer::start();
     let mut auto = AutoConnect::new(server.link());
     assert_eq!(auto.look(on()), AutoConnectState::WaitingForAndroid);
@@ -142,7 +142,7 @@ fn fr20_a_device_that_never_became_ready_is_not_taken_for_the_users_disconnect()
 }
 
 #[test]
-fn fr20_auto_connect_detaches_dsa_when_developer_mode_turns_off() {
+fn fr20_auto_connect_detaches_pixel_when_developer_mode_turns_off() {
     let server = FakeAdbServer::start();
     let mut auto = AutoConnect::new(server.link());
     auto.look(on());

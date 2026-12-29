@@ -6,25 +6,25 @@
 
 use std::time::Instant;
 
-use dsa_host_core::pin_questions::OpenQuestions;
-use dsa_host_core::tasks::PinShortcutRequest;
-use dsa_host_core::ui_language::UiLanguage;
-use dsa_host_core::ui_text::fill;
-use dsa_host_core::ui_text::pin_shortcut::pin_question_text;
+use pixel_host_core::pin_questions::OpenQuestions;
+use pixel_host_core::tasks::PinShortcutRequest;
+use pixel_host_core::ui_language::UiLanguage;
+use pixel_host_core::ui_text::fill;
+use pixel_host_core::ui_text::pin_shortcut::pin_question_text;
 
 /// The category of the question, whose actions are [`ADD`] and [`CANCEL`].
-pub const PIN_CATEGORY: &str = "org.thisisthepy.dsa.pin-shortcut";
+pub const PIN_CATEGORY: &str = "org.guiruo.pixel.pin-shortcut";
 
 /// The identifier of [Add to desktop].
-pub const ADD: &str = "org.thisisthepy.dsa.pin-shortcut.add";
+pub const ADD: &str = "org.guiruo.pixel.pin-shortcut.add";
 
 /// The identifier of [Cancel].
-pub const CANCEL: &str = "org.thisisthepy.dsa.pin-shortcut.cancel";
+pub const CANCEL: &str = "org.guiruo.pixel.pin-shortcut.cancel";
 
 /// What every question's request identifier starts with, before the request's number.
-const PREFIX: &str = "org.thisisthepy.dsa.pin-shortcut.request.";
+const PREFIX: &str = "org.guiruo.pixel.pin-shortcut.request.";
 
-pub use dsa_host_core::pin_questions::ASK_FOR;
+pub use pixel_host_core::pin_questions::ASK_FOR;
 
 /// The labels of [Add to desktop] and [Cancel], in `lang`.
 pub fn buttons(lang: UiLanguage) -> (&'static str, &'static str) {
@@ -54,7 +54,7 @@ pub fn texts(request: &PinShortcutRequest, lang: UiLanguage) -> (String, String)
 /// The user's answer to a question: the action's identifier, [`ADD`] for yes; [`CANCEL`]
 /// and a dismissal are no. A click on the banner itself is no answer.
 pub fn answer(action: &str, dismissed: bool) -> Option<bool> {
-    dsa_host_core::pin_questions::answer(action, ADD, CANCEL, dismissed)
+    pixel_host_core::pin_questions::answer(action, ADD, CANCEL, dismissed)
 }
 
 /// The questions on screen, by request.
@@ -90,7 +90,7 @@ impl Pending {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_host_core::tasks::AppShortcut;
+    use pixel_host_core::tasks::AppShortcut;
 
     fn request(request_id: u32) -> PinShortcutRequest {
         PinShortcutRequest {

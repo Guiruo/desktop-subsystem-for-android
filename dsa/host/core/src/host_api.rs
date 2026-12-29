@@ -54,17 +54,17 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_protocol::host_api::types::{
+use pixel_protocol::host_api::types::{
     self, envelope::Body, request, response, Envelope, ErrorCode, Request, Response, Role,
 };
-use dsa_protocol::host_api::{
+use pixel_protocol::host_api::{
     client_connect, decode, encode, local_hello, send, service_accept, HandshakeError,
 };
-use dsa_transport::local::{LocalListener, Peer};
-use dsa_transport::{Connection, Connector, TransportError};
+use pixel_transport::local::{LocalListener, Peer};
+use pixel_transport::{Connection, Connector, TransportError};
 
 /// How setting an app's root level went, as [`HostApiClient::set_app_root`] reports it.
-pub use dsa_protocol::host_api::types::AppRootStatus;
+pub use pixel_protocol::host_api::types::AppRootStatus;
 
 use crate::accessibility::{
     service_focus_trace_line, AccessibilityTarget, AccessibilityWatch, ActionRequest, ActionResult,
@@ -126,7 +126,7 @@ use crate::widgets::{
     WidgetEvent, WidgetFrame, WidgetGallery, WidgetPlacements, WidgetPreview, WidgetProvider,
     WidgetSize,
 };
-use dsa_protocol::control;
+use pixel_protocol::control;
 
 use crate::backup::{BackupReport, BackupService};
 use crate::passkeys::{CeremonyResult, PasskeyEvent};
@@ -177,12 +177,12 @@ pub trait UserAndroid: Send + Sync {
     fn update_notice(&self) -> Option<String> {
         None
     }
-    /// Where an update of DSA itself stands, when this service updates DSA.
+    /// Where an update of Pixel itself stands, when this service updates Pixel.
     fn program_update(&self) -> Option<ProgramProgress> {
         None
     }
     /// The update alerts `user`'s desktop has not shown yet: for the Android image and for
-    /// DSA, the latest news about each. The watch of `user`'s notifications carries them.
+    /// Pixel, the latest news about each. The watch of `user`'s notifications carries them.
     fn untold_update_alerts(&self, user: &str) -> Vec<UpdateAlert> {
         let _ = user;
         Vec::new()
@@ -641,7 +641,7 @@ pub trait UserAndroid: Send + Sync {
             "this Android cannot install its apps again".into(),
         ))
     }
-    /// Reads up to `length` bytes from `offset` of `addon`'s image that a DSA from before the
+    /// Reads up to `length` bytes from `offset` of `addon`'s image that a Pixel from before the
     /// add-on disk left on this Android's disk, which the service moves onto the add-on disk.
     fn read_addon_image(
         &self,
@@ -654,7 +654,7 @@ pub trait UserAndroid: Send + Sync {
             "this Android keeps no add-on image on its disk".into(),
         ))
     }
-    /// Removes the ARM translation package's image a DSA from before the add-on disk left on
+    /// Removes the ARM translation package's image a Pixel from before the add-on disk left on
     /// this Android's disk.
     fn remove_arm_translation(&self) -> Result<GuestArmTranslation, InstallError> {
         Err(InstallError::Refused(
@@ -666,7 +666,7 @@ pub trait UserAndroid: Send + Sync {
     fn arm_translation(&self) -> Option<GuestArmTranslation> {
         None
     }
-    /// Removes the Google apps' image a DSA from before the add-on disk left on this Android's
+    /// Removes the Google apps' image a Pixel from before the add-on disk left on this Android's
     /// disk.
     fn remove_gapps(&self) -> Result<GuestGapps, InstallError> {
         Err(InstallError::Refused(
@@ -832,7 +832,7 @@ fn arm_install_error(error: SessionError) -> InstallError {
     }
 }
 
-/// A part of an add-on image a DSA from before the add-on disk left on an Android's disk.
+/// A part of an add-on image a Pixel from before the add-on disk left on an Android's disk.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct AddonImagePart {
     pub data: Vec<u8>,
@@ -1207,7 +1207,7 @@ impl UserAndroid for Session {
             Addon::ArmTranslation => control::AddonImage::ArmTranslation,
             Addon::Widevine => {
                 return Err(InstallError::Refused(
-                    "no DSA kept the Widevine module on Android's disk".into(),
+                    "no Pixel kept the Widevine module on Android's disk".into(),
                 ))
             }
         };
@@ -1293,11 +1293,11 @@ fn request_error(error: SessionError) -> TaskRequestError {
     match error {
         SessionError::NotActive(state @ (SessionState::Starting | SessionState::Stalled)) => {
             TaskRequestError::NotRunning(format!(
-                "Android is {state}, not ready yet; `dsa status` says how far it has got"
+                "Android is {state}, not ready yet; `pixel status` says how far it has got"
             ))
         }
         SessionError::NotActive(state) => TaskRequestError::NotRunning(format!(
-            "Android is {state}, not running; start it first (dsa start)"
+            "Android is {state}, not running; start it first (pixel start)"
         )),
         other => TaskRequestError::Failed(other.to_string()),
     }
@@ -1320,7 +1320,7 @@ pub trait UserAndroids: Send + Sync {
     }
 }
 
-/// The answer to a request to update DSA itself.
+/// The answer to a request to update Pixel itself.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProgramUpdate {
     /// The version setup is installing; `None` when there is nothing newer.
@@ -1329,7 +1329,7 @@ pub struct ProgramUpdate {
     pub detail: String,
 }
 
-/// How far an update of DSA itself has got.
+/// How far an update of Pixel itself has got.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ProgramPhase {
     /// The new version's setup file is being downloaded.
@@ -1347,7 +1347,7 @@ pub enum ProgramPhase {
 }
 
 impl ProgramPhase {
-    /// The phase's name as `dsa status --json` writes it, such as `stopping_android`.
+    /// The phase's name as `pixel status --json` writes it, such as `stopping_android`.
     pub fn as_str(self) -> &'static str {
         match self {
             ProgramPhase::Downloading => "downloading",
@@ -1359,7 +1359,7 @@ impl ProgramPhase {
         }
     }
 
-    /// Whether the update is still under way, so the user should leave DSA alone.
+    /// Whether the update is still under way, so the user should leave Pixel alone.
     pub fn in_progress(self) -> bool {
         !matches!(self, ProgramPhase::Applied | ProgramPhase::Failed)
     }
@@ -1388,7 +1388,7 @@ impl ProgramPhase {
     }
 }
 
-/// Where an update of DSA itself stands.
+/// Where an update of Pixel itself stands.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ProgramProgress {
     pub phase: ProgramPhase,
@@ -1424,29 +1424,29 @@ impl fmt::Display for ProgramProgress {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let version = &self.version;
         match self.phase {
-            ProgramPhase::Downloading => write!(f, "downloading DSA {version}"),
+            ProgramPhase::Downloading => write!(f, "downloading Pixel {version}"),
             ProgramPhase::StoppingAndroid => write!(
                 f,
-                "stopping Android to install DSA {version}; do not close DSA or start Android \
+                "stopping Android to install Pixel {version}; do not close Pixel or start Android \
                  apps until the update is done"
             ),
             ProgramPhase::Installing => write!(
                 f,
-                "installing DSA {version}; do not close DSA or start Android apps until the \
+                "installing Pixel {version}; do not close Pixel or start Android apps until the \
                  update is done"
             ),
             ProgramPhase::Restarting => write!(
                 f,
-                "DSA is restarting to finish the update to {version}; do not close DSA or \
+                "Pixel is restarting to finish the update to {version}; do not close Pixel or \
                  start Android apps until it is done"
             ),
-            ProgramPhase::Applied => write!(f, "updated to DSA {version}"),
-            ProgramPhase::Failed => write!(f, "updating to DSA {version} failed"),
+            ProgramPhase::Applied => write!(f, "updated to Pixel {version}"),
+            ProgramPhase::Failed => write!(f, "updating to Pixel {version} failed"),
         }
     }
 }
 
-/// Updates DSA itself when a user asks (`dsa update`).
+/// Updates Pixel itself when a user asks (`pixel update`).
 pub trait UpdateProgram: Send + Sync {
     /// Installs the newest version now. An error says why it cannot.
     fn update_now(&self) -> Result<ProgramUpdate, String>;
@@ -1971,7 +1971,7 @@ fn carry_language(
             match served.requests.try_recv() {
                 Ok(request) => {
                     let frame = Body::LanguageServiceFrame(types::LanguageServiceFrame {
-                        control: dsa_protocol::encode(&request),
+                        control: pixel_protocol::encode(&request),
                     });
                     if send(connection, frame).is_err() {
                         return;
@@ -1992,7 +1992,7 @@ fn carry_language(
         let carried = match decode(&frame) {
             Ok(Envelope {
                 body: Some(Body::LanguageServiceFrame(frame)),
-            }) => dsa_protocol::decode(&frame.control).map_err(|e| e.to_string()),
+            }) => pixel_protocol::decode(&frame.control).map_err(|e| e.to_string()),
             Ok(_) => {
                 eprintln!(
                     "local API: a client of {} sent something other than speech or spelling on a \
@@ -2102,13 +2102,13 @@ fn from_wire(state: i32) -> Option<SessionState> {
 /// What the service tells a client about itself with the settings, which no client changes.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ServiceFacts {
-    /// The version of DSA the service runs.
+    /// The version of Pixel the service runs.
     pub version: String,
     /// The folder the service writes its log to, if it keeps one.
     pub log_dir: Option<String>,
-    /// Whether this installation can update DSA itself.
+    /// Whether this installation can update Pixel itself.
     pub program_updates_available: bool,
-    /// Whether this installation follows a release channel: it updates DSA itself, or the
+    /// Whether this installation follows a release channel: it updates Pixel itself, or the
     /// package repository entries its package registered follow the channel.
     pub update_channel_available: bool,
     /// Whether this installation can download new Android images.
@@ -2284,7 +2284,7 @@ pub struct GappsStatus {
     pub guest: Option<GuestGapps>,
     /// What is installed applies only once Android starts again.
     pub restart_needed: bool,
-    /// The installed package's image was made by an older DSA and cannot be made again here,
+    /// The installed package's image was made by an older Pixel and cannot be made again here,
     /// so Android starts without Google's apps until the user installs Google Play again.
     pub reinstall_needed: bool,
 }
@@ -2503,9 +2503,9 @@ pub struct HostApiService {
     handshake_timeout: Duration,
     /// Logs when each resize was handed to Android, and how long that took.
     resize_trace: Mutex<ResizeTrace>,
-    /// Measures the host processes of each user's Android for `dsa memory`.
+    /// Measures the host processes of each user's Android for `pixel memory`.
     host_memory: Option<Arc<dyn HostMemory>>,
-    /// How long `dsa memory` waits for the fresh report it asks Android for.
+    /// How long `pixel memory` waits for the fresh report it asks Android for.
     memory_wait: Duration,
     /// Where each user's widget windows are.
     placements: Arc<dyn WidgetPlacements>,
@@ -2514,7 +2514,7 @@ pub struct HostApiService {
     /// Where each user's device identity is kept, and what the image's build says.
     identities: Option<(Arc<dyn DeviceIdentityStore>, ImageBuildSource)>,
     /// Reads what the computer says it is, for the identity's defaults; without it they are
-    /// DSA's own.
+    /// Pixel's own.
     computer: Option<ComputerSource>,
     /// What puts a fresh data disk in place of a user's, for a data reset.
     data_reset: Option<Arc<dyn UserDataReset>>,
@@ -2664,13 +2664,13 @@ impl HostApiService {
     }
 
     /// Measures the host processes of each user's Android with `host_memory`, for
-    /// `dsa memory`.
+    /// `pixel memory`.
     pub fn with_host_memory(mut self, host_memory: Arc<dyn HostMemory>) -> HostApiService {
         self.host_memory = Some(host_memory);
         self
     }
 
-    /// Waits at most `wait` for the fresh memory report `dsa memory` asks Android for.
+    /// Waits at most `wait` for the fresh memory report `pixel memory` asks Android for.
     pub fn with_memory_wait(mut self, wait: Duration) -> HostApiService {
         self.memory_wait = wait;
         self
@@ -2686,7 +2686,7 @@ impl HostApiService {
         self
     }
 
-    /// The service that answers `dsa update` with `program`.
+    /// The service that answers `pixel update` with `program`.
     pub fn with_program_updates(mut self, program: Arc<dyn UpdateProgram>) -> HostApiService {
         self.program = Some(program);
         self
@@ -2732,7 +2732,7 @@ impl HostApiService {
         if (self.gapps.is_some() || self.addon_disks.is_some()) && self.settings.is_some() {
             let (service, stop) = (Arc::downgrade(&self), Arc::clone(&stop));
             if let Err(error) = thread::Builder::new()
-                .name("dsa-addon-upkeep".into())
+                .name("pixel-addon-upkeep".into())
                 .spawn(move || addon_upkeep_loop(service, stop))
             {
                 eprintln!("add-ons: cannot look after the add-ons of each boot: {error}");
@@ -2744,7 +2744,7 @@ impl HostApiService {
                     let service = Arc::clone(&self);
                     let spawned =
                         thread::Builder::new()
-                            .name("dsa-host-api".into())
+                            .name("pixel-host-api".into())
                             .spawn(move || {
                                 let _ =
                                     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -3037,7 +3037,7 @@ impl HostApiService {
             let forwarder = Arc::clone(&sender);
             let forwarder_ended = Arc::clone(&ended);
             let spawned = thread::Builder::new()
-                .name("dsa-accessibility-forward".into())
+                .name("pixel-accessibility-forward".into())
                 .spawn(move || {
                     let mut trace = FocusTrace::new();
                     while let Ok(update) = updates.recv() {
@@ -5897,10 +5897,10 @@ impl HostApiService {
         let Some(program) = &self.program else {
             return error(
                 ErrorCode::UpdateFailed,
-                "this service does not update DSA; install the new version by hand".into(),
+                "this service does not update Pixel; install the new version by hand".into(),
             );
         };
-        eprintln!("local API: {} asked to update DSA now", peer.user);
+        eprintln!("local API: {} asked to update Pixel now", peer.user);
         match program.update_now() {
             Ok(update) => response::Body::ProgramUpdate(types::ProgramUpdate {
                 installing: update.installing.unwrap_or_default(),
@@ -5916,7 +5916,7 @@ impl HostApiService {
     fn addon_disk(&self, user: &str) -> Result<AddonDisk, String> {
         match &self.addon_disks {
             Some(source) => source(user),
-            None => Err("this service keeps no add-on disk; update DSA".into()),
+            None => Err("this service keeps no add-on disk; update Pixel".into()),
         }
     }
 
@@ -5984,7 +5984,7 @@ impl HostApiService {
     }
 
     /// Removes the caller's ARM translation package: from their add-on disk and their settings,
-    /// so no later boot uses it, and from their Android's disk when a DSA from before the
+    /// so no later boot uses it, and from their Android's disk when a Pixel from before the
     /// add-on disk left it there and Android runs.
     fn remove_arm_translation(&self, peer: &Peer) -> response::Body {
         let Some((store, _)) = &self.settings else {
@@ -6013,7 +6013,7 @@ impl HostApiService {
         }
     }
 
-    /// Has `user`'s running Android delete the image of `addon` that a DSA from before the
+    /// Has `user`'s running Android delete the image of `addon` that a Pixel from before the
     /// add-on disk left on its disk, if it has one. `None` when Android is not running or did
     /// not answer; the image then goes at a later boot that reaches the desktop.
     fn remove_left_image(&self, user: &str, addon: Addon) -> Option<()> {
@@ -6027,7 +6027,7 @@ impl HostApiService {
         let removed = match addon {
             Addon::Gapps => android.remove_gapps().map(|_| ()),
             Addon::ArmTranslation => android.remove_arm_translation().map(|_| ()),
-            // No DSA ever kept the Widevine module in /data.
+            // No Pixel ever kept the Widevine module in /data.
             Addon::Widevine => return None,
         };
         match removed {
@@ -6290,7 +6290,7 @@ impl HostApiService {
         let body = match installed {
             Ok(()) => match store.set_arm_translation(&peer.user, Some(&package)) {
                 Ok(()) => {
-                    // A copy an older DSA left on the Android disk is of no more use.
+                    // A copy an older Pixel left on the Android disk is of no more use.
                     let _ = self.remove_left_image(&peer.user, Addon::ArmTranslation);
                     match self.arm_translation_status(peer, &**store, None) {
                         Ok(status) => response::Body::ArmTranslation(status.to_wire()),
@@ -6354,7 +6354,7 @@ impl HostApiService {
     }
 
     /// Does what `user`'s Android, which has just reached its desktop, needs done for the Google
-    /// apps ([`gapps::upkeep`]): moves an image a DSA from before the add-on disk left on the
+    /// apps ([`gapps::upkeep`]): moves an image a Pixel from before the add-on disk left on the
     /// Android disk onto the add-on disk, removes an image of no more use from the Android disk,
     /// and makes an image that is of an older format or lost again from the kept package.
     /// `false` when it is to be tried again: another change is being made, or the guest has not
@@ -6394,12 +6394,12 @@ impl HostApiService {
             if guest.left_on_data {
                 match android.remove_gapps() {
                     Ok(_) => eprintln!(
-                        "gapps: deleted the Google apps image an older DSA left on {user}'s \
+                        "gapps: deleted the Google apps image an older Pixel left on {user}'s \
                          Android disk"
                     ),
                     Err(InstallError::NotRunning(why) | InstallError::Refused(why)) => eprintln!(
                         "gapps: {user}'s Android did not delete the Google apps image an older \
-                         DSA left on its disk ({why}); it goes at a later start"
+                         Pixel left on its disk ({why}); it goes at a later start"
                     ),
                 }
             }
@@ -6435,7 +6435,7 @@ impl HostApiService {
     }
 
     /// Does what `user`'s Android, which has just reached its desktop, needs done for their
-    /// ARM translation package ([`arm_translation::upkeep`]): moves an image a DSA from before
+    /// ARM translation package ([`arm_translation::upkeep`]): moves an image a Pixel from before
     /// the add-on disk left on the Android disk onto the add-on disk, removes an image of no
     /// more use from the Android disk, and forgets a package whose image is gone, so Android
     /// uses the default translator again. `false` when it is to be tried again.
@@ -6469,11 +6469,11 @@ impl HostApiService {
         };
         let remove_left = || match android.remove_arm_translation() {
             Ok(_) => eprintln!(
-                "arm translation: deleted the package image an older DSA left on {user}'s \
+                "arm translation: deleted the package image an older Pixel left on {user}'s \
                  Android disk"
             ),
             Err(InstallError::NotRunning(why) | InstallError::Refused(why)) => eprintln!(
-                "arm translation: {user}'s Android did not delete the package image an older DSA \
+                "arm translation: {user}'s Android did not delete the package image an older Pixel \
                  left on its disk ({why}); it goes at a later start"
             ),
         };
@@ -6500,7 +6500,7 @@ impl HostApiService {
         true
     }
 
-    /// Moves `addon`'s image that a DSA from before the add-on disk left on `user`'s Android
+    /// Moves `addon`'s image that a Pixel from before the add-on disk left on `user`'s Android
     /// disk onto their add-on disk `disk`, for Android's next start. Says whether it is there.
     fn move_left_image(
         &self,
@@ -6595,7 +6595,7 @@ impl HostApiService {
     }
 
     /// Removes the caller's Google apps: from their settings and their add-on disk, so no later
-    /// boot lays them over the system, then, when a DSA from before the add-on disk left the
+    /// boot lays them over the system, then, when a Pixel from before the add-on disk left the
     /// image on their Android's disk, from there too while Android runs and answers. An Android
     /// that is stopped, still starting, or cannot finish starting (as one whose Google apps stop
     /// it at every boot) loses that copy at its next boot that reaches the desktop
@@ -6670,7 +6670,7 @@ impl HostApiService {
             return refuse(connection, Self::no_settings());
         };
         let Some(source) = &self.gapps else {
-            let why = "this service cannot download Google Play; update DSA".to_string();
+            let why = "this service cannot download Google Play; update Pixel".to_string();
             return refuse(connection, error(ErrorCode::Unavailable, why));
         };
         let disk = match self.addon_disk(&peer.user) {
@@ -6745,7 +6745,7 @@ impl HostApiService {
         let body = match installed {
             Ok(()) => match store.set_gapps(&peer.user, Some(&prepared.package)) {
                 Ok(()) => {
-                    // Kept so that a later DSA can make the image again in a new format.
+                    // Kept so that a later Pixel can make the image again in a new format.
                     if let Err(why) = source.keep(&peer.user, &mut prepared) {
                         eprintln!("gapps: the package is not kept for {}: {why}", peer.user);
                     }
@@ -6756,7 +6756,7 @@ impl HostApiService {
                          privileged permissions allowlisted beside LiteGapps' own lists)",
                         peer.user, package.variant, package.version
                     );
-                    // A copy an older DSA left on the Android disk is of no more use.
+                    // A copy an older Pixel left on the Android disk is of no more use.
                     if guest.left_on_data {
                         let _ = self.remove_left_image(&peer.user, Addon::Gapps);
                     }
@@ -6797,7 +6797,7 @@ impl HostApiService {
         };
         let computer = match &self.computer {
             Some(read) => read().identity(),
-            None => crate::computer_identity::ComputerIdentity::dsa(),
+            None => crate::computer_identity::ComputerIdentity::pixel(),
         };
         let report = IdentityReport::new(&chosen, build(&peer.user).as_ref(), &computer);
         response::Body::DeviceIdentity(crate::device_identity::report_to_wire(&report))
@@ -7335,7 +7335,7 @@ impl HostApiService {
 }
 
 /// The full screen choices for every app a local API message carries; a part left to the
-/// default is DSA's default for it.
+/// default is Pixel's default for it.
 fn app_full_screen_from_wire(fullscreen: i32, immersive: i32) -> FullScreenDefaults {
     FullScreenDefaults {
         fullscreen: FullScreenPlace::from_wire(fullscreen),
@@ -7544,7 +7544,7 @@ pub struct Status {
     pub update_notice: Option<String>,
     /// What keeps it from being ready, and what to do, while something does.
     pub problem: Option<String>,
-    /// Where an update of DSA itself stands, when one is under way or has just ended.
+    /// Where an update of Pixel itself stands, when one is under way or has just ended.
     pub program_update: Option<ProgramProgress>,
 }
 
@@ -7600,9 +7600,9 @@ impl std::fmt::Display for ClientError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             ClientError::Connect(error) => write!(f, "{error}"),
-            ClientError::Transport(error) => write!(f, "the DSA service: {error}"),
-            ClientError::Service { detail, .. } => write!(f, "the DSA service: {detail}"),
-            ClientError::Malformed(why) => write!(f, "the DSA service answered oddly: {why}"),
+            ClientError::Transport(error) => write!(f, "the Pixel service: {error}"),
+            ClientError::Service { detail, .. } => write!(f, "the Pixel service: {detail}"),
+            ClientError::Malformed(why) => write!(f, "the Pixel service answered oddly: {why}"),
         }
     }
 }
@@ -7750,7 +7750,7 @@ impl HostApiClient {
         }))
     }
 
-    /// Asks the service to install the newest version of DSA now. Downloading it can take
+    /// Asks the service to install the newest version of Pixel now. Downloading it can take
     /// a while, so the answer is awaited for at most `timeout`.
     pub fn update_program(&mut self, timeout: Duration) -> Result<ProgramUpdate, ClientError> {
         match self.exchange(
@@ -7795,7 +7795,7 @@ impl HostApiClient {
         }
     }
 
-    /// The settings of the caller's DSA, with what the service says about itself.
+    /// The settings of the caller's Pixel, with what the service says about itself.
     /// Which Android version runs and which can be chosen.
     pub fn android_versions(
         &mut self,
@@ -7889,7 +7889,7 @@ impl HostApiClient {
         identity_report(self.exchange(body, self.timeout)?)
     }
 
-    /// Replaces the settings of the caller's DSA, and returns them as the service now keeps
+    /// Replaces the settings of the caller's Pixel, and returns them as the service now keeps
     /// them.
     pub fn set_settings(&mut self, settings: &Settings) -> Result<SettingsReport, ClientError> {
         let body = request::Body::SetSettings(types::SetSettings {
@@ -8535,7 +8535,7 @@ impl HostApiClient {
         }
     }
 
-    /// Gathers the diagnostics of the caller's Android and of DSA on this computer into one
+    /// Gathers the diagnostics of the caller's Android and of Pixel on this computer into one
     /// zip archive. The connection carries nothing else from here on, so the client is used up.
     pub fn collect_diagnostics(
         mut self,
@@ -9670,7 +9670,7 @@ impl LanguageServiceStream {
         match decode(&frame) {
             Ok(Envelope {
                 body: Some(Body::LanguageServiceFrame(frame)),
-            }) => dsa_protocol::decode(&frame.control)
+            }) => pixel_protocol::decode(&frame.control)
                 .map(Some)
                 .map_err(|error| ClientError::Malformed(error.to_string())),
             Ok(_) => Err(ClientError::Malformed(
@@ -9684,7 +9684,7 @@ impl LanguageServiceStream {
     /// ended, and a new one is needed.
     pub fn send(&mut self, answer: &control::Envelope) -> Result<(), ClientError> {
         let frame = Body::LanguageServiceFrame(types::LanguageServiceFrame {
-            control: dsa_protocol::encode(answer),
+            control: pixel_protocol::encode(answer),
         });
         send(&mut *self.connection, frame).map_err(ClientError::Transport)
     }

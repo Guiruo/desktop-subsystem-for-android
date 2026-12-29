@@ -2,8 +2,8 @@
 
 [English](../install-apks.md) · [한국어](../ko/install-apks.md) · [日本語](../ja/install-apks.md) · [简体中文](../zh-CN/install-apks.md) · [繁體中文](../zh-TW/install-apks.md) · [Español](../es/install-apks.md) · [Français](../fr/install-apks.md) · [Deutsch](../de/install-apks.md) · [Português (Brasil)](../pt-BR/install-apks.md) · [Русский](../ru/install-apks.md) · [Italiano](../it/install-apks.md) · [Tiếng Việt](../vi/install-apks.md) · **Bahasa Indonesia** · [Türkçe](../tr/install-apks.md)
 
-Desktop Subsystem for Android™ (DSA) tidak menyertakan toko aplikasi. Anda menginstal aplikasi
-dari file APK, dengan APK Installer atau perintah `dsa`. Halaman ini menjelaskan DSA di
+Pixel for Windows (Pixel) tidak menyertakan toko aplikasi. Anda menginstal aplikasi
+dari file APK, dengan APK Installer atau perintah `pixel`. Halaman ini menjelaskan Pixel di
 Windows.
 
 ## Menginstal dengan APK Installer
@@ -28,18 +28,18 @@ Selama Android berjalan, jendela juga memberitahukan apakah file tersebut instal
 pembaruan, versi yang sama lagi, atau sesuatu yang ditolak Android: versi yang lebih lama, atau
 aplikasi yang sama yang ditandatangani dengan kunci lain.
 
-Anda juga dapat menjatuhkan file APK ke APK Installer, ke DSA Settings, atau ke jendela
+Anda juga dapat menjatuhkan file APK ke APK Installer, ke Pixel Settings, atau ke jendela
 aplikasi. Setiap APK terbuka di jendela penginstalnya sendiri.
 
 ## Menginstal dari baris perintah
 
 ```
-dsa apk-info app.apk            # isi APK; membaca file tanpa memulai Android
-dsa install app.apk             # instal; memulai Android jika belum berjalan
-dsa install app.apk --progress  # juga menampilkan setiap langkah
+pixel apk-info app.apk            # isi APK; membaca file tanpa memulai Android
+pixel install app.apk             # instal; memulai Android jika belum berjalan
+pixel install app.apk --progress  # juga menampilkan setiap langkah
 ```
 
-Jika Android menolak APK, `dsa install` keluar dengan kode 1, dan pesannya diawali
+Jika Android menolak APK, `pixel install` keluar dengan kode 1, dan pesannya diawali
 `not installed (<reason>):`.
 
 ## Mengapa instalasi ditolak
@@ -62,13 +62,13 @@ yang pertama selesai.
 Gunakan salah satu cara berikut:
 
 - **Pengaturan** Windows > **Aplikasi** > **Aplikasi yang diinstal**.
-- Halaman **Apps** DSA Settings: **Uninstall** di samping aplikasi.
-- `dsa apps uninstall <package>`.
+- Halaman **Apps** Pixel Settings: **Uninstall** di samping aplikasi.
+- `pixel apps uninstall <package>`.
 
 Aplikasi yang merupakan bagian dari Android tidak dapat dicopot.
 
 ---
 
 Android adalah merek dagang Google LLC. Windows adalah merek dagang grup perusahaan Microsoft.
-DSA tidak berafiliasi dengan, tidak didukung oleh, dan tidak disponsori oleh Google maupun
+Pixel tidak berafiliasi dengan, tidak didukung oleh, dan tidak disponsori oleh Google maupun
 Microsoft.

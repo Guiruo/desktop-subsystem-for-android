@@ -1,8 +1,8 @@
-# Руководства пользователя DSA
+# Руководства пользователя Pixel
 
 [English](../README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [简体中文](../zh-CN/README.md) · [繁體中文](../zh-TW/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português (Brasil)](../pt-BR/README.md) · **Русский** · [Italiano](../it/README.md) · [Tiếng Việt](../vi/README.md) · [Bahasa Indonesia](../id/README.md) · [Türkçe](../tr/README.md)
 
-Эти руководства объясняют, как установить Desktop Subsystem for Android™ (DSA) и пользоваться
+Эти руководства объясняют, как установить Pixel for Windows (Pixel) и пользоваться
 им, а также что делать, если что-то пошло не так.
 
 Они описывают текущую версию в разработке. В последнем выпуске может не быть части описанного
@@ -11,21 +11,21 @@
 
 | Руководство | Что с его помощью можно сделать |
 |---|---|
-| [Начало работы](getting-started.md) | Установить DSA в Windows и узнать о состоянии в Linux и macOS |
+| [Начало работы](getting-started.md) | Установить Pixel в Windows и узнать о состоянии в Linux и macOS |
 | [Приложения и окна](apps.md) | Открывать приложения, работать с их окнами и полноэкранным режимом, уведомлениями, виджетами, фоновыми приложениями, Google Play, Widevine, приложениями ARM и правами root |
 | [Установка APK](install-apks.md) | Устанавливать приложения из файлов APK и узнавать, почему установка отклонена |
 | [Файлы](files.md) | Открывать файлы Android в проводнике и отправлять файлы в приложения Android |
 | [Версии Android](android-versions.md) | Узнавать и менять, какая версия Android запущена |
-| [Параметры](settings.md) | Находить каждый параметр в DSA Settings и его имя в `dsa settings` |
+| [Параметры](settings.md) | Находить каждый параметр в Pixel Settings и его имя в `pixel settings` |
 | [Память](memory.md) | Понять Doze, заморозку и то, как память возвращается вашему ПК |
 | [Режим разработчика и adb](developer-mode.md) | Подключить adb к Android |
 | [Устранение неполадок и журналы](troubleshooting.md) | Найти причину проблемы, читать журнал Android и отправить сообщение о проблеме |
-| [Удаление](uninstall.md) | Удалить DSA и узнать, что сохраняется |
+| [Удаление](uninstall.md) | Удалить Pixel и узнать, что сохраняется |
 
 Впервые знакомитесь с проектом? Начните с [вводной страницы](../intro/index.html).
 
 ---
 
 Android является товарным знаком Google LLC. Windows является товарным знаком группы компаний
-Microsoft. macOS является товарным знаком Apple Inc. DSA не связан с Google, Microsoft или
+Microsoft. macOS является товарным знаком Apple Inc. Pixel не связан с Google, Microsoft или
 Apple, не одобрен и не спонсируется ими.

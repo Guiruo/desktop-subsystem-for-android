@@ -7,7 +7,7 @@
 use std::path::Path;
 use std::process::{Child, Command, Stdio};
 
-use dsa_host_core::window_manager::WindowManagerHost;
+use pixel_host_core::window_manager::WindowManagerHost;
 
 use crate::users::Account;
 
@@ -107,7 +107,7 @@ mod tests {
 
     #[test]
     fn fr3_the_window_manager_finds_the_users_wayland_display() {
-        let dir = std::env::temp_dir().join(format!("dsa-runtime-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-runtime-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         assert_eq!(wayland_display(&dir), None);

@@ -11,19 +11,19 @@ use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use std::thread;
 
-use dsa_transport::Connector;
+use pixel_transport::Connector;
 
 use super::Log;
 
 /// The build the follower names itself by.
-const BUILD: &str = "dsa-devices links";
+const BUILD: &str = "pixel-devices links";
 
-pub use dsa_host_core::links::LinkOpener;
+pub use pixel_host_core::links::LinkOpener;
 
 /// The command that opens `url` in the user's browser.
 pub fn open_command(url: &str) -> Result<Command, String> {
     // xdg-open takes no options, so the link cannot be read as one; it starts with http.
-    dsa_host_core::links::open_command("xdg-open", url)
+    pixel_host_core::links::open_command("xdg-open", url)
 }
 
 /// Opens links with `xdg-open`.
@@ -50,7 +50,7 @@ pub fn follow(
     stop: Arc<AtomicBool>,
     log: Log,
 ) {
-    dsa_host_core::links::follow(&mut *connector, BUILD, opener, &stop, &*log);
+    pixel_host_core::links::follow(&mut *connector, BUILD, opener, &stop, &*log);
 }
 
 #[cfg(test)]

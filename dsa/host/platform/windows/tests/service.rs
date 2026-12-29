@@ -1,6 +1,6 @@
-//! dsa-hostd installed as a real Windows service, reached through its named pipe.
+//! pixel-hostd installed as a real Windows service, reached through its named pipe.
 //!
-//! It registers a service on the machine, so it runs only when `DSA_SERVICE_TESTS=1` (CI
+//! It registers a service on the machine, so it runs only when `PIXEL_SERVICE_TESTS=1` (CI
 //! sets it on the Windows runner) and needs administrator rights. The VM's kernel does not
 //! exist, so starting the caller's Android fails; the test checks that the service creates
 //! the caller's data disk, reports why the VM did not start, keeps serving, and stops
@@ -12,9 +12,9 @@ use std::process::Command;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_core::session::SessionState;
-use dsa_host_windows::pipe::{current_user_sid, NamedPipeConnector};
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_core::session::SessionState;
+use pixel_host_windows::pipe::{current_user_sid, NamedPipeConnector};
 
 fn sc(args: &[&str]) -> String {
     let output = Command::new("sc.exe")
@@ -77,32 +77,32 @@ fn write_config(dir: &Path, pipe: &str) -> PathBuf {
         "pipe_name": pipe,
         // The test runs as a non-interactive account, which the default would not admit.
         "pipe_sddl": "D:P(A;;GA;;;SY)(A;;GRGW;;;IU)(A;;GRGW;;;AU)",
-        "log_file": dir.join("dsa-hostd.log"),
+        "log_file": dir.join("pixel-hostd.log"),
         "connect_timeout_secs": 5,
             "keep_window_manager": false,
         "stop_timeout_secs": 5,
     });
-    let path = dir.join("dsa-hostd.json");
+    let path = dir.join("pixel-hostd.json");
     std::fs::write(&path, serde_json::to_vec_pretty(&config).unwrap()).unwrap();
     path
 }
 
 #[test]
 fn pr5_the_installed_service_serves_each_caller_their_own_android() {
-    if std::env::var_os("DSA_SERVICE_TESTS").is_none() {
-        eprintln!("skipped: set DSA_SERVICE_TESTS=1 to install and run the service");
+    if std::env::var_os("PIXEL_SERVICE_TESTS").is_none() {
+        eprintln!("skipped: set PIXEL_SERVICE_TESTS=1 to install and run the service");
         return;
     }
     let id = std::process::id();
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("service-{id}"));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let pipe = format!("dsa-test-service-{id}");
+    let pipe = format!("pixel-test-service-{id}");
     let config = write_config(&dir, &pipe);
-    let name = format!("dsa-test-{id}");
+    let name = format!("pixel-test-{id}");
     let bin_path = format!(
         "\"{}\" service \"{}\"",
-        env!("CARGO_BIN_EXE_dsa-hostd"),
+        env!("CARGO_BIN_EXE_pixel-hostd"),
         config.display()
     );
 
@@ -159,24 +159,24 @@ fn pr5_the_installed_service_serves_each_caller_their_own_android() {
     wait_until("the service to stop", Duration::from_secs(60), || {
         service.state().contains("STOPPED")
     });
-    let log = std::fs::read_to_string(dir.join("dsa-hostd.log")).unwrap();
+    let log = std::fs::read_to_string(dir.join("pixel-hostd.log")).unwrap();
     assert!(log.contains("serving the local API"), "log: {log}");
     assert!(log.contains("stopping every user's Android"), "log: {log}");
 }
 
 #[test]
 fn fr14_a_new_image_that_does_not_boot_is_undone_by_the_service() {
-    use dsa_host_core::update::manifest::{FileEntry, ImageEntry, Manifest, FORMAT};
-    use dsa_host_core::update::policy::InstalledImage;
-    use dsa_host_core::update::store::{FileFetch, ImageStore};
-    use dsa_host_windows::host_config::HostConfig;
-    use dsa_host_windows::service::{create_user_android, Updates};
+    use pixel_host_core::update::manifest::{FileEntry, ImageEntry, Manifest, FORMAT};
+    use pixel_host_core::update::policy::InstalledImage;
+    use pixel_host_core::update::store::{FileFetch, ImageStore};
+    use pixel_host_windows::host_config::HostConfig;
+    use pixel_host_windows::service::{create_user_android, Updates};
     use sha2::{Digest, Sha256};
     use std::sync::atomic::AtomicBool;
     use std::sync::Arc;
 
-    if std::env::var_os("DSA_SERVICE_TESTS").is_none() {
-        eprintln!("skipped: set DSA_SERVICE_TESTS=1 to create VMs");
+    if std::env::var_os("PIXEL_SERVICE_TESTS").is_none() {
+        eprintln!("skipped: set PIXEL_SERVICE_TESTS=1 to create VMs");
         return;
     }
     let id = std::process::id();
@@ -261,12 +261,12 @@ fn fr14_a_new_image_that_does_not_boot_is_undone_by_the_service() {
 
 #[test]
 fn fr15_the_installed_service_runs_a_signed_setup_and_reports_when_it_fails() {
-    use dsa_host_core::update::program::{ProgramManifest, SetupFile, FORMAT};
+    use pixel_host_core::update::program::{ProgramManifest, SetupFile, FORMAT};
     use ed25519_dalek::{Signer, SigningKey};
     use sha2::{Digest, Sha256};
 
-    if std::env::var_os("DSA_SERVICE_TESTS").is_none() {
-        eprintln!("skipped: set DSA_SERVICE_TESTS=1 to install and run the service");
+    if std::env::var_os("PIXEL_SERVICE_TESTS").is_none() {
+        eprintln!("skipped: set PIXEL_SERVICE_TESTS=1 to install and run the service");
         return;
     }
     let hex = |bytes: &[u8]| -> String { bytes.iter().map(|b| format!("{b:02x}")).collect() };
@@ -275,12 +275,12 @@ fn fr15_the_installed_service_runs_a_signed_setup_and_reports_when_it_fails() {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("images").join("images").join("16.0.1")).unwrap();
 
-    // The stand-in setup is dsa-hostd itself: it refuses setup's options and ends with exit
+    // The stand-in setup is pixel-hostd itself: it refuses setup's options and ends with exit
     // code 1 without replacing anything, which is how a failed setup looks to the service.
     let mirror = dir.join("mirror");
     std::fs::create_dir_all(&mirror).unwrap();
     let setup = mirror.join("setup-9.9.9.exe");
-    std::fs::copy(env!("CARGO_BIN_EXE_dsa-hostd"), &setup).unwrap();
+    std::fs::copy(env!("CARGO_BIN_EXE_pixel-hostd"), &setup).unwrap();
     let contents = std::fs::read(&setup).unwrap();
     let key = SigningKey::from_bytes(&[7; 32]);
     let list = serde_json::to_vec(&ProgramManifest {
@@ -301,7 +301,7 @@ fn fr15_the_installed_service_runs_a_signed_setup_and_reports_when_it_fails() {
     )
     .unwrap();
 
-    let pipe = format!("dsa-test-program-{id}");
+    let pipe = format!("pixel-test-program-{id}");
     let config = serde_json::json!({
         "kernel": dir.join("missing").join("bzImage"),
         "images_dir": dir.join("images"),
@@ -309,7 +309,7 @@ fn fr15_the_installed_service_runs_a_signed_setup_and_reports_when_it_fails() {
         "data_dir": dir.join("users"),
         "pipe_name": pipe,
         "pipe_sddl": "D:P(A;;GA;;;SY)(A;;GRGW;;;IU)(A;;GRGW;;;AU)",
-        "log_file": dir.join("logs").join("dsa-hostd.log"),
+        "log_file": dir.join("logs").join("pixel-hostd.log"),
         "stop_timeout_secs": 5,
         "update": {
             "list_url": mirror.join("images.json"),
@@ -318,12 +318,12 @@ fn fr15_the_installed_service_runs_a_signed_setup_and_reports_when_it_fails() {
             "trusted_keys": [hex(key.verifying_key().as_bytes())],
         },
     });
-    let config_path = dir.join("dsa-hostd.json");
+    let config_path = dir.join("pixel-hostd.json");
     std::fs::write(&config_path, serde_json::to_vec_pretty(&config).unwrap()).unwrap();
-    let name = format!("dsa-test-program-{id}");
+    let name = format!("pixel-test-program-{id}");
     let bin_path = format!(
         "\"{}\" service \"{}\"",
-        env!("CARGO_BIN_EXE_dsa-hostd"),
+        env!("CARGO_BIN_EXE_pixel-hostd"),
         config_path.display()
     );
     let _service = create_service(&name, &bin_path);
@@ -340,7 +340,7 @@ fn fr15_the_installed_service_runs_a_signed_setup_and_reports_when_it_fails() {
 
     let update = client
         .update_program(Duration::from_secs(120))
-        .expect("dsa update");
+        .expect("pixel update");
     assert_eq!(
         update.installing.as_deref(),
         Some("9.9.9"),
@@ -373,12 +373,12 @@ fn fr15_the_installed_service_runs_a_signed_setup_and_reports_when_it_fails() {
         },
     );
     eprintln!("the service told the user: {notice}");
-    assert!(notice.contains("updating DSA to 9.9.9 failed"), "{notice}");
+    assert!(notice.contains("updating Pixel to 9.9.9 failed"), "{notice}");
     assert!(notice.contains("exit code 1"), "{notice}");
     assert!(
         notice.contains(&format!(
-            "DSA {} is still installed",
-            dsa_host_windows::VERSION
+            "Pixel {} is still installed",
+            pixel_host_windows::VERSION
         )),
         "{notice}"
     );
@@ -394,7 +394,7 @@ fn fr15_the_installed_service_runs_a_signed_setup_and_reports_when_it_fails() {
 
 #[test]
 fn nfr5_service_keeps_running_when_update_store_has_bad_file() {
-    use dsa_host_windows::host_config::HostConfig;
+    use pixel_host_windows::host_config::HostConfig;
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::Arc;
 
@@ -406,7 +406,7 @@ fn nfr5_service_keeps_running_when_update_store_has_bad_file() {
     // A corrupted state file that cannot be parsed as JSON.
     std::fs::write(images.join("state.json"), b"{ invalid json").unwrap();
 
-    let pipe = format!("dsa-test-bad-store-{id}");
+    let pipe = format!("pixel-test-bad-store-{id}");
     let config = HostConfig::parse(
         &serde_json::json!({
             "kernel": dir.join("missing").join("bzImage"),
@@ -415,7 +415,7 @@ fn nfr5_service_keeps_running_when_update_store_has_bad_file() {
             "data_dir": dir.join("users"),
             "pipe_name": pipe,
             "pipe_sddl": "D:P(A;;GA;;;SY)(A;;GRGW;;;IU)(A;;GRGW;;;AU)",
-            "log_file": dir.join("dsa-hostd.log"),
+            "log_file": dir.join("pixel-hostd.log"),
             "connect_timeout_secs": 5,
             "keep_window_manager": false,
             "stop_timeout_secs": 5,
@@ -427,7 +427,7 @@ fn nfr5_service_keeps_running_when_update_store_has_bad_file() {
     let stop = Arc::new(AtomicBool::new(false));
     let stop_serve = Arc::clone(&stop);
     let server =
-        std::thread::spawn(move || dsa_host_windows::service::serve(config, "test", stop_serve));
+        std::thread::spawn(move || pixel_host_windows::service::serve(config, "test", stop_serve));
 
     let mut connector = NamedPipeConnector { name: pipe };
     let mut client = None;
@@ -435,7 +435,7 @@ fn nfr5_service_keeps_running_when_update_store_has_bad_file() {
         client = HostApiClient::connect(&mut connector, "test", Duration::from_secs(1)).ok();
         client.is_some()
     });
-    use dsa_host_core::host_api::ClientError;
+    use pixel_host_core::host_api::ClientError;
     let mut client = client.unwrap();
     match client.status() {
         Ok(status) => assert_eq!(status.state, SessionState::Stopped),
@@ -450,14 +450,14 @@ fn nfr5_service_keeps_running_when_update_store_has_bad_file() {
 
 #[test]
 fn fr3_serve_registers_graphics_service_guids_at_startup() {
-    use dsa_host_core::compositor::{GRAPHICS_COMMAND_PORT, GRAPHICS_PROCESS_PIPE_PORT};
-    use dsa_host_windows::guest_communication_services::{
+    use pixel_host_core::compositor::{GRAPHICS_COMMAND_PORT, GRAPHICS_PROCESS_PIPE_PORT};
+    use pixel_host_windows::guest_communication_services::{
         is_service_guid_registered_under, read_service_element_name_under,
         register_graphics_service_guids_under, unregister_service_guid_under, RegistryHive,
         GRAPHICS_COMMAND_ELEMENT_NAME, GRAPHICS_PROCESS_PIPE_ELEMENT_NAME,
     };
-    use dsa_host_windows::guid::Guid;
-    use dsa_host_windows::host_config::HostConfig;
+    use pixel_host_windows::guid::Guid;
+    use pixel_host_windows::host_config::HostConfig;
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::Arc;
 
@@ -474,7 +474,7 @@ fn fr3_serve_registers_graphics_service_guids_at_startup() {
     let _ = unregister_service_guid_under(RegistryHive::CurrentUser, &test_key, command_guid);
     let _ = unregister_service_guid_under(RegistryHive::CurrentUser, &test_key, pipe_guid);
 
-    let pipe = format!("dsa-test-serve-guid-{id}");
+    let pipe = format!("pixel-test-serve-guid-{id}");
     let config = HostConfig::parse(
         &serde_json::json!({
             "kernel": dir.join("missing").join("bzImage"),
@@ -483,7 +483,7 @@ fn fr3_serve_registers_graphics_service_guids_at_startup() {
             "data_dir": dir.join("users"),
             "pipe_name": pipe,
             "pipe_sddl": "D:P(A;;GA;;;SY)(A;;GRGW;;;IU)(A;;GRGW;;;AU)",
-            "log_file": dir.join("dsa-hostd.log"),
+            "log_file": dir.join("pixel-hostd.log"),
             "connect_timeout_secs": 5,
             "keep_window_manager": false,
             "stop_timeout_secs": 5,
@@ -496,7 +496,7 @@ fn fr3_serve_registers_graphics_service_guids_at_startup() {
     let stop_serve = Arc::clone(&stop);
     let key_clone = test_key.clone();
     let server = std::thread::spawn(move || {
-        dsa_host_windows::service::serve_with(config, "test", stop_serve, move || {
+        pixel_host_windows::service::serve_with(config, "test", stop_serve, move || {
             register_graphics_service_guids_under(RegistryHive::CurrentUser, &key_clone)
         })
     });
@@ -526,25 +526,25 @@ fn fr3_serve_registers_graphics_service_guids_at_startup() {
         Some(GRAPHICS_PROCESS_PIPE_ELEMENT_NAME)
     );
     // The video port, which the window manager serves as well.
-    let video_guid = Guid::vsock_service(dsa_host_core::video::VIDEO_PORT);
+    let video_guid = Guid::vsock_service(pixel_host_core::video::VIDEO_PORT);
     assert_eq!(
         read_service_element_name_under(RegistryHive::CurrentUser, &test_key, video_guid)
             .as_deref(),
-        Some(dsa_host_windows::guest_communication_services::VIDEO_ELEMENT_NAME)
+        Some(pixel_host_windows::guest_communication_services::VIDEO_ELEMENT_NAME)
     );
     // And the sensor port, where the guest's sensors HAL reads this computer's sensors.
-    let sensors_guid = Guid::vsock_service(dsa_host_core::sensors::SENSOR_PORT);
+    let sensors_guid = Guid::vsock_service(pixel_host_core::sensors::SENSOR_PORT);
     assert_eq!(
         read_service_element_name_under(RegistryHive::CurrentUser, &test_key, sensors_guid)
             .as_deref(),
-        Some(dsa_host_windows::guest_communication_services::SENSORS_ELEMENT_NAME)
+        Some(pixel_host_windows::guest_communication_services::SENSORS_ELEMENT_NAME)
     );
     // The camera port, which the window manager serves as well.
-    let camera_guid = Guid::vsock_service(dsa_host_core::camera::CAMERA_PORT);
+    let camera_guid = Guid::vsock_service(pixel_host_core::camera::CAMERA_PORT);
     assert_eq!(
         read_service_element_name_under(RegistryHive::CurrentUser, &test_key, camera_guid)
             .as_deref(),
-        Some(dsa_host_windows::guest_communication_services::CAMERA_ELEMENT_NAME)
+        Some(pixel_host_windows::guest_communication_services::CAMERA_ELEMENT_NAME)
     );
 
     stop.store(true, Ordering::Relaxed);
@@ -560,7 +560,7 @@ fn fr3_serve_registers_graphics_service_guids_at_startup() {
 
 #[test]
 fn nfr5_serve_survives_graphics_service_guid_registration_error() {
-    use dsa_host_windows::host_config::HostConfig;
+    use pixel_host_windows::host_config::HostConfig;
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::Arc;
 
@@ -570,7 +570,7 @@ fn nfr5_serve_survives_graphics_service_guid_registration_error() {
     let images = dir.join("images");
     std::fs::create_dir_all(&images).unwrap();
 
-    let pipe = format!("dsa-test-serve-err-{id}");
+    let pipe = format!("pixel-test-serve-err-{id}");
     let config = HostConfig::parse(
         &serde_json::json!({
             "kernel": dir.join("missing").join("bzImage"),
@@ -579,7 +579,7 @@ fn nfr5_serve_survives_graphics_service_guid_registration_error() {
             "data_dir": dir.join("users"),
             "pipe_name": pipe,
             "pipe_sddl": "D:P(A;;GA;;;SY)(A;;GRGW;;;IU)(A;;GRGW;;;AU)",
-            "log_file": dir.join("dsa-hostd.log"),
+            "log_file": dir.join("pixel-hostd.log"),
             "connect_timeout_secs": 5,
             "keep_window_manager": false,
             "stop_timeout_secs": 5,
@@ -591,7 +591,7 @@ fn nfr5_serve_survives_graphics_service_guid_registration_error() {
     let stop = Arc::new(AtomicBool::new(false));
     let stop_serve = Arc::clone(&stop);
     let server = std::thread::spawn(move || {
-        dsa_host_windows::service::serve_with(config, "test", stop_serve, || {
+        pixel_host_windows::service::serve_with(config, "test", stop_serve, || {
             Err("simulated registration failure".to_string())
         })
     });
@@ -608,7 +608,7 @@ fn nfr5_serve_survives_graphics_service_guid_registration_error() {
         status.is_ok()
             || matches!(
                 status,
-                Err(dsa_host_core::host_api::ClientError::Service { .. })
+                Err(pixel_host_core::host_api::ClientError::Service { .. })
             )
     );
 

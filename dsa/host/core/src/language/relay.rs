@@ -10,7 +10,7 @@
 use std::collections::HashMap;
 use std::sync::mpsc::{self, Receiver, Sender};
 
-use dsa_protocol::control::{
+use pixel_protocol::control::{
     self, envelope::Body, RecognitionEventKind, SpeechOutcome, SpellingResult,
 };
 

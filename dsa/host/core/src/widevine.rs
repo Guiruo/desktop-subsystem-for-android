@@ -1,7 +1,7 @@
 //! Widevine, the DRM module streaming apps play protected video with, for a user who asks for
 //! it.
 //!
-//! DSA never ships or redistributes Google's Widevine. Google distributes it only as one APEX,
+//! Pixel never ships or redistributes Google's Widevine. Google distributes it only as one APEX,
 //! `com.google.android.widevine`, inside the vendor partition of its emulator system images.
 //! When the user asks for it, their own computer reads Google's list of system images,
 //! downloads the Google APIs image of the Android version and the processor architecture their
@@ -62,9 +62,9 @@ pub const TERMS: &str = google::TERMS;
 pub const REPOSITORY: &str = google::REPOSITORY;
 /// The environment variable that names a mirror of Google's repository instead, a URL or a
 /// folder, as for Google's ARM translator.
-pub const REPOSITORY_ENV: &str = "DSA_GOOGLE_REPOSITORY";
+pub const REPOSITORY_ENV: &str = "PIXEL_GOOGLE_REPOSITORY";
 
-/// ELF's machine numbers for the two architectures DSA runs.
+/// ELF's machine numbers for the two architectures Pixel runs.
 const EM_X86_64: u16 = 62;
 const EM_AARCH64: u16 = 183;
 
@@ -146,7 +146,7 @@ impl WidevinePackage {
         }
         if google::api_level(self.android_major).is_none() {
             return Err(format!(
-                "the module is for Android {}, which DSA does not know",
+                "the module is for Android {}, which Pixel does not know",
                 self.android_major
             ));
         }
@@ -653,7 +653,7 @@ fn take(
     progress: &mut dyn FnMut(Progress),
 ) -> Result<WidevinePackage, String> {
     let api = google::api_level(android_major)
-        .ok_or_else(|| format!("Android {android_major} is not known to DSA"))?;
+        .ok_or_else(|| format!("Android {android_major} is not known to Pixel"))?;
     let refuse = |what: String| {
         Err(format!(
             "Google's image {} is {what}, and Android here is Android {android_major} \
@@ -863,7 +863,7 @@ mod tests {
     use crate::erofs::read::files;
 
     fn folders(name: &str) -> (std::path::PathBuf, std::path::PathBuf) {
-        let base = std::env::temp_dir().join(format!("dsa-widevine-{name}-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("pixel-widevine-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         fs::create_dir_all(&base).unwrap();
         (base.join("work"), base.join("module.apex"))
@@ -871,7 +871,7 @@ mod tests {
 
     fn repository(name: &str, images: &[(&str, &str, &[u8])]) -> String {
         let folder =
-            std::env::temp_dir().join(format!("dsa-widevine-repo-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("pixel-widevine-repo-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&folder);
         write_repository(&folder, images).unwrap();
         folder.display().to_string()

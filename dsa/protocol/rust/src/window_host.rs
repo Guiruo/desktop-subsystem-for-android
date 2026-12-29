@@ -1,7 +1,7 @@
 //! The connection between the window manager and the app window hosts, in Rust: the
 //! generated message types, the frame codec and the connection handshake.
 //!
-//! The types come from `dsa/protocol/window_host.proto` through `dsa-protocol-codegen`. The
+//! The types come from `dsa/protocol/window_host.proto` through `pixel-protocol-codegen`. The
 //! handshake follows the local API's: the window host sends a `Hello` with its protocol
 //! version and schema hash, and the window manager answers `HelloAccepted` or
 //! `HelloRejected` and refuses a window host generated from a different definition.
@@ -9,7 +9,7 @@
 use std::fmt;
 use std::time::Duration;
 
-use dsa_transport::{Connection, TransportError};
+use pixel_transport::{Connection, TransportError};
 use prost::Message;
 
 /// The generated message types.

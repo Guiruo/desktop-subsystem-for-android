@@ -24,10 +24,10 @@ use crate::ui_language::UiLanguage;
 
 /// What the keys of the update alerts start with. It is under the host's own prefix, which
 /// no guest notification can have.
-pub const KEY_PREFIX: &str = "dsa:update:";
+pub const KEY_PREFIX: &str = "pixel:update:";
 
 /// The name an alert is shown under, as its app.
-pub const SHOWN_AS: &str = "DSA";
+pub const SHOWN_AS: &str = "Pixel";
 
 /// How many alerts the service keeps. Only the latest of each [`Subject`] is told, so a few
 /// are plenty; the rest are kept so that an alert raised again is still known.
@@ -38,7 +38,7 @@ const KEPT: usize = 32;
 pub enum Subject {
     /// The Android image.
     Android,
-    /// DSA itself.
+    /// Pixel itself.
     Program,
 }
 
@@ -61,7 +61,7 @@ impl Subject {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum AlertKind {
     /// It is downloaded and is applied later: an Android image the next time Android starts,
-    /// DSA once no Android is running.
+    /// Pixel once no Android is running.
     Ready,
     /// An Android image is downloaded while app windows are open, and the user is asked
     /// whether Android restarts into it now ([`RESTART_NOW`]) or later ([`LATER`]), which is
@@ -162,7 +162,7 @@ impl UpdateAlert {
         }
     }
 
-    /// The key of its notification, which names it: `dsa:update:android:ready:16.0.3`.
+    /// The key of its notification, which names it: `pixel:update:android:ready:16.0.3`.
     pub fn key(&self) -> String {
         format!(
             "{KEY_PREFIX}{}:{}:{}",
@@ -281,15 +281,15 @@ fn alert_words(lang: UiLanguage) -> AlertWords {
             android_applied: ("Android updated", "Android {v} started and is now in use."),
             android_failed: ("Android update failed", "Android {v} was not applied."),
             program_ready: (
-                "DSA update ready",
-                "DSA {v} is downloaded. It installs when Android is not running; DSA Settings \
+                "Pixel update ready",
+                "Pixel {v} is downloaded. It installs when Android is not running; Pixel Settings \
                  can install it now.",
             ),
-            program_restart: ("DSA update ready", "DSA {v} is downloaded."),
-            program_applied: ("DSA updated", "DSA {v} is installed."),
+            program_restart: ("Pixel update ready", "Pixel {v} is downloaded."),
+            program_applied: ("Pixel updated", "Pixel {v} is installed."),
             program_failed: (
-                "DSA update failed",
-                "DSA {v} was not installed; the previous version is still in use.",
+                "Pixel update failed",
+                "Pixel {v} was not installed; the previous version is still in use.",
             ),
             why: " Why: ",
             restart_now: "Restart now",
@@ -314,18 +314,18 @@ fn alert_words(lang: UiLanguage) -> AlertWords {
                 "Android {v}을(를) 적용하지 못했습니다.",
             ),
             program_ready: (
-                "DSA 업데이트가 준비되었습니다",
-                "DSA {v}을(를) 내려받았습니다. Android가 실행 중이 아닐 때 설치되며, DSA \
+                "Pixel 업데이트가 준비되었습니다",
+                "Pixel {v}을(를) 내려받았습니다. Android가 실행 중이 아닐 때 설치되며, Pixel \
                  설정에서 바로 설치할 수도 있습니다.",
             ),
             program_restart: (
-                "DSA 업데이트가 준비되었습니다",
-                "DSA {v}을(를) 내려받았습니다.",
+                "Pixel 업데이트가 준비되었습니다",
+                "Pixel {v}을(를) 내려받았습니다.",
             ),
-            program_applied: ("DSA를 업데이트했습니다", "DSA {v}을(를) 설치했습니다."),
+            program_applied: ("Pixel를 업데이트했습니다", "Pixel {v}을(를) 설치했습니다."),
             program_failed: (
-                "DSA 업데이트에 실패했습니다",
-                "DSA {v}을(를) 설치하지 못했습니다. 이전 버전을 그대로 씁니다.",
+                "Pixel 업데이트에 실패했습니다",
+                "Pixel {v}을(를) 설치하지 못했습니다. 이전 버전을 그대로 씁니다.",
             ),
             why: " 이유: ",
             restart_now: "지금 다시 시작",
@@ -350,18 +350,18 @@ fn alert_words(lang: UiLanguage) -> AlertWords {
                 "Android {v} を適用できませんでした。",
             ),
             program_ready: (
-                "DSA の更新の準備ができました",
-                "DSA {v} をダウンロードしました。Android が実行されていないときにインストール\
-                 されます。DSA の設定から今すぐインストールすることもできます。",
+                "Pixel の更新の準備ができました",
+                "Pixel {v} をダウンロードしました。Android が実行されていないときにインストール\
+                 されます。Pixel の設定から今すぐインストールすることもできます。",
             ),
             program_restart: (
-                "DSA の更新の準備ができました",
-                "DSA {v} をダウンロードしました。",
+                "Pixel の更新の準備ができました",
+                "Pixel {v} をダウンロードしました。",
             ),
-            program_applied: ("DSA を更新しました", "DSA {v} をインストールしました。"),
+            program_applied: ("Pixel を更新しました", "Pixel {v} をインストールしました。"),
             program_failed: (
-                "DSA の更新に失敗しました",
-                "DSA {v} をインストールできませんでした。以前のバージョンを引き続き使用します。",
+                "Pixel の更新に失敗しました",
+                "Pixel {v} をインストールできませんでした。以前のバージョンを引き続き使用します。",
             ),
             why: "理由: ",
             restart_now: "今すぐ再起動",
@@ -380,12 +380,12 @@ fn alert_words(lang: UiLanguage) -> AlertWords {
             android_applied: ("Android 已更新", "Android {v} 已启动，现正在使用。"),
             android_failed: ("Android 更新失败", "未能应用 Android {v}。"),
             program_ready: (
-                "DSA 更新已就绪",
-                "已下载 DSA {v}。它会在 Android 未运行时安装；也可以在 DSA 设置中立即安装。",
+                "Pixel 更新已就绪",
+                "已下载 Pixel {v}。它会在 Android 未运行时安装；也可以在 Pixel 设置中立即安装。",
             ),
-            program_restart: ("DSA 更新已就绪", "已下载 DSA {v}。"),
-            program_applied: ("DSA 已更新", "已安装 DSA {v}。"),
-            program_failed: ("DSA 更新失败", "未能安装 DSA {v}，仍在使用之前的版本。"),
+            program_restart: ("Pixel 更新已就绪", "已下载 Pixel {v}。"),
+            program_applied: ("Pixel 已更新", "已安装 Pixel {v}。"),
+            program_failed: ("Pixel 更新失败", "未能安装 Pixel {v}，仍在使用之前的版本。"),
             why: "原因：",
             restart_now: "立即重启",
             later: "稍后",
@@ -403,12 +403,12 @@ fn alert_words(lang: UiLanguage) -> AlertWords {
             android_applied: ("Android 已更新", "Android {v} 已啟動，現正使用中。"),
             android_failed: ("Android 更新失敗", "無法套用 Android {v}。"),
             program_ready: (
-                "DSA 更新已就緒",
-                "已下載 DSA {v}。它會在 Android 未執行時安裝；您也可以在 DSA 設定中立即安裝。",
+                "Pixel 更新已就緒",
+                "已下載 Pixel {v}。它會在 Android 未執行時安裝；您也可以在 Pixel 設定中立即安裝。",
             ),
-            program_restart: ("DSA 更新已就緒", "已下載 DSA {v}。"),
-            program_applied: ("DSA 已更新", "已安裝 DSA {v}。"),
-            program_failed: ("DSA 更新失敗", "無法安裝 DSA {v}，仍在使用先前的版本。"),
+            program_restart: ("Pixel 更新已就緒", "已下載 Pixel {v}。"),
+            program_applied: ("Pixel 已更新", "已安裝 Pixel {v}。"),
+            program_failed: ("Pixel 更新失敗", "無法安裝 Pixel {v}，仍在使用先前的版本。"),
             why: "原因：",
             restart_now: "立即重新啟動",
             later: "稍後",
@@ -429,15 +429,15 @@ fn alert_words(lang: UiLanguage) -> AlertWords {
             ),
             android_failed: ("Error al actualizar Android", "No se aplicó Android {v}."),
             program_ready: (
-                "Actualización de DSA lista",
-                "Se descargó DSA {v}. Se instalará cuando Android no esté en ejecución; puede \
-                 instalarla ahora desde la configuración de DSA.",
+                "Actualización de Pixel lista",
+                "Se descargó Pixel {v}. Se instalará cuando Android no esté en ejecución; puede \
+                 instalarla ahora desde la configuración de Pixel.",
             ),
-            program_restart: ("Actualización de DSA lista", "Se descargó DSA {v}."),
-            program_applied: ("DSA actualizado", "Se instaló DSA {v}."),
+            program_restart: ("Actualización de Pixel lista", "Se descargó Pixel {v}."),
+            program_applied: ("Pixel actualizado", "Se instaló Pixel {v}."),
             program_failed: (
-                "Error al actualizar DSA",
-                "No se instaló DSA {v}; se sigue usando la versión anterior.",
+                "Error al actualizar Pixel",
+                "No se instaló Pixel {v}; se sigue usando la versión anterior.",
             ),
             why: " Motivo: ",
             restart_now: "Reiniciar ahora",
@@ -463,16 +463,16 @@ fn alert_words(lang: UiLanguage) -> AlertWords {
                 "Android {v} n'a pas été appliqué.",
             ),
             program_ready: (
-                "Mise à jour de DSA prête",
-                "DSA {v} a été téléchargé. Il s'installera quand Android ne sera pas en cours \
+                "Mise à jour de Pixel prête",
+                "Pixel {v} a été téléchargé. Il s'installera quand Android ne sera pas en cours \
                  d'exécution ; vous pouvez aussi l'installer maintenant depuis les paramètres de \
-                 DSA.",
+                 Pixel.",
             ),
-            program_restart: ("Mise à jour de DSA prête", "DSA {v} a été téléchargé."),
-            program_applied: ("DSA mis à jour", "DSA {v} a été installé."),
+            program_restart: ("Mise à jour de Pixel prête", "Pixel {v} a été téléchargé."),
+            program_applied: ("Pixel mis à jour", "Pixel {v} a été installé."),
             program_failed: (
-                "Échec de la mise à jour de DSA",
-                "DSA {v} n'a pas été installé ; la version précédente est toujours utilisée.",
+                "Échec de la mise à jour de Pixel",
+                "Pixel {v} n'a pas été installé ; la version précédente est toujours utilisée.",
             ),
             why: " Raison : ",
             restart_now: "Redémarrer maintenant",
@@ -499,15 +499,15 @@ fn alert_words(lang: UiLanguage) -> AlertWords {
                 "Android {v} wurde nicht angewendet.",
             ),
             program_ready: (
-                "DSA-Update bereit",
-                "DSA {v} wurde heruntergeladen. Es wird installiert, wenn Android nicht \
-                 ausgeführt wird; in den DSA-Einstellungen können Sie es jetzt installieren.",
+                "Pixel-Update bereit",
+                "Pixel {v} wurde heruntergeladen. Es wird installiert, wenn Android nicht \
+                 ausgeführt wird; in den Pixel-Einstellungen können Sie es jetzt installieren.",
             ),
-            program_restart: ("DSA-Update bereit", "DSA {v} wurde heruntergeladen."),
-            program_applied: ("DSA aktualisiert", "DSA {v} wurde installiert."),
+            program_restart: ("Pixel-Update bereit", "Pixel {v} wurde heruntergeladen."),
+            program_applied: ("Pixel aktualisiert", "Pixel {v} wurde installiert."),
             program_failed: (
-                "DSA-Update fehlgeschlagen",
-                "DSA {v} wurde nicht installiert; die vorherige Version wird weiterhin \
+                "Pixel-Update fehlgeschlagen",
+                "Pixel {v} wurde nicht installiert; die vorherige Version wird weiterhin \
                  verwendet.",
             ),
             why: " Grund: ",
@@ -534,15 +534,15 @@ fn alert_words(lang: UiLanguage) -> AlertWords {
                 "O Android {v} não foi aplicado.",
             ),
             program_ready: (
-                "Atualização do DSA pronta",
-                "O DSA {v} foi baixado. Ele será instalado quando o Android não estiver em \
-                 execução; você pode instalá-lo agora nas Configurações do DSA.",
+                "Atualização do Pixel pronta",
+                "O Pixel {v} foi baixado. Ele será instalado quando o Android não estiver em \
+                 execução; você pode instalá-lo agora nas Configurações do Pixel.",
             ),
-            program_restart: ("Atualização do DSA pronta", "O DSA {v} foi baixado."),
-            program_applied: ("DSA atualizado", "O DSA {v} foi instalado."),
+            program_restart: ("Atualização do Pixel pronta", "O Pixel {v} foi baixado."),
+            program_applied: ("Pixel atualizado", "O Pixel {v} foi instalado."),
             program_failed: (
-                "Falha na atualização do DSA",
-                "O DSA {v} não foi instalado; a versão anterior continua em uso.",
+                "Falha na atualização do Pixel",
+                "O Pixel {v} não foi instalado; a versão anterior continua em uso.",
             ),
             why: " Motivo: ",
             restart_now: "Reiniciar agora",
@@ -564,15 +564,15 @@ fn alert_words(lang: UiLanguage) -> AlertWords {
             ),
             android_failed: ("Не удалось обновить Android", "Android {v} не применён."),
             program_ready: (
-                "Обновление DSA готово",
-                "DSA {v} загружен. Он будет установлен, когда Android не запущен; установить \
-                 его сейчас можно в параметрах DSA.",
+                "Обновление Pixel готово",
+                "Pixel {v} загружен. Он будет установлен, когда Android не запущен; установить \
+                 его сейчас можно в параметрах Pixel.",
             ),
-            program_restart: ("Обновление DSA готово", "DSA {v} загружен."),
-            program_applied: ("DSA обновлён", "DSA {v} установлен."),
+            program_restart: ("Обновление Pixel готово", "Pixel {v} загружен."),
+            program_applied: ("Pixel обновлён", "Pixel {v} установлен."),
             program_failed: (
-                "Не удалось обновить DSA",
-                "DSA {v} не установлен; по-прежнему используется предыдущая версия.",
+                "Не удалось обновить Pixel",
+                "Pixel {v} не установлен; по-прежнему используется предыдущая версия.",
             ),
             why: " Причина: ",
             restart_now: "Перезапустить сейчас",
@@ -597,15 +597,15 @@ fn alert_words(lang: UiLanguage) -> AlertWords {
                 "Android {v} non è stato applicato.",
             ),
             program_ready: (
-                "Aggiornamento di DSA pronto",
-                "DSA {v} è stato scaricato. Verrà installato quando Android non è in \
-                 esecuzione; puoi installarlo subito dalle impostazioni di DSA.",
+                "Aggiornamento di Pixel pronto",
+                "Pixel {v} è stato scaricato. Verrà installato quando Android non è in \
+                 esecuzione; puoi installarlo subito dalle impostazioni di Pixel.",
             ),
-            program_restart: ("Aggiornamento di DSA pronto", "DSA {v} è stato scaricato."),
-            program_applied: ("DSA aggiornato", "DSA {v} è stato installato."),
+            program_restart: ("Aggiornamento di Pixel pronto", "Pixel {v} è stato scaricato."),
+            program_applied: ("Pixel aggiornato", "Pixel {v} è stato installato."),
             program_failed: (
-                "Aggiornamento di DSA non riuscito",
-                "DSA {v} non è stato installato; è ancora in uso la versione precedente.",
+                "Aggiornamento di Pixel non riuscito",
+                "Pixel {v} non è stato installato; è ancora in uso la versione precedente.",
             ),
             why: " Motivo: ",
             restart_now: "Riavvia ora",
@@ -631,15 +631,15 @@ fn alert_words(lang: UiLanguage) -> AlertWords {
                 "Không áp dụng được Android {v}.",
             ),
             program_ready: (
-                "Bản cập nhật DSA đã sẵn sàng",
-                "Đã tải xuống DSA {v}. Bản cập nhật sẽ được cài đặt khi Android không chạy; \
-                 bạn có thể cài đặt ngay trong Cài đặt DSA.",
+                "Bản cập nhật Pixel đã sẵn sàng",
+                "Đã tải xuống Pixel {v}. Bản cập nhật sẽ được cài đặt khi Android không chạy; \
+                 bạn có thể cài đặt ngay trong Cài đặt Pixel.",
             ),
-            program_restart: ("Bản cập nhật DSA đã sẵn sàng", "Đã tải xuống DSA {v}."),
-            program_applied: ("Đã cập nhật DSA", "Đã cài đặt DSA {v}."),
+            program_restart: ("Bản cập nhật Pixel đã sẵn sàng", "Đã tải xuống Pixel {v}."),
+            program_applied: ("Đã cập nhật Pixel", "Đã cài đặt Pixel {v}."),
             program_failed: (
-                "Cập nhật DSA không thành công",
-                "Không cài đặt được DSA {v}; phiên bản trước vẫn đang được sử dụng.",
+                "Cập nhật Pixel không thành công",
+                "Không cài đặt được Pixel {v}; phiên bản trước vẫn đang được sử dụng.",
             ),
             why: " Lý do: ",
             restart_now: "Khởi động lại ngay",
@@ -661,15 +661,15 @@ fn alert_words(lang: UiLanguage) -> AlertWords {
             ),
             android_failed: ("Pembaruan Android gagal", "Android {v} tidak diterapkan."),
             program_ready: (
-                "Pembaruan DSA siap",
-                "DSA {v} sudah diunduh. Pembaruan ini diinstal saat Android tidak berjalan; \
-                 Anda dapat menginstalnya sekarang di Pengaturan DSA.",
+                "Pembaruan Pixel siap",
+                "Pixel {v} sudah diunduh. Pembaruan ini diinstal saat Android tidak berjalan; \
+                 Anda dapat menginstalnya sekarang di Pengaturan Pixel.",
             ),
-            program_restart: ("Pembaruan DSA siap", "DSA {v} sudah diunduh."),
-            program_applied: ("DSA diperbarui", "DSA {v} sudah diinstal."),
+            program_restart: ("Pembaruan Pixel siap", "Pixel {v} sudah diunduh."),
+            program_applied: ("Pixel diperbarui", "Pixel {v} sudah diinstal."),
             program_failed: (
-                "Pembaruan DSA gagal",
-                "DSA {v} tidak diinstal; versi sebelumnya masih digunakan.",
+                "Pembaruan Pixel gagal",
+                "Pixel {v} tidak diinstal; versi sebelumnya masih digunakan.",
             ),
             why: " Alasan: ",
             restart_now: "Mulai ulang sekarang",
@@ -694,15 +694,15 @@ fn alert_words(lang: UiLanguage) -> AlertWords {
                 "Android {v} uygulanamadı.",
             ),
             program_ready: (
-                "DSA güncellemesi hazır",
-                "DSA {v} indirildi. Android çalışmıyorken yüklenecek; DSA Ayarları'ndan hemen de \
+                "Pixel güncellemesi hazır",
+                "Pixel {v} indirildi. Android çalışmıyorken yüklenecek; Pixel Ayarları'ndan hemen de \
                  yükleyebilirsiniz.",
             ),
-            program_restart: ("DSA güncellemesi hazır", "DSA {v} indirildi."),
-            program_applied: ("DSA güncellendi", "DSA {v} yüklendi."),
+            program_restart: ("Pixel güncellemesi hazır", "Pixel {v} indirildi."),
+            program_applied: ("Pixel güncellendi", "Pixel {v} yüklendi."),
             program_failed: (
-                "DSA güncellemesi başarısız oldu",
-                "DSA {v} yüklenemedi; önceki sürüm kullanılmaya devam ediyor.",
+                "Pixel güncellemesi başarısız oldu",
+                "Pixel {v} yüklenemedi; önceki sürüm kullanılmaya devam ediyor.",
             ),
             why: " Neden: ",
             restart_now: "Şimdi yeniden başlat",
@@ -721,7 +721,7 @@ pub fn is_update_key(key: &str) -> bool {
             .is_some_and(|rest| Subject::of_word(rest).is_some())
 }
 
-/// The key that the alerts about one subject share, such as `dsa:update:android`: a host shows
+/// The key that the alerts about one subject share, such as `pixel:update:android`: a host shows
 /// one alert per subject at a time, so the news that an update was applied replaces the news
 /// that it was ready. `None` for a key that is no update alert's.
 pub fn thread_of(key: &str) -> Option<String> {
@@ -803,27 +803,27 @@ mod tests {
     #[test]
     fn fr14_an_alert_key_names_what_it_is_about() {
         let alert = UpdateAlert::new(Subject::Android, AlertKind::Ready, "17.0.0-16373615-8");
-        assert_eq!(alert.key(), "dsa:update:android:ready:17.0.0-16373615-8");
+        assert_eq!(alert.key(), "pixel:update:android:ready:17.0.0-16373615-8");
         assert_eq!(
             UpdateAlert::parse_key(&alert.key()),
             Some((Subject::Android, AlertKind::Ready, "17.0.0-16373615-8"))
         );
         assert!(is_update_key(&alert.key()));
-        assert!(is_update_key("dsa:update:program"));
+        assert!(is_update_key("pixel:update:program"));
         for other in [
-            "dsa:update:",
-            "dsa:update:kernel",
-            "dsa:update:android:ready:",
-            "dsa:update:android:soon:16.0.3",
-            "dsa:update:kernel:ready:16.0.3",
-            "dsa:run-as-arm:offer:com.example.game",
+            "pixel:update:",
+            "pixel:update:kernel",
+            "pixel:update:android:ready:",
+            "pixel:update:android:soon:16.0.3",
+            "pixel:update:kernel:ready:16.0.3",
+            "pixel:run-as-arm:offer:com.example.game",
             "0|com.example.chat|1|null|10100",
         ] {
             assert!(!is_update_key(other), "{other}");
         }
         assert_eq!(
-            thread_of("dsa:update:program:failed:0.1.10").as_deref(),
-            Some("dsa:update:program")
+            thread_of("pixel:update:program:failed:0.1.10").as_deref(),
+            Some("pixel:update:program")
         );
         assert_eq!(thread_of("0|com.example|1|null|1"), None);
     }
@@ -831,11 +831,11 @@ mod tests {
     #[test]
     fn fr14_the_question_to_restart_has_restart_now_and_later() {
         let asked = UpdateAlert::new(Subject::Android, AlertKind::Restart, "16.0.3");
-        assert_eq!(asked.key(), "dsa:update:android:restart:16.0.3");
+        assert_eq!(asked.key(), "pixel:update:android:restart:16.0.3");
         assert!(is_update_key(&asked.key()));
         assert_eq!(
             thread_of(&asked.key()).as_deref(),
-            Some("dsa:update:android"),
+            Some("pixel:update:android"),
             "the news that it was applied replaces the question"
         );
         let buttons = buttons_of(&asked.key(), UiLanguage::English);
@@ -861,13 +861,13 @@ mod tests {
     fn fr15_an_alert_is_shown_in_english_and_korean() {
         let failed = UpdateAlert::failed(Subject::Program, "0.1.10", "setup ended with 1603");
         let (title, text) = failed.text(UiLanguage::English);
-        assert_eq!(title, "DSA update failed");
-        assert!(text.contains("DSA 0.1.10") && text.ends_with("Why: setup ended with 1603"));
+        assert_eq!(title, "Pixel update failed");
+        assert!(text.contains("Pixel 0.1.10") && text.ends_with("Why: setup ended with 1603"));
         let (title, text) = failed.text(UiLanguage::Korean);
-        assert_eq!(title, "DSA 업데이트에 실패했습니다");
+        assert_eq!(title, "Pixel 업데이트에 실패했습니다");
         assert!(text.contains("이유: setup ended with 1603"), "{text}");
         let notification = failed.notification();
-        assert_eq!(notification.title, "DSA update failed");
+        assert_eq!(notification.title, "Pixel update failed");
         assert_eq!(notification.text, "setup ended with 1603");
         assert_eq!(UpdateAlert::of_notification(&notification), Some(failed));
     }
@@ -909,7 +909,7 @@ mod tests {
                 assert!(text.contains("16.0.3-1234"), "{lang:?}: {text}");
                 let named = match alert.subject {
                     Subject::Android => "Android",
-                    Subject::Program => "DSA",
+                    Subject::Program => "Pixel",
                 };
                 assert!(text.contains(named), "{lang:?}: {text}");
                 assert_eq!(

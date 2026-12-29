@@ -2,8 +2,8 @@
 
 use std::time::{Duration, Instant};
 
-use dsa_host_core::power::{PowerHub, PowerState, SleepEvent, SLEEP_WAIT};
-use dsa_host_macos::power::{
+use pixel_host_core::power::{PowerHub, PowerState, SleepEvent, SLEEP_WAIT};
+use pixel_host_macos::power::{
     from_power_sources, needs_answer, sleep_event, PowerSource, AC_POWER, CAN_SYSTEM_SLEEP,
     INTERNAL_BATTERY, SAVER_POLL, SYSTEM_HAS_POWERED_ON, SYSTEM_WILL_NOT_SLEEP,
     SYSTEM_WILL_POWER_ON, SYSTEM_WILL_SLEEP,
@@ -133,13 +133,13 @@ fn fr10_the_macs_sleep_waits_for_the_guests_at_most_two_seconds() {
 #[cfg(target_os = "macos")]
 #[test]
 fn fr10_this_macs_power_can_be_read() {
-    let state = dsa_host_macos::power::read();
+    let state = pixel_host_macos::power::read();
     assert!(state.battery_percent <= 100);
 }
 
 #[test]
 fn nfr2_the_macs_memory_pressure_is_what_the_guest_is_told() {
-    use dsa_host_macos::power::{memory_low_at, PRESSURE_CRITICAL, PRESSURE_NORMAL, PRESSURE_WARN};
+    use pixel_host_macos::power::{memory_low_at, PRESSURE_CRITICAL, PRESSURE_NORMAL, PRESSURE_WARN};
     // Warn and critical tell the guest the Mac is short of memory, whatever it was before.
     assert!(memory_low_at(PRESSURE_WARN, false));
     assert!(memory_low_at(PRESSURE_CRITICAL, false));
@@ -154,7 +154,7 @@ fn nfr2_the_macs_memory_pressure_is_what_the_guest_is_told() {
 
 #[test]
 fn nfr2_the_macs_memory_pressure_reaches_the_hub_only_when_it_changes() {
-    use dsa_host_macos::power::{memory_low_at, PRESSURE_NORMAL, PRESSURE_WARN};
+    use pixel_host_macos::power::{memory_low_at, PRESSURE_NORMAL, PRESSURE_WARN};
     let hub = PowerHub::new();
     let mut low = false;
     for level in [PRESSURE_NORMAL, PRESSURE_WARN, PRESSURE_WARN] {
@@ -170,6 +170,6 @@ fn nfr2_the_macs_memory_pressure_reaches_the_hub_only_when_it_changes() {
 #[cfg(target_os = "macos")]
 #[test]
 fn nfr2_this_macs_memory_pressure_can_be_read() {
-    let level = dsa_host_macos::power::memory_pressure_level().expect("the sysctl");
+    let level = pixel_host_macos::power::memory_pressure_level().expect("the sysctl");
     assert!([1, 2, 4].contains(&level), "level {level}");
 }

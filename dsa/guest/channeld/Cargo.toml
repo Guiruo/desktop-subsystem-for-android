@@ -1,5 +1,5 @@
 [package]
-name = "dsa-guest-channeld"
+name = "pixel-guest-channeld"
 version = "0.1.0"
 description = "The guest's control channel daemon: connects to the host, passes the handshake, carries frames"
 edition.workspace = true
@@ -20,14 +20,14 @@ name = "su"
 path = "src/su.rs"
 
 [dependencies]
-dsa-transport.workspace = true
-dsa-protocol.workspace = true
+pixel-transport.workspace = true
+pixel-protocol.workspace = true
 
 [target.'cfg(any(target_os = "linux", target_os = "android"))'.dependencies]
-dsa-guest-transport = { path = "../transport" }
+pixel-guest-transport = { path = "../transport" }
 libc = "0.2"
 
 [dev-dependencies]
-dsa-protocol-schema.workspace = true
+pixel-protocol-schema.workspace = true
 # The host's DNS service, which the guest's DNS stub is tested against.
-dsa-host-core.workspace = true
+pixel-host-core.workspace = true

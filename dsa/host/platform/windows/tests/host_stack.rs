@@ -1,4 +1,4 @@
-//! The pieces dsa-hostd puts together (session, VM-following listener, protocol
+//! The pieces pixel-hostd puts together (session, VM-following listener, protocol
 //! handshake), with the VM and Hyper-V sockets replaced by fakes: the launcher publishes
 //! a new VM ID on every start, and the listener binds the in-memory transport to it.
 
@@ -6,15 +6,15 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use dsa_host_core::handshake::ControlHandshake;
-use dsa_host_core::session::{GuestLauncher, Session, SessionConfig, SessionState};
-use dsa_host_windows::guid::Guid;
-use dsa_host_windows::vm_listener::{VmBoundListener, VmIdSlot};
-use dsa_protocol::auth::BootSecret;
-use dsa_protocol::control::Role;
-use dsa_protocol::handshake::{guest_connect, local_hello};
-use dsa_transport::memory::{self, MemoryConnector};
-use dsa_transport::{Connection, Connector, Listener};
+use pixel_host_core::handshake::ControlHandshake;
+use pixel_host_core::session::{GuestLauncher, Session, SessionConfig, SessionState};
+use pixel_host_windows::guid::Guid;
+use pixel_host_windows::vm_listener::{VmBoundListener, VmIdSlot};
+use pixel_protocol::auth::BootSecret;
+use pixel_protocol::control::Role;
+use pixel_protocol::handshake::{guest_connect, local_hello};
+use pixel_transport::memory::{self, MemoryConnector};
+use pixel_transport::{Connection, Connector, Listener};
 
 const WAIT: Duration = Duration::from_secs(10);
 
@@ -72,7 +72,7 @@ fn host() -> (Session, VmIdSlot, Bindings) {
     let session = Session::new(
         launcher,
         Box::new(listener),
-        ControlHandshake::new("dsa-hostd test", WAIT),
+        ControlHandshake::new("pixel-hostd test", WAIT),
         config,
     );
     (session, slot, bindings)
@@ -99,9 +99,9 @@ fn guest(bindings: &Bindings, vm: u32) -> Box<dyn Connection> {
             )
             .unwrap();
             connection
-                .send(&dsa_protocol::encode(&dsa_protocol::control::Envelope {
-                    body: Some(dsa_protocol::control::envelope::Body::GuestBoot(
-                        dsa_protocol::control::GuestBoot {
+                .send(&pixel_protocol::encode(&pixel_protocol::control::Envelope {
+                    body: Some(pixel_protocol::control::envelope::Body::GuestBoot(
+                        pixel_protocol::control::GuestBoot {
                             boot_completed: true,
                             agent_connected: true,
                         },

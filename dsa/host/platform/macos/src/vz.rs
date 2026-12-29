@@ -130,7 +130,7 @@ pub struct DelegateIvars {
 define_class!(
     // SAFETY: NSObject has no subclassing requirements, and the class has no Drop.
     #[unsafe(super(NSObject))]
-    #[name = "DSAVsockListenerDelegate"]
+    #[name = "PixelVsockListenerDelegate"]
     #[ivars = DelegateIvars]
     struct ListenerDelegate;
 
@@ -180,7 +180,7 @@ pub struct VmDelegateIvars {
 define_class!(
     // SAFETY: NSObject has no subclassing requirements, and the class has no Drop.
     #[unsafe(super(NSObject))]
-    #[name = "DSAVirtualMachineDelegate"]
+    #[name = "PixelVirtualMachineDelegate"]
     #[ivars = VmDelegateIvars]
     struct VmDelegate;
 
@@ -325,7 +325,7 @@ fn configuration(config: &MacVmConfig) -> Result<Retained<VZVirtualMachineConfig
 
         vm.validateWithError().map_err(|e| {
             format!(
-                "the Virtualization framework refused the VM: {} (dsa-hostd must be signed \
+                "the Virtualization framework refused the VM: {} (pixel-hostd must be signed \
                  with the com.apple.security.virtualization entitlement)",
                 ns_error(&e)
             )
@@ -351,7 +351,7 @@ impl VirtualMachine {
     pub fn create(config: &MacVmConfig, channels: &PortChannels) -> Result<VirtualMachine, String> {
         config.validate()?;
         let configuration = OnQueue(configuration(config)?);
-        let queue = DispatchQueue::new("io.github.thisisthepy.dsa.vm", None);
+        let queue = DispatchQueue::new("io.github.guiruo.pixel.vm", None);
         let senders: Vec<(u32, Sender<OwnedFd>)> = config
             .listen_ports
             .iter()

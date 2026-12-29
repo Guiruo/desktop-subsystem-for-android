@@ -4,30 +4,30 @@
 
 ## Windows
 
-可以用以下任一方式卸载 Desktop Subsystem for Android™（DSA）：
+可以用以下任一方式卸载 归若的Pixel For Windows（归若的Pixel For Windows）：
 
 - Windows 的“**设置** > **应用** > **已安装的应用**”：
-  找到 Desktop Subsystem for Android，然后选择**卸载**。
+  找到 归若的Pixel For Windows，然后选择**卸载**。
 - 再次运行安装程序，然后选择 **Uninstall**（卸载）。
 
 卸载会为电脑上的每个用户（无论是否已登录）删除以下内容：
 
-- 程序、`DsaHost` 服务、`dsa` 命令、DSA Settings 和 APK Installer；
+- 程序、`PixelHost` 服务、`pixel` 命令、归若的Pixel For Windows 设置 和 APK Installer；
 - 已下载的 Android 映像和更新；
 - Android 应用的开始菜单项，以及它们在**已安装的应用**中的条目；
 - 文件资源管理器中的 **Android**、`.apk` 文件关联以及上下文菜单项；
-- DSA 的设置和日志。
+- 归若的Pixel For Windows 的设置和日志。
 
-卸载会**保留**每个用户的 Android 磁盘 `%LOCALAPPDATA%\DSA\android.vhdx`，
+卸载会**保留**每个用户的 Android 磁盘 `%LOCALAPPDATA%\归若的Pixel For Windows\android.vhdx`，
 这样以后重新安装时，您的应用和数据仍然都在。
-如果也想删除您的数据，请在卸载前运行 `dsa reset-data --yes`，
+如果也想删除您的数据，请在卸载前运行 `pixel reset-data --yes`，
 或在卸载后删除该文件。
 
 如果文件夹重定向移动了某个用户的开始菜单，
 该用户的 Android 应用条目会保留下来，
 因为卸载程序只在默认位置查找。请手动删除它们。
 
-您的 WSL 设置不会受到影响，因为 DSA 从不更改它。
+您的 WSL 设置不会受到影响，因为 归若的Pixel For Windows 从不更改它。
 
 ## Linux（尚未发布）
 
@@ -42,4 +42,4 @@ sudo dnf remove desktop-subsystem-for-android    # Fedora
 
 Android 是 Google LLC 的商标。
 Windows 是 Microsoft 集团公司的商标。
-DSA 与 Google 或 Microsoft 没有关联，也未获得二者的认可或赞助。
+归若的Pixel For Windows 与 Google 或 Microsoft 没有关联，也未获得二者的认可或赞助。

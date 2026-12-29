@@ -12,7 +12,7 @@ spec.loader.exec_module(proto_numbers)
 
 CLEAN = """\
 syntax = "proto3";
-package dsa.control;
+package pixel.control;
 
 // A comment that says field = 1; is not a field.
 message Settings {
@@ -82,7 +82,7 @@ class ProtoNumbers(unittest.TestCase):
         self.assertIn("enum Mode gives value number 0 to both", found[0])
 
     def test_the_checked_in_definitions_have_no_clash(self):
-        protocol = HERE.parent.parent / "dsa" / "protocol"
+        protocol = HERE.parent.parent / "pixel" / "protocol"
         for path in sorted(protocol.glob("*.proto")):
             self.assertEqual(proto_numbers.check(path), [], path.name)
 

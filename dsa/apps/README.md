@@ -24,7 +24,7 @@ LineageOS apps already use those names, so no string is patched for it.
 The image's system screens are built here too, so that they follow the same design where an
 overlay cannot reach: Settings, the permission screens and dialogs (PermissionController), the
 install dialogs (PackageInstaller) and the share sheet (IntentResolver). They are marked
-`"role": "system"` in `apps.json`. Each is the AOSP app at the image's own pin, with DSA's
+`"role": "system"` in `apps.json`. Each is the AOSP app at the image's own pin, with Pixel's
 patches, in place of the published APK; it keeps its package, its partition and its
 configuration. SettingsLib, which Settings and PermissionController both build their screens
 from, is a library in `apps.json`: its patches go over the tree once, before the apps, and each
@@ -84,7 +84,7 @@ still beside them.
 
 ## The design
 
-Every app follows DSA's design: Material 3 (Expressive where the app's Material library has it)
+Every app follows Pixel's design: Material 3 (Expressive where the app's Material library has it)
 with dynamic colour, rounded shapes, settings lists grouped into rounded cards, and a large bold
 title that folds into the toolbar as the list scrolls. A large title is made for a phone in one
 hand; a desktop window is often short, so a window lower than 600 dp opens with the title

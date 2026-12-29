@@ -6,20 +6,20 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime};
 
-use dsa_host_core::diagnostics::{crc32, lines_of_user, write_archive, HostFile, ZipWriter};
-use dsa_host_core::guest_log::{
+use pixel_host_core::diagnostics::{crc32, lines_of_user, write_archive, HostFile, ZipWriter};
+use pixel_host_core::guest_log::{
     read_log_frame, DiagnosticsEvent, LogBuffer, LogDumpEvent, LogEntry, LogFilter, LogHub,
     LogPortMessage, LogRing, DEFAULT_BUFFERS, ERROR, INFO, SILENT, VERBOSE, WARN,
 };
-use dsa_host_core::handshake::ControlHandshake;
-use dsa_host_core::session::{GuestLauncher, Session, SessionConfig, SessionState};
-use dsa_protocol::auth::BootSecret;
-use dsa_protocol::control::{self, envelope::Body, Envelope, Role};
-use dsa_protocol::handshake::{guest_connect, local_hello};
-use dsa_protocol::{decode, encode};
-use dsa_transport::local::{MemoryLocalConnector, Peer};
-use dsa_transport::memory::{self, MemoryConnector};
-use dsa_transport::{Connection, Connector, TransportError};
+use pixel_host_core::handshake::ControlHandshake;
+use pixel_host_core::session::{GuestLauncher, Session, SessionConfig, SessionState};
+use pixel_protocol::auth::BootSecret;
+use pixel_protocol::control::{self, envelope::Body, Envelope, Role};
+use pixel_protocol::handshake::{guest_connect, local_hello};
+use pixel_protocol::{decode, encode};
+use pixel_transport::local::{MemoryLocalConnector, Peer};
+use pixel_transport::memory::{self, MemoryConnector};
+use pixel_transport::{Connection, Connector, TransportError};
 
 const WAIT: Duration = Duration::from_secs(10);
 
@@ -240,9 +240,9 @@ fn unzip(archive: &[u8]) -> Vec<(String, Vec<u8>)> {
 #[test]
 fn fr21_the_archive_is_a_zip_of_the_guest_and_host_files() {
     assert_eq!(crc32(b"123456789"), 0xcbf4_3926);
-    let folder = std::env::temp_dir().join(format!("dsa-diagnostics-test-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("pixel-diagnostics-test-{}", std::process::id()));
     std::fs::create_dir_all(&folder).unwrap();
-    let host_log = folder.join("dsa-hostd.log");
+    let host_log = folder.join("pixel-hostd.log");
     std::fs::write(&host_log, b"service started\n").unwrap();
     let (tx, rx) = std::sync::mpsc::channel();
     tx.send(DiagnosticsEvent::File {
@@ -267,7 +267,7 @@ fn fr21_the_archive_is_a_zip_of_the_guest_and_host_files() {
         vec![("host/android-recent.log".into(), b"recent".to_vec())],
         &[
             HostFile {
-                name: "host/dsa-hostd.log".into(),
+                name: "host/pixel-hostd.log".into(),
                 path: host_log,
                 only_user: None,
             },
@@ -288,7 +288,7 @@ fn fr21_the_archive_is_a_zip_of_the_guest_and_host_files() {
         [
             "android/logcat.txt",
             "host/android-recent.log",
-            "host/dsa-hostd.log",
+            "host/pixel-hostd.log",
             "summary.txt"
         ]
     );
@@ -346,14 +346,14 @@ fn running_guest() -> Guest {
     let session = Arc::new(Session::new(
         launcher.clone(),
         Box::new(listener),
-        ControlHandshake::new("dsa-host test", WAIT),
+        ControlHandshake::new("pixel-host test", WAIT),
         SessionConfig {
             connect_timeout: WAIT,
             stop_timeout: WAIT,
             ..SessionConfig::default()
         },
     ));
-    session.serve_log_port(Box::new(log_listener), "dsa-host test");
+    session.serve_log_port(Box::new(log_listener), "pixel-host test");
     session.start();
     let secret = launcher.secret();
     let mut control = connector.connect(WAIT).unwrap();
@@ -633,7 +633,7 @@ impl Connector for AsUser {
 
 /// The local API in front of two users' Androids.
 fn service_for(alice: &Guest, bob: &Guest) -> (MemoryLocalConnector, Arc<AtomicBool>) {
-    use dsa_host_core::host_api::{HostApiService, PerUser, UserAndroid};
+    use pixel_host_core::host_api::{HostApiService, PerUser, UserAndroid};
     let (alice_session, bob_session) = (Arc::clone(&alice.session), Arc::clone(&bob.session));
     let androids = PerUser::new(move |user: &str| -> Result<Arc<dyn UserAndroid>, String> {
         match user {
@@ -643,7 +643,7 @@ fn service_for(alice: &Guest, bob: &Guest) -> (MemoryLocalConnector, Arc<AtomicB
         }
     });
     let service = Arc::new(HostApiService::new(Arc::new(androids), "test service"));
-    let (listener, connector) = dsa_transport::local::pair();
+    let (listener, connector) = pixel_transport::local::pair();
     let stop = Arc::new(AtomicBool::new(false));
     let flag = Arc::clone(&stop);
     thread::spawn(move || service.serve(Box::new(listener), flag));
@@ -652,11 +652,11 @@ fn service_for(alice: &Guest, bob: &Guest) -> (MemoryLocalConnector, Arc<AtomicB
 
 #[test]
 fn fr21_the_local_api_gives_each_caller_only_their_own_androids_log() {
-    use dsa_host_core::host_api::HostApiClient;
+    use pixel_host_core::host_api::HostApiClient;
     let mut alice = running_guest();
     let mut bob = running_guest();
     let (connector, stop) = service_for(&alice, &bob);
-    let client = HostApiClient::connect(&mut AsUser(connector, "alice"), "dsa test", WAIT).unwrap();
+    let client = HostApiClient::connect(&mut AsUser(connector, "alice"), "pixel test", WAIT).unwrap();
     let mut reader = client.watch_log(&LogFilter::default(), false).unwrap();
     assert!(alice.next_stream().on);
     // Bob's Android is never asked for its log.
@@ -691,11 +691,11 @@ fn fr21_the_local_api_gives_each_caller_only_their_own_androids_log() {
 
 #[test]
 fn fr21_the_local_api_saves_the_diagnostics_as_one_zip() {
-    use dsa_host_core::host_api::HostApiClient;
+    use pixel_host_core::host_api::HostApiClient;
     let mut alice = running_guest();
     let bob = running_guest();
     let (connector, stop) = service_for(&alice, &bob);
-    let client = HostApiClient::connect(&mut AsUser(connector, "alice"), "dsa test", WAIT).unwrap();
+    let client = HostApiClient::connect(&mut AsUser(connector, "alice"), "pixel test", WAIT).unwrap();
     let saving = thread::spawn(move || {
         let mut archive = Vec::new();
         let mut reader = client.collect_diagnostics().unwrap();
@@ -740,7 +740,7 @@ fn fr21_the_local_api_saves_the_diagnostics_as_one_zip() {
 
 #[test]
 fn nfr1_the_memory_snapshot_keeps_the_latest_memory_lines_and_channelds_kernel_lines() {
-    use dsa_host_core::diagnostics::{latest_lines, memory_files};
+    use pixel_host_core::diagnostics::{latest_lines, memory_files};
     let lines = latest_lines(
         b"a memory 1\nb other\nc Memory 2\nd memory 3\n",
         |l| l.to_ascii_lowercase().contains("memory"),
@@ -751,7 +751,7 @@ fn nfr1_the_memory_snapshot_keeps_the_latest_memory_lines_and_channelds_kernel_l
     let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
         .join(format!("memory-files-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let wm = dir.join("dsa-wm.log");
+    let wm = dir.join("pixel-wm.log");
     std::fs::write(
         &wm,
         "wm: memory: private 147 MiB\nwm: a window opened\nrenderer: memory by owner 692 MiB\n",
@@ -763,7 +763,7 @@ fn nfr1_the_memory_snapshot_keeps_the_latest_memory_lines_and_channelds_kernel_l
         "[  1.0] init: started\n[  2.0] dsa-channeld: reclaim: trimmed 120 MiB\n",
     )
     .unwrap();
-    let hostd = dir.join("dsa-hostd.log");
+    let hostd = dir.join("pixel-hostd.log");
     std::fs::write(
         &hostd,
         "S-1-5-21-1: memory: host 4433 MiB\nS-1-5-21-2: memory: host 900 MiB\n",
@@ -771,7 +771,7 @@ fn nfr1_the_memory_snapshot_keeps_the_latest_memory_lines_and_channelds_kernel_l
     .unwrap();
     let files = memory_files(&[
         HostFile {
-            name: "host/dsa-wm.log".into(),
+            name: "host/pixel-wm.log".into(),
             path: wm,
             only_user: None,
         },
@@ -781,7 +781,7 @@ fn nfr1_the_memory_snapshot_keeps_the_latest_memory_lines_and_channelds_kernel_l
             only_user: None,
         },
         HostFile {
-            name: "host/dsa-hostd.log".into(),
+            name: "host/pixel-hostd.log".into(),
             path: hostd,
             only_user: Some("S-1-5-21-1".into()),
         },
@@ -796,7 +796,7 @@ fn nfr1_the_memory_snapshot_keeps_the_latest_memory_lines_and_channelds_kernel_l
         String::from_utf8(data.clone()).unwrap()
     };
     let memory = text("host/memory-lines.txt");
-    assert!(memory.contains("== host/dsa-wm.log"), "{memory}");
+    assert!(memory.contains("== host/pixel-wm.log"), "{memory}");
     assert!(memory.contains("wm: memory: private 147 MiB"), "{memory}");
     assert!(
         memory.contains("renderer: memory by owner 692 MiB"),
@@ -818,14 +818,14 @@ fn session_stopped_by_an_old_guest() -> (Arc<Session>, MemoryConnector) {
     let session = Arc::new(Session::new(
         launcher.clone(),
         Box::new(listener),
-        ControlHandshake::new("dsa-hostd host-build", WAIT),
+        ControlHandshake::new("pixel-hostd host-build", WAIT),
         SessionConfig {
             connect_timeout: WAIT,
             stop_timeout: WAIT,
             ..SessionConfig::default()
         },
     ));
-    session.serve_log_port(Box::new(log_listener), "dsa-hostd host-build");
+    session.serve_log_port(Box::new(log_listener), "pixel-hostd host-build");
     session.start();
     let secret = launcher.secret();
     let mut control = connector.connect(WAIT).unwrap();
@@ -838,7 +838,7 @@ fn session_stopped_by_an_old_guest() -> (Arc<Session>, MemoryConnector) {
 
 #[test]
 fn pr2_a_log_reader_is_told_why_android_sends_nothing_when_the_guest_speaks_another_protocol() {
-    use dsa_host_core::host_api::HostApiClient;
+    use pixel_host_core::host_api::HostApiClient;
     let (session, _log_port) = session_stopped_by_an_old_guest();
     let alice = running_guest();
     let (connector, stop) = service_for(
@@ -848,7 +848,7 @@ fn pr2_a_log_reader_is_told_why_android_sends_nothing_when_the_guest_speaks_anot
         },
         &running_guest(),
     );
-    let client = HostApiClient::connect(&mut AsUser(connector, "alice"), "dsa test", WAIT).unwrap();
+    let client = HostApiClient::connect(&mut AsUser(connector, "alice"), "pixel test", WAIT).unwrap();
     let mut reader = client.watch_log(&LogFilter::default(), false).unwrap();
     let deadline = Instant::now() + WAIT;
     let why = loop {
@@ -859,7 +859,7 @@ fn pr2_a_log_reader_is_told_why_android_sends_nothing_when_the_guest_speaks_anot
             }
         }
     };
-    let expected = dsa_protocol::handshake::local_hello(Role::Host, "x");
+    let expected = pixel_protocol::handshake::local_hello(Role::Host, "x");
     let ours = expected.schema_hash[..6]
         .iter()
         .map(|b| format!("{b:02x}"))
@@ -871,7 +871,7 @@ fn pr2_a_log_reader_is_told_why_android_sends_nothing_when_the_guest_speaks_anot
         "the guest's build: {why}"
     );
     assert!(
-        why.contains("dsa-hostd host-build"),
+        why.contains("pixel-hostd host-build"),
         "this host's build: {why}"
     );
     stop.store(true, Ordering::Relaxed);

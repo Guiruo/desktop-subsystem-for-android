@@ -9,10 +9,10 @@ use std::io::{self, Read, Write};
 use std::net::{Shutdown, TcpListener, TcpStream};
 use std::time::Duration;
 
-use dsa_transport::stream::{
+use pixel_transport::stream::{
     accept_with_timeout, FramedConnection, RawStreamConnection, StreamSocket,
 };
-use dsa_transport::{Connection, Connector, Listener, TransportError, MAX_FRAME_LEN};
+use pixel_transport::{Connection, Connector, Listener, TransportError, MAX_FRAME_LEN};
 
 struct Tcp(TcpStream);
 
@@ -72,7 +72,7 @@ fn tcp_pair() -> (Box<dyn Listener>, Box<dyn Connector>) {
     )
 }
 
-dsa_transport::transport_conformance!(tcp_pair());
+pixel_transport::transport_conformance!(tcp_pair());
 
 /// A raw socket on the far side, so a test can put arbitrary bytes on the wire.
 fn framed_and_raw() -> (Box<dyn Connection>, TcpStream) {

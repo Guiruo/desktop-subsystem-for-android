@@ -12,7 +12,7 @@ use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use dsa_host_core::drag::{DragChunk, DragContent, DragOffer, DragRead};
+use pixel_host_core::drag::{DragChunk, DragContent, DragOffer, DragRead};
 
 /// The prefix of each drag's folder.
 const FOLDER_PREFIX: &str = "drag-";
@@ -20,13 +20,13 @@ const FOLDER_PREFIX: &str = "drag-";
 /// How old a folder of an earlier drag is before the next drag removes it.
 pub const LEFTOVER_AGE: Duration = Duration::from_secs(10 * 60);
 
-/// Where the folders of the drags go: `$XDG_RUNTIME_DIR/dsa`, or the temporary folder when
+/// Where the folders of the drags go: `$XDG_RUNTIME_DIR/pixel`, or the temporary folder when
 /// the session has no runtime folder.
 pub fn drags_root() -> PathBuf {
     std::env::var_os("XDG_RUNTIME_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(std::env::temp_dir)
-        .join("dsa")
+        .join("pixel")
 }
 
 /// A new folder, readable only by the user, for drag `drag_id`, after removing the folders
@@ -161,10 +161,10 @@ pub fn uri_list(paths: &[PathBuf]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_host_core::drag::DragItem;
+    use pixel_host_core::drag::DragItem;
 
     fn scratch(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("dsa-file-drag-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-file-drag-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         dir
     }

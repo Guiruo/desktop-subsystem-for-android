@@ -1,27 +1,27 @@
 //! Acceptance tests for the user-session compositor.
 #![cfg(windows)]
 
-use dsa_host_core::ime::ImeEvent;
-use dsa_host_core::input::PointerEvent;
-use dsa_host_core::keys::KeyEvent;
-use dsa_host_core::tasks::TaskRequestError;
+use pixel_host_core::ime::ImeEvent;
+use pixel_host_core::input::PointerEvent;
+use pixel_host_core::keys::KeyEvent;
+use pixel_host_core::tasks::TaskRequestError;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::compositor::{FakeRenderer, GraphicsRenderer, GraphicsStreamKind};
-use dsa_host_core::host_api::{HostApiService, PerUser, UserAndroid};
-use dsa_host_core::session::SessionState;
-use dsa_host_windows::compositor::adapter::{DisplayPresenter, DisplaySink, GfxstreamAdapter};
-use dsa_host_windows::compositor::log::CompositorLogger;
-use dsa_host_windows::compositor::single_instance::SingleInstanceMutex;
-use dsa_host_windows::compositor::{Compositor, CompositorConfig};
-use dsa_host_windows::guid::Guid;
-use dsa_host_windows::hvsocket::{HvSocketConnector, HvSocketListener};
-use dsa_transport::local::{self, MemoryLocalConnector, Peer};
-use dsa_transport::memory;
-use dsa_transport::{Connection, Connector, Listener};
+use pixel_host_core::compositor::{FakeRenderer, GraphicsRenderer, GraphicsStreamKind};
+use pixel_host_core::host_api::{HostApiService, PerUser, UserAndroid};
+use pixel_host_core::session::SessionState;
+use pixel_host_windows::compositor::adapter::{DisplayPresenter, DisplaySink, GfxstreamAdapter};
+use pixel_host_windows::compositor::log::CompositorLogger;
+use pixel_host_windows::compositor::single_instance::SingleInstanceMutex;
+use pixel_host_windows::compositor::{Compositor, CompositorConfig};
+use pixel_host_windows::guid::Guid;
+use pixel_host_windows::hvsocket::{HvSocketConnector, HvSocketListener};
+use pixel_transport::local::{self, MemoryLocalConnector, Peer};
+use pixel_transport::memory;
+use pixel_transport::{Connection, Connector, Listener};
 
 const WAIT: Duration = Duration::from_secs(5);
 
@@ -86,7 +86,7 @@ impl UserAndroid for MockAndroid {
 #[test]
 fn fr3_compositor_refuses_second_instance() {
     let mutex_name = format!(
-        r"Local\Test_DSA_Compositor_{}_{}",
+        r"Local\Test_Pixel_Compositor_{}_{}",
         std::process::id(),
         unique_id()
     );
@@ -165,7 +165,7 @@ fn accepts_graphics_streams_while(state: SessionState) {
             fn connect(
                 &mut self,
                 _timeout: Duration,
-            ) -> Result<Box<dyn Connection>, dsa_transport::TransportError> {
+            ) -> Result<Box<dyn Connection>, pixel_transport::TransportError> {
                 self.0.connect_as(Peer {
                     user: "test-user".into(),
                     administrator: false,
@@ -275,7 +275,7 @@ fn fr3_compositor_reconnects_when_vm_restarts() {
             fn connect(
                 &mut self,
                 _: Duration,
-            ) -> Result<Box<dyn Connection>, dsa_transport::TransportError> {
+            ) -> Result<Box<dyn Connection>, pixel_transport::TransportError> {
                 self.0.connect_as(Peer {
                     user: "test-user".into(),
                     administrator: false,
@@ -290,7 +290,7 @@ fn fr3_compositor_reconnects_when_vm_restarts() {
         if let Some(pos) = list.iter().position(|(g, _)| *g == guid) {
             Ok(list.remove(pos).1)
         } else {
-            Err(dsa_transport::TransportError::Unsupported(
+            Err(pixel_transport::TransportError::Unsupported(
                 "no listener for VM".into(),
             ))
         }
@@ -301,7 +301,7 @@ fn fr3_compositor_reconnects_when_vm_restarts() {
         if let Some(pos) = list.iter().position(|(g, _)| *g == guid) {
             Ok(list.remove(pos).1)
         } else {
-            Err(dsa_transport::TransportError::Unsupported(
+            Err(pixel_transport::TransportError::Unsupported(
                 "no listener for VM".into(),
             ))
         }
@@ -358,7 +358,7 @@ fn fr3_compositor_reconnects_when_vm_restarts() {
 
 #[test]
 fn pr1_compositor_accepts_stream_over_hvsocket_loopback() {
-    let service_id = Guid::new(std::process::id(), unique_id() as u16, 0x5566, *b"dsa-comp");
+    let service_id = Guid::new(std::process::id(), unique_id() as u16, 0x5566, *b"pixel-comp");
 
     let listener = HvSocketListener::bind(Guid::LOOPBACK, service_id)
         .expect("bind loopback hvsocket listener");
@@ -392,7 +392,7 @@ fn pr1_compositor_accepts_stream_over_hvsocket_loopback() {
 /// never learns it and never binds its listeners.
 #[test]
 fn fr3_compositor_asks_the_service_on_its_local_api_pipe() {
-    let service = dsa_host_windows::host_config::HostConfig::parse(
+    let service = pixel_host_windows::host_config::HostConfig::parse(
         r#"{"kernel": "k", "system_image": "s", "data_disk": "d"}"#,
     )
     .unwrap();
@@ -402,11 +402,11 @@ fn fr3_compositor_asks_the_service_on_its_local_api_pipe() {
 #[test]
 fn fr3_compositor_logs_to_user_local_appdata_folder() {
     let temp_dir = std::env::temp_dir().join(format!(
-        "dsa_test_log_{}_{}",
+        "pixel_test_log_{}_{}",
         std::process::id(),
         unique_id()
     ));
-    let log_file = temp_dir.join("dsa-wm.log");
+    let log_file = temp_dir.join("pixel-wm.log");
 
     let logger = CompositorLogger::open(&log_file).expect("open logger");
     logger.log("test log message 1");
@@ -643,7 +643,7 @@ impl GfxstreamWire {
             match self.connection.recv(Some(Duration::from_millis(100))) {
                 Ok(frame) if frame.is_empty() => return true,
                 Ok(_) => continue,
-                Err(dsa_transport::TransportError::Timeout) => continue,
+                Err(pixel_transport::TransportError::Timeout) => continue,
                 Err(_) => return true,
             }
         }

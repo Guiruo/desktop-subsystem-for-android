@@ -8,18 +8,18 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::handshake::ControlHandshake;
-use dsa_host_core::host_api::{ClientError, HostApiClient, PerUser, UserAndroid};
-use dsa_host_core::host_api_conformance::RunningService;
-use dsa_host_core::session::{GuestLauncher, Session, SessionConfig, SessionState};
-use dsa_host_core::tasks::{AppInfo, Bounds, Task, TaskEvent};
-use dsa_protocol::auth::BootSecret;
-use dsa_protocol::control::{self, envelope::Body, Envelope, Role};
-use dsa_protocol::handshake::{guest_connect, local_hello};
-use dsa_protocol::host_api::types::ErrorCode;
-use dsa_transport::local;
-use dsa_transport::memory::{self, MemoryConnector};
-use dsa_transport::{Connection, Connector};
+use pixel_host_core::handshake::ControlHandshake;
+use pixel_host_core::host_api::{ClientError, HostApiClient, PerUser, UserAndroid};
+use pixel_host_core::host_api_conformance::RunningService;
+use pixel_host_core::session::{GuestLauncher, Session, SessionConfig, SessionState};
+use pixel_host_core::tasks::{AppInfo, Bounds, Task, TaskEvent};
+use pixel_protocol::auth::BootSecret;
+use pixel_protocol::control::{self, envelope::Body, Envelope, Role};
+use pixel_protocol::handshake::{guest_connect, local_hello};
+use pixel_protocol::host_api::types::ErrorCode;
+use pixel_transport::local;
+use pixel_transport::memory::{self, MemoryConnector};
+use pixel_transport::{Connection, Connector};
 
 const WAIT: Duration = Duration::from_secs(10);
 
@@ -66,7 +66,7 @@ fn setup() -> Setup {
     let session = Arc::new(Session::new(
         guest.clone(),
         Box::new(listener),
-        ControlHandshake::new("dsa-host test", WAIT),
+        ControlHandshake::new("pixel-host test", WAIT),
         SessionConfig {
             connect_timeout: WAIT,
             stop_timeout: WAIT,
@@ -105,9 +105,9 @@ fn connect_agent(control: &mut MemoryConnector, guest: &Guest) -> Box<dyn Connec
     let mut agent: Box<dyn Connection> = Box::new(common::PastConnectSettings(agent));
     // The guest has finished booting and its agent has connected, as its daemon reports.
     agent
-        .send(&dsa_protocol::encode(&dsa_protocol::control::Envelope {
-            body: Some(dsa_protocol::control::envelope::Body::GuestBoot(
-                dsa_protocol::control::GuestBoot {
+        .send(&pixel_protocol::encode(&pixel_protocol::control::Envelope {
+            body: Some(pixel_protocol::control::envelope::Body::GuestBoot(
+                pixel_protocol::control::GuestBoot {
                     boot_completed: true,
                     agent_connected: true,
                 },
@@ -123,7 +123,7 @@ fn client(api: &mut local::MemoryLocalConnector) -> HostApiClient {
 
 fn send(agent: &mut Box<dyn Connection>, body: Body) {
     agent
-        .send(&dsa_protocol::encode(&Envelope { body: Some(body) }))
+        .send(&pixel_protocol::encode(&Envelope { body: Some(body) }))
         .unwrap();
 }
 
@@ -221,7 +221,7 @@ fn fr3_close_task_and_launch_app_from_a_client_reach_the_guest() {
     client.launch_app("com.example.clock").expect("the launch");
     client.close_task(5).expect("the close");
 
-    let launch = dsa_protocol::decode(&setup.agent.recv(Some(WAIT)).unwrap()).unwrap();
+    let launch = pixel_protocol::decode(&setup.agent.recv(Some(WAIT)).unwrap()).unwrap();
     assert_eq!(
         launch.body,
         Some(Body::LaunchApp(control::LaunchApp {
@@ -229,7 +229,7 @@ fn fr3_close_task_and_launch_app_from_a_client_reach_the_guest() {
             ..Default::default()
         }))
     );
-    let close = dsa_protocol::decode(&setup.agent.recv(Some(WAIT)).unwrap()).unwrap();
+    let close = pixel_protocol::decode(&setup.agent.recv(Some(WAIT)).unwrap()).unwrap();
     assert_eq!(
         close.body,
         Some(Body::CloseTask(control::CloseTask { task_id: 5 }))
@@ -254,7 +254,7 @@ fn nfr5_a_guest_that_dies_closes_every_task_a_client_watches() {
     match client(&mut setup.api).launch_app("com.example.clock") {
         Err(ClientError::Service { code, detail }) => {
             assert_eq!(code, ErrorCode::NotRunning);
-            assert!(detail.contains("dsa start"), "{detail}");
+            assert!(detail.contains("pixel start"), "{detail}");
         }
         other => panic!("expected the service to refuse, got {other:?}"),
     }

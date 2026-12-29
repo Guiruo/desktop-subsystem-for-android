@@ -1,4 +1,4 @@
-use dsa_protocol_schema::{normalize, schema_hash};
+use pixel_protocol_schema::{normalize, schema_hash};
 
 const BASE: &str = r#"
 syntax = "proto3";

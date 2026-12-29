@@ -4,7 +4,7 @@
 //! the connection between the window manager and the graphics renderer process.
 //!
 //! The message types come from `dsa/protocol/control.proto` through
-//! `dsa-protocol-codegen`; nothing in [`control`] is written by hand. Every frame on the
+//! `pixel-protocol-codegen`; nothing in [`control`] is written by hand. Every frame on the
 //! control channel is one [`control::Envelope`].
 
 use std::fmt;

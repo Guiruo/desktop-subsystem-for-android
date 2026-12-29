@@ -1,11 +1,11 @@
-# A stand-in for dsa.exe for the pictures of the settings app's Apps page. The installer test
-# has no real Android image, so nothing is installed in it; this answers `dsa apps list --json`
+# A stand-in for pixel.exe for the pictures of the settings app's Apps page. The installer test
+# has no real Android image, so nothing is installed in it; this answers `pixel apps list --json`
 # with nine apps (eight the user installed, one of them without an icon, and one that is part
-# of Android), answers the commands the page's rows run and `dsa logcat`, writes every command
-# to calls.txt beside itself, and hands the rest to the real dsa.exe. Dot-source it, then:
+# of Android), answers the commands the page's rows run and `pixel logcat`, writes every command
+# to calls.txt beside itself, and hands the rest to the real pixel.exe. Dot-source it, then:
 #
-#   $fake = New-AppsFixture "$env:RUNNER_TEMP\apps" "$env:PROGRAM_DIR\dsa.exe"
-#   $env:DSA_CLI = $fake
+#   $fake = New-AppsFixture "$env:RUNNER_TEMP\apps" "$env:PROGRAM_DIR\pixel.exe"
+#   $env:PIXEL_CLI = $fake
 
 Add-Type -AssemblyName System.Drawing
 
@@ -43,7 +43,7 @@ function New-FixtureApp([string]$Package, [string]$Label, [string]$Version, [lon
 # The names of the stand-in's apps, as the page's rows show them.
 $script:AppsFixtureLabels = 'Calendar', 'Camera', 'Clock', 'Files', 'Music', 'Notes', 'Reader', 'Settings', 'Weather'
 
-# Writes the stand-in to `$Dir` and returns the path of the command to run as dsa.
+# Writes the stand-in to `$Dir` and returns the path of the command to run as pixel.
 function New-AppsFixture([string]$Dir, [string]$RealDsa) {
     New-Item -ItemType Directory -Force $Dir | Out-Null
     $list = [ordered]@{
@@ -60,9 +60,9 @@ function New-AppsFixture([string]$Dir, [string]$RealDsa) {
         )
     }
     $list | ConvertTo-Json -Depth 5 -Compress | Set-Content -Encoding ascii "$Dir\apps.json"
-    # `dsa apps info com.example.notes`, for the uninstall window.
+    # `pixel apps info com.example.notes`, for the uninstall window.
     $list.apps[0] | ConvertTo-Json -Depth 5 -Compress | Set-Content -Encoding ascii "$Dir\notes.json"
-    # What `dsa logcat --json` prints: the Android log page's list.
+    # What `pixel logcat --json` prints: the Android log page's list.
     1..30 | ForEach-Object {
         [ordered]@{ time = '11-07 10:00:00.000'; priority = 'I'; buffer = 'main'; tag = 'Fixture'; pid = 100; tid = 100; message = "fixture line $_"; dropped = 0 } |
             ConvertTo-Json -Compress
@@ -104,6 +104,6 @@ if "%~1"=="logcat" (
 )
 "$RealDsa" %*
 "@
-    Set-Content -Encoding ascii "$Dir\dsa.cmd" $cmd
-    "$Dir\dsa.cmd"
+    Set-Content -Encoding ascii "$Dir\pixel.cmd" $cmd
+    "$Dir\pixel.cmd"
 }

@@ -11,7 +11,7 @@
 //!
 //! Neither library is linked: Enchant is opened when it is first needed, and Speech
 //! Dispatcher is a socket. A desktop without them answers that it has none, and the rest of
-//! DSA goes on.
+//! Pixel goes on.
 
 use std::ffi::{c_char, c_int, c_void, CStr, CString};
 use std::io::{BufRead, BufReader, Write};
@@ -20,18 +20,18 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::language::server::{self, Backends};
-use dsa_host_core::language::text::{normalize_tag, pick_voice, primary_language, words};
-use dsa_host_core::language::{
+use pixel_host_core::language::server::{self, Backends};
+use pixel_host_core::language::text::{normalize_tag, pick_voice, primary_language, words};
+use pixel_host_core::language::{
     Mistake, Pcm, SpeakError, Speech, SpeechRecognizer, SpeechSynthesizer, SpellChecker,
     Unavailable, Voice, Voices,
 };
-use dsa_transport::Connector;
+use pixel_transport::Connector;
 
 use super::Log;
 
 /// The build the follower names itself by.
-const BUILD: &str = "dsa-devices speech and spelling";
+const BUILD: &str = "pixel-devices speech and spelling";
 
 /// What every request for speech recognition is told.
 const NO_RECOGNITION: &str = "this desktop has no speech recognition service that programs share";
@@ -184,7 +184,7 @@ impl Ssip {
             reader: BufReader::new(stream),
             writer,
         };
-        ssip.command("SET self CLIENT_NAME user:dsa:android")?;
+        ssip.command("SET self CLIENT_NAME user:pixel:android")?;
         Ok(ssip)
     }
 
@@ -405,7 +405,7 @@ fn enchant_api() -> Result<EnchantApi, String> {
     if handle.is_null() {
         return Err("this computer has no Enchant library (libenchant-2.so.2)".into());
     }
-    let missing = || "the Enchant library lacks a function DSA uses".to_string();
+    let missing = || "the Enchant library lacks a function Pixel uses".to_string();
     // SAFETY: each symbol is looked up with the type Enchant's header declares for it.
     unsafe {
         Ok(EnchantApi {

@@ -42,7 +42,7 @@ function Show-Desktop([string]$Name) {
         $process = Get-Process -Id $_.Current.ProcessId -ErrorAction SilentlyContinue
         Write-Host ("window '{0}' id '{1}' process {2}" -f $_.Current.Name, $_.Current.AutomationId, $process.ProcessName)
     }
-    Get-Process | Where-Object { $_.ProcessName -match 'setup|DsaSetup' } | ForEach-Object { Write-Host "process $($_.ProcessName) $($_.Id)" }
+    Get-Process | Where-Object { $_.ProcessName -match 'setup|PixelSetup' } | ForEach-Object { Write-Host "process $($_.ProcessName) $($_.Id)" }
     New-Item -ItemType Directory -Force screens | Out-Null
     $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
     $bitmap = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
@@ -105,7 +105,7 @@ function Wait-ProcessWindow([int]$ProcessId, [int]$Seconds = 60) {
     $window
 }
 
-# The label DSA Settings shows for $Page (general, memory, apps, ...) in $Lang (en-US when
+# The label Pixel Settings shows for $Page (general, memory, apps, ...) in $Lang (en-US when
 # empty), read from the app's own string tables so the test and the app cannot disagree.
 $script:SettingsPageKeys = @{
     general = 'NavGeneral'; memory = 'NavMemory'; apps = 'NavApps'; background = 'NavBackground'
@@ -114,8 +114,8 @@ $script:SettingsPageKeys = @{
 }
 function Get-SettingsPageLabel([string]$Page, [string]$Lang = '') {
     $key = $SettingsPageKeys[$Page]
-    if (-not $key) { throw "DSA Settings has no page called '$Page'" }
-    $dir = Join-Path $PSScriptRoot '..\..\..\dsa\host\platform\windows\settings\DsaSettings'
+    if (-not $key) { throw "Pixel Settings has no page called '$Page'" }
+    $dir = Join-Path $PSScriptRoot '..\..\..\dsa\host\platform\windows\settings\PixelSettings'
     $file = if ($Lang -like 'ko*') { 'Strings.ko.resx' } else { 'Strings.resx' }
     [xml]$table = Get-Content -Raw -Encoding utf8 (Join-Path $dir $file)
     $value = ($table.root.data | Where-Object { $_.name -eq "$key.Content" } | Select-Object -First 1).value
@@ -169,7 +169,7 @@ function Show-PaneItems($Window, [string]$Name) {
     Show-Desktop $Name
 }
 
-# Opens $Page in the DSA Settings $Window the way a screen reader does: it finds the pane item
+# Opens $Page in the Pixel Settings $Window the way a screen reader does: it finds the pane item
 # by its name and selects it through UI Automation, then waits until the item says it is selected.
 function Open-SettingsPage($Window, [string]$Page, [string]$Lang = '', [int]$Seconds = 60) {
     $label = Get-SettingsPageLabel $Page $Lang

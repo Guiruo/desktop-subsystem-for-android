@@ -52,21 +52,21 @@ mod daemon {
     use std::sync::Arc;
     use std::thread;
 
-    use dsa_guest_channeld::arm_translation::{self, ArmTranslation, BootFacts};
-    use dsa_guest_channeld::gamepad::{uinput::Uinput, GamepadDevices};
-    use dsa_guest_channeld::gapps::{self, Gapps, GuestFacts};
-    use dsa_guest_channeld::logbridge::{
+    use pixel_guest_channeld::arm_translation::{self, ArmTranslation, BootFacts};
+    use pixel_guest_channeld::gamepad::{uinput::Uinput, GamepadDevices};
+    use pixel_guest_channeld::gapps::{self, Gapps, GuestFacts};
+    use pixel_guest_channeld::logbridge::{
         files_in, DiagnosticFiles, LogBridge, LogPackets, LogSource, PortConnector,
     };
-    use dsa_guest_channeld::logd::{LogdSocket, LOGDR_SOCKET};
-    use dsa_guest_channeld::router::{Peer, Router};
-    use dsa_guest_channeld::su_relay::{ConfigApplier, SuRelay};
-    use dsa_guest_channeld::{ChannelEvent, Credentials, RetryPolicy};
-    use dsa_guest_transport::vsock::{VsockConnector, VMADDR_CID_HOST};
-    use dsa_protocol::auth::{secret_from_bootconfig, BOOTCONFIG_KEY};
-    use dsa_protocol::control::Role;
-    use dsa_protocol::handshake::{guest_connect, local_hello};
-    use dsa_transport::Connector;
+    use pixel_guest_channeld::logd::{LogdSocket, LOGDR_SOCKET};
+    use pixel_guest_channeld::router::{Peer, Router};
+    use pixel_guest_channeld::su_relay::{ConfigApplier, SuRelay};
+    use pixel_guest_channeld::{ChannelEvent, Credentials, RetryPolicy};
+    use pixel_guest_transport::vsock::{VsockConnector, VMADDR_CID_HOST};
+    use pixel_protocol::auth::{secret_from_bootconfig, BOOTCONFIG_KEY};
+    use pixel_protocol::control::Role;
+    use pixel_protocol::handshake::{guest_connect, local_hello};
+    use pixel_transport::Connector;
 
     /// The host's control channel port unless the command line names another. The host's
     /// configuration has the same default.
@@ -107,7 +107,7 @@ mod daemon {
         /// snapshot has the kernel's own counts of the same moment, and `/proc/vmstat` twice,
         /// ten seconds apart, so the page cache's churn between them can be read.
         fn files(&self) -> Vec<(String, Result<Vec<u8>, String>)> {
-            use dsa_guest_channeld::memory_report::vmstat_files;
+            use pixel_guest_channeld::memory_report::vmstat_files;
             let mut files = files_in(std::path::Path::new(PSTORE), "android/pstore");
             files.push((
                 "android/proc-meminfo.txt".to_string(),
@@ -124,7 +124,7 @@ mod daemon {
         /// tables, what the processes read and wrote), which root writes to the kernel's log.
         /// Developer mode is not needed for this one: only this daemon may set the property.
         fn prepare(&self) -> bool {
-            use dsa_guest_channeld::memory_report::SNAPSHOT_PROPERTY;
+            use pixel_guest_channeld::memory_report::SNAPSHOT_PROPERTY;
             let now = std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .map_or(0, |since| since.as_secs());
@@ -139,7 +139,7 @@ mod daemon {
 
         /// The last whole kernel memory report in the kernel's log.
         fn kernel_log_files(&self, log: &[String]) -> Vec<(String, Result<Vec<u8>, String>)> {
-            use dsa_guest_channeld::memory_report::{last_report, REPORT_FILE};
+            use pixel_guest_channeld::memory_report::{last_report, REPORT_FILE};
             let report = last_report(log).map(String::into_bytes).ok_or_else(|| {
                 "no whole report in the kernel's log (init did not run it, or the log does \
                  not keep the kernel's messages)"
@@ -222,10 +222,10 @@ mod daemon {
     /// holds the connection, so the host sees the guest, but no app task gets a window.
     #[cfg(target_os = "android")]
     fn serve_clients(router: &Arc<Router>) {
-        match dsa_guest_channeld::binder::serve(Arc::clone(router)) {
+        match pixel_guest_channeld::binder::serve(Arc::clone(router)) {
             Ok(()) => say!(
                 "serving {} to the guest's clients",
-                dsa_guest_channeld::aidl::INSTANCE
+                pixel_guest_channeld::aidl::INSTANCE
             ),
             Err(why) => say!("the guest's clients cannot reach the daemon: {why}"),
         }
@@ -234,7 +234,7 @@ mod daemon {
     /// A Linux system other than Android has no servicemanager to register with.
     #[cfg(target_os = "android")]
     fn check_agent(peer: Peer) -> Result<(), String> {
-        dsa_guest_channeld::binder::check_agent(peer)
+        pixel_guest_channeld::binder::check_agent(peer)
     }
 
     /// A Linux system other than Android has no agent.
@@ -274,8 +274,8 @@ mod daemon {
 
     /// The daemon's side of the Google device ID exchange: the property the root helper
     /// answers through (`dsa-channeld.rc` runs it when the daemon sets the request).
-    fn google_device_id_source() -> dsa_guest_channeld::google_device_id::DeviceIdSource {
-        use dsa_guest_channeld::google_device_id::{DeviceIdSource, PROPERTY};
+    fn google_device_id_source() -> pixel_guest_channeld::google_device_id::DeviceIdSource {
+        use pixel_guest_channeld::google_device_id::{DeviceIdSource, PROPERTY};
         DeviceIdSource::new(
             || read_property(PROPERTY),
             |value| {
@@ -289,8 +289,8 @@ mod daemon {
     /// `--google-device-id`: says the Google Services Framework Android ID, which init runs as
     /// root in a domain of its own because the services' files are no one else's to read.
     fn google_device_id() -> i32 {
-        dsa_guest_channeld::google_id_reader::run(
-            std::path::Path::new(dsa_guest_channeld::google_id_reader::CHECKIN_PREFERENCES),
+        pixel_guest_channeld::google_id_reader::run(
+            std::path::Path::new(pixel_guest_channeld::google_id_reader::CHECKIN_PREFERENCES),
             &set_property,
         )
     }
@@ -383,8 +383,8 @@ mod daemon {
     /// Has init mount the host's folders the host shares and take the others away
     /// (`dsa-channeld.rc` runs `dsa-channeld --share-mount` as root when the property changes).
     #[cfg(target_os = "android")]
-    fn switch_shares(sharing: &dsa_protocol::control::FileSharing) {
-        use dsa_guest_channeld::share_mount::{property_value, PROPERTY};
+    fn switch_shares(sharing: &pixel_protocol::control::FileSharing) {
+        use pixel_guest_channeld::share_mount::{property_value, PROPERTY};
         let value = property_value(sharing);
         match set_property(PROPERTY, &value) {
             Ok(()) => say!("the host's shared folders: {value}"),
@@ -393,13 +393,13 @@ mod daemon {
     }
 
     #[cfg(not(target_os = "android"))]
-    fn switch_shares(_sharing: &dsa_protocol::control::FileSharing) {}
+    fn switch_shares(_sharing: &pixel_protocol::control::FileSharing) {}
 
     /// Has init serve the shared storage to the host (`dsa-channeld.rc` restarts the files
     /// service when the property changes).
     #[cfg(target_os = "android")]
-    fn switch_android_files(files: &dsa_protocol::control::AndroidFiles) {
-        use dsa_guest_channeld::android_files::{property_value, PROPERTY};
+    fn switch_android_files(files: &pixel_protocol::control::AndroidFiles) {
+        use pixel_guest_channeld::android_files::{property_value, PROPERTY};
         let value = property_value(files);
         match set_property(PROPERTY, &value) {
             Ok(()) => say!(
@@ -415,14 +415,14 @@ mod daemon {
     }
 
     #[cfg(not(target_os = "android"))]
-    fn switch_android_files(_files: &dsa_protocol::control::AndroidFiles) {}
+    fn switch_android_files(_files: &pixel_protocol::control::AndroidFiles) {}
 
     /// Makes Android's system certificates hold the root certificates the host added, and no
     /// other of the host's: in the tmpfs folders `dsa-cacerts.rc` binds over Android's, so
     /// every app sees the change at once.
     #[cfg(target_os = "android")]
-    fn install_host_certificates(certificates: &dsa_protocol::control::HostCertificates) {
-        use dsa_guest_channeld::cacerts::Installer;
+    fn install_host_certificates(certificates: &pixel_protocol::control::HostCertificates) {
+        use pixel_guest_channeld::cacerts::Installer;
         let wanted = if certificates.enabled {
             certificates.certificates.clone()
         } else {
@@ -443,13 +443,13 @@ mod daemon {
 
     /// Off Android there are no system certificate folders to add to.
     #[cfg(not(target_os = "android"))]
-    fn install_host_certificates(_certificates: &dsa_protocol::control::HostCertificates) {}
+    fn install_host_certificates(_certificates: &pixel_protocol::control::HostCertificates) {}
 
     /// Has init hand the kernel where the memory the host shares for decoded video pictures is
     /// (`dsa-memory.rc`): only init may write the driver's parameter.
     #[cfg(target_os = "android")]
-    fn map_shared_memory(region: &dsa_protocol::control::GuestSharedMemory) {
-        use dsa_guest_channeld::shared_memory::{
+    fn map_shared_memory(region: &pixel_protocol::control::GuestSharedMemory) {
+        use pixel_guest_channeld::shared_memory::{
             property_value, GraphicsRegions, GRAPHICS_PROPERTY, PROPERTY,
         };
         // The graphics memory comes as two regions, which the kernel takes in one value.
@@ -491,14 +491,14 @@ mod daemon {
     }
 
     #[cfg(not(target_os = "android"))]
-    fn map_shared_memory(_region: &dsa_protocol::control::GuestSharedMemory) {}
+    fn map_shared_memory(_region: &pixel_protocol::control::GuestSharedMemory) {}
 
     /// Hands idle memory back to the host: every so often, decides whether the guest should
     /// reclaim now (see `reclaim`), and has init do it. Only init may write the
     /// kernel's memory controls; the daemon only asks.
     #[cfg(target_os = "android")]
     fn reclaim_idle_memory(router: Arc<Router>) {
-        use dsa_guest_channeld::reclaim::{
+        use pixel_guest_channeld::reclaim::{
             file_refaults_kb, memory_pressure, package_running, reclaim_outcome_line,
             trim_counters_line, MemInfo, ReadFailures, Reason, ReclaimPolicy, Reclaimer,
             VmCounters, CHECK_INTERVAL, EXIT_POLL, EXIT_WAIT_LIMIT, OUTCOME_WAIT_LIMIT,
@@ -610,8 +610,8 @@ mod daemon {
                 let mountinfo = std::fs::read_to_string("/proc/self/mountinfo").unwrap_or_default();
                 say!(
                     "{}",
-                    dsa_guest_channeld::loop_devices::summary_line(
-                        &dsa_guest_channeld::loop_devices::read(),
+                    pixel_guest_channeld::loop_devices::summary_line(
+                        &pixel_guest_channeld::loop_devices::read(),
                         &mountinfo
                     )
                 );
@@ -809,8 +809,8 @@ mod daemon {
     /// for at boot, and for none when it is back (see `zram_grow`), and again, once a minute at
     /// most, while zram1 is larger than needed and has emptied. zram0 not yet on asks nothing.
     #[cfg(target_os = "android")]
-    fn ask_for_zram_extra(memory: &dsa_guest_channeld::reclaim::MemInfo, state: &mut ZramExtra) {
-        use dsa_guest_channeld::zram_grow::{
+    fn ask_for_zram_extra(memory: &pixel_guest_channeld::reclaim::MemInfo, state: &mut ZramExtra) {
+        use pixel_guest_channeld::zram_grow::{
             ask_again, extra_mib, stored_bytes, REASK_INTERVAL, ZRAM_EXTRA_PROPERTY, ZRAM_PERCENT,
         };
         const ZRAM1: &str = "/sys/devices/virtual/block/zram1";
@@ -883,9 +883,9 @@ mod daemon {
     /// numbers when they can be read.
     #[cfg(target_os = "android")]
     fn reading(
-        memory: dsa_guest_channeld::reclaim::MemInfo,
-    ) -> dsa_guest_channeld::reclaim::ReclaimReading {
-        use dsa_guest_channeld::writeback::{ZramStat, ZRAM};
+        memory: pixel_guest_channeld::reclaim::MemInfo,
+    ) -> pixel_guest_channeld::reclaim::ReclaimReading {
+        use pixel_guest_channeld::writeback::{ZramStat, ZRAM};
         let zram = std::fs::read_to_string(format!("{ZRAM}/mm_stat"))
             .ok()
             .and_then(|text| ZramStat::parse(&text))
@@ -894,7 +894,7 @@ mod daemon {
             std::fs::read_to_string("/sys/module/page_reporting/parameters/reported_kb")
                 .ok()
                 .and_then(|text| text.trim().parse().ok());
-        dsa_guest_channeld::reclaim::ReclaimReading {
+        pixel_guest_channeld::reclaim::ReclaimReading {
             memory,
             zram,
             reported_kb,
@@ -911,8 +911,8 @@ mod daemon {
     /// boot's own work is left alone, and stops for good if the kernel or the policy refuses it.
     #[cfg(target_os = "android")]
     fn page_out_after_wakes(router: Arc<Router>) {
-        use dsa_guest_channeld::pageout::system::{page_out, samples, Refused};
-        use dsa_guest_channeld::pageout::{
+        use pixel_guest_channeld::pageout::system::{page_out, samples, Refused};
+        use pixel_guest_channeld::pageout::{
             is_resident_service, Pageout, PageoutPolicy, SAMPLE_INTERVAL,
         };
         // The daemon runs ahead of apps so pointer events never wait; a pageout is work that
@@ -1010,7 +1010,7 @@ mod daemon {
     /// when zram has no backing device.
     #[cfg(target_os = "android")]
     fn write_back_cold_zram(router: Arc<Router>) {
-        use dsa_guest_channeld::writeback::{
+        use pixel_guest_channeld::writeback::{
             day_of, describe_backing, has_backing_device, BackingStat, Day, Run, Writeback,
             WritebackPolicy, ZramStat, CHECK_INTERVAL, PAGE_KB, RUN_WAIT_LIMIT,
             WRITEBACK_AFTER_PROPERTY, WRITEBACK_AGE_PROPERTY, WRITEBACK_DAY_PROPERTY,
@@ -1171,10 +1171,10 @@ mod daemon {
     /// the kernel's parameters itself.
     #[cfg(target_os = "android")]
     fn name_host_memory_apps() {
-        use dsa_guest_channeld::host_memory::{
+        use pixel_guest_channeld::host_memory::{
             HostMemoryApps, APPS, POLL, PROPERTY, REAL_SIZE_APPS, REAL_SIZE_PROPERTY,
         };
-        use dsa_guest_channeld::su_relay::PACKAGES_LIST;
+        use pixel_guest_channeld::su_relay::PACKAGES_LIST;
         let mut lists = [
             (
                 HostMemoryApps::for_apps(&APPS),
@@ -1213,7 +1213,7 @@ mod daemon {
     /// Tells the host how much memory the guest has, so it can add memory before the guest
     /// runs out and take it back once the guest no longer needs it.
     fn report_memory_pressure(router: Arc<Router>) {
-        use dsa_guest_channeld::pressure::{PressureReporter, Sample, SAMPLE_INTERVAL};
+        use pixel_guest_channeld::pressure::{PressureReporter, Sample, SAMPLE_INTERVAL};
         let mut reporter = PressureReporter::default();
         loop {
             thread::sleep(SAMPLE_INTERVAL);
@@ -1231,7 +1231,7 @@ mod daemon {
     /// `--keymint-key`: KeyMint's root key from the host, into the tmpfs file only KeyMint
     /// reads. init runs it once, early in boot, as KeyMint's user (`dsa-channeld.rc`).
     fn keymint_key() -> i32 {
-        use dsa_guest_channeld::keymint_key::{self, Retry};
+        use pixel_guest_channeld::keymint_key::{self, Retry};
         let secret = std::fs::read_to_string(DEFAULT_BOOTCONFIG)
             .ok()
             .and_then(|text| secret_from_bootconfig(&text));
@@ -1257,7 +1257,7 @@ mod daemon {
     /// runs `dsa-channeld --dns-redirect` when the property changes (`dsa-channeld.rc`).
     #[cfg(target_os = "android")]
     fn switch_dns(on: bool) {
-        use dsa_guest_channeld::dns_stub::PROPERTY;
+        use pixel_guest_channeld::dns_stub::PROPERTY;
         if let Err(why) = set_property(PROPERTY, if on { "on" } else { "off" }) {
             say!("could not switch the guest's DNS to the host's resolver: {why}");
         }
@@ -1272,7 +1272,7 @@ mod daemon {
     /// handshake as the control channel. The redirect to the stub is on only while the host
     /// answers, so the guest keeps its network's DNS servers otherwise.
     fn serve_dns(credentials: &Credentials, cid: u32) {
-        use dsa_guest_channeld::dns_stub::{self, Stub, Tunnel};
+        use pixel_guest_channeld::dns_stub::{self, Stub, Tunnel};
         let stub = match Stub::bind(dns_stub::STUB_PORT) {
             Ok(stub) => stub,
             Err(why) => {
@@ -1335,7 +1335,7 @@ mod daemon {
                 said
             })
         };
-        dsa_guest_channeld::dns_redirect::run(&read_property, &run, &|line| say!("{line}"))
+        pixel_guest_channeld::dns_redirect::run(&read_property, &run, &|line| say!("{line}"))
     }
 
     pub fn run() -> i32 {
@@ -1343,7 +1343,7 @@ mod daemon {
         // folders (as root), and serving the shared storage to the host (as media_rw).
         let say_line = |line: &str| say!("{line}");
         if std::env::args().nth(1).as_deref() == Some("--su-relay") {
-            return match dsa_guest_channeld::su_helper::run() {
+            return match pixel_guest_channeld::su_helper::run() {
                 Ok(()) => 0,
                 Err(error) => {
                     say!("su helper failed: {error}");
@@ -1352,10 +1352,10 @@ mod daemon {
             };
         }
         if std::env::args().nth(1).as_deref() == Some("--share-mount") {
-            return dsa_guest_channeld::share_mount::run(&read_property, &say_line);
+            return pixel_guest_channeld::share_mount::run(&read_property, &say_line);
         }
         if std::env::args().nth(1).as_deref() == Some("--android-files") {
-            return dsa_guest_channeld::android_files::run(&read_property, &say_line);
+            return pixel_guest_channeld::android_files::run(&read_property, &say_line);
         }
         if std::env::args().nth(1).as_deref() == Some("--keymint-key") {
             return keymint_key();
@@ -1367,7 +1367,7 @@ mod daemon {
             return dns_redirect();
         }
         if std::env::args().nth(1).as_deref() == Some("--cacerts-setup") {
-            use dsa_guest_channeld::cacerts::{setup, FOLDERS, ROOT};
+            use pixel_guest_channeld::cacerts::{setup, FOLDERS, ROOT};
             let problems = setup(std::path::Path::new(ROOT), &FOLDERS);
             for problem in &problems {
                 say!("Android's system certificates: {problem}");
@@ -1377,17 +1377,17 @@ mod daemon {
             return 0;
         }
         if std::env::args().nth(1).as_deref() == Some("--zram-extra") {
-            use dsa_guest_channeld::zram_grow;
+            use pixel_guest_channeld::zram_grow;
             let target = read_property(zram_grow::ZRAM_EXTRA_PROPERTY)
                 .parse()
                 .unwrap_or(0);
             return zram_grow::run(target, &say_line);
         }
         if std::env::args().nth(1).as_deref() == Some("--zram-backing") {
-            return dsa_guest_channeld::zram_backing::setup(&say_line);
+            return pixel_guest_channeld::zram_backing::setup(&say_line);
         }
         if std::env::args().nth(1).as_deref() == Some("--zram-writeback") {
-            use dsa_guest_channeld::writeback::{
+            use pixel_guest_channeld::writeback::{
                 WritebackPolicy, WRITEBACK_PAGES_PROPERTY, WRITEBACK_PROPERTY,
                 WRITEBACK_RUN_AGE_PROPERTY,
             };
@@ -1396,7 +1396,7 @@ mod daemon {
             let age = read_property(WRITEBACK_RUN_AGE_PROPERTY)
                 .parse()
                 .unwrap_or_else(|_| WritebackPolicy::default().max_age.as_secs());
-            let status = dsa_guest_channeld::zram_backing::run(pages, age, &say_line);
+            let status = pixel_guest_channeld::zram_backing::run(pages, age, &say_line);
             // The daemon waits for this to say the run is over.
             if let Err(why) = set_property(WRITEBACK_PROPERTY, "0") {
                 say!("could not say the zram writeback is over: {why}");
@@ -1404,10 +1404,10 @@ mod daemon {
             return status;
         }
         if std::env::args().nth(1).as_deref() == Some("--memory-report") {
-            return dsa_guest_channeld::memory_report::run(&say_line);
+            return pixel_guest_channeld::memory_report::run(&say_line);
         }
-        if std::env::args().nth(1).as_deref() == Some(dsa_guest_channeld::page_cache_files::MODE) {
-            return dsa_guest_channeld::page_cache_files::run();
+        if std::env::args().nth(1).as_deref() == Some(pixel_guest_channeld::page_cache_files::MODE) {
+            return pixel_guest_channeld::page_cache_files::run();
         }
         let options = match options() {
             Ok(options) => options,
@@ -1484,9 +1484,9 @@ mod daemon {
                 // apps' or the ARM translator's) counts too.
                 .on_dax_share(|pid| {
                     let pid = u32::try_from(pid).ok()?;
-                    let mappings = dsa_guest_channeld::smaps::read_mappings(pid)?;
-                    let mounts = dsa_guest_channeld::smaps::read_mounts();
-                    Some(dsa_guest_channeld::smaps::process_shares(&mappings, &mounts).dax_kib)
+                    let mappings = pixel_guest_channeld::smaps::read_mappings(pid)?;
+                    let mounts = pixel_guest_channeld::smaps::read_mounts();
+                    Some(pixel_guest_channeld::smaps::process_shares(&mappings, &mounts).dax_kib)
                 })
                 .on_gamepads(gamepads)
                 .on_root_elevation(Arc::clone(&su_relay), move |config| {
@@ -1576,7 +1576,7 @@ mod daemon {
 
         say!("connecting to the host on vsock port {}", options.port);
         let stop = AtomicBool::new(false);
-        let ended = dsa_guest_channeld::run(
+        let ended = pixel_guest_channeld::run(
             &mut connector,
             &credentials,
             RetryPolicy::default(),

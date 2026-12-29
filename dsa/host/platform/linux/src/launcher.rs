@@ -19,17 +19,17 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use dsa_host_core::boot_signs::{
+use pixel_host_core::boot_signs::{
     explain_unfinished_boot, explain_unreachable_agent, BootSigns, BootWords,
 };
-use dsa_host_core::bootconfig;
-use dsa_host_core::device_identity::{append_overlay, ramdisk_overlay};
-use dsa_host_core::direct_mapped_disk::DirectMappedImages;
-use dsa_host_core::host_api::NetworkStatus;
-use dsa_host_core::memory::growth_failed_line;
-use dsa_host_core::session::{GuestLauncher, GuestStall};
-use dsa_host_core::start_failure::FailureSide;
-use dsa_protocol::auth::{bootconfig_entry, BootSecret};
+use pixel_host_core::bootconfig;
+use pixel_host_core::device_identity::{append_overlay, ramdisk_overlay};
+use pixel_host_core::direct_mapped_disk::DirectMappedImages;
+use pixel_host_core::host_api::NetworkStatus;
+use pixel_host_core::memory::growth_failed_line;
+use pixel_host_core::session::{GuestLauncher, GuestStall};
+use pixel_host_core::start_failure::FailureSide;
+use pixel_protocol::auth::{bootconfig_entry, BootSecret};
 
 use crate::console::{boot_header, capture, Tail};
 use crate::crosvm::{virtio_mem_bytes, GuestArch, NetworkBackend, VmConfig, SHUTDOWN_SEQUENCE};
@@ -40,9 +40,9 @@ use crate::users::{Account, BeforeExec};
 
 /// What this host tells the user about a late boot that no other host would.
 const BOOT_WORDS: BootWords<'static> = BootWords {
-    renderer_note: "The renderer (dsa-gfx) is started by DSA's window manager, which must run in \
+    renderer_note: "The renderer (pixel-gfx) is started by Pixel's window manager, which must run in \
                     your desktop session.",
-    start_over: "run `dsa reset`, or `dsa stop` and move",
+    start_over: "run `pixel reset`, or `pixel stop` and move",
 };
 
 /// How long crosvm may take to open its control socket and start the guest kernel.
@@ -253,7 +253,7 @@ impl LinuxVmLauncher {
     /// Maps the read-only disks (the uncompressed copy of the system disk `images` makes, and
     /// the add-on disk while there is one) as virtio-pmem at each boot whose image describes
     /// the direct-mapped mode, so the guest maps their files instead of caching them
-    /// (`dsa_host_core::direct_mapped`). Without it, every boot attaches them as virtio-blk
+    /// (`pixel_host_core::direct_mapped`). Without it, every boot attaches them as virtio-blk
     /// disks.
     pub fn with_direct_mapped(
         mut self,
@@ -286,7 +286,7 @@ impl LinuxVmLauncher {
             why("the image's folder cannot be named");
             return None;
         };
-        let Some(version) = dsa_host_core::direct_mapped_disk::worker::image_version(dir) else {
+        let Some(version) = pixel_host_core::direct_mapped_disk::worker::image_version(dir) else {
             why("the image's version cannot be named");
             return None;
         };
@@ -300,9 +300,9 @@ impl LinuxVmLauncher {
             }
         };
         let addons = addon_disk.is_some_and(|path| {
-            let disk = dsa_host_core::addon_disk::AddonDisk::new(
+            let disk = pixel_host_core::addon_disk::AddonDisk::new(
                 path,
-                dsa_host_core::addon_disk::Format::Raw,
+                pixel_host_core::addon_disk::Format::Raw,
             );
             if let Err(e) = disk.bring_to_mappable_layout() {
                 eprintln!(
@@ -382,13 +382,13 @@ impl LinuxVmLauncher {
         // persistent memory, while the add-on disk is mapped.
         match mapped {
             Some(mapped) if mapped.addons => {
-                more = dsa_host_core::addon_disk::direct_mapped_bootconfig(&more)
+                more = pixel_host_core::addon_disk::direct_mapped_bootconfig(&more)
             }
-            Some(_) => more.push_str(dsa_host_core::addon_disk::DIRECT_MAPPED_BOOTCONFIG),
+            Some(_) => more.push_str(pixel_host_core::addon_disk::DIRECT_MAPPED_BOOTCONFIG),
             None => {}
         }
         if zram_disk {
-            more.push_str(dsa_host_core::disk::zram_backing::BOOTCONFIG_ON);
+            more.push_str(pixel_host_core::disk::zram_backing::BOOTCONFIG_ON);
         }
         let text = format!("{}{more}", bootconfig_entry(secret));
         let unique = SystemTime::now()
@@ -448,7 +448,7 @@ impl LinuxVmLauncher {
             self.account.make_dir(logs)?;
         }
         if let Some(pstore) = &self.pstore_disk {
-            dsa_host_core::disk::pstore::ensure_raw(pstore)?;
+            pixel_host_core::disk::pstore::ensure_raw(pstore)?;
             self.account.own(pstore)?;
         }
         // The add-on disk this start attaches: a change the user made while Android ran takes
@@ -456,9 +456,9 @@ impl LinuxVmLauncher {
         // opens it as the user.
         let addon_disk = match &self.addon_disk {
             Some(path) => {
-                let disk = dsa_host_core::addon_disk::AddonDisk::new(
+                let disk = pixel_host_core::addon_disk::AddonDisk::new(
                     path,
-                    dsa_host_core::addon_disk::Format::Raw,
+                    pixel_host_core::addon_disk::Format::Raw,
                 );
                 if disk.prepare_for_boot().is_empty() {
                     None
@@ -481,7 +481,7 @@ impl LinuxVmLauncher {
         // Android starts without it when it cannot be made: zram then keeps all it holds.
         let zram_disk = match &self.zram_disk {
             Some(path) => {
-                use dsa_host_core::disk::zram_backing::{make_for_boot, Format};
+                use pixel_host_core::disk::zram_backing::{make_for_boot, Format};
                 match make_for_boot(path, Format::Raw, plan.memory_mb)
                     .and_then(|line| self.account.own(path).map(|()| line))
                 {
@@ -731,13 +731,13 @@ impl GuestLauncher for LinuxVmLauncher {
     /// Linux runs the VM on KVM, whose absence the prerequisite check names before a start
     /// (`/dev/kvm`); the firmware's switch, a hypervisor feature and a boot setting are
     /// Windows' words, so nothing of them is read here and the surfaces name all three causes.
-    fn host_virtualization(&mut self) -> dsa_host_core::host_virtualization::HostVirtualization {
+    fn host_virtualization(&mut self) -> pixel_host_core::host_virtualization::HostVirtualization {
         eprintln!(
             "uid:{}: virtualization: not read on Linux (KVM is checked before each start as \
              /dev/kvm); the user is told every cause",
             self.account.uid
         );
-        dsa_host_core::host_virtualization::HostVirtualization::unknown()
+        pixel_host_core::host_virtualization::HostVirtualization::unknown()
     }
 
     fn diagnostics(&mut self) -> Option<String> {
@@ -753,16 +753,16 @@ impl GuestLauncher for LinuxVmLauncher {
     fn prerequisite(&mut self) -> Option<String> {
         for (device, what) in [
             ("/dev/kvm", "KVM, which runs the Android VM: turn virtualization on in the computer's firmware settings and load the kvm module"),
-            ("/dev/vhost-vsock", "vhost-vsock, which connects the Android VM to DSA: load the vhost_vsock module"),
+            ("/dev/vhost-vsock", "vhost-vsock, which connects the Android VM to Pixel: load the vhost_vsock module"),
         ] {
             if !Path::new(device).exists() {
-                return Some(format!("{device} is missing. DSA needs {what}."));
+                return Some(format!("{device} is missing. Pixel needs {what}."));
             }
         }
         if !self.crosvm.is_absolute() || !self.crosvm.exists() {
             return Some(format!(
-                "{} is missing. DSA runs Android with the crosvm its package installs: \
-                 reinstall DSA (the desktop-subsystem-for-android package).",
+                "{} is missing. Pixel runs Android with the crosvm its package installs: \
+                 reinstall Pixel (the desktop-subsystem-for-android package).",
                 self.crosvm.display()
             ));
         }

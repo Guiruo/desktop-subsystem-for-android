@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="How to install and use Desktop Subsystem for Android, and what to do when something goes wrong.">
-<title>DSA guides</title>
+<meta name="description" content="How to install and use Pixel for Windows, and what to do when something goes wrong.">
+<title>Pixel guides</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="alternate icon" href="favicon.ico">
@@ -254,11 +254,11 @@ article hr{border:0;border-top:1px solid var(--line);margin:32px 0}
 .taskbar{position:absolute;left:0;right:0;bottom:0;height:54px;display:flex;justify-content:center;align-items:center;gap:12px;background:#e7e5e1;border-top:1px solid #cfccc7}
 .tb{all:unset;box-sizing:border-box;position:relative;width:40px;height:40px;border-radius:6px;display:grid;place-items:center;cursor:pointer}
 .tb svg{width:22px;height:22px}
-.tb.dsa{cursor:default}
+.tb.pixel{cursor:default}
 .tb::after{content:"";position:absolute;left:50%;bottom:-8px;width:12px;height:3px;margin-left:-6px;background:#f0661c;border-radius:1px;transition:width .15s,margin .15s}
 .tb.off::after{display:none}
 .tb.act::after{width:20px;margin-left:-10px}
-.tb:not(.dsa):hover{filter:brightness(1.08)}
+.tb:not(.pixel):hover{filter:brightness(1.08)}
 .tb:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .ex-cap{margin:0;padding:12px 18px 14px;border-top:1px solid var(--line);font:400 14px/1.55 var(--f-text);color:var(--fg2)}
 .ex-cap small{display:block;margin-top:4px;font:400 12px/1.5 var(--f-mono);color:var(--mut)}
@@ -331,9 +331,9 @@ article hr{border:0;border-top:1px solid var(--line);margin:32px 0}
 </head>
 <body class="paper is-light">
 <header id="site-header">
-  <a class="logo" href="index.html" id="home-link" aria-label="Desktop Subsystem for Android">
+  <a class="logo" href="index.html" id="home-link" aria-label="Pixel for Windows">
     <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" fill="var(--accent)"></rect><path d="M8 20.5a8 8 0 0 1 16 0z" fill="var(--accent-ink)"></path><rect x="12" y="17" width="2" height="2" fill="var(--accent)"></rect><rect x="18" y="17" width="2" height="2" fill="var(--accent)"></rect><path d="M10.6 10.8l1.8 2.6M21.4 10.8l-1.8 2.6" stroke="var(--accent-ink)" stroke-width="1.6"></path></svg>
-    <span>DSA<small>Desktop Subsystem</small></span>
+    <span>Pixel<small>for Windows</small></span>
   </a>
   <nav id="site-menu" class="hdr-mid" aria-label="Site">
     <ul>
@@ -341,7 +341,7 @@ article hr{border:0;border-top:1px solid var(--line);margin:32px 0}
       <li class="wide"><a data-home="#features" href="index.html#features"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx=".8"/><rect x="9" y="2.5" width="4.5" height="4.5" rx=".8"/><rect x="2.5" y="9" width="4.5" height="4.5" rx=".8"/><path d="M11.25 9v4.5M9 11.25h4.5"/></svg><span data-i="nav.features">Features</span></a></li>
       <li class="wide"><a data-home="#integration" href="index.html#integration"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="2.5" y="3" width="11" height="8" rx="1"/><path d="M5.5 13.5h5M8 11v2.5M5 6h3M5 8h5"/></svg><span data-i="nav.integration">Integration</span></a></li>
       <li class="wide"><a data-home="#cli" href="index.html#cli"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1"/><path d="M4.5 6l2 2-2 2M8 10.5h3.5"/></svg><span data-i="nav.cli">CLI</span></a></li>
-      <li><a href="https://github.com/thisisthepy/desktop-subsystem-for-android" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7 0-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.4 7.4 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.6 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2z"/></svg></a></li>
+      <li><a href="https://github.com/Guiruo/desktop-subsystem-for-android" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7 0-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.4 7.4 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.6 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2z"/></svg></a></li>
     </ul>
   </nav>
   <div class="hdr-right">
@@ -349,7 +349,7 @@ article hr{border:0;border-top:1px solid var(--line);margin:32px 0}
       <button type="button" class="lang-btn" id="lang-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="lang-list" aria-label="Language: English"><span id="lang-code">EN</span><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
       <div class="lang-pop" id="lang-pop" hidden><ul class="lang-list" id="lang-list" role="listbox" tabindex="-1" aria-label="Language" data-i-aria="lang.label"></ul></div>
     </div>
-    <a class="v3-btn primary hdr-dl" data-release href="https://github.com/thisisthepy/desktop-subsystem-for-android/releases" target="_blank" rel="noopener"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 1v7M3 5.5 6 8.5l3-3M1.5 10.5h9"/></svg><span data-i="nav.download">Download</span></a>
+    <a class="v3-btn primary hdr-dl" data-release href="https://github.com/Guiruo/desktop-subsystem-for-android/releases" target="_blank" rel="noopener"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 1v7M3 5.5 6 8.5l3-3M1.5 10.5h9"/></svg><span data-i="nav.download">Download</span></a>
   </div>
 </header>
 
@@ -373,7 +373,7 @@ article hr{border:0;border-top:1px solid var(--line);margin:32px 0}
 </div>
 
 <div class="fade" aria-hidden="true"></div>
-<p class="tm-float" data-i="tm" data-br>Desktop Subsystem for Android™. Android is a trademark of Google LLC.<br>DSA is not affiliated with Google or Microsoft.</p>
+<p class="tm-float" data-i="tm" data-br>Pixel for Windows. Android is a trademark of Google LLC.<br>Pixel is not affiliated with Google or Microsoft.</p>
 
 <script src="i18n/en.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
@@ -385,7 +385,7 @@ function $(id){return document.getElementById(id)}
 function clamp(v,a,b){return v<a?a:v>b?b:v}
 
 /* ---------- language: the same tables, menu and choice as the main page ---------- */
-var I=window.DSA_I18N=window.DSA_I18N||{}, lang='en';
+var I=window.PIXEL_I18N=window.PIXEL_I18N||{}, lang='en';
 var NAMES={en:'English',ko:'한국어',ja:'日本語','zh-CN':'简体中文','zh-TW':'繁體中文',es:'Español',fr:'Français',de:'Deutsch','pt-BR':'Português (Brasil)',ru:'Русский',it:'Italiano',vi:'Tiếng Việt',id:'Bahasa Indonesia',tr:'Türkçe'};
 var FONT={ja:'IBM+Plex+Sans+JP:wght@400;500;600;700','zh-CN':'Noto+Sans+SC:wght@400;500;700','zh-TW':'Noto+Sans+TC:wght@400;500;700',ru:'IBM+Plex+Sans:wght@400;500;600;700'};
 var langOrder=Object.keys(NAMES);
@@ -407,11 +407,11 @@ function applyText(){
   langItems.forEach(function(li){li.setAttribute('aria-selected',String(li.getAttribute('data-v')===lang))})}
 function loadTable(l){return new Promise(function(res){if(I[l])return res();var s=document.createElement('script');s.src='i18n/'+l+'.js';s.onload=s.onerror=function(){res()};document.head.appendChild(s)})}
 function setLang(l,keep){if(!NAMES[l])l='en';lang=l;
-  if(keep){try{localStorage.setItem('dsa-guide-lang',l)}catch(e){}}
+  if(keep){try{localStorage.setItem('pixel-guide-lang',l)}catch(e){}}
   if(FONT[l]&&!$('font-'+l)){var f=document.createElement('link');f.id='font-'+l;f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family='+FONT[l]+'&display=swap';document.head.appendChild(f)}
   return loadTable(l).then(function(){if(lang===l)applyText()})}
 function pickLang(){var q=/[?&]lang=([\w-]+)/.exec(location.search);if(q&&NAMES[q[1]])return q[1];
-  try{var s=localStorage.getItem('dsa-guide-lang');if(s&&NAMES[s])return s}catch(e){}
+  try{var s=localStorage.getItem('pixel-guide-lang');if(s&&NAMES[s])return s}catch(e){}
   var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'];
   for(var i=0;i<n.length;i++){var x=String(n[i]).toLowerCase(),b=x.split('-')[0];
     if(b==='zh')return /tw|hk|mo|hant/.test(x)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(NAMES[b])return b}
@@ -447,15 +447,15 @@ document.addEventListener('pointerdown',function(e){if(!langMenu.contains(e.targ
   if(!$('drawer').hidden&&!$('drawer').contains(e.target)&&!$('drawer-btn').contains(e.target))toggleDrawer(false)});
 
 /* the newest release, from the main page's cache when it has asked GitHub already */
-(function(){var rel=null;try{rel=JSON.parse(sessionStorage.getItem('dsa-release2')||'null')}catch(e){}
+(function(){var rel=null;try{rel=JSON.parse(sessionStorage.getItem('pixel-release2')||'null')}catch(e){}
   if(rel&&rel.url)[].forEach.call(document.querySelectorAll('[data-release]'),function(a){a.href=rel.url})})();
 
 /* ---------- the guides ---------- */
 /* The Markdown comes from the site itself (the published site carries docs/guides as
    guides/), from the repository's own folder when this page is served from docs/site, and
    from GitHub's raw files for a local preview. */
-var SOURCES=['guides/','../guides/','https://raw.githubusercontent.com/thisisthepy/desktop-subsystem-for-android/main/docs/guides/'];
-var BLOB='https://github.com/thisisthepy/desktop-subsystem-for-android/blob/main/';
+var SOURCES=['guides/','../guides/','https://raw.githubusercontent.com/Guiruo/desktop-subsystem-for-android/main/docs/guides/'];
+var BLOB='https://github.com/Guiruo/desktop-subsystem-for-android/blob/main/';
 var ORDER=['getting-started','apps','install-apks','files','android-versions','settings','memory','developer-mode','troubleshooting','uninstall'];
 var cache={};
 function fetchText(path){if(cache[path])return cache[path];
@@ -481,7 +481,7 @@ function docUrl(name,l,h){return 'docs.html?lang='+l+(name&&name!=='README'?'&g=
 var PLANNING=/(^|\/)(PROJECT|AGENTS|CLAUDE)\.md$|(^|\/)docs\/(SPEC|INTENT|RESEARCH)\.md$/i;
 function rewrite(a,base){var href=a.getAttribute('href')||'';
   if(/^[a-z][\w+.-]*:/i.test(href)){if(/^https?:/i.test(href)){a.target='_blank';a.rel='noopener'}
-    if(/github\.com\/thisisthepy\/desktop-subsystem-for-android\/(blob|tree)\/[^/]+\/(PROJECT|AGENTS|CLAUDE)\.md|\/docs\/(SPEC|INTENT|RESEARCH)\.md/i.test(href))unwrap(a);return}
+    if(/github\.com\/归若的Pixel For Windows\/desktop-subsystem-for-android\/(blob|tree)\/[^/]+\/(PROJECT|AGENTS|CLAUDE)\.md|\/docs\/(SPEC|INTENT|RESEARCH)\.md/i.test(href))unwrap(a);return}
   if(href.charAt(0)==='#')return;
   var parts=href.split('#'),p=parts[0],h=parts[1]||'';
   var segs=('docs/guides/'+base).split('/');segs.pop();
@@ -505,7 +505,7 @@ function decorate(art,base){var used={},heads=[];
       setTimeout(function(){b.classList.remove('done');b.querySelector('span').textContent=T('docs.copy')},1400)};
       try{navigator.clipboard.writeText(t).then(done,function(){})}catch(e){}});w.appendChild(b)});
   [].forEach.call(art.querySelectorAll('img'),function(i){i.loading='lazy';var s=i.getAttribute('src')||'';if(!/^[a-z]+:/i.test(s)){var segs=('docs/guides/'+base).split('/');segs.pop();
-    s.split('/').forEach(function(x){if(x==='..')segs.pop();else if(x&&x!=='.')segs.push(x)});i.src='https://raw.githubusercontent.com/thisisthepy/desktop-subsystem-for-android/main/'+segs.join('/')}});
+    s.split('/').forEach(function(x){if(x==='..')segs.pop();else if(x&&x!=='.')segs.push(x)});i.src='https://raw.githubusercontent.com/Guiruo/desktop-subsystem-for-android/main/'+segs.join('/')}});
   return heads}
 
 /* ---------- "On Windows": a small working desktop ----------
@@ -560,7 +560,7 @@ function exampleHtml(){var L=lang,e=esc;
   function tb(k){return '<button type="button" class="tb" data-t="'+k+'" style="background:'+COLOR[k]+'" aria-label="'+e(T('ex.'+k))+'" title="'+e(T('ex.'+k))+'">'+ICON[k]+'</button>'}
   return '<section class="ex" aria-labelledby="ex-label"><div class="ex-head"><div class="label" id="ex-label"><i></i><span>'+e(T('ex.eye'))+'</span></div><button type="button" class="ex-reset">'+e(T('ex.reset'))+'</button></div>'+
     '<div class="desk-wrap"><div class="stage"><div class="area">'+win('clock',clockBody)+win('settings',setBody)+win('files',filBody)+'</div>'+
-    '<div class="taskbar"><span class="tb dsa" style="background:#f0661c" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 16a7 7 0 0 1 14 0z" fill="#1b1a19"/></svg></span>'+tb('clock')+tb('settings')+tb('files')+'</div></div></div>'+
+    '<div class="taskbar"><span class="tb pixel" style="background:#f0661c" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 16a7 7 0 0 1 14 0z" fill="#1b1a19"/></svg></span>'+tb('clock')+tb('settings')+tb('files')+'</div></div></div>'+
     '<p class="ex-cap">'+e(T('ex.cap'))+'<small>'+e(T('ex.hint'))+'</small></p></section>'}
 /* the behaviour: one state for the three windows, drawn onto the elements after each change */
 function initDesk(ex){if(!ex)return;var wrap=ex.querySelector('.desk-wrap'),stage=ex.querySelector('.stage'),area=ex.querySelector('.area'),AW=800,AH=506,scale=1;
@@ -629,11 +629,11 @@ function show(keepScroll){var my=++seq, l=route.lang, g=route.g, art=$('doc');
     if(!g){/* the index: the README's title and opening, then one cell per guide */
       var head=md.split(/\n\|/)[0];
       art.innerHTML=md2html(head)+'<ul class="cards">'+rows.map(function(r,i){return '<li><a href="'+docUrl(r.name,l)+'" data-route><b>'+String(i+1).padStart(2,'0')+'</b><strong>'+inline(r.title)+'</strong><span>'+inline(r.desc)+'</span></a></li>'}).join('')+'</ul>';
-      decorate(art,dir(doc.lang)+'README.md');document.title=T('docs.guides')+' · DSA';
+      decorate(art,dir(doc.lang)+'README.md');document.title=T('docs.guides')+' · Pixel';
       var top=art.querySelector('h1');if(top){top.insertAdjacentHTML('afterend',exampleHtml());initDesk(art.querySelector('.ex'))}
     }else{
       art.innerHTML=md2html(md);var heads=decorate(art,dir(doc.lang)+g+'.md');
-      var h1=art.querySelector('h1');document.title=(h1?h1.textContent:g)+' · DSA';
+      var h1=art.querySelector('h1');document.title=(h1?h1.textContent:g)+' · Pixel';
       var toc=heads.map(function(h){return '<li><a class="'+(h.lvl==='H3'?'h3':'')+'" href="#'+encodeURIComponent(h.id)+'">'+esc(h.text)+'</a></li>'}).join('');
       $('toc-list').innerHTML=toc;$('toc').hidden=!heads.length;
       if(heads.length){var d=document.createElement('details');d.className='mtoc';d.innerHTML='<summary>'+esc(T('docs.onpage'))+'</summary><ol>'+toc+'</ol>';

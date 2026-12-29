@@ -2,18 +2,18 @@
 //! icon.
 //!
 //! Task Manager and the taskbar group windows by program, and take the name and icon from
-//! the program file. So each Android app gets its own copy of `dsa-app-window.exe`, at
-//! `%LOCALAPPDATA%\DSA\apps\<package>\<Label>.exe`, named after the app, whose version
+//! the program file. So each Android app gets its own copy of `pixel-app-window.exe`, at
+//! `%LOCALAPPDATA%\Pixel\apps\<package>\<Label>.exe`, named after the app, whose version
 //! information names the app and whose icon is the app's launcher icon. Settings then shows
 //! as `Settings.exe` and Settings, with its own icon and its own entry, apart from every other
 //! app. Each package has its own folder, so two apps of the same name never share a file.
 //!
-//! A copy is made again when the installed window host changes (DSA was updated) or the app's
+//! A copy is made again when the installed window host changes (Pixel was updated) or the app's
 //! name or icon does. A note beside it (`made.json`) records what it was made from. A copy
 //! that is running cannot be replaced; it stays as it is until the app's windows close, and is
 //! made again then.
 //!
-//! An update of DSA must not wait for Android to describe the apps again: the first app the
+//! An update of Pixel must not wait for Android to describe the apps again: the first app the
 //! user opens after it, while Android is stopped, would run the previous window program. So
 //! when the window manager starts (the installer starts it right after it replaced the window
 //! host, and sign-in starts it before any shortcut can be used), every copy made from another
@@ -28,7 +28,7 @@
 //! The file's name follows the app's: Task Manager's Details tab shows programs by file name,
 //! so a renamed app gets a program of its new name. Every shortcut to the app runs the program
 //! by its path, so the rename is one step: the program of the new name is made, every
-//! shortcut DSA made to the app (its Start menu shortcut, its desktop shortcuts and app
+//! shortcut Pixel made to the app (its Start menu shortcut, its desktop shortcuts and app
 //! shortcuts) and every taskbar pin carrying the app's AppUserModelID is pointed at it, and
 //! only then is the program of the old name removed. Nothing is left pointing at a file that
 //! is gone. A program of the old name that still runs (an open window of the app) cannot be
@@ -53,19 +53,19 @@
 //! read icons again. A window's own icon, which Alt+Tab shows, is read from the program when it
 //! starts.
 
-use dsa_host_core::hex::encode as hex;
+use pixel_host_core::hex::encode as hex;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant, UNIX_EPOCH};
 
-use dsa_exe_resources::{
+use pixel_exe_resources::{
     dib_icon, icon_group, icon_image_side, names, png_icon, version_info, IconImage,
     VersionStrings, CAPTION_ICON_ID, ICON_GROUP_ID, LANG_EN_US, MAX_ICON_IMAGE_SIDE, RT_GROUP_ICON,
     RT_ICON, RT_RCDATA, RT_VERSION, SPLASH_ICON_ID, VERSION_ID,
 };
-use dsa_host_core::compositor::window_hosts::is_valid_package;
-use dsa_host_core::tasks::AppInfo;
+use pixel_host_core::compositor::window_hosts::is_valid_package;
+use pixel_host_core::tasks::AppInfo;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use windows_sys::Win32::Foundation::FreeLibrary;
@@ -77,7 +77,7 @@ use windows_sys::Win32::System::LibraryLoader::{
 use crate::start_menu::MenuEntry;
 
 /// The installed app window host, beside the window manager.
-pub const TEMPLATE_NAME: &str = "dsa-app-window.exe";
+pub const TEMPLATE_NAME: &str = "pixel-app-window.exe";
 
 /// The most icon images a program is looked through for.
 const MAX_ICON_IMAGES: u16 = 64;
@@ -200,7 +200,7 @@ fn remove_old(apps_dir: &Path, package: &str, keep: &Path) {
     }
 }
 
-/// Points every shortcut to the app at its program `entry.program`, wherever DSA's shortcuts
+/// Points every shortcut to the app at its program `entry.program`, wherever Pixel's shortcuts
 /// and the taskbar's pins of the app are. Returns what went wrong, one sentence each.
 pub type Follow<'a> = &'a dyn Fn(&MenuEntry) -> Vec<String>;
 
@@ -245,7 +245,7 @@ fn settle(
     ))
 }
 
-/// Where each app's window program goes: `%LOCALAPPDATA%\DSA\apps`.
+/// Where each app's window program goes: `%LOCALAPPDATA%\Pixel\apps`.
 pub fn default_apps_dir() -> Option<PathBuf> {
     crate::paths::UserRoot::current().map(|root| root.apps())
 }
@@ -988,7 +988,7 @@ pub const HAND_OVER_WAIT: Duration = Duration::from_secs(2);
 const HAND_OVER_RETRY: Duration = Duration::from_millis(50);
 
 /// The installed window host, beside the installed window manager, for the app's program at
-/// `program`; `None` when DSA is not installed.
+/// `program`; `None` when Pixel is not installed.
 pub fn installed_template(program: &Path) -> Option<PathBuf> {
     crate::app_window::launch::window_manager_path(Some(program))
         .and_then(|window_manager| window_manager.parent().map(|dir| dir.join(TEMPLATE_NAME)))
@@ -1378,7 +1378,7 @@ mod tests {
     }
 
     #[test]
-    fn fr7_a_renamed_app_or_an_upgraded_dsa_always_makes_the_program_again() {
+    fn fr7_a_renamed_app_or_an_upgraded_pixel_always_makes_the_program_again() {
         let current = made(FROM_WINDOW, "large", "caption", "1-1");
         let renamed = Made {
             label: "Play Store".into(),

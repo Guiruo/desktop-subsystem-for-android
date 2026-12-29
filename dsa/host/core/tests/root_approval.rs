@@ -5,12 +5,12 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::root_approval::{
+use pixel_host_core::root_approval::{
     command_text, ApprovalPrompt, ApprovalRequest, LogLine, PromptAnswer, RootApproval,
 };
-use dsa_host_core::settings::{MachineSettings, MemorySettings, SettingsStore};
-use dsa_host_core::tasks::AppInfo;
-use dsa_protocol::control::SuRequest;
+use pixel_host_core::settings::{MachineSettings, MemorySettings, SettingsStore};
+use pixel_host_core::tasks::AppInfo;
+use pixel_protocol::control::SuRequest;
 
 const USER: &str = "S-1-5-21-1-2-3-1001";
 const ASK_APP: &str = "com.example.backup";
@@ -136,17 +136,17 @@ fn fr35_ask_app_request_reaches_the_prompt_with_its_name_and_icon() {
     assert_eq!(request.command, vec!["id".to_string()]);
     assert_eq!(request.uid, 10_123);
     // The prompt is given no more than the host's limit, which ends before su's own.
-    assert!(*timeout <= dsa_host_core::root_approval::PROMPT_TIMEOUT);
+    assert!(*timeout <= pixel_host_core::root_approval::PROMPT_TIMEOUT);
     assert!(
-        dsa_host_core::root_approval::PROMPT_TIMEOUT
-            < dsa_host_core::root_elevation::ANSWER_TIMEOUT
+        pixel_host_core::root_approval::PROMPT_TIMEOUT
+            < pixel_host_core::root_elevation::ANSWER_TIMEOUT
     );
 }
 
 #[test]
 fn fr18_the_prompt_has_longer_while_a_screen_reader_runs_and_su_still_outlasts_it() {
-    use dsa_host_core::root_approval::{PROMPT_TIMEOUT, SCREEN_READER_PROMPT_TIMEOUT};
-    use dsa_host_core::root_elevation::ANSWER_TIMEOUT;
+    use pixel_host_core::root_approval::{PROMPT_TIMEOUT, SCREEN_READER_PROMPT_TIMEOUT};
+    use pixel_host_core::root_elevation::ANSWER_TIMEOUT;
     let fixture = Fixture::new(
         &[(ASK_APP, "ask")],
         vec![PromptAnswer::Denied, PromptAnswer::Denied],

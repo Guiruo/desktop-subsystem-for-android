@@ -1,5 +1,5 @@
 [package]
-name = "dsa-host-linux"
+name = "pixel-host-linux"
 version = "0.1.0"
 description = "The Linux host: the Android VM in crosvm over KVM, vsock, the host's devices, and one Wayland window per Android task"
 edition.workspace = true
@@ -16,30 +16,30 @@ vsock-loopback-tests = []
 atspi-bus-tests = []
 
 [[bin]]
-name = "dsa-devices"
-path = "src/bin/dsa-devices.rs"
+name = "pixel-devices"
+path = "src/bin/pixel-devices.rs"
 
 [[bin]]
-name = "dsa-compositor"
-path = "src/bin/dsa-compositor.rs"
+name = "pixel-compositor"
+path = "src/bin/pixel-compositor.rs"
 
 # The graphics renderer, which the compositor starts beside itself.
 [[bin]]
-name = "dsa-gfx"
-path = "src/bin/dsa-gfx.rs"
+name = "pixel-gfx"
+path = "src/bin/pixel-gfx.rs"
 
-# The service. Its name differs from the other hosts' dsa-hostd because every host is built in
+# The service. Its name differs from the other hosts' pixel-hostd because every host is built in
 # one workspace, where two programs of one name would overwrite each other.
 [[bin]]
-name = "dsa-linux-hostd"
-path = "src/bin/dsa-linux-hostd.rs"
+name = "pixel-linux-hostd"
+path = "src/bin/pixel-linux-hostd.rs"
 
 [dependencies]
-dsa-transport.workspace = true
-dsa-host-core.workspace = true
-dsa-protocol.workspace = true
+pixel-transport.workspace = true
+pixel-host-core.workspace = true
+pixel-protocol.workspace = true
 # The local API's socket and paths, and the VHDX reader for the image's disks.
-dsa-host-unix = { path = "../unix" }
+pixel-host-unix = { path = "../unix" }
 # The service's configuration file.
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -71,6 +71,6 @@ x11rb = { version = "0.13", features = ["dri3", "randr", "render"] }
 libloading = "0.8"
 
 [dev-dependencies]
-dsa-transport = { workspace = true, features = ["conformance"] }
+pixel-transport = { workspace = true, features = ["conformance"] }
 # The small Google apps builds the overlay boot check installs from a mirror.
-dsa-host-core = { workspace = true, features = ["conformance"] }
+pixel-host-core = { workspace = true, features = ["conformance"] }

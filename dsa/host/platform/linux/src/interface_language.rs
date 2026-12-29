@@ -1,15 +1,15 @@
 //! The language the Linux host shows its own words in: its menus, notices, accessibility
 //! names and prompts.
 //!
-//! The session's display language decides, read as gettext reads it, so DSA's words come in
+//! The session's display language decides, read as gettext reads it, so Pixel's words come in
 //! the same language as the desktop's own programs. The locale is the first of `LC_ALL`,
 //! `LC_MESSAGES` and `LANG` that is set. When it names a language (it is not `C` or `POSIX`),
-//! `LANGUAGE`, a colon list of languages by preference, comes first: its first language DSA
+//! `LANGUAGE`, a colon list of languages by preference, comes first: its first language Pixel
 //! has a translation for wins, and English when it has none of them, as gettext falls back to
-//! the untranslated text. Without `LANGUAGE` the locale picks. Anything DSA has no translation
+//! the untranslated text. Without `LANGUAGE` the locale picks. Anything Pixel has no translation
 //! for is English.
 
-use dsa_host_core::ui_language::UiLanguage;
+use pixel_host_core::ui_language::UiLanguage;
 
 /// The interface language of a session whose environment `var` reads: see the module. The
 /// rule is gettext's and so the same on every POSIX host; it lives in core.
@@ -130,7 +130,7 @@ mod tests {
 
     #[test]
     fn fr17_language_lists_the_languages_by_preference() {
-        // The first DSA has a translation for wins.
+        // The first Pixel has a translation for wins.
         assert_eq!(
             ui_language_in(env(&[("LANGUAGE", "nl:de"), ("LANG", "nl_NL.UTF-8")])),
             UiLanguage::German
@@ -194,20 +194,20 @@ mod tests {
     fn fr17_the_packaged_desktop_entries_speak_every_interface_language() {
         let entries = [
             (
-                "dsa.desktop",
-                include_str!("../packaging/desktop/dsa.desktop"),
+                "pixel.desktop",
+                include_str!("../packaging/desktop/pixel.desktop"),
             ),
             (
-                "dsa-apk.desktop",
-                include_str!("../packaging/desktop/dsa-apk.desktop"),
+                "pixel-apk.desktop",
+                include_str!("../packaging/desktop/pixel-apk.desktop"),
             ),
             (
-                "dsa-open.desktop",
-                include_str!("../packaging/desktop/dsa-open.desktop"),
+                "pixel-open.desktop",
+                include_str!("../packaging/desktop/pixel-open.desktop"),
             ),
             (
-                "dsa-share.desktop",
-                include_str!("../packaging/desktop/dsa-share.desktop"),
+                "pixel-share.desktop",
+                include_str!("../packaging/desktop/pixel-share.desktop"),
             ),
         ];
         for (file, entry) in entries {
@@ -238,7 +238,7 @@ mod tests {
                         );
                     }
                     // Product names are never translated.
-                    for name in ["Android", "DSA"] {
+                    for name in ["Android", "Pixel"] {
                         if english.contains(name) {
                             assert!(
                                 translated.contains(name),
@@ -253,9 +253,9 @@ mod tests {
 
     #[test]
     fn fr17_the_packaged_file_types_and_software_center_entry_speak_every_interface_language() {
-        let mime = include_str!("../packaging/mime/io.github.thisisthepy.DSA.apk-bundles.xml");
+        let mime = include_str!("../packaging/mime/io.github.guiruo.Pixel.apk-bundles.xml");
         let appstream =
-            include_str!("../packaging/appstream/io.github.thisisthepy.DSA.metainfo.xml");
+            include_str!("../packaging/appstream/io.github.guiruo.Pixel.metainfo.xml");
         for text in [mime, appstream] {
             assert!(!text.contains(char::from_u32(0x2014).unwrap()));
         }

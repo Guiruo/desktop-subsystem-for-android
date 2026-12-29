@@ -35,8 +35,8 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_protocol::control::{self, envelope::Body, Envelope};
-use dsa_transport::{Connection, FrameSender, TransportError};
+use pixel_protocol::control::{self, envelope::Body, Envelope};
+use pixel_transport::{Connection, FrameSender, TransportError};
 
 /// The host's vsock port for DNS queries; the host serves it on the same number.
 pub const PORT: u32 = 5605;
@@ -184,7 +184,7 @@ impl Tunnel {
             }
             state.next_id = id.wrapping_add(1);
             state.waiting.insert(id, done);
-            let frame = dsa_protocol::encode(&Envelope {
+            let frame = pixel_protocol::encode(&Envelope {
                 body: Some(Body::DnsQuery(control::DnsQuery {
                     id,
                     message: query.to_vec(),
@@ -279,7 +279,7 @@ impl Tunnel {
             };
             if let Ok(Envelope {
                 body: Some(Body::DnsAnswer(answer)),
-            }) = dsa_protocol::decode(&frame)
+            }) = pixel_protocol::decode(&frame)
             {
                 if let Some(waiter) = self.lock().waiting.remove(&answer.id) {
                     let _ = waiter.send(answer.message);

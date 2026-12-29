@@ -2,7 +2,7 @@
 //!
 //! Nothing here names a host operating system API. The platform crates under
 //! `dsa/host/platform/` supply the pieces that do (the guest launcher and the transport)
-//! through the traits defined here and in `dsa-transport`.
+//! through the traits defined here and in `pixel-transport`.
 //!
 //! - [`session`]: one guest's life from start to stop.
 //! - [`adb_bridge`]: developer mode's loopback port, whose connections go to the guest's
@@ -71,7 +71,7 @@
 //! - [`window_manager`]: keeping a user's window manager running while their Android runs.
 //! - [`compositor`]: platform-neutral graphics stream bookkeeping, renderer interfaces, and
 //!   which window each task and each frame goes to.
-//! - [`renderer`]: the graphics renderer in a process of its own (`dsa-gfx`), which the
+//! - [`renderer`]: the graphics renderer in a process of its own (`pixel-gfx`), which the
 //!   window manager starts, supervises and starts again when it ends.
 //! - [`loaded_modules`]: which libraries a process loaded at each stage of its start, for its
 //!   log.
@@ -79,7 +79,7 @@
 //!   [`backup`], [`passkeys`] and [`keymint_root`], the system services that use them: app data
 //!   backups in an encrypted folder of the user's, passkeys through the host's authenticator,
 //!   and the root key of the guest's KeyMint.
-//! - [`ui_language`]: the fourteen languages DSA's own user interface is shown in, and how the
+//! - [`ui_language`]: the fourteen languages Pixel's own user interface is shown in, and how the
 //!   system's display language picks one.
 //! - [`ui_text`]: the words the host shows itself, kept with the policy they belong to.
 

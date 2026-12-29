@@ -1,4 +1,4 @@
-use dsa_host_windows::guid::Guid;
+use pixel_host_windows::guid::Guid;
 
 #[test]
 fn pr1_a_vsock_port_maps_to_the_hyper_v_service_id() {

@@ -85,8 +85,8 @@ jobs:
             exit 0
           fi
           cp .github/scripts/protocol/regenerate.sh "$RUNNER_TEMP/regenerate.sh"
-          git config user.name "dsa-ci"
-          git config user.email "dsa-ci@users.noreply.github.com"
+          git config user.name "pixel-ci"
+          git config user.email "pixel-ci@users.noreply.github.com"
           # Every branch is tried even when one fails; the job fails at the end if any did,
           # with each branch's outcome in the summary. The script's output goes to a file,
           # not a pipe, so its exit status is its own, and it reads nothing from the list.

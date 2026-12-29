@@ -1,6 +1,6 @@
 //! Alternative app stores a user may install: ONE store, Aurora Store and F-Droid.
 //!
-//! DSA ships no app store. On the user's request the command line (and the settings apps,
+//! Pixel ships no app store. On the user's request the command line (and the settings apps,
 //! through it) downloads the store's APK from the project's own official address, which always
 //! serves its newest release, checks that the APK is the store's package and is signed by the
 //! certificate recorded here, and installs it like any other app. The package installer in
@@ -54,7 +54,7 @@ pub enum Source {
     AuroraListing,
 }
 
-/// What DSA knows of a store.
+/// What Pixel knows of a store.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Store {
     pub id: StoreId,
@@ -86,12 +86,12 @@ impl StoreId {
             .find(|id| id.code() == lower)
             .ok_or_else(|| {
                 format!(
-                    "{name:?} is not a store DSA installs; it installs onestore, aurora or fdroid"
+                    "{name:?} is not a store Pixel installs; it installs onestore, aurora or fdroid"
                 )
             })
     }
 
-    /// What DSA knows of the store.
+    /// What Pixel knows of the store.
     pub fn store(self) -> Store {
         match self {
             StoreId::OneStore => Store {
@@ -405,7 +405,7 @@ mod tests {
                 Ok(10)
             }
         }
-        let dir = std::env::temp_dir().join(format!("dsa-fr43-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-fr43-{}", std::process::id()));
         let error = download(&StoreId::FDroid.store(), &Junk, &dir).unwrap_err();
         assert!(error.contains("not an APK"), "{error}");
         assert!(!dir.join("fdroid.apk").exists());

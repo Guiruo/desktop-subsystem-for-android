@@ -17,7 +17,7 @@
 //! VP9 and AV1 are not offered: VideoToolbox decodes them only through a supplemental
 //! decoder with its own configuration records, so the guest's software decoders keep them.
 
-use dsa_host_core::video::Codec;
+use pixel_host_core::video::Codec;
 
 /// One NAL unit's role, as far as the decoder needs to know it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -186,7 +186,7 @@ mod toolbox {
     use std::ffi::c_void;
     use std::sync::Mutex;
 
-    use dsa_host_core::video::{Codec, CodecSupport, Packet, Picture, VideoDecoder, VideoDecoders};
+    use pixel_host_core::video::{Codec, CodecSupport, Packet, Picture, VideoDecoder, VideoDecoders};
 
     use super::{length_prefixed, nal_units, ParameterSets};
     use crate::devices::camera::{pack_nv12, Plane};

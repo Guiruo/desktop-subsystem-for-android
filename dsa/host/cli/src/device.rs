@@ -1,20 +1,20 @@
-//! `dsa settings device`, `dsa settings set device.<field>` and `dsa settings reset device`:
+//! `pixel settings device`, `pixel settings set device.<field>` and `pixel settings reset device`:
 //! the device identity Android reports to its apps.
 
-use dsa_host_core::device_identity::{DeviceIdentity, Field, IdentityReport, COMPUTER_KEYS};
-use dsa_host_core::host_api::HostApiClient;
+use pixel_host_core::device_identity::{DeviceIdentity, Field, IdentityReport, COMPUTER_KEYS};
+use pixel_host_core::host_api::HostApiClient;
 use serde_json::{json, Value};
 
 use crate::Change;
 
-/// `dsa settings set device.<field> <value>`.
+/// `pixel settings set device.<field> <value>`.
 pub fn parse_set(field: &str, value: &str) -> Result<Change, String> {
     let field = Field::parse(field)?;
     field.check(value)?;
     Ok(Change::Device(field, value.to_string()))
 }
 
-/// `dsa settings reset device` or `dsa settings reset device.<field>`.
+/// `pixel settings reset device` or `pixel settings reset device.<field>`.
 pub fn parse_reset(name: &str) -> Result<Change, String> {
     if name == "device" {
         return Ok(Change::ResetDevice(None));
@@ -22,7 +22,7 @@ pub fn parse_reset(name: &str) -> Result<Change, String> {
     match name.strip_prefix("device.") {
         Some(field) => Ok(Change::ResetDevice(Some(Field::parse(field)?))),
         None => Err(format!(
-            "dsa settings reset takes device or device.<field>, not {name:?}"
+            "pixel settings reset takes device or device.<field>, not {name:?}"
         )),
     }
 }
@@ -53,8 +53,8 @@ fn full_json(identity: &DeviceIdentity, report: &IdentityReport) -> Value {
     object
 }
 
-/// The report as `dsa settings device --json` prints it: what the user chose, what Android
-/// reports, the defaults, and where each default came from (`computer` or `dsa`).
+/// The report as `pixel settings device --json` prints it: what the user chose, what Android
+/// reports, the defaults, and where each default came from (`computer` or `pixel`).
 pub fn report_json(report: &IdentityReport) -> Value {
     let mut sources = serde_json::Map::new();
     for key in Field::ALL.into_iter().map(Field::key).chain(COMPUTER_KEYS) {
@@ -76,7 +76,7 @@ fn origin_text(origin: &str) -> &'static str {
     if origin == "computer" {
         "from this computer"
     } else {
-        "DSA's value"
+        "Pixel's value"
     }
 }
 

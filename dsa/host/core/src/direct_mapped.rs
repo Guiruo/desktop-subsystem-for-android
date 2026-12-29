@@ -378,7 +378,7 @@ mod tests {
             ImageSupport::from_manifest(&serde_json::json!({"version": "1"})),
             None
         );
-        let odd = serde_json::json!({"direct_mapped": {"fstab_suffix": "dsa dax=1",
+        let odd = serde_json::json!({"direct_mapped": {"fstab_suffix": "pixel dax=1",
             "system_disk": serde_json::to_value(disk()).unwrap()}});
         assert_eq!(ImageSupport::from_manifest(&odd), None);
         let compressed = serde_json::json!({"direct_mapped": {"fstab_suffix": "dsa_dax",
@@ -393,7 +393,7 @@ mod tests {
 
     #[test]
     fn nfr1_a_direct_mapped_boot_names_its_table_and_the_persistent_memory_as_a_boot_device() {
-        let image = "console=ttyS0 androidboot.boot_devices=vmbus androidboot.fstab_suffix=dsa \
+        let image = "console=ttyS0 androidboot.boot_devices=vmbus androidboot.fstab_suffix=pixel \
                      androidboot.slot_suffix=_a";
         assert_eq!(
             kernel_cmdline(image, "nfit", &support()),

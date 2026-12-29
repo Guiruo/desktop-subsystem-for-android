@@ -5,8 +5,8 @@ use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::thread;
 
-use dsa_host_core::update::store::Fetch;
-use dsa_host_windows::https::WinHttpFetch;
+use pixel_host_core::update::store::Fetch;
+use pixel_host_windows::https::WinHttpFetch;
 
 /// Answers one request with `status` and `body`, and returns the request line it got.
 fn serve_once(status: &'static str, body: Vec<u8>) -> (String, thread::JoinHandle<String>) {
@@ -71,7 +71,7 @@ fn fr14_other_schemes_are_refused() {
 
 #[test]
 fn fr15_a_mirror_on_a_drive_is_read_as_a_file_and_the_web_through_winhttp() {
-    use dsa_host_windows::https::UrlFetch;
+    use pixel_host_windows::https::UrlFetch;
     let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
         .join(format!("mirror {}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
@@ -93,8 +93,8 @@ fn fr15_a_mirror_on_a_drive_is_read_as_a_file_and_the_web_through_winhttp() {
 }
 
 /// The policy of a passkey check, over plain HTTP so the test server can answer it.
-fn passkey_policy(limit: u64) -> dsa_host_windows::https::Policy {
-    dsa_host_windows::https::Policy {
+fn passkey_policy(limit: u64) -> pixel_host_windows::https::Policy {
+    pixel_host_windows::https::Policy {
         timeout: std::time::Duration::from_secs(10),
         https_only: false,
         follow_redirects: false,
@@ -108,7 +108,7 @@ fn fr36_a_passkey_check_does_not_follow_a_redirect() {
         "302 Found\r\nLocation: http://127.0.0.1:1/elsewhere",
         b"moved".to_vec(),
     );
-    let error = dsa_host_windows::https::get(
+    let error = pixel_host_windows::https::get(
         &format!("{base}/.well-known/assetlinks.json"),
         &passkey_policy(1024),
         &mut Vec::new(),
@@ -121,7 +121,7 @@ fn fr36_a_passkey_check_does_not_follow_a_redirect() {
 #[test]
 fn fr36_a_passkey_check_stops_at_its_size_limit() {
     let (base, server) = serve_once("200 OK", vec![b'x'; 4096]);
-    let error = dsa_host_windows::https::get(
+    let error = pixel_host_windows::https::get(
         &format!("{base}/.well-known/assetlinks.json"),
         &passkey_policy(1000),
         &mut Vec::new(),
@@ -132,7 +132,7 @@ fn fr36_a_passkey_check_stops_at_its_size_limit() {
 
     let (base, server) = serve_once("200 OK", b"[]".to_vec());
     let mut body = Vec::new();
-    dsa_host_windows::https::get(
+    pixel_host_windows::https::get(
         &format!("{base}/.well-known/assetlinks.json"),
         &passkey_policy(1000),
         &mut body,

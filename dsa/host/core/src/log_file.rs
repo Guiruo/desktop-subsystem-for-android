@@ -31,7 +31,7 @@ pub const CHECK_EVERY_BYTES: u64 = 256 * 1024;
 pub const CHECK_INTERVAL: std::time::Duration = std::time::Duration::from_secs(60);
 
 /// The diagnostics' name for the older copy of a host log named `name` there, such as
-/// `host/dsa-wm.1.log` for `host/dsa-wm.log`.
+/// `host/pixel-wm.1.log` for `host/pixel-wm.log`.
 pub fn old_copy_name(name: &str) -> String {
     match name.strip_suffix(".log") {
         Some(stem) => format!("{stem}.1.log"),

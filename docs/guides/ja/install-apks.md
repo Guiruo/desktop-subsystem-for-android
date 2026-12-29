@@ -2,9 +2,9 @@
 
 [English](../install-apks.md) · [한국어](../ko/install-apks.md) · **日本語** · [简体中文](../zh-CN/install-apks.md) · [繁體中文](../zh-TW/install-apks.md) · [Español](../es/install-apks.md) · [Français](../fr/install-apks.md) · [Deutsch](../de/install-apks.md) · [Português (Brasil)](../pt-BR/install-apks.md) · [Русский](../ru/install-apks.md) · [Italiano](../it/install-apks.md) · [Tiếng Việt](../vi/install-apks.md) · [Bahasa Indonesia](../id/install-apks.md) · [Türkçe](../tr/install-apks.md)
 
-Desktop Subsystem for Android™ (DSA) はアプリ ストアを同梱していません。
-アプリは、APK Installer または `dsa` コマンドを使って APK ファイルからインストールします。
-このページでは、Windows 上の DSA について説明します。
+Pixel for Windows (Pixel) はアプリ ストアを同梱していません。
+アプリは、APK Installer または `pixel` コマンドを使って APK ファイルからインストールします。
+このページでは、Windows 上の Pixel について説明します。
 
 ## APK Installer でインストールする
 
@@ -27,18 +27,18 @@ Desktop Subsystem for Android™ (DSA) はアプリ ストアを同梱してい�
 
 Android が動いている間は、そのファイルが新規インストールか、アップデートか、同じバージョンの再インストールか、Android が拒否するもの (古いバージョン、または別のキーで署名された同じアプリ) かも、ウィンドウに表示されます。
 
-APK ファイルは、APK Installer、DSA Settings、アプリのウィンドウにドロップすることもできます。
+APK ファイルは、APK Installer、Pixel Settings、アプリのウィンドウにドロップすることもできます。
 APK はそれぞれ専用のインストーラー ウィンドウで開きます。
 
 ## コマンド ラインでインストールする
 
 ```
-dsa apk-info app.apk            # APK の内容。Android を起動せずにファイルを読む
-dsa install app.apk             # インストールする。Android が動いていなければ起動する
-dsa install app.apk --progress  # 各ステップも表示する
+pixel apk-info app.apk            # APK の内容。Android を起動せずにファイルを読む
+pixel install app.apk             # インストールする。Android が動いていなければ起動する
+pixel install app.apk --progress  # 各ステップも表示する
 ```
 
-Android が APK を拒否すると、`dsa install` は終了コード 1 で終わり、そのメッセージは `not installed (<reason>):` で始まります。
+Android が APK を拒否すると、`pixel install` は終了コード 1 で終わり、そのメッセージは `not installed (<reason>):` で始まります。
 
 ## インストールが拒否される理由
 
@@ -60,8 +60,8 @@ APK のサイズは最大 2 GiB です。
 次のどれかを使います。
 
 - Windows の [設定] > [アプリ] > [インストールされているアプリ]。
-- DSA Settings の **Apps** (アプリ) ページで、アプリの横にある **Uninstall**。
-- `dsa apps uninstall <package>`。
+- Pixel Settings の **Apps** (アプリ) ページで、アプリの横にある **Uninstall**。
+- `pixel apps uninstall <package>`。
 
 Android の一部であるアプリはアンインストールできません。
 
@@ -69,4 +69,4 @@ Android の一部であるアプリはアンインストールできません。
 
 Android は Google LLC の商標です。
 Windows は Microsoft グループ企業の商標です。
-DSA は Google および Microsoft とは提携しておらず、両社による承認や後援も受けていません。
+Pixel は Google および Microsoft とは提携しておらず、両社による承認や後援も受けていません。

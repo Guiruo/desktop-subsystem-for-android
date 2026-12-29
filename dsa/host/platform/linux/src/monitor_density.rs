@@ -16,7 +16,7 @@
 
 use std::path::{Path, PathBuf};
 
-use dsa_host_core::guest_display::{
+use pixel_host_core::guest_display::{
     self, density_record_text, parse_density_record, with_display_density,
 };
 
@@ -43,7 +43,7 @@ pub fn read_record(tmp: &Path) -> Option<u32> {
 
 /// Writes the record whole, so the service never reads half of one.
 pub fn write_record(tmp: &Path, dpi: u32) -> std::io::Result<()> {
-    dsa_host_core::file_write::replace_in_new_folder(
+    pixel_host_core::file_write::replace_in_new_folder(
         &record_path(tmp),
         density_record_text(dpi).as_bytes(),
         "txt.new",
@@ -106,7 +106,7 @@ mod tests {
     use super::*;
 
     fn empty_dir(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("dsa-density-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-density-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         dir
     }

@@ -21,20 +21,20 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::mpsc::Sender;
 use std::time::Duration;
 
-use dsa_host_core::accessibility::{
+use pixel_host_core::accessibility::{
     chars_to_utf16, from_screen, to_screen, utf16_to_chars, ActionRequest, Changes, ClientPresence,
     Node, NodeAction, NodeRange, Tree, TreeError, TreeUpdate,
 };
-use dsa_host_core::compositor::caption::{CaptionButton, CaptionKind};
-use dsa_host_core::input::WindowGeometry;
-use dsa_host_core::tasks::Bounds;
+use pixel_host_core::compositor::caption::{CaptionButton, CaptionKind};
+use pixel_host_core::input::WindowGeometry;
+use pixel_host_core::tasks::Bounds;
 
 use super::atspi::{self, coord, role, state, StateSet};
 use super::text;
 use crate::compositor::title_bar::TitleBar;
 use crate::compositor::toplevel::Toplevel;
-use dsa_host_core::ui_language::UiLanguage;
-use dsa_host_core::ui_text::caption::caption_name;
+use pixel_host_core::ui_language::UiLanguage;
+use pixel_host_core::ui_text::caption::caption_name;
 
 /// The AT-SPI interfaces the objects implement.
 pub mod interface {
@@ -56,7 +56,7 @@ pub const APPLICATION_PATH: &str = "/org/a11y/atspi/accessible/root";
 pub const NULL_PATH: &str = "/org/a11y/atspi/null";
 
 /// Where the windows' objects are.
-const WINDOWS_PATH: &str = "/org/a11y/atspi/accessible/dsa";
+const WINDOWS_PATH: &str = "/org/a11y/atspi/accessible/pixel";
 
 /// The most name change events one batch of changes raises; a client reads the rest when it
 /// next reads the nodes.
@@ -392,9 +392,9 @@ pub struct WindowFacts {
 /// "Starting Android..." in `language`, with no title bar buttons and no tree. The window
 /// itself shows only the boot animation.
 pub fn starting_window_facts(language: UiLanguage) -> WindowFacts {
-    let (width, height) = dsa_host_core::compositor::boot_splash::WINDOW_DIP;
+    let (width, height) = pixel_host_core::compositor::boot_splash::WINDOW_DIP;
     WindowFacts {
-        title: dsa_host_core::ui_text::caption::starting_android(language).to_string(),
+        title: pixel_host_core::ui_text::caption::starting_android(language).to_string(),
         scale: 1,
         shown: (width, height),
         active: true,
@@ -433,8 +433,8 @@ pub fn window_facts(model: &Toplevel, title_bar: &TitleBar) -> WindowFacts {
 /// What a desktop widget's window shows a client of itself: a frame named after the widget,
 /// with no title bar, whose nodes are the widget's in pixels of its image, which the window
 /// shows 1:1 from its top left.
-pub fn widget_facts(window: &dsa_host_core::widget_windows::desk::DeskWindow) -> WindowFacts {
-    use dsa_host_core::widget_windows::menu::{menu_name, menu_text};
+pub fn widget_facts(window: &pixel_host_core::widget_windows::desk::DeskWindow) -> WindowFacts {
+    use pixel_host_core::widget_windows::menu::{menu_name, menu_text};
     let lang = crate::interface_language::ui_language();
     let (_, _, width, height) = window.widget_rect();
     let size = (width.max(1) as u32, height.max(1) as u32);
@@ -835,7 +835,7 @@ impl Access {
     /// The name a client reads for the object.
     pub fn name(&self, object: Object) -> String {
         match object {
-            Object::Application => "Desktop Subsystem for Android".into(),
+            Object::Application => "归若的Pixel For Windows".into(),
             Object::Window(task_id) => self
                 .windows
                 .get(&task_id)
@@ -1590,7 +1590,7 @@ fn events_of(
             };
             if old.states.checked != new.states.checked {
                 events.push(state("checked", new.states.checked));
-                if new.role() == dsa_host_core::accessibility::Role::Switch {
+                if new.role() == pixel_host_core::accessibility::Role::Switch {
                     events.push(state("pressed", new.states.checked));
                 }
             }
@@ -1711,7 +1711,7 @@ mod tests {
             assert_eq!(access.role(frame), role::FRAME);
             assert_eq!(
                 access.name(frame),
-                dsa_host_core::ui_text::caption::starting_android(language)
+                pixel_host_core::ui_text::caption::starting_android(language)
             );
             // No title bar buttons: only the name is there to read.
             assert!(access.children(frame).is_empty());

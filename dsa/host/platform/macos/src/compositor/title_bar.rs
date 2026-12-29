@@ -15,12 +15,12 @@
 //! controls clear of them. In the band, the app's controls take the pointer and the rest
 //! drags the window ([`band_hit`]).
 
-use dsa_host_core::compositor::caption::{
+use pixel_host_core::compositor::caption::{
     band_points, band_sample, shown_band_fill, shown_tone, BandSample, CaptionTone,
 };
 #[cfg(test)]
-use dsa_host_core::keys::{keycode, KeyAction};
-use dsa_host_core::tasks::Bounds;
+use pixel_host_core::keys::{keycode, KeyAction};
+use pixel_host_core::tasks::Bounds;
 
 /// The space left after the window's own buttons in the band, in points, so an app's
 /// controls never touch them. A Mac app's toolbar starts about this far after the zoom
@@ -254,7 +254,7 @@ pub fn double_click_action(action: Option<&str>, minimize_legacy: bool) -> Doubl
     }
 }
 
-pub use dsa_host_core::keys::back_keys;
+pub use pixel_host_core::keys::back_keys;
 
 #[cfg(test)]
 mod tests {

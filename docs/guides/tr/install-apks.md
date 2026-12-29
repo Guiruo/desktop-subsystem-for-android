@@ -2,8 +2,8 @@
 
 [English](../install-apks.md) · [한국어](../ko/install-apks.md) · [日本語](../ja/install-apks.md) · [简体中文](../zh-CN/install-apks.md) · [繁體中文](../zh-TW/install-apks.md) · [Español](../es/install-apks.md) · [Français](../fr/install-apks.md) · [Deutsch](../de/install-apks.md) · [Português (Brasil)](../pt-BR/install-apks.md) · [Русский](../ru/install-apks.md) · [Italiano](../it/install-apks.md) · [Tiếng Việt](../vi/install-apks.md) · [Bahasa Indonesia](../id/install-apks.md) · **Türkçe**
 
-Desktop Subsystem for Android™ (DSA) bir uygulama mağazası içermez. Uygulamaları APK dosyalarından,
-APK Installer veya `dsa` komutuyla yüklersiniz. Bu sayfa Windows'taki DSA'yı anlatır.
+Pixel for Windows (Pixel) bir uygulama mağazası içermez. Uygulamaları APK dosyalarından,
+APK Installer veya `pixel` komutuyla yüklersiniz. Bu sayfa Windows'taki Pixel'yı anlatır.
 
 ## APK Installer ile yükleme
 
@@ -26,18 +26,18 @@ Android çalışırken pencere ayrıca dosyanın yeni bir yükleme mi, bir günc
 yeniden yüklenmesi mi yoksa Android'in reddettiği bir şey mi (daha eski bir sürüm veya başka bir
 anahtarla imzalanmış aynı uygulama) olduğunu söyler.
 
-APK dosyalarını APK Installer'a, DSA Settings'e veya bir uygulamanın penceresine de
+APK dosyalarını APK Installer'a, Pixel Settings'e veya bir uygulamanın penceresine de
 bırakabilirsiniz. Her APK kendine ait bir yükleyici penceresinde açılır.
 
 ## Komut satırından yükleme
 
 ```
-dsa apk-info app.apk            # APK'nin ne olduğu; dosyayı Android'i başlatmadan okur
-dsa install app.apk             # yükler; Android çalışmıyorsa başlatır
-dsa install app.apk --progress  # her adımı da yazdırır
+pixel apk-info app.apk            # APK'nin ne olduğu; dosyayı Android'i başlatmadan okur
+pixel install app.apk             # yükler; Android çalışmıyorsa başlatır
+pixel install app.apk --progress  # her adımı da yazdırır
 ```
 
-Android APK'yi reddettiğinde `dsa install` 1 koduyla çıkar ve iletisi `not installed (<reason>):`
+Android APK'yi reddettiğinde `pixel install` 1 koduyla çıkar ve iletisi `not installed (<reason>):`
 ile başlar.
 
 ## Bir yükleme neden reddedilir
@@ -59,13 +59,13 @@ Bir APK en fazla 2 GiB olabilir. Yüklemeler birer birer çalışır: ikincisi b
 Bunlardan herhangi birini kullanın:
 
 - Windows **Ayarlar** > **Uygulamalar** > **Yüklü uygulamalar**.
-- DSA Settings'in **Apps** (uygulamalar) sayfası: uygulamanın yanındaki **Uninstall**.
-- `dsa apps uninstall <package>`.
+- Pixel Settings'in **Apps** (uygulamalar) sayfası: uygulamanın yanındaki **Uninstall**.
+- `pixel apps uninstall <package>`.
 
 Android'in parçası olan uygulamalar kaldırılamaz.
 
 ---
 
 Android, Google LLC'nin ticari markasıdır. Windows, Microsoft şirketler grubunun ticari markasıdır.
-DSA, Google veya Microsoft ile bağlantılı değildir, onlar tarafından onaylanmamış ve
+Pixel, Google veya Microsoft ile bağlantılı değildir, onlar tarafından onaylanmamış ve
 desteklenmemektedir.

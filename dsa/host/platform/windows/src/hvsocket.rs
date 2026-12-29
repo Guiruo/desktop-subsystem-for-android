@@ -11,10 +11,10 @@ use std::mem::{size_of, zeroed};
 use std::sync::OnceLock;
 use std::time::Duration;
 
-use dsa_transport::stream::{
+use pixel_transport::stream::{
     accept_with_timeout, FramedConnection, RawStreamConnection, StreamSocket,
 };
-use dsa_transport::{Connection, Connector, Listener, TransportError};
+use pixel_transport::{Connection, Connector, Listener, TransportError};
 use windows_sys::Win32::Foundation::{SetHandleInformation, HANDLE, HANDLE_FLAG_INHERIT};
 use windows_sys::Win32::Networking::WinSock::{
     accept, bind, closesocket, connect, ioctlsocket, listen, recv, send, setsockopt, shutdown,
@@ -325,8 +325,8 @@ impl Listener for RawHvSocketListener {
     }
 }
 
-impl dsa_host_core::adb_bridge::BridgeStream for HvSocket {
-    fn try_clone_stream(&self) -> io::Result<Box<dyn dsa_host_core::adb_bridge::BridgeStream>> {
+impl pixel_host_core::adb_bridge::BridgeStream for HvSocket {
+    fn try_clone_stream(&self) -> io::Result<Box<dyn pixel_host_core::adb_bridge::BridgeStream>> {
         Ok(Box::new(StreamSocket::try_clone(self)?))
     }
 
@@ -342,7 +342,7 @@ pub fn connect_stream(
     vm_id: Guid,
     service_id: Guid,
     timeout: Duration,
-) -> io::Result<Box<dyn dsa_host_core::adb_bridge::BridgeStream>> {
+) -> io::Result<Box<dyn pixel_host_core::adb_bridge::BridgeStream>> {
     let socket = HvSocket::new().map_err(|error| io::Error::other(error.to_string()))?;
     let millis = timeout.as_millis().clamp(1, u32::MAX as u128) as u32;
     socket.set_option_u32(HV_PROTOCOL_RAW, HVSOCKET_CONNECT_TIMEOUT, millis)?;

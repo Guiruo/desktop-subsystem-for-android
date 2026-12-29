@@ -16,7 +16,7 @@
 //! graphics_memory`. Every app may open `/dev/dsa_graphics_memory`; each maps only the grants
 //! whose keys the host's renderer gave it.
 
-use dsa_protocol::control::GuestSharedMemory;
+use pixel_protocol::control::GuestSharedMemory;
 
 /// The name of the region that carries decoded video pictures.
 pub const VIDEO_PICTURES: &str = "video_pictures";

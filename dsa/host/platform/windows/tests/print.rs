@@ -9,12 +9,12 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::host_api_conformance::{
+use pixel_host_core::host_api_conformance::{
     sample_print_job, FakeAndroid, FakeAndroids, RunningService,
 };
-use dsa_host_core::print::{PrintEvent, PrintJob, PrintOutcome};
-use dsa_host_windows::compositor::print::{print_one, serve, Printer};
-use dsa_transport::local;
+use pixel_host_core::print::{PrintEvent, PrintJob, PrintOutcome};
+use pixel_host_windows::compositor::print::{print_one, serve, Printer};
+use pixel_transport::local;
 
 const WAIT: Duration = Duration::from_secs(10);
 
@@ -53,7 +53,7 @@ impl Printer for Recorded {
 }
 
 fn spool(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("dsa-print-test-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("pixel-print-test-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     dir
 }

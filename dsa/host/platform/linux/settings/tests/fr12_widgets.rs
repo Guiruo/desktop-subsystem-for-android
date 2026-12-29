@@ -1,7 +1,7 @@
-//! The Widgets page's model: what `dsa widgets list` and `dsa widgets watch` print, as the
+//! The Widgets page's model: what `pixel widgets list` and `pixel widgets watch` print, as the
 //! page reads it.
 
-use dsa_settings_linux::model::{
+use pixel_settings_linux::model::{
     app_icon_name, PlacedWidget, WidgetChange, Widgets, WIDGETS_WATCH,
 };
 use serde_json::json;
@@ -48,7 +48,7 @@ fn fr12_the_widget_page_lists_every_widget_with_its_app_name_preview_and_size() 
     let notes = &list.offers[1];
     assert!(notes.preview_png.is_empty());
     assert_eq!(notes.package, "org.other");
-    assert_eq!(app_icon_name(&notes.package), "dsa-org.other");
+    assert_eq!(app_icon_name(&notes.package), "pixel-org.other");
     assert_eq!(list.placed[0].id, 3);
 }
 
@@ -56,7 +56,7 @@ fn fr12_the_widget_page_lists_every_widget_with_its_app_name_preview_and_size() 
 fn fr12_placing_or_removing_a_widget_shows_on_the_page_without_a_restart() {
     assert_eq!(WIDGETS_WATCH, ["widgets", "watch", "--json"]);
     let mut list = Widgets::read(&json!({"providers": [], "widgets": [placed(3, 10)]}));
-    // Placed elsewhere (its window's menu, dsa), moved, and removed: each line of the watch.
+    // Placed elsewhere (its window's menu, pixel), moved, and removed: each line of the watch.
     let lines = [
         json!({"event": "placed", "widget": placed(5, 40)}).to_string(),
         "not json".to_string(),

@@ -1,7 +1,7 @@
 //! The computer's power as Windows reports it, as the guest's battery state.
 
-use dsa_host_core::power::PowerState;
-use dsa_host_windows::power::from_system_status;
+use pixel_host_core::power::PowerState;
+use pixel_host_windows::power::from_system_status;
 
 #[test]
 fn fr10_a_laptop_on_battery_is_a_discharging_battery_at_its_charge() {
@@ -47,12 +47,12 @@ fn fr10_an_unknown_charge_reads_as_full() {
 #[cfg(windows)]
 #[test]
 fn fr10_this_computers_power_can_be_read() {
-    assert!(dsa_host_windows::power::read().is_some());
+    assert!(pixel_host_windows::power::read().is_some());
 }
 
 #[test]
 fn fr10_windows_suspend_and_resume_notifications_are_the_hosts_sleep() {
-    use dsa_host_windows::power::{sleep_event, SleepEvent};
+    use pixel_host_windows::power::{sleep_event, SleepEvent};
     assert_eq!(sleep_event(0x4), Some(SleepEvent::Sleeping));
     assert_eq!(sleep_event(0x12), Some(SleepEvent::Woke));
     assert_eq!(sleep_event(0x7), Some(SleepEvent::Woke));
@@ -63,8 +63,8 @@ fn fr10_windows_suspend_and_resume_notifications_are_the_hosts_sleep() {
 
 #[test]
 fn fr10_the_hosts_sleep_with_no_android_running_does_not_wait() {
-    use dsa_host_windows::power::{on_sleep_event, SleepEvent};
-    let hub = dsa_host_core::power::PowerHub::new();
+    use pixel_host_windows::power::{on_sleep_event, SleepEvent};
+    let hub = pixel_host_core::power::PowerHub::new();
     let started = std::time::Instant::now();
     on_sleep_event(&hub, SleepEvent::Sleeping);
     on_sleep_event(&hub, SleepEvent::Woke);
@@ -74,15 +74,15 @@ fn fr10_the_hosts_sleep_with_no_android_running_does_not_wait() {
 #[cfg(windows)]
 #[test]
 fn fr10_the_service_can_follow_this_computers_sleep() {
-    let hub = std::sync::Arc::new(dsa_host_core::power::PowerHub::new());
-    let watch = dsa_host_windows::power::watch_sleep(hub).expect("the registration");
+    let hub = std::sync::Arc::new(pixel_host_core::power::PowerHub::new());
+    let watch = pixel_host_windows::power::watch_sleep(hub).expect("the registration");
     drop(watch);
 }
 
 #[test]
 fn fr10_energy_saver_is_read_often_enough_to_cap_the_refresh_rate_within_a_second() {
-    use dsa_host_core::guest_refresh::refresh_rate;
-    use dsa_host_windows::power::POWER_POLL;
+    use pixel_host_core::guest_refresh::refresh_rate;
+    use pixel_host_windows::power::POWER_POLL;
     assert!(POWER_POLL < std::time::Duration::from_secs(1));
     let saver = from_system_status(1, 128, 255, 1).power_saver;
     assert_eq!(refresh_rate(120, saver), 60);

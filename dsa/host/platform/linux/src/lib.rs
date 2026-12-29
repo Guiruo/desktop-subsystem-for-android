@@ -3,8 +3,8 @@
 //!
 //! [`compositor`] shows each Android task in a Wayland toplevel of its own, with the task's
 //! frames from gfxstream's host renderer, which runs in a process of its own (`renderer`,
-//! `dsa-gfx`), and runs the window rules the Windows host shares
-//! (`dsa_host_core::compositor`). [`input`] turns the seat's keyboard, pointer, touch, pen,
+//! `pixel-gfx`), and runs the window rules the Windows host shares
+//! (`pixel_host_core::compositor`). [`input`] turns the seat's keyboard, pointer, touch, pen,
 //! input method and game controllers into the guest's input. [`shell`] gives the desktop
 //! what it shows of the apps: launcher entries and icons, notifications, the clipboard and
 //! dropped files.
@@ -27,8 +27,8 @@
 //! - [`vm_working_set`]: paging out an idle VM's memory from crosvm, and the swap writes that
 //!   cost;
 //! - [`image`]: what a VM boots from an image folder, and each user's disk;
-//! - [`service`]: the system service behind `/run/dsa/host.sock`, one session per user
-//!   (`dsa-linux-hostd`);
+//! - [`service`]: the system service behind `/run/pixel/host.sock`, one session per user
+//!   (`pixel-linux-hostd`);
 //! - [`root_approval`]: the administrator prompt an Android app's root request waits for,
 //!   through polkit in the user's desktop session, with longer to answer while a screen
 //!   reader runs there (`screen_reader`);
@@ -36,7 +36,7 @@
 //!   helper that runs as them, and their KeyMint root key where no TPM 2.0 works;
 //! - [`tpm2`]: each user's KeyMint root key, sealed by the computer's TPM 2.0 through the
 //!   kernel's resource manager;
-//! - `host_services`: the app data backup in `~/DSA Backup`, the passkey check and the
+//! - `host_services`: the app data backup in `~/Pixel Backup`, the passkey check and the
 //!   KeyMint root key each user's session serves, and [`host_certificates`], the root
 //!   certificates an administrator added to the system's store, which Android trusts too.
 //!

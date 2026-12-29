@@ -1,5 +1,5 @@
 //! Installing an Android image from a folder on this computer, as a person testing a build
-//! does with `dsa android install-image <folder>`.
+//! does with `pixel android install-image <folder>`.
 //!
 //! The folder holds what the service would otherwise download: a signed release list
 //! (`images.json` and `images.json.sig`) and the files of the image it names, under the names
@@ -11,7 +11,7 @@
 //! differs: the folder instead of the list's URLs. A folder whose list is not signed by a
 //! trusted key installs nothing, so this is no way around the signature.
 //!
-//! [`check_setup_in_folder`] does the same for a setup file of DSA itself: the signed program
+//! [`check_setup_in_folder`] does the same for a setup file of Pixel itself: the signed program
 //! list beside it, and the file's size and SHA-256, as the service checks an update it
 //! downloaded before it runs it.
 
@@ -75,7 +75,7 @@ pub fn install_from_folder(
     if before.on_trial {
         return Err(UpdateError::Refused(format!(
             "{} is still on trial: it is kept once Android has finished starting from it, and \
-             undone if it cannot start. Start Android (dsa start), wait until it has started, \
+             undone if it cannot start. Start Android (pixel start), wait until it has started, \
              then install again",
             before.current.version
         )));
@@ -107,7 +107,7 @@ pub fn install_from_folder(
             .err()
             .unwrap_or_else(|| {
                 format!(
-                    "{} is not of the Android version this computer follows (dsa android use \
+                    "{} is not of the Android version this computer follows (pixel android use \
                      chooses it)",
                     image.version
                 )
@@ -125,7 +125,7 @@ pub fn install_from_folder(
 /// `.sig` added.
 pub const PROGRAM_LIST: &str = "program.json";
 
-/// Checks the setup file in `dir` as the service checks a downloaded update of DSA before it
+/// Checks the setup file in `dir` as the service checks a downloaded update of Pixel before it
 /// runs it: the program list beside it (`program.json` and `program.json.sig`) is signed by
 /// one of `keys`, and the file its URL names (by its last path component, in `dir`) has the
 /// size and SHA-256 the list gives. Returns the list and the setup file's path. Whether the

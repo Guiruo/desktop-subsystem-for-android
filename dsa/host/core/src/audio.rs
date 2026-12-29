@@ -26,14 +26,14 @@ use std::sync::{mpsc, Arc, Mutex, MutexGuard};
 use std::thread;
 use std::time::Duration;
 
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::{
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::{
     AudioInputOpen, AudioInputOpened, AudioOutputCommand, AudioOutputOpen, AudioOutputReady,
     AudioPcm, AudioSampleFormat, Envelope, Role,
 };
-use dsa_protocol::handshake::{host_accept_open, local_hello};
-use dsa_protocol::{decode, encode};
-use dsa_transport::{Connection, Listener, TransportError};
+use pixel_protocol::handshake::{host_accept_open, local_hello};
+use pixel_protocol::{decode, encode};
+use pixel_transport::{Connection, Listener, TransportError};
 
 /// The vsock port the guest's audio HAL connects to.
 pub const AUDIO_PORT: u32 = 5568;
@@ -766,7 +766,7 @@ pub fn serve_port(
                 let stream_active = Arc::clone(&active);
                 let build = build.to_string();
                 let spawned = thread::Builder::new()
-                    .name("dsa-audio-stream".into())
+                    .name("pixel-audio-stream".into())
                     .spawn(move || {
                         if let Err(e) =
                             serve_stream(connection.as_mut(), &*device, &build, &*stream_log)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The image CI builds DSA's power and health HALs, checks they start on the image, and
+# The image CI builds Pixel's power and health HALs, checks they start on the image, and
 # installs them.
 set -euo pipefail
 

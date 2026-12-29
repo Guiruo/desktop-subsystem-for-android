@@ -11,10 +11,10 @@ use std::sync::mpsc::{self, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use dsa_host_macos::vsock::{Framing, VsockListener, VsockStream};
-use dsa_host_macos::vz::PortChannels;
-use dsa_transport::stream::FramedConnection;
-use dsa_transport::{Connection, Connector, Listener, TransportError};
+use pixel_host_macos::vsock::{Framing, VsockListener, VsockStream};
+use pixel_host_macos::vz::PortChannels;
+use pixel_transport::stream::FramedConnection;
+use pixel_transport::{Connection, Connector, Listener, TransportError};
 
 /// The guest's side: each connect makes a pair and hands the host's end to the channel.
 struct GuestDialer(Sender<OwnedFd>);
@@ -42,7 +42,7 @@ fn vsock_pair() -> (Box<dyn Listener>, Box<dyn Connector>) {
     )
 }
 
-dsa_transport::transport_conformance!(vsock_pair());
+pixel_transport::transport_conformance!(vsock_pair());
 
 #[test]
 fn pr1_each_port_has_one_channel_across_boots() {

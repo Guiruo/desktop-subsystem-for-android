@@ -17,12 +17,12 @@ use std::sync::mpsc::Receiver;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_core::tasks::PinShortcutRequest;
-use dsa_host_core::ui_language::UiLanguage;
-use dsa_host_core::ui_text::fill;
-use dsa_host_core::ui_text::pin_shortcut::pin_question_text;
-use dsa_transport::Connector;
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_core::tasks::PinShortcutRequest;
+use pixel_host_core::ui_language::UiLanguage;
+use pixel_host_core::ui_text::fill;
+use pixel_host_core::ui_text::pin_shortcut::pin_question_text;
+use pixel_transport::Connector;
 
 use crate::compositor::fluent_dialog::{self, Answer, DialogText};
 use crate::compositor::log::{note, CompositorLogger};
@@ -30,13 +30,13 @@ use crate::desktop_shortcuts::{entry_in, Desktop};
 use crate::start_menu::{ShellLinks, Shortcuts};
 
 /// What the window manager calls itself to the service.
-const BUILD: &str = "dsa-wm pin shortcuts";
+const BUILD: &str = "pixel-wm pin shortcuts";
 
 /// How long a request to the service is waited for.
 const ANSWER: Duration = Duration::from_secs(5);
 
 /// How long a question waits for the user before it is answered no.
-pub const ANSWER_WITHIN: Duration = dsa_host_core::pin_questions::ASK_FOR;
+pub const ANSWER_WITHIN: Duration = pixel_host_core::pin_questions::ASK_FOR;
 
 /// The words of the question.
 #[derive(Debug, Clone, PartialEq, Eq)]

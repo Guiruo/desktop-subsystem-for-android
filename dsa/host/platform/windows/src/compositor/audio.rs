@@ -17,7 +17,7 @@
 //! one when the app sets its volume or a volume key is pressed in Android. A volume or a mute
 //! the user sets on the line is heard through the session's events and goes back to Android.
 //! The guest's shared output, which every sound of an app without an output of its own plays
-//! on, is DSA's line.
+//! on, is Pixel's line.
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
@@ -26,8 +26,8 @@ use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::app_audio::{session_id, AppStream, AppVolumes};
-use dsa_host_core::audio::{
+use pixel_host_core::app_audio::{session_id, AppStream, AppVolumes};
+use pixel_host_core::audio::{
     AudioDevice, CaptureSink, DeviceFormat, Playback, Recording, Renderer, SampleType,
     SharedBuffer, CHANNELS, SAMPLE_RATE,
 };
@@ -119,7 +119,7 @@ impl AudioDevice for DefaultOutput {
             let volumes = Arc::clone(&self.volumes);
             let name = name.to_string();
             thread::Builder::new()
-                .name("dsa-audio-render".into())
+                .name("pixel-audio-render".into())
                 .spawn(move || {
                     let stream = Stream {
                         name: &name,
@@ -282,7 +282,7 @@ impl IAudioSessionEvents_Impl for SessionEvents_Impl {
     }
 }
 
-/// The session identity of `app`: one for each app, and one for DSA's shared output.
+/// The session identity of `app`: one for each app, and one for Pixel's shared output.
 fn session_guid(app: &AppStream) -> GUID {
     GUID::from_u128(u128::from_be_bytes(session_id(&app.package_name)))
 }
@@ -300,7 +300,7 @@ fn icon_path(app: &AppStream) -> String {
         .map(|dir| crate::app_exe::program_path(&dir, &app.package_name, &app.app_label));
     match program {
         Some(path) if path.is_file() => {
-            format!("{},-{}", path.display(), dsa_exe_resources::ICON_GROUP_ID)
+            format!("{},-{}", path.display(), pixel_exe_resources::ICON_GROUP_ID)
         }
         _ => own,
     }
@@ -611,7 +611,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn fr26_each_app_has_a_session_of_its_own_and_dsa_one_for_the_shared_output() {
+    fn fr26_each_app_has_a_session_of_its_own_and_pixel_one_for_the_shared_output() {
         let music = AppStream {
             stream: "app 0".into(),
             package_name: "com.example.music".into(),

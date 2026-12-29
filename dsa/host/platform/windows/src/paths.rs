@@ -1,14 +1,14 @@
-//! Where DSA keeps its files on Windows. Every path the host makes at run time comes from here.
+//! Where Pixel keeps its files on Windows. Every path the host makes at run time comes from here.
 //!
 //! There are two roots and nothing else:
 //!
 //! ```text
-//! %ProgramData%\DSA                  the machine's (SYSTEM and Administrators write)
-//!   dsa-hostd.json                   the service's configuration, from the installer
+//! %ProgramData%\Pixel                  the machine's (SYSTEM and Administrators write)
+//!   pixel-hostd.json                   the service's configuration, from the installer
 //!   images\                          the Android image store
 //!   updates\                         downloaded setup files and the update state
 //!   settings\                        machine.json, users\<SID>.json, widget placements
-//!   logs\                            dsa-hostd.log, android-<SID>.log (the guest console)
+//!   logs\                            pixel-hostd.log, android-<SID>.log (the guest console)
 //!   tmp\                             files that cannot be avoided, such as each boot's initrd
 //!   direct-mapped\                   the direct-mapped mode's uncompressed system disks, one
 //!                                    per image (only SYSTEM writes there)
@@ -23,12 +23,12 @@
 //!                                    new at each start, encrypted by the guest with a key
 //!                                    that lasts one boot
 //!
-//! %LOCALAPPDATA%\DSA                 each user's (the user, SYSTEM and Administrators)
+//! %LOCALAPPDATA%\Pixel                 each user's (the user, SYSTEM and Administrators)
 //!   android.vhdx                     the user's Android disk, which uninstalling keeps
 //!   android.image-version            the image version that disk holds, kept with it
 //!   apps\<package>\                  each app's own window program
 //!   notifications\                   the icons notifications show
-//!   logs\                            dsa-wm.log, dsa-app-window.log
+//!   logs\                            pixel-wm.log, pixel-app-window.log
 //!   compositor.json                  the render GPU chosen before the settings app existed
 //!   monitors.txt                     the user's monitors, for sizing the guest display
 //!   monitor-refresh.txt              their fastest monitor's refresh rate, for the guest's
@@ -39,7 +39,7 @@
 //! ```
 //!
 //! The machine root is the folder the installer chose for data (the configuration file's
-//! folder), `%ProgramData%\DSA` unless the user chose another.
+//! folder), `%ProgramData%\Pixel` unless the user chose another.
 //!
 //! Temporary files are avoided; data goes through memory or pipes where it can. When one cannot
 //! be avoided it goes in its root's `tmp` folder under a name no other process uses
@@ -54,10 +54,27 @@
 
 use std::path::{Path, PathBuf};
 
-use dsa_host_core::host_paths::HostPaths;
+use pixel_host_core::host_paths::HostPaths;
 
-/// The folder below each root that is DSA's.
-pub const DSA: &str = "DSA";
+/// The folder below each root that is Pixel's: `%ProgramData%\Pixel` and
+/// `%LOCALAPPDATA%\Pixel`. The settings app and the installer use the same name.
+pub const PIXEL_FOLDER: &str = "Pixel";
+/// The folder the old DSA releases used below each root, kept only so the first run can
+/// migrate its data into [`PIXEL_FOLDER`] (see [`migrate_legacy_user_data`] and
+/// [`migrate_legacy_machine_data`]).
+pub const LEGACY_DSA_FOLDER: &str = "DSA";
+/// The registry key (under HKLM) the installer records the data folder in, as `DataFolder`.
+pub const REGISTRY_KEY: &str = r"SOFTWARE\Guiruo\PixelForWindows";
+/// The registry key the old DSA installer recorded its data folder in.
+pub const LEGACY_REGISTRY_KEY: &str = r"SOFTWARE\thisisthepy\DSA";
+/// The service configuration file in the machine folder.
+pub const CONFIG_FILE_NAME: &str = "pixel-hostd.json";
+/// The old DSA service configuration file name.
+pub const LEGACY_CONFIG_FILE_NAME: &str = "dsa-hostd.json";
+/// The Windows service name the installer registers.
+pub const SERVICE_NAME: &str = "PixelHost";
+/// The Windows service name the old DSA installer registered.
+pub const LEGACY_SERVICE_NAME: &str = "DsaHost";
 
 /// `base` with `parts` added, written as text with the separator `base` uses, so a Windows path
 /// stays one on every platform the tests run on and a test's own folder stays usable.
@@ -78,7 +95,39 @@ fn join(base: &Path, parts: &[&str]) -> PathBuf {
     PathBuf::from(text)
 }
 
-/// The machine's DSA folder.
+/// The `DataFolder` recorded under the HKLM key `key`, when the installer recorded one.
+#[cfg(windows)]
+fn registry_data_folder(key: &str) -> Option<PathBuf> {
+    use windows_sys::Win32::System::Registry::{
+        RegGetValueW, HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ,
+    };
+    let wide = |text: &str| text.encode_utf16().chain(Some(0)).collect::<Vec<u16>>();
+    let key = wide(key);
+    let value = wide("DataFolder");
+    let mut buffer = vec![0u16; 1024];
+    let mut size = (buffer.len() * 2) as u32;
+    // SAFETY: NUL-terminated names and a buffer of the size given.
+    let status = unsafe {
+        RegGetValueW(
+            HKEY_LOCAL_MACHINE,
+            key.as_ptr(),
+            value.as_ptr(),
+            RRF_RT_REG_SZ,
+            std::ptr::null_mut(),
+            buffer.as_mut_ptr().cast(),
+            &mut size,
+        )
+    };
+    if status != 0 {
+        return None;
+    }
+    let end = buffer.iter().position(|c| *c == 0).unwrap_or(buffer.len());
+    let text = String::from_utf16_lossy(&buffer[..end]);
+    let text = text.trim().trim_end_matches(['\\', '/']);
+    (!text.is_empty()).then(|| PathBuf::from(text))
+}
+
+/// The machine's Pixel folder.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MachineRoot(PathBuf);
 
@@ -88,50 +137,33 @@ impl MachineRoot {
         MachineRoot(dir.into())
     }
 
-    /// `%ProgramData%\DSA`, for when no configuration file says where the data folder is.
+    /// `%ProgramData%\Pixel`, for when no configuration file says where the data folder is.
     pub fn default_location() -> MachineRoot {
         let program_data = std::env::var_os("ProgramData")
             .map(PathBuf::from)
             .unwrap_or_else(|| PathBuf::from(r"C:\ProgramData"));
-        MachineRoot(join(&program_data, &[DSA]))
+        MachineRoot(join(&program_data, &[PIXEL_FOLDER]))
     }
 
     /// The data folder the installer recorded in the registry
-    /// (`HKLM\SOFTWARE\thisisthepy\DSA`, `DataFolder`), or [`MachineRoot::default_location`]
-    /// when it recorded none.
+    /// (`HKLM\SOFTWARE\Guiruo\PixelForWindows`, `DataFolder`), or
+    /// [`MachineRoot::default_location`] when it recorded none. When only the old DSA
+    /// installer recorded a folder (`HKLM\SOFTWARE\thisisthepy\DSA`), its configuration
+    /// and settings are first migrated into the Pixel folder
+    /// ([`migrate_legacy_machine_data`]); the old folder is left in place.
     #[cfg(windows)]
     pub fn installed() -> MachineRoot {
-        use windows_sys::Win32::System::Registry::{
-            RegGetValueW, HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ,
-        };
-        let wide = |text: &str| text.encode_utf16().chain(Some(0)).collect::<Vec<u16>>();
-        let key = wide(r"SOFTWARE\thisisthepy\DSA");
-        let value = wide("DataFolder");
-        let mut buffer = vec![0u16; 1024];
-        let mut size = (buffer.len() * 2) as u32;
-        // SAFETY: NUL-terminated names and a buffer of the size given.
-        let status = unsafe {
-            RegGetValueW(
-                HKEY_LOCAL_MACHINE,
-                key.as_ptr(),
-                value.as_ptr(),
-                RRF_RT_REG_SZ,
-                std::ptr::null_mut(),
-                buffer.as_mut_ptr().cast(),
-                &mut size,
-            )
-        };
-        if status != 0 {
-            return MachineRoot::default_location();
+        if let Some(dir) = registry_data_folder(REGISTRY_KEY) {
+            return MachineRoot(dir);
         }
-        let end = buffer.iter().position(|c| *c == 0).unwrap_or(buffer.len());
-        let text = String::from_utf16_lossy(&buffer[..end]);
-        let text = text.trim().trim_end_matches(['\\', '/']);
-        if text.is_empty() {
-            MachineRoot::default_location()
-        } else {
-            MachineRoot(PathBuf::from(text))
+        let root = MachineRoot::default_location();
+        if let Some(legacy) = registry_data_folder(LEGACY_REGISTRY_KEY) {
+            let report = migrate_legacy_machine_data(&MachineRoot::at(legacy), &root);
+            for note in report.notes.iter().chain(&report.problems) {
+                eprintln!("pixel-hostd: {note}");
+            }
         }
+        root
     }
 
     /// The machine root of a configuration file: the folder it is in.
@@ -147,7 +179,7 @@ impl MachineRoot {
         &self.0
     }
     pub fn config_file(&self) -> PathBuf {
-        join(&self.0, &["dsa-hostd.json"])
+        join(&self.0, &[CONFIG_FILE_NAME])
     }
     pub fn images(&self) -> PathBuf {
         join(&self.0, &["images"])
@@ -162,7 +194,7 @@ impl MachineRoot {
         join(&self.0, &["logs"])
     }
     pub fn service_log(&self) -> PathBuf {
-        join(&self.0, &["logs", "dsa-hostd.log"])
+        join(&self.0, &["logs", "pixel-hostd.log"])
     }
     pub fn tmp(&self) -> PathBuf {
         join(&self.0, &["tmp"])
@@ -171,7 +203,7 @@ impl MachineRoot {
     pub fn direct_mapped(&self) -> PathBuf {
         join(&self.0, &["direct-mapped"])
     }
-    /// Where each user's installed Google apps package is kept, so a later DSA can make its
+    /// Where each user's installed Google apps package is kept, so a later Pixel can make its
     /// image again; `tmp` is cleared at every start of the service.
     pub fn gapps(&self) -> PathBuf {
         join(&self.0, &["gapps"])
@@ -207,14 +239,14 @@ impl MachineRoot {
     }
 }
 
-/// One user's DSA folder.
+/// One user's Pixel folder.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UserRoot(PathBuf);
 
 impl UserRoot {
     /// The user root below a user's local application data folder.
     pub fn in_local_app_data(local_app_data: &Path) -> UserRoot {
-        UserRoot(join(local_app_data, &[DSA]))
+        UserRoot(join(local_app_data, &[PIXEL_FOLDER]))
     }
 
     /// The user root that is the folder `dir` itself, as the folder of a user's disk is.
@@ -228,8 +260,8 @@ impl UserRoot {
         UserRoot::in_local_app_data(&default_local_app_data(profile))
     }
 
-    /// The user root of the user this process runs as: `%LOCALAPPDATA%\DSA`, or
-    /// `%USERPROFILE%\AppData\Local\DSA` when that is not set. `None` with neither.
+    /// The user root of the user this process runs as: `%LOCALAPPDATA%\Pixel`, or
+    /// `%USERPROFILE%\AppData\Local\Pixel` when that is not set. `None` with neither.
     pub fn current() -> Option<UserRoot> {
         if let Some(local) = std::env::var_os("LOCALAPPDATA") {
             return Some(UserRoot::in_local_app_data(Path::new(&local)));
@@ -267,10 +299,10 @@ impl UserRoot {
         join(&self.0, &["logs"])
     }
     pub fn window_manager_log(&self) -> PathBuf {
-        join(&self.0, &["logs", "dsa-wm.log"])
+        join(&self.0, &["logs", "pixel-wm.log"])
     }
     pub fn app_window_log(&self) -> PathBuf {
-        join(&self.0, &["logs", "dsa-app-window.log"])
+        join(&self.0, &["logs", "pixel-app-window.log"])
     }
     /// The graphics renderer's latest list of its color buffers.
     pub fn renderer_color_buffers(&self) -> PathBuf {
@@ -291,7 +323,7 @@ impl UserRoot {
     pub fn start_menu_note(&self) -> PathBuf {
         join(&self.0, &["start-menu.json"])
     }
-    /// The note of the desktop shortcuts the window manager and `dsa` made for the apps.
+    /// The note of the desktop shortcuts the window manager and `pixel` made for the apps.
     pub fn desktop_shortcuts_note(&self) -> PathBuf {
         join(&self.0, &["desktop-shortcuts.json"])
     }
@@ -367,7 +399,7 @@ pub fn addon_disk_beside(android_disk: &Path) -> PathBuf {
     }
 }
 
-/// The one place outside the DSA folders where files are made at run time: the user's Start
+/// The one place outside the Pixel folders where files are made at run time: the user's Start
 /// menu `Programs` folder, for each app's shortcut. `%APPDATA%\Microsoft\Windows\Start
 /// Menu\Programs` for this process's user.
 pub fn start_menu_programs() -> Option<PathBuf> {
@@ -404,11 +436,11 @@ pub fn taskbar_pins() -> Vec<PathBuf> {
 
 /// The key in a user's registry where Windows' list of installed apps (Settings > Apps >
 /// Installed apps) finds the apps installed for that user. The window manager puts one key
-/// under it for each Android app; nothing else of DSA goes there.
+/// under it for each Android app; nothing else of Pixel goes there.
 pub const INSTALLED_APPS_KEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall";
 
 /// The registry hive of the profile at `profile` (`<profile>\NTUSER.DAT`), which the
-/// uninstaller loads to remove DSA's keys of a user who is not signed in.
+/// uninstaller loads to remove Pixel's keys of a user who is not signed in.
 pub fn user_hive_in_profile(profile: &Path) -> PathBuf {
     join(profile, &["NTUSER.DAT"])
 }
@@ -434,7 +466,7 @@ pub fn start_menu_programs_in_profile(profile: &Path) -> PathBuf {
     )
 }
 
-pub use dsa_host_core::host_paths::unique_name;
+pub use pixel_host_core::host_paths::unique_name;
 
 /// Removes everything in the `tmp` folder `dir` that earlier runs left: all but this process's
 /// own files ([`unique_name`] puts its ID in their names). Returns what could not be removed,
@@ -538,6 +570,243 @@ pub fn migrate_user_disk(machine: &MachineRoot, user: &UserRoot, sid: &str) -> V
         let _ = std::fs::remove_dir(folder);
     }
     notes
+}
+
+/// What a legacy migration did: notes to log, and problems that mean some old data was not
+/// brought over (it stays where it was; nothing is deleted or overwritten).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct MigrationReport {
+    pub notes: Vec<String>,
+    pub problems: Vec<String>,
+}
+
+impl MigrationReport {
+    pub fn absorb(&mut self, other: MigrationReport) {
+        self.notes.extend(other.notes);
+        self.problems.extend(other.problems);
+    }
+}
+
+/// The SHA-256 of the file at `path`, read in chunks so a multi-gigabyte disk is hashed
+/// without being held in memory.
+fn file_sha256(path: &Path) -> std::io::Result<[u8; 32]> {
+    use sha2::{Digest, Sha256};
+    use std::io::Read;
+    let mut file = std::fs::File::open(path)?;
+    let mut hasher = Sha256::new();
+    let mut buffer = [0u8; 1024 * 1024];
+    loop {
+        let read = file.read(&mut buffer)?;
+        if read == 0 {
+            break;
+        }
+        hasher.update(&buffer[..read]);
+    }
+    Ok(hasher.finalize().into())
+}
+
+/// Copies `old` to `new` and verifies the copy (size and SHA-256) before it takes the new
+/// name, so a failed or interrupted copy never leaves a partial file where the real one
+/// belongs. An existing `new` is never replaced, and `old` is never removed.
+pub fn copy_verified(old: &Path, new: &Path, report: &mut MigrationReport) {
+    if !old.is_file() {
+        return;
+    }
+    if new.exists() {
+        report.notes.push(format!(
+            "{} stays where it is: {} already exists",
+            old.display(),
+            new.display()
+        ));
+        return;
+    }
+    if let Some(parent) = new.parent() {
+        if let Err(error) = std::fs::create_dir_all(parent) {
+            report.problems.push(format!(
+                "{} was not migrated: creating {}: {error}",
+                old.display(),
+                parent.display()
+            ));
+            return;
+        }
+    }
+    // The partial copy sits beside its destination under a name no other process uses;
+    // only a verified copy is renamed into place.
+    let partial = {
+        let mut name = new.file_name().unwrap_or_default().to_os_string();
+        name.push(format!(".migrating-{}", std::process::id()));
+        new.with_file_name(name)
+    };
+    let copied = std::fs::copy(old, &partial).and_then(|size| {
+        let old_size = std::fs::metadata(old)?.len();
+        if size != old_size {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                format!("copied {size} of {old_size} bytes"),
+            ));
+        }
+        if file_sha256(old)? != file_sha256(&partial)? {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                "the copy does not hash to the same value as the original",
+            ));
+        }
+        // The destination may have appeared while the copy ran; never replace it.
+        if new.exists() {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::AlreadyExists,
+                format!("{} already exists", new.display()),
+            ));
+        }
+        std::fs::rename(&partial, new)
+    });
+    match copied {
+        Ok(()) => report.notes.push(format!(
+            "migrated {} to {} (verified by size and SHA-256)",
+            old.display(),
+            new.display()
+        )),
+        Err(error) => {
+            let _ = std::fs::remove_file(&partial);
+            report.problems.push(format!(
+                "{} was not migrated to {}: {error}; the old file is kept",
+                old.display(),
+                new.display()
+            ));
+        }
+    }
+}
+
+/// Copies every file below `old_dir` to the same place below `new_dir`, each verified as
+/// [`copy_verified`] does. Existing files in `new_dir` are kept as they are.
+pub fn copy_tree_verified(old_dir: &Path, new_dir: &Path, report: &mut MigrationReport) {
+    let entries = match std::fs::read_dir(old_dir) {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return,
+        Err(error) => {
+            report.problems.push(format!(
+                "{} was not migrated: reading it: {error}",
+                old_dir.display()
+            ));
+            return;
+        }
+    };
+    for entry in entries.filter_map(Result::ok) {
+        let path = entry.path();
+        let target = new_dir.join(entry.file_name());
+        if path.is_dir() {
+            copy_tree_verified(&path, &target, report);
+        } else {
+            copy_verified(&path, &target, report);
+        }
+    }
+}
+
+/// The old DSA user root beside a Pixel user root: `%LOCALAPPDATA%\DSA` next to
+/// `%LOCALAPPDATA%\Pixel`.
+pub fn legacy_user_root(user: &UserRoot) -> Option<UserRoot> {
+    user.dir()
+        .parent()
+        .map(|parent| UserRoot(join(parent, &[LEGACY_DSA_FOLDER])))
+}
+
+/// The names in a user root the migration does not copy: what the window manager makes
+/// again on its next start (`apps`, `notifications`), what is only a record (`logs`), what
+/// is thrown away (`tmp`), and the notes naming the old version's shortcuts, which the
+/// migration removes instead of carrying over.
+const USER_NOT_MIGRATED: [&str; 7] = [
+    "apps",
+    "notifications",
+    "logs",
+    "tmp",
+    "start-menu.json",
+    "desktop-shortcuts.json",
+    "jump-lists.json",
+];
+
+/// Brings one user's old DSA data into their Pixel root: the Android disk (`android.vhdx`,
+/// verified by SHA-256), the image version recorded with it, the sealed `keys`, and every
+/// other file the old root holds except [`USER_NOT_MIGRATED`]. Existing Pixel files are
+/// never overwritten (a Pixel disk already there stays, and the old one is left where it
+/// is), and the old folder is left in place, so a failure loses nothing; the caller must
+/// not create a fresh disk over a failed migration. Nothing runs when there is no old
+/// root beside the Pixel root.
+pub fn migrate_legacy_user_data(user: &UserRoot) -> MigrationReport {
+    let mut report = MigrationReport::default();
+    let Some(legacy) = legacy_user_root(user) else {
+        return report;
+    };
+    if !legacy.dir().is_dir() {
+        return report;
+    }
+    if legacy.android_disk().is_file() && !user.android_disk().exists() {
+        copy_verified(&legacy.android_disk(), &user.android_disk(), &mut report);
+        if !report.problems.is_empty() {
+            return report;
+        }
+    }
+    copy_verified(
+        &legacy.android_disk_version(),
+        &user.android_disk_version(),
+        &mut report,
+    );
+    copy_tree_verified(&legacy.keys(), &user.keys(), &mut report);
+    let entries = match std::fs::read_dir(legacy.dir()) {
+        Ok(entries) => entries,
+        Err(error) => {
+            report.problems.push(format!(
+                "{} was not migrated: reading it: {error}",
+                legacy.dir().display()
+            ));
+            return report;
+        }
+    };
+    for entry in entries.filter_map(Result::ok) {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if USER_NOT_MIGRATED.contains(&name.as_str())
+            || name == "android.vhdx"
+            || name == "android.image-version"
+            || name == "keys"
+        {
+            continue;
+        }
+        let path = entry.path();
+        let target = user.dir().join(entry.file_name());
+        if path.is_dir() {
+            copy_tree_verified(&path, &target, &mut report);
+        } else {
+            copy_verified(&path, &target, &mut report);
+        }
+    }
+    report
+}
+
+/// Brings the old DSA machine data into the Pixel machine root: the service configuration
+/// (`dsa-hostd.json` becomes `pixel-hostd.json`), the `settings`, the Android `images`,
+/// each user's service disks under `users`, and the kept Google apps packages under
+/// `gapps`, every file verified by size and SHA-256. What is not copied: `logs` and `tmp`
+/// (records and throwaways), `updates` (setup files of the old version), and
+/// `direct-mapped` (copies the service makes again from the images). Existing Pixel files
+/// are never replaced and the old folder is left in place.
+pub fn migrate_legacy_machine_data(legacy: &MachineRoot, machine: &MachineRoot) -> MigrationReport {
+    let mut report = MigrationReport::default();
+    if legacy.dir() == machine.dir() {
+        return report;
+    }
+    copy_verified(
+        &join(legacy.dir(), &[LEGACY_CONFIG_FILE_NAME]),
+        &machine.config_file(),
+        &mut report,
+    );
+    copy_tree_verified(&legacy.settings(), &machine.settings(), &mut report);
+    copy_tree_verified(&legacy.images(), &machine.images(), &mut report);
+    copy_tree_verified(
+        &join(legacy.dir(), &["users"]),
+        &join(machine.dir(), &["users"]),
+        &mut report,
+    );
+    copy_tree_verified(&legacy.gapps(), &machine.gapps(), &mut report);
+    report
 }
 
 /// The trace switches the empty files of earlier releases (`input-trace`, `resize-trace` in

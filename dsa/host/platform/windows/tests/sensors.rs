@@ -3,7 +3,7 @@
 
 use std::time::Duration;
 
-use dsa_host_windows::sensors::report_interval_ms;
+use pixel_host_windows::sensors::report_interval_ms;
 
 #[test]
 fn fr26_the_report_interval_is_never_shorter_than_the_sensor_gives() {
@@ -18,8 +18,8 @@ fn fr26_the_report_interval_is_never_shorter_than_the_sensor_gives() {
 #[cfg(windows)]
 #[test]
 fn fr26_listing_the_sensors_never_fails_and_names_each_kind_once() {
-    use dsa_host_core::sensors::HostSensors;
-    use dsa_host_windows::sensors::WindowsSensors;
+    use pixel_host_core::sensors::HostSensors;
+    use pixel_host_windows::sensors::WindowsSensors;
 
     // A build machine usually has no sensors, and then the list is empty.
     let listed = WindowsSensors.available();
@@ -33,8 +33,8 @@ fn fr26_listing_the_sensors_never_fails_and_names_each_kind_once() {
 fn fr26_a_sensor_the_computer_lacks_does_not_start() {
     use std::sync::Arc;
 
-    use dsa_host_core::sensors::{HostReading, HostSensors, ReadingSink, SensorKind};
-    use dsa_host_windows::sensors::WindowsSensors;
+    use pixel_host_core::sensors::{HostReading, HostSensors, ReadingSink, SensorKind};
+    use pixel_host_windows::sensors::WindowsSensors;
 
     let listed = WindowsSensors.available();
     for kind in SensorKind::ALL {

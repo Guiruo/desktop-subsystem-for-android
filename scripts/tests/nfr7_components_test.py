@@ -132,7 +132,7 @@ class ListedPackages(unittest.TestCase):
             "product: jvm/lib\n"
             "dependencies:\n"
             "  - ./hidden-api: compile-only\n"
-            "  - io.github.thisisthepy.dsa:android-sdk:36: compile-only\n"
+            "  - io.github.归若的Pixel For Windows.pixel:android-sdk:36: compile-only\n"
             "test-dependencies:\n"
             "  - junit:junit:4.13.2\n",
             encoding="utf-8",
@@ -156,11 +156,11 @@ class RealManifest(unittest.TestCase):
         self.assertIn("not affiliated with", source.replace('",\n        "', " "))
 
     def test_nfr7_every_shipped_component_follows_the_licence_rule(self):
-        self.assertEqual(gl.check_components(REPO / "dsa"), [])
+        self.assertEqual(gl.check_components(REPO / "pixel"), [])
 
     def test_nfr7_kernel_source_notice_names_the_release_asset(self):
         tag = (REPO / "dsa/kernel/wsl-kernel.tag").read_text(encoding="utf-8").strip()
-        notice = gl.kernel_source_notice(REPO / "dsa", "v1.2.3")
+        notice = gl.kernel_source_notice(REPO / "pixel", "v1.2.3")
         self.assertIn(tag, notice)
         self.assertIn("/releases/download/v1.2.3/kernel-source.tar.gz", notice)
         # The source goes with the binary; no time-limited promise stands in for it.
@@ -168,11 +168,11 @@ class RealManifest(unittest.TestCase):
         self.assertNotIn("written offer", notice)
 
     def test_nfr7_kernel_source_notice_without_a_release_still_names_the_asset(self):
-        self.assertIn("kernel-source.tar.gz", gl.kernel_source_notice(REPO / "dsa"))
+        self.assertIn("kernel-source.tar.gz", gl.kernel_source_notice(REPO / "pixel"))
 
     def test_nfr7_components_notice_lists_every_component(self):
-        notice = gl.components_notice(REPO / "dsa")
-        for c in gl.load_components(REPO / "dsa")["component"]:
+        notice = gl.components_notice(REPO / "pixel")
+        for c in gl.load_components(REPO / "pixel")["component"]:
             self.assertIn(c["name"], notice)
 
 

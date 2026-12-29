@@ -36,8 +36,8 @@ use std::rc::Rc;
 use std::sync::mpsc::Sender;
 use std::sync::Arc;
 
-use dsa_host_core::ime::{ImeCursor, ImeEditor};
-use dsa_host_core::input::InputEvent;
+use pixel_host_core::ime::{ImeCursor, ImeEditor};
+use pixel_host_core::input::InputEvent;
 use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows_sys::Win32::UI::Input::Ime::{
     ImmGetCompositionStringW, ImmGetContext, ImmNotifyIME, ImmReleaseContext,
@@ -60,7 +60,7 @@ use crate::compositor::log::CompositorLogger;
 fn refocus_message() -> u32 {
     static MESSAGE: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
     *MESSAGE.get_or_init(|| {
-        let name: Vec<u16> = "DSA.TextInput.Refocus\0".encode_utf16().collect();
+        let name: Vec<u16> = "Pixel.TextInput.Refocus\0".encode_utf16().collect();
         // SAFETY: a NUL-terminated name that lives for the call.
         unsafe { RegisterWindowMessageW(name.as_ptr()) }
     })

@@ -12,13 +12,13 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::OnceLock;
 
-use dsa_host_core::drag::LeaveWatch;
-use dsa_host_core::ime::ImeCursor;
-use dsa_host_core::input::{
+use pixel_host_core::drag::LeaveWatch;
+use pixel_host_core::ime::ImeCursor;
+use pixel_host_core::input::{
     ContactPhase, InputEvent, MouseButton, PointerMapper, PointerTool, WindowGeometry, WindowInput,
 };
-use dsa_host_core::keys::{keycode, KeyInput, KeyMapper};
-use dsa_host_core::tasks::Bounds;
+use pixel_host_core::keys::{keycode, KeyInput, KeyMapper};
+use pixel_host_core::tasks::Bounds;
 use objc2::msg_send;
 use objc2::rc::{Allocated, Retained};
 use objc2::runtime::{AnyClass, AnyObject, AnyProtocol, Bool, ClassBuilder, Sel};
@@ -46,7 +46,7 @@ pub trait InputSink {
     fn ime_cursor(&self) -> Option<ImeCursor>;
     /// The editor focused in the task as the agent last described it; `None` when it has
     /// not.
-    fn ime_editor(&self) -> Option<dsa_host_core::ime::ImeEditor>;
+    fn ime_editor(&self) -> Option<pixel_host_core::ime::ImeEditor>;
 }
 
 /// `NSEventModifierFlagControl` and `NSEventModifierFlagCommand`.
@@ -139,7 +139,7 @@ unsafe fn geometry(view: &AnyObject) -> WindowGeometry {
     let scale = frame_scale_of(view);
     WindowGeometry {
         client,
-        task: dsa_host_core::compositor::window_sizing::to_task_size(client, scale),
+        task: pixel_host_core::compositor::window_sizing::to_task_size(client, scale),
         scale,
     }
 }
@@ -718,7 +718,7 @@ fn view_class() -> Result<&'static AnyClass, String> {
         .get_or_init(|| unsafe {
             type Event<'a> = unsafe extern "C-unwind" fn(&'a AnyObject, Sel, *mut AnyObject);
             let superclass = class(c"NSView")?;
-            let mut b = ClassBuilder::new(c"DSATaskView", superclass)
+            let mut b = ClassBuilder::new(c"PixelTaskView", superclass)
                 .ok_or("the task view class is already defined")?;
             for selector in [
                 sel!(mouseDown:),

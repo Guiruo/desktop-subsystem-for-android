@@ -5,18 +5,18 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use dsa_host_core::file_share::ninep::{errno, Input, Output, Server};
-use dsa_host_core::file_share::{
+use pixel_host_core::file_share::ninep::{errno, Input, Output, Server};
+use pixel_host_core::file_share::{
     serve_connection, share_proof, PlainShareHost, Sharing, SharingNow,
 };
-use dsa_protocol::auth::BootSecret;
-use dsa_transport::memory;
-use dsa_transport::{Connector, Listener};
+use pixel_protocol::auth::BootSecret;
+use pixel_transport::memory;
+use pixel_transport::{Connector, Listener};
 
 const RLERROR: u8 = 7;
 
 fn scratch(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("dsa-file-share-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("pixel-file-share-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir

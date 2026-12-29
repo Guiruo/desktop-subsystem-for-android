@@ -22,12 +22,12 @@
 //! It fails on any case that does not pass, except those the subset file excuses on Lavapipe
 //! with a reason.
 //!
-//! Runs when CI gives it what it needs: `DSA_CROSVM` names the crosvm to run,
-//! `DSA_WIDGET_TEST_IMAGE` the image folder built from the commit under test,
-//! `DSA_WIDGET_TEST_KERNEL` the kernel to boot it with when the folder carries none,
-//! `DSA_GRAPHICS_TEST_APPS` the folder with `hello-gl2.apk` and `hello-vulkan.apk`, and
-//! `DSA_ADB` the adb to read the guest with (`adb` on the path when not set). The Vulkan CTS
-//! APK must already be where `verify.py fetch-cts` puts it; `uv` (or the one `DSA_UV` names)
+//! Runs when CI gives it what it needs: `PIXEL_CROSVM` names the crosvm to run,
+//! `PIXEL_WIDGET_TEST_IMAGE` the image folder built from the commit under test,
+//! `PIXEL_WIDGET_TEST_KERNEL` the kernel to boot it with when the folder carries none,
+//! `PIXEL_GRAPHICS_TEST_APPS` the folder with `hello-gl2.apk` and `hello-vulkan.apk`, and
+//! `PIXEL_ADB` the adb to read the guest with (`adb` on the path when not set). The Vulkan CTS
+//! APK must already be where `verify.py fetch-cts` puts it; `uv` (or the one `PIXEL_UV` names)
 //! runs the script. It needs `/dev/kvm` and `/dev/vhost-vsock`. What it read stays in its
 //! folder (`/tmp/graphics-test-<pid>`) for the job to keep.
 #![cfg(target_os = "linux")]
@@ -42,11 +42,11 @@ use std::time::{Duration, Instant};
 use boot_check::adb::{empty_picture, Adb};
 use boot_check::{lock, run_bounded, Process as Service, Watchdog};
 
-use dsa_host_core::apk::ApkFile;
-use dsa_host_core::guest_log::LogFilter;
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_core::tasks::{Bounds, Task};
-use dsa_host_unix::socket::UnixLocalConnector;
+use pixel_host_core::apk::ApkFile;
+use pixel_host_core::guest_log::LogFilter;
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_core::tasks::{Bounds, Task};
+use pixel_host_unix::socket::UnixLocalConnector;
 
 /// The whole test, boot included, stays under 25 minutes: a boot takes two or three, the apps
 /// one or two, and the CTS subset the rest on software Vulkan.
@@ -367,8 +367,8 @@ fn read_window(
     }
     let _ = std::fs::write(
         dir.join(format!("{name}-window.png")),
-        dsa_host_linux::shell::png::encode(
-            &dsa_host_linux::shell::png::Rgba {
+        pixel_host_linux::shell::png::encode(
+            &pixel_host_linux::shell::png::Rgba {
                 width: w as u32,
                 height: h as u32,
                 pixels: window.clone(),
@@ -520,12 +520,12 @@ fn fr4_the_boot_check_finds_an_apps_relaunch_in_the_events_log() {
 /// Runs the Vulkan CTS subset through verify.py for `limit` at most, with each case's result
 /// kept in `results`. Returns what it printed, and fails when it did not pass.
 fn run_cts(adb: &Adb, results: &Path, limit: Duration) -> Result<String, String> {
-    let verify = std::env::var_os("DSA_GRAPHICS_VERIFY")
+    let verify = std::env::var_os("PIXEL_GRAPHICS_VERIFY")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
             Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../graphics/verify/verify.py")
         });
-    let uv = std::env::var_os("DSA_UV").unwrap_or_else(|| "uv".into());
+    let uv = std::env::var_os("PIXEL_UV").unwrap_or_else(|| "uv".into());
     let cases = limit.saturating_sub(CTS_SETUP).max(Duration::from_secs(60));
     let ran = run_bounded(
         Command::new(uv)
@@ -539,7 +539,7 @@ fn run_cts(adb: &Adb, results: &Path, limit: Duration) -> Result<String, String>
             .arg(results)
             .arg("--timeout")
             .arg(cases.as_secs().to_string())
-            .env("DSA_ADB", &adb.program),
+            .env("PIXEL_ADB", &adb.program),
         limit,
         usize::MAX,
     )?;
@@ -669,17 +669,17 @@ fn pr3_a_window_is_cut_from_the_screen_by_its_tasks_bounds() {
 #[test]
 fn pr3_the_cts_subset_and_a_gles_and_a_vulkan_app_render_in_task_windows_on_the_real_image() {
     let (Some(crosvm), Some(image), Some(apps)) = (
-        std::env::var_os("DSA_CROSVM").map(PathBuf::from),
-        std::env::var_os("DSA_WIDGET_TEST_IMAGE").map(PathBuf::from),
-        std::env::var_os("DSA_GRAPHICS_TEST_APPS").map(PathBuf::from),
+        std::env::var_os("PIXEL_CROSVM").map(PathBuf::from),
+        std::env::var_os("PIXEL_WIDGET_TEST_IMAGE").map(PathBuf::from),
+        std::env::var_os("PIXEL_GRAPHICS_TEST_APPS").map(PathBuf::from),
     ) else {
         eprintln!(
-            "skipped: DSA_CROSVM, DSA_WIDGET_TEST_IMAGE and DSA_GRAPHICS_TEST_APPS name no crosvm, image and test apps"
+            "skipped: PIXEL_CROSVM, PIXEL_WIDGET_TEST_IMAGE and PIXEL_GRAPHICS_TEST_APPS name no crosvm, image and test apps"
         );
         return;
     };
-    let kernel = std::env::var_os("DSA_WIDGET_TEST_KERNEL").map(PathBuf::from);
-    let adb_program = std::env::var_os("DSA_ADB")
+    let kernel = std::env::var_os("PIXEL_WIDGET_TEST_KERNEL").map(PathBuf::from);
+    let adb_program = std::env::var_os("PIXEL_ADB")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("adb"));
     let started = Instant::now();
@@ -687,7 +687,7 @@ fn pr3_the_cts_subset_and_a_gles_and_a_vulkan_app_render_in_task_windows_on_the_
     let _watchdog = Watchdog::start("the graphics check", BUDGET + OVERRUN);
     let dir = scratch();
     let socket = dir.join("host.sock");
-    let config = dir.join("dsa-hostd.json");
+    let config = dir.join("pixel-hostd.json");
     let settings = serde_json::json!({
         "image_dir": image,
         "kernel": kernel,
@@ -701,7 +701,7 @@ fn pr3_the_cts_subset_and_a_gles_and_a_vulkan_app_render_in_task_windows_on_the_
     });
     std::fs::write(&config, settings.to_string()).unwrap();
     let service = Service::spawn(
-        Command::new(env!("CARGO_BIN_EXE_dsa-linux-hostd"))
+        Command::new(env!("CARGO_BIN_EXE_pixel-linux-hostd"))
             .arg("--config")
             .arg(&config),
         dir.join("hostd.log"),
@@ -710,11 +710,11 @@ fn pr3_the_cts_subset_and_a_gles_and_a_vulkan_app_render_in_task_windows_on_the_
     // in the desktop session the job runs (a headless Wayland compositor), and renders on the
     // software Vulkan driver the job installs.
     let _compositor = Service::spawn(
-        Command::new(env!("CARGO_BIN_EXE_dsa-compositor")).env("DSA_SOCKET", &socket),
+        Command::new(env!("CARGO_BIN_EXE_pixel-compositor")).env("PIXEL_SOCKET", &socket),
         dir.join("compositor.log"),
     );
     let _devices = Service::spawn(
-        Command::new(env!("CARGO_BIN_EXE_dsa-devices"))
+        Command::new(env!("CARGO_BIN_EXE_pixel-devices"))
             .arg("--socket")
             .arg(&socket),
         dir.join("devices.log"),

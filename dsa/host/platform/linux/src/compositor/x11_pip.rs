@@ -7,7 +7,7 @@
 //! composites it onto the window, which also puts its R, G, B order into the window's. The
 //! window's pointer input goes to the task as from its Wayland window.
 //!
-//! Alt+Space in the window opens DSA's window menu as an override-redirect window that takes
+//! Alt+Space in the window opens Pixel's window menu as an override-redirect window that takes
 //! the pointer and the keyboard while it is open. Its Move and Size ask the window manager for
 //! its keyboard move and size (`_NET_WM_MOVERESIZE`), and More window options for its own
 //! window menu (`_GTK_SHOW_WINDOW_MENU`), each only when the window manager lists it in
@@ -26,8 +26,8 @@ use std::collections::HashMap;
 use std::os::fd::OwnedFd;
 use std::sync::{Arc, Mutex};
 
-use dsa_host_core::compositor::window_hosts::FromHost;
-use dsa_host_core::input::WindowInput;
+use pixel_host_core::compositor::window_hosts::FromHost;
+use pixel_host_core::input::WindowInput;
 use x11rb::connection::Connection;
 use x11rb::protocol::dri3::ConnectionExt as _;
 use x11rb::protocol::render::{ConnectionExt as _, PictOp};

@@ -17,8 +17,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use dsa_host_core::tasks::{jump_list_shortcuts, AppShortcut};
-use dsa_host_core::ui_language::UiLanguage;
+use pixel_host_core::tasks::{jump_list_shortcuts, AppShortcut};
+use pixel_host_core::ui_language::UiLanguage;
 use serde::{Deserialize, Serialize};
 
 use crate::desktop_shortcuts::{shortcut_arguments, write_icon, CREATE_DESKTOP_SHORTCUT_ARGUMENT};
@@ -155,7 +155,7 @@ struct CommittedNote {
     apps: BTreeMap<String, CommittedList>,
 }
 
-/// The note of the jump lists committed: `%LOCALAPPDATA%\DSA\jump-lists.json`.
+/// The note of the jump lists committed: `%LOCALAPPDATA%\Pixel\jump-lists.json`.
 pub fn default_note() -> Option<PathBuf> {
     crate::paths::UserRoot::current().map(|root| root.jump_lists_note())
 }
@@ -306,7 +306,7 @@ impl Committed {
 /// is not made yet keeps its list until the next sync. Returns what went wrong, one sentence
 /// each.
 pub fn sync_apps(
-    apps: &[dsa_host_core::tasks::AppInfo],
+    apps: &[pixel_host_core::tasks::AppInfo],
     apps_dir: &Path,
     texts: &Texts,
     committed: &mut Committed,
@@ -315,7 +315,7 @@ pub fn sync_apps(
     let mut lists = Vec::new();
     let mut keep = BTreeSet::new();
     for app in apps {
-        if !dsa_host_core::compositor::window_hosts::is_valid_package(&app.package_name) {
+        if !pixel_host_core::compositor::window_hosts::is_valid_package(&app.package_name) {
             continue;
         }
         match crate::desktop_shortcuts::entry_in(apps_dir, &app.package_name, &app.label) {

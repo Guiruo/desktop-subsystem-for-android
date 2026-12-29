@@ -61,7 +61,7 @@ impl FilesDoor {
         let accepting = {
             let stop = Arc::clone(&stop);
             thread::Builder::new()
-                .name("dsa-files-door".into())
+                .name("pixel-files-door".into())
                 .spawn(move || {
                     for connection in listener.incoming() {
                         if stop.load(Ordering::SeqCst) {
@@ -72,7 +72,7 @@ impl FilesDoor {
                         };
                         let (owners, androids) = (Arc::clone(&owners), Arc::clone(&androids));
                         let _ = thread::Builder::new()
-                            .name("dsa-files-door-connection".into())
+                            .name("pixel-files-door-connection".into())
                             .spawn(move || {
                                 let _ =
                                     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {

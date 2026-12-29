@@ -3,7 +3,7 @@
 //!
 //! Each Android app's windows belong to that app's own window host, a small app of its own
 //! whose bundle identifier starts with [`BUNDLE_PREFIX`] (the window host's helper bundle in
-//! DSA.app, [`HELPER_BUNDLE`], hosts a window before an app has its own). The frontmost app
+//! Pixel.app, [`HELPER_BUNDLE`], hosts a window before an app has its own). The frontmost app
 //! of the Mac is asked every
 //! [`CHECK_EVERY`]; the answer is kept in a flag the controller follower reads as often as
 //! it likes.
@@ -14,12 +14,12 @@ use std::time::Duration;
 
 use crate::shell::app_stubs::BUNDLE_PREFIX;
 
-/// DSA.app's own bundle identifier. Its program is the settings app, which shows no Android
+/// Pixel.app's own bundle identifier. Its program is the settings app, which shows no Android
 /// window.
-pub const DSA_BUNDLE: &str = "org.thisisthepy.dsa";
+pub const PIXEL_BUNDLE: &str = "org.guiruo.pixel";
 
-/// The bundle identifier of the window host's helper bundle in DSA.app.
-pub const HELPER_BUNDLE: &str = "org.thisisthepy.dsa.window-host";
+/// The bundle identifier of the window host's helper bundle in Pixel.app.
+pub const HELPER_BUNDLE: &str = "org.guiruo.pixel.window-host";
 
 /// How often the frontmost app is asked.
 pub const CHECK_EVERY: Duration = Duration::from_millis(250);
@@ -74,12 +74,12 @@ mod tests {
     #[test]
     fn fr30_a_controller_reaches_android_only_while_its_window_is_in_front() {
         assert!(is_android_window_host(HELPER_BUNDLE));
-        assert!(!is_android_window_host(DSA_BUNDLE));
+        assert!(!is_android_window_host(PIXEL_BUNDLE));
         assert!(is_android_window_host(
             &crate::shell::app_stubs::bundle_identifier("com.example.game")
         ));
         assert!(!is_android_window_host("com.apple.Safari"));
-        assert!(!is_android_window_host("org.thisisthepy.dsa.devices"));
+        assert!(!is_android_window_host("org.guiruo.pixel.devices"));
         assert!(!is_android_window_host(""));
     }
 }

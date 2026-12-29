@@ -2,14 +2,14 @@
 //! rules turn them into the guest's pointer events.
 #![cfg(windows)]
 
-use dsa_host_core::input::{
+use pixel_host_core::input::{
     buttons, ContactPhase, MouseButton, PointerMapper, PointerTool, WindowGeometry, WindowInput,
 };
-use dsa_host_windows::app_window::pointer::{
+use pixel_host_windows::app_window::pointer::{
     contact_phase, made_from_touch_or_pen, message_point, mouse_button, pen_input, pen_tilt,
     pen_tool_and_buttons, pressure, touch_input, wheel_notches,
 };
-use dsa_protocol::control;
+use pixel_protocol::control;
 use windows_sys::Win32::Foundation::POINT;
 use windows_sys::Win32::UI::Input::Pointer::{
     POINTER_FLAG_CANCELED, POINTER_FLAG_DOWN, POINTER_FLAG_INCONTACT, POINTER_FLAG_INRANGE,
@@ -183,7 +183,7 @@ fn hidden_window() -> windows_sys::Win32::Foundation::HWND {
 
 #[test]
 fn fr5_windows_hands_a_windows_contacts_over_without_holding_them_back() {
-    use dsa_host_windows::app_window::pointer::{
+    use pixel_host_windows::app_window::pointer::{
         deliver_contacts_at_once, tablet_service_property, TABLET_SERVICE_FLAGS,
     };
     use windows_sys::Win32::UI::WindowsAndMessaging::{DestroyWindow, GetPropW};
@@ -205,7 +205,7 @@ fn fr5_windows_hands_a_windows_contacts_over_without_holding_them_back() {
 /// and the mouse messages it then made from them were dropped as made from touch.
 #[test]
 fn fr5_a_task_window_takes_its_fingers_as_pointer_messages_not_wm_touch() {
-    use dsa_host_windows::app_window::pointer::deliver_contacts_at_once;
+    use pixel_host_windows::app_window::pointer::deliver_contacts_at_once;
     use windows_sys::Win32::UI::Input::Touch::IsTouchWindow;
     use windows_sys::Win32::UI::WindowsAndMessaging::DestroyWindow;
 
@@ -307,7 +307,7 @@ fn fr5_at_200_percent_a_finger_lands_on_the_task_pixel_under_it() {
 /// window on the second monitor shows each task pixel at 164 dpi over 130 dpi.
 #[test]
 fn fr4_on_a_monitor_of_another_scale_above_the_main_one_a_click_lands_on_the_task_pixel_under_it() {
-    use dsa_host_core::compositor::window_sizing::{
+    use pixel_host_core::compositor::window_sizing::{
         density_for_dpi, scale_between, to_window_size,
     };
     let scale = scale_between(density_for_dpi(120), density_for_dpi(96));

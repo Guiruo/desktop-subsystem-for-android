@@ -14,15 +14,15 @@
 //!
 //! The desktop is the user's own, so a file that is already there is never replaced: a name
 //! that is taken gets the app's name after it, then a number. Every shortcut made is recorded
-//! in a note (`desktop-shortcuts.json` in `%LOCALAPPDATA%\DSA`), and only those are ever
-//! changed or removed: when the app is uninstalled, and when DSA is.
+//! in a note (`desktop-shortcuts.json` in `%LOCALAPPDATA%\Pixel`), and only those are ever
+//! changed or removed: when the app is uninstalled, and when Pixel is.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use dsa_host_core::tasks::{is_valid_shortcut_id, AppShortcut};
+use pixel_host_core::tasks::{is_valid_shortcut_id, AppShortcut};
 use serde::{Deserialize, Serialize};
 
 use crate::start_menu::{MenuEntry, Shortcut, Shortcuts};
@@ -79,7 +79,7 @@ pub fn default_desktop() -> Option<PathBuf> {
     crate::app_window::screenshot::known_folder(&FOLDERID_Desktop, KF_FLAG_DEFAULT)
 }
 
-/// The note of the desktop shortcuts made: `%LOCALAPPDATA%\DSA\desktop-shortcuts.json`.
+/// The note of the desktop shortcuts made: `%LOCALAPPDATA%\Pixel\desktop-shortcuts.json`.
 pub fn default_note() -> Option<PathBuf> {
     crate::paths::UserRoot::current().map(|root| root.desktop_shortcuts_note())
 }
@@ -117,7 +117,7 @@ pub fn read_note(path: &Path) -> Note {
 
 fn write_note(path: &Path, note: &Note) -> Result<(), String> {
     let text = serde_json::to_string_pretty(note).unwrap_or_default();
-    dsa_host_core::file_write::replace_in_new_folder(path, text.as_bytes(), "json.new")
+    pixel_host_core::file_write::replace_in_new_folder(path, text.as_bytes(), "json.new")
         .map_err(|e| format!("could not write {}: {e}", path.display()))
 }
 
@@ -271,7 +271,7 @@ pub fn write_icon(app_dir: &Path, png: &[u8]) -> Option<PathBuf> {
     Some(path)
 }
 
-/// The user's desktop, as far as DSA's shortcuts go.
+/// The user's desktop, as far as Pixel's shortcuts go.
 pub struct Desktop {
     /// Where the shortcuts go.
     pub dir: PathBuf,
@@ -294,7 +294,7 @@ impl Desktop {
     }
 
     /// Puts `link` on the desktop as one of `package`'s, where `previous` was put before (it is
-    /// replaced, being DSA's), else under the first free name of `names`. Returns its path.
+    /// replaced, being Pixel's), else under the first free name of `names`. Returns its path.
     fn place(
         &self,
         names: Vec<String>,
@@ -496,8 +496,8 @@ pub fn entry_in(apps_dir: &Path, package: &str, label: &str) -> Result<MenuEntry
     };
     let Some(program) = program else {
         return Err(format!(
-            "{label} has no program to start yet; it is made once the DSA Window Manager \
-             has seen the app, so open DSA and try again"
+            "{label} has no program to start yet; it is made once the Pixel Window Manager \
+             has seen the app, so open Pixel and try again"
         ));
     };
     Ok(MenuEntry {
@@ -507,11 +507,11 @@ pub fn entry_in(apps_dir: &Path, package: &str, label: &str) -> Result<MenuEntry
     })
 }
 
-/// Puts a shortcut to the installed `app` on the user's desktop, as `dsa apps desktop-shortcut`
+/// Puts a shortcut to the installed `app` on the user's desktop, as `pixel apps desktop-shortcut`
 /// does; returns its path.
-pub fn place_app_on_desktop(app: &dsa_host_core::tasks::AppInfo) -> Result<PathBuf, String> {
+pub fn place_app_on_desktop(app: &pixel_host_core::tasks::AppInfo) -> Result<PathBuf, String> {
     let apps_dir =
-        crate::app_exe::default_apps_dir().ok_or("the user's DSA folder cannot be found")?;
+        crate::app_exe::default_apps_dir().ok_or("the user's Pixel folder cannot be found")?;
     let entry = entry_in(&apps_dir, &app.package_name, &app.label)?;
     let desktop = Desktop::default_for_user().ok_or("the user's desktop cannot be found")?;
     let _com = crate::start_menu::ComApartment::enter();

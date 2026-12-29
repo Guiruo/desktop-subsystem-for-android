@@ -12,7 +12,7 @@ pub enum Page {
     Display,
     Identity,
     Network,
-    /// DSA itself and the Android image: the version that runs, the version it follows, its
+    /// Pixel itself and the Android image: the version that runs, the version it follows, its
     /// update and the version choice.
     Updates,
     Advanced,
@@ -109,11 +109,11 @@ impl Page {
 
 /// The app `--app` names in `args`, whose row the Apps page opens; `None` when there is none
 /// or it names no package. A task window's App info starts the app as
-/// `dsa-settings --page apps --app com.example.notes`.
+/// `pixel-settings --page apps --app com.example.notes`.
 pub fn app_of(args: &[String]) -> Option<String> {
     let at = args.iter().position(|arg| arg == "--app")?;
     let package = args.get(at + 1)?;
-    dsa_host_core::compositor::window_hosts::is_valid_package(package).then(|| package.clone())
+    pixel_host_core::compositor::window_hosts::is_valid_package(package).then(|| package.clone())
 }
 
 #[cfg(test)]

@@ -9,7 +9,7 @@
 //!    makes the same key again from its owner seed; nothing is kept in the TPM's memory);
 //! 2. seals: `TPM2_Create` of a sealed data object under it, `fixedTPM` and `fixedParent` (it
 //!    never leaves this TPM, under this key), `userWithAuth` with an empty password and `noDA`
-//!    (so the TPM's dictionary attack lockout never locks DSA's key away). The secret, with
+//!    (so the TPM's dictionary attack lockout never locks Pixel's key away). The secret, with
 //!    what it is for after it, is the object's data; the object's private and public parts are
 //!    what the sealed file keeps. The private part is encrypted by the TPM under the storage
 //!    root key, so the file opens on no other TPM, and on this one no more once it is cleared
@@ -30,7 +30,7 @@
 //! The commands and answers are built and read by plain functions over [`TpmTransport`],
 //! tested against a TPM in memory; the device builds on Linux only.
 
-use dsa_host_core::host_keys::{KeyError, Sealer};
+use pixel_host_core::host_keys::{KeyError, Sealer};
 
 /// The kernel's TPM resource manager.
 pub const DEVICE: &str = "/dev/tpmrm0";
@@ -73,14 +73,14 @@ pub const RC_LOCKOUT: u32 = 0x0921;
 /// TPM_RC_INITIALIZE: the TPM was not started.
 pub const RC_INITIALIZE: u32 = 0x0100;
 
-/// What a TPM answer means for DSA's key.
+/// What a TPM answer means for Pixel's key.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RcMeaning {
     /// The TPM is locked out after too many wrong authorizations.
     LockedOut,
     /// Busy, testing itself, or not started: it works again soon.
     NotReady,
-    /// The owner hierarchy has a password DSA does not know.
+    /// The owner hierarchy has a password Pixel does not know.
     OwnerPassword,
     /// What was sealed does not load under this TPM's storage root key: the TPM was cleared,
     /// or this is another computer.
@@ -371,7 +371,7 @@ impl Drop for Session<'_> {
     }
 }
 
-/// Makes the storage root key and lets it go: whether the TPM can seal for DSA now.
+/// Makes the storage root key and lets it go: whether the TPM can seal for Pixel now.
 pub fn probe(tpm: &mut dyn TpmTransport) -> Result<(), TpmError> {
     let mut session = Session {
         tpm,
@@ -424,12 +424,12 @@ pub fn usable(version: Option<&str>, device: bool) -> Result<(), String> {
              a kernel with CONFIG_TCG_TPM 5.x and tpm_tis or tpm_crb provides one"
         )),
         Some("1") => Err(
-            "this computer has a TPM 1.2, which DSA uses only on Windows; on Linux it seals \
+            "this computer has a TPM 1.2, which Pixel uses only on Windows; on Linux it seals \
              with a TPM 2.0"
                 .into(),
         ),
         Some(other) => Err(format!(
-            "the kernel reports a TPM version DSA does not know ({other})"
+            "the kernel reports a TPM version Pixel does not know ({other})"
         )),
         None if device => Ok(()),
         None => Err(
@@ -446,17 +446,17 @@ pub fn unusable_reason(error: &TpmError) -> String {
         TpmError::Rc(_, rc) => match meaning(*rc) {
             RcMeaning::LockedOut => format!(
                 "the TPM is locked out after too many wrong authorizations ({error}); it lifts \
-                 the lockout after a while, and DSA seals the key with it at the next start"
+                 the lockout after a while, and Pixel seals the key with it at the next start"
             ),
             RcMeaning::NotReady => format!(
-                "the TPM was not ready ({error}); DSA seals the key with it at the next start"
+                "the TPM was not ready ({error}); Pixel seals the key with it at the next start"
             ),
             RcMeaning::OwnerPassword => format!(
-                "the TPM's owner hierarchy has a password, so DSA cannot make its storage root \
+                "the TPM's owner hierarchy has a password, so Pixel cannot make its storage root \
                  key ({error})"
             ),
             RcMeaning::NotThisTpm | RcMeaning::Failed => {
-                format!("the TPM failed ({error}); DSA tries it again at the next start")
+                format!("the TPM failed ({error}); Pixel tries it again at the next start")
             }
         },
         TpmError::Io(why) => format!("the TPM cannot be reached ({why})"),
@@ -585,7 +585,7 @@ mod device {
 
 #[cfg(test)]
 pub mod fake {
-    //! A TPM in memory that does what DSA asks of one: it makes a storage root key from its
+    //! A TPM in memory that does what Pixel asks of one: it makes a storage root key from its
     //! owner seed, seals data under it (the private part bound to the seed), loads, unseals
     //! and flushes. A clear gives it a new seed; it can be locked out.
 

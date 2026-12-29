@@ -6,10 +6,10 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 use std::sync::Arc;
 
-use dsa_guest_channeld::gapps::{Gapps, GuestFacts, IMAGE};
-use dsa_guest_channeld::router::Router;
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::{
+use pixel_guest_channeld::gapps::{Gapps, GuestFacts, IMAGE};
+use pixel_guest_channeld::router::Router;
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::{
     AddonImage, AddonImagePart, AddonImageRead, Envelope, GappsQuery, GappsRemove, GappsState,
     GoogleDeviceId,
 };
@@ -35,11 +35,11 @@ fn router(dir: &Path) -> (Router, mpsc::Receiver<Vec<u8>>) {
 }
 
 fn send(router: &Router, body: Body) {
-    router.from_host(&dsa_protocol::encode(&Envelope { body: Some(body) }));
+    router.from_host(&pixel_protocol::encode(&Envelope { body: Some(body) }));
 }
 
 fn state(from_guest: &mpsc::Receiver<Vec<u8>>) -> GappsState {
-    match dsa_protocol::decode(&from_guest.try_recv().unwrap())
+    match pixel_protocol::decode(&from_guest.try_recv().unwrap())
         .unwrap()
         .body
     {
@@ -49,7 +49,7 @@ fn state(from_guest: &mpsc::Receiver<Vec<u8>>) -> GappsState {
 }
 
 fn part(from_guest: &mpsc::Receiver<Vec<u8>>) -> AddonImagePart {
-    match dsa_protocol::decode(&from_guest.try_recv().unwrap())
+    match pixel_protocol::decode(&from_guest.try_recv().unwrap())
         .unwrap()
         .body
     {
@@ -144,18 +144,18 @@ fn fr32_a_guest_without_the_translator_store_says_it_has_no_such_image() {
 fn fr32_only_the_agent_says_the_device_id_and_no_client_says_where_the_apps_stand() {
     let dir = scratch("clients");
     let (router, _from_guest) = router(&dir);
-    let peer = dsa_guest_channeld::router::Peer(1234);
+    let peer = pixel_guest_channeld::router::Peer(1234);
     let state = Body::GappsState(GappsState::default());
     assert!(router
-        .from_guest(peer, dsa_protocol::encode(&Envelope { body: Some(state) }))
+        .from_guest(peer, pixel_protocol::encode(&Envelope { body: Some(state) }))
         .is_err());
     let part = Body::AddonImagePart(AddonImagePart::default());
     assert!(router
-        .from_guest(peer, dsa_protocol::encode(&Envelope { body: Some(part) }))
+        .from_guest(peer, pixel_protocol::encode(&Envelope { body: Some(part) }))
         .is_err());
     let id = Body::GoogleDeviceId(GoogleDeviceId { id: "1".into() });
     assert!(router
-        .from_guest(peer, dsa_protocol::encode(&Envelope { body: Some(id) }))
+        .from_guest(peer, pixel_protocol::encode(&Envelope { body: Some(id) }))
         .is_err());
 }
 
@@ -168,7 +168,7 @@ fn agent_router(
 }
 
 fn device_id_sent_to_host(from_guest: &mpsc::Receiver<Vec<u8>>) -> String {
-    match dsa_protocol::decode(&from_guest.try_recv().unwrap())
+    match pixel_protocol::decode(&from_guest.try_recv().unwrap())
         .unwrap()
         .body
     {
@@ -181,8 +181,8 @@ fn agent_says_device_id(router: &Router, id: &str) {
     let answer = Body::GoogleDeviceId(GoogleDeviceId { id: id.into() });
     router
         .from_guest(
-            dsa_guest_channeld::router::Peer(1),
-            dsa_protocol::encode(&Envelope { body: Some(answer) }),
+            pixel_guest_channeld::router::Peer(1),
+            pixel_protocol::encode(&Envelope { body: Some(answer) }),
         )
         .unwrap();
 }

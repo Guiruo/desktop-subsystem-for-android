@@ -203,7 +203,7 @@ impl<W: Write> ZipWriter<W> {
 /// A host log to put in the archive: its name there, and where it is.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HostFile {
-    /// Such as `host/dsa-hostd.log`.
+    /// Such as `host/pixel-hostd.log`.
     pub name: String,
     pub path: PathBuf,
     /// For a log shared by every user, whose lines about a user start with that user's ID

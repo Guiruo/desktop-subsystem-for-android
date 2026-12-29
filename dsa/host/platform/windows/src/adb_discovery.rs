@@ -17,7 +17,7 @@ use windows_sys::Win32::System::Registry::{
     RRF_RT_REG_SZ,
 };
 
-use dsa_host_core::adb_discovery::{
+use pixel_host_core::adb_discovery::{
     adb_server_port, mdns_instance_name, AdbAdvertise, AdbServerLink, ADB_SERVER_PORT_VARIABLE,
     MDNS_SERVICE_TYPE,
 };
@@ -83,7 +83,7 @@ pub fn adb_server_port_of(sid: &str) -> u16 {
 /// changed `ANDROID_ADB_SERVER_PORT` is followed.
 pub fn adb_server_of(sid: &str) -> AdbServerLink {
     let sid = sid.to_string();
-    dsa_host_core::adb_discovery::loopback_link(move || adb_server_port_of(&sid))
+    pixel_host_core::adb_discovery::loopback_link(move || adb_server_port_of(&sid))
 }
 
 type RegisterComplete =
@@ -189,7 +189,7 @@ pub fn advertise(port: u16) -> Option<Box<dyn Send>> {
         "{}.{MDNS_SERVICE_TYPE}.local",
         mdns_instance_name(port)
     ));
-    let host = wide(&format!("dsa-adb-{port}.local"));
+    let host = wide(&format!("pixel-adb-{port}.local"));
     // An IP4_ADDRESS is the address in network byte order.
     let loopback = u32::from_ne_bytes([127, 0, 0, 1]);
     // SAFETY: NUL-terminated names and an address that live through the call, which copies

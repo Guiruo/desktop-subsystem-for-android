@@ -22,10 +22,10 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-use dsa_host_core::host_paths::unique_name;
-use dsa_host_core::print::{print_spooled, PrintJob, PrintOutcome, PrintSettings};
-use dsa_host_core::print_follower::{follow_print_jobs, PrintFollowing, PrintRun};
-use dsa_transport::Connector;
+use pixel_host_core::host_paths::unique_name;
+use pixel_host_core::print::{print_spooled, PrintJob, PrintOutcome, PrintSettings};
+use pixel_host_core::print_follower::{follow_print_jobs, PrintFollowing, PrintRun};
+use pixel_transport::Connector;
 use zbus::blocking::Connection;
 use zbus::zvariant::{Fd, OwnedObjectPath, OwnedValue, Value};
 
@@ -34,11 +34,11 @@ use super::Log;
 
 /// How the follower talks to the service.
 const FOLLOWING: PrintFollowing = PrintFollowing {
-    build: "dsa-devices print",
+    build: "pixel-devices print",
     answer: Duration::from_secs(5),
     retry: Duration::from_secs(1),
     poll: Duration::from_millis(100),
-    thread_name: "dsa-print-job",
+    thread_name: "pixel-print-job",
 };
 
 const PORTAL: &str = "org.freedesktop.portal.Desktop";
@@ -59,7 +59,7 @@ pub fn default_spool_dir() -> Option<PathBuf> {
     std::env::var_os("XDG_RUNTIME_DIR")
         .map(PathBuf::from)
         .filter(|dir| dir.is_absolute())
-        .map(|dir| dir.join("dsa").join("print"))
+        .map(|dir| dir.join("pixel").join("print"))
 }
 
 /// Prints the documents of the user's Android until `stop`, reconnecting to the service
@@ -92,7 +92,7 @@ pub fn print_one(
 ) -> PrintOutcome {
     let spool = spool
         .map(Path::to_path_buf)
-        .unwrap_or_else(|| std::env::temp_dir().join("dsa-print"));
+        .unwrap_or_else(|| std::env::temp_dir().join("pixel-print"));
     print_spooled(
         job,
         &spool,
@@ -183,7 +183,7 @@ pub fn lp_arguments(job: &PrintJob, document: &Path) -> Vec<String> {
         job.title(),
         "-n".to_string(),
         s.copies
-            .clamp(1, dsa_host_core::print::MAX_COPIES)
+            .clamp(1, pixel_host_core::print::MAX_COPIES)
             .to_string(),
         "-o".to_string(),
         format!(
@@ -277,7 +277,7 @@ fn portal_print(
 ) -> Result<PrintOutcome, PortalError> {
     let connection = Connection::session().map_err(|e| PortalError::NoPortal(e.to_string()))?;
     let title = job.title();
-    let token = format!("dsa_print_{}", job.job_id);
+    let token = format!("pixel_print_{}", job.job_id);
 
     let settings: HashMap<&str, Value<'_>> = portal_settings(&job.settings)
         .into_iter()
@@ -363,14 +363,14 @@ mod tests {
             media_width_mils: 8500,
             media_height_mils: 11000,
         };
-        let args = lp_arguments(&job(settings), Path::new("/run/user/1000/dsa/print/a.pdf"));
+        let args = lp_arguments(&job(settings), Path::new("/run/user/1000/pixel/print/a.pdf"));
         let line = args.join(" ");
         assert!(line.starts_with("-t Report -n 2 "), "{line}");
         assert!(line.contains("sides=two-sided-long-edge"), "{line}");
         assert!(line.contains("print-color-mode=monochrome"), "{line}");
         assert!(line.contains("media=Custom.8.50x11.00in"), "{line}");
         assert!(
-            line.ends_with("-- /run/user/1000/dsa/print/a.pdf"),
+            line.ends_with("-- /run/user/1000/pixel/print/a.pdf"),
             "{line}"
         );
     }
@@ -393,8 +393,8 @@ mod tests {
     #[test]
     fn fr26_the_portals_request_path_is_known_before_the_call() {
         assert_eq!(
-            request_path(":1.42", "dsa_print_3"),
-            "/org/freedesktop/portal/desktop/request/1_42/dsa_print_3"
+            request_path(":1.42", "pixel_print_3"),
+            "/org/freedesktop/portal/desktop/request/1_42/pixel_print_3"
         );
     }
 
@@ -410,7 +410,7 @@ mod tests {
 
     #[test]
     fn fr26_a_pdf_from_the_guest_becomes_a_host_print_job_and_its_outcome_returns() {
-        let spool = std::env::temp_dir().join(format!("dsa-print-test-{}", std::process::id()));
+        let spool = std::env::temp_dir().join(format!("pixel-print-test-{}", std::process::id()));
         let printer = Records(Default::default(), PrintOutcome::Canceled);
         let outcome = print_one(
             &job(PrintSettings::default()),
@@ -427,7 +427,7 @@ mod tests {
 
     #[test]
     fn fr26_a_job_withdrawn_before_it_prints_is_canceled_unprinted() {
-        let spool = std::env::temp_dir().join(format!("dsa-print-wd-{}", std::process::id()));
+        let spool = std::env::temp_dir().join(format!("pixel-print-wd-{}", std::process::id()));
         let printer = Records(Default::default(), PrintOutcome::Printed);
         let outcome = print_one(
             &job(PrintSettings::default()),

@@ -12,15 +12,15 @@ use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use dsa_host_core::accessibility::{Node, NodeAction, NodeStates, TreeUpdate};
-use dsa_host_core::tasks::Bounds;
-use dsa_host_linux::accessibility::bus::serve_on;
-use dsa_host_linux::accessibility::objects::{
+use pixel_host_core::accessibility::{Node, NodeAction, NodeStates, TreeUpdate};
+use pixel_host_core::tasks::Bounds;
+use pixel_host_linux::accessibility::bus::serve_on;
+use pixel_host_linux::accessibility::objects::{
     window_facts, Access, Object, TitleAction, TitleButton, TitleCommand,
 };
-use dsa_host_linux::accessibility::watch::Shared;
-use dsa_host_linux::compositor::title_bar::TitleBar;
-use dsa_host_linux::compositor::toplevel::Toplevel;
+use pixel_host_linux::accessibility::watch::Shared;
+use pixel_host_linux::compositor::title_bar::TitleBar;
+use pixel_host_linux::compositor::toplevel::Toplevel;
 use zbus::blocking::{Connection, MessageIterator};
 use zbus::message::Type as MessageType;
 use zbus::zvariant::{OwnedObjectPath, OwnedValue};
@@ -147,7 +147,7 @@ fn fr18_a_client_reads_the_settings_window_and_activates_its_nodes_and_buttons()
         let commands = Arc::clone(&commands);
         Shared::new(
             Access::new(
-                dsa_host_core::ui_language::UiLanguage::English,
+                pixel_host_core::ui_language::UiLanguage::English,
                 Duration::from_secs(30),
             ),
             None,

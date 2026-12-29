@@ -163,7 +163,7 @@ pub fn difference(old: &str, new: &str) -> Option<(i32, String, String)> {
     let a: Vec<char> = old.chars().collect();
     let b: Vec<char> = new.chars().collect();
     let (prefix, old_end, new_end) =
-        dsa_host_core::text_edit::difference(&a, &b, |_| false, |_| false)?;
+        pixel_host_core::text_edit::difference(&a, &b, |_| false, |_| false)?;
     Some((
         prefix as i32,
         a[prefix..old_end].iter().collect(),

@@ -12,7 +12,7 @@
 use std::collections::HashMap;
 use std::ptr::{null, null_mut};
 
-use dsa_host_core::memory::GpuProcessMemory;
+use pixel_host_core::memory::GpuProcessMemory;
 use windows_sys::Win32::System::Performance::{
     PdhAddEnglishCounterW, PdhCloseQuery, PdhCollectQueryData, PdhGetFormattedCounterArrayW,
     PdhOpenQueryW, PDH_CSTATUS_NEW_DATA, PDH_CSTATUS_VALID_DATA, PDH_FMT_COUNTERVALUE_ITEM_W,

@@ -1,8 +1,8 @@
-//! The keys DSA keeps for the user in the user's login keychain: their backup key, and their
+//! The keys Pixel keeps for the user in the user's login keychain: their backup key, and their
 //! Android's KeyMint root key where the Secure Enclave cannot seal it
 //! ([`crate::secure_enclave`]).
 //!
-//! Each key is a generic password item: service `io.github.thisisthepy.DSA`, account the key's
+//! Each key is a generic password item: service `io.github.guiruo.Pixel`, account the key's
 //! name (`backup-key`, `keymint-root-key`). It is made accessible after the first unlock and
 //! on this device only (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`) and never
 //! synchronizable, so it is not copied to iCloud Keychain or carried to another Mac by a
@@ -12,10 +12,10 @@
 //! keychain for the user makes the key unavailable, with the reason; an item that is there but
 //! not 32 bytes long is unreadable and is never replaced.
 
-use dsa_host_core::host_keys::{KeyError, KeyPurpose};
+use pixel_host_core::host_keys::{KeyError, KeyPurpose};
 
-/// The service of every item DSA keeps.
-pub const SERVICE: &str = "io.github.thisisthepy.DSA";
+/// The service of every item Pixel keeps.
+pub const SERVICE: &str = "io.github.guiruo.Pixel";
 
 /// The `OSStatus` values the keychain answers with that have a meaning here.
 pub const OK: i32 = 0;
@@ -46,14 +46,14 @@ pub fn status_error(status: i32, purpose: KeyPurpose, doing: &str, message: &str
              cannot be {doing}; unlock it (sign in again) and try again ({said})"
         )),
         USER_CANCELED | AUTH_FAILED => KeyError::Unavailable(format!(
-            "the keychain was not allowed to give DSA the {what}: its prompt was refused \
+            "the keychain was not allowed to give Pixel the {what}: its prompt was refused \
              ({said})"
         )),
         NOT_AVAILABLE | NO_SUCH_KEYCHAIN | NO_DEFAULT_KEYCHAIN => KeyError::Unavailable(format!(
             "this user has no login keychain, so the {what} cannot be {doing} ({said})"
         )),
         MISSING_ENTITLEMENT => KeyError::Unavailable(format!(
-            "this copy of DSA is not signed to use the keychain, so the {what} cannot be \
+            "this copy of Pixel is not signed to use the keychain, so the {what} cannot be \
              {doing} ({said})"
         )),
         DECODE => KeyError::Unreadable(format!(
@@ -75,7 +75,7 @@ pub use mac::KeychainKeys;
 
 #[cfg(target_os = "macos")]
 mod mac {
-    use dsa_host_core::host_keys::{HostKeyStore, KeyError, KeyPurpose, Secret, SECRET_LEN};
+    use pixel_host_core::host_keys::{HostKeyStore, KeyError, KeyPurpose, Secret, SECRET_LEN};
 
     use super::*;
     use crate::security::*;
@@ -128,7 +128,7 @@ mod mac {
             secret.map(Some).ok_or_else(|| {
                 KeyError::Unreadable(format!(
                     "the {} in the keychain is {length} bytes long, not {SECRET_LEN}; it was not \
-                     made by DSA",
+                     made by Pixel",
                     purpose.description()
                 ))
             })
@@ -263,7 +263,7 @@ mod tests {
 
     #[test]
     fn fr36_items_are_named_by_the_service_and_the_keys_name() {
-        assert_eq!(SERVICE, "io.github.thisisthepy.DSA");
+        assert_eq!(SERVICE, "io.github.guiruo.Pixel");
         assert_eq!(KeyPurpose::Backup.name(), "backup-key");
         assert_eq!(KeyPurpose::KeyMintRoot.name(), "keymint-root-key");
     }

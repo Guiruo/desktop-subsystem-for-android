@@ -5,11 +5,11 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Desktop Subsystem for Android</string>
+	<string>归若的Pixel For Windows</string>
 	<key>CFBundleExecutable</key>
-	<string>dsa-settings</string>
+	<string>pixel-settings</string>
 	<key>CFBundleIconFile</key>
-	<string>DSA</string>
+	<string>Pixel</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>
@@ -28,22 +28,22 @@
 		<string>tr</string>
 	</array>
 	<key>CFBundleIdentifier</key>
-	<string>org.thisisthepy.dsa</string>
+	<string>org.guiruo.pixel</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>org.thisisthepy.dsa.settings</string>
+			<string>org.guiruo.pixel.settings</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>dsa-settings</string>
+				<string>pixel-settings</string>
 			</array>
 		</dict>
 	</array>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>DSA</string>
+	<string>Pixel</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -59,15 +59,15 @@
 	<key>NSSupportsAutomaticGraphicsSwitching</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Apps in Desktop Subsystem for Android use the camera when you allow them to.</string>
+	<string>Apps in 归若的Pixel For Windows use the camera when you allow them to.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Apps in Desktop Subsystem for Android record sound when you allow them to.</string>
+	<string>Apps in 归若的Pixel For Windows record sound when you allow them to.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Apps in Desktop Subsystem for Android recognise what you say when you allow them to.</string>
+	<string>Apps in 归若的Pixel For Windows recognise what you say when you allow them to.</string>
 	<key>NSLocationUsageDescription</key>
-	<string>Apps in Desktop Subsystem for Android use your location when you allow them to.</string>
+	<string>Apps in 归若的Pixel For Windows use your location when you allow them to.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Apps in Desktop Subsystem for Android use your location when you allow them to.</string>
+	<string>Apps in 归若的Pixel For Windows use your location when you allow them to.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Apache License 2.0. Android is a trademark of Google LLC.</string>
 </dict>

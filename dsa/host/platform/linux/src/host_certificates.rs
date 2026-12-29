@@ -16,7 +16,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use dsa_host_core::host_certificates::{self, source, FoundCertificate, HostRootStore};
+use pixel_host_core::host_certificates::{self, source, FoundCertificate, HostRootStore};
 
 /// The folders an administrator adds root certificates to, on each family of distributions.
 pub const ADDED_FOLDERS: &[&str] = &[
@@ -186,7 +186,7 @@ mod tests {
 
     fn scratch(name: &str) -> PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("dsa-linux-certs-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("pixel-linux-certs-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir

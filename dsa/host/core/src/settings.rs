@@ -9,9 +9,9 @@
 //! host's own touch gestures are off while one of their task windows is in front, and whether
 //! their Android restarts by itself into an Android image the service downloaded, and whether their
 //! Android trusts the root certificates added to the computer. The others are the
-//! machine's, shared by every user: whether the service updates DSA itself, whether it takes
-//! pre-releases of DSA as well as stable releases, whether it downloads new Android images,
-//! and whether DSA's processes write the input trace and the per-stage resize trace to their
+//! machine's, shared by every user: whether the service updates Pixel itself, whether it takes
+//! pre-releases of Pixel as well as stable releases, whether it downloads new Android images,
+//! and whether Pixel's processes write the input trace and the per-stage resize trace to their
 //! logs.
 //!
 //! Clients read and change them through the local API only. The service keeps them in its
@@ -51,7 +51,7 @@
 //! the platform finds for them (on Windows, the render GPU in the window manager's own
 //! `compositor.json`), so a choice made before the settings app existed is kept.
 //!
-//! Whether pre-releases are taken starts from the installer that put DSA on the computer
+//! Whether pre-releases are taken starts from the installer that put Pixel on the computer
 //! ([`FileSettings::with_first_channel`]): a pre-release installer takes pre-releases, a
 //! stable one does not. The service records that first value when it starts
 //! ([`FileSettings::keep_first_channel`]), so an upgrade, whichever installer it comes from,
@@ -99,17 +99,17 @@ pub struct Settings {
     /// sitting behind the NAT network the service makes for its VM. Off by default; it applies
     /// from the next start of Android.
     pub advanced_networking: bool,
-    /// Whether the service updates DSA itself.
+    /// Whether the service updates Pixel itself.
     pub program_updates: bool,
-    /// Whether DSA is updated to pre-releases as well as stable releases (the pre-release
+    /// Whether Pixel is updated to pre-releases as well as stable releases (the pre-release
     /// channel). The machine's; it starts from the installer that was used.
     pub prerelease_updates: bool,
     /// Whether the service downloads new Android images.
     pub image_updates: bool,
-    /// Whether every DSA process writes the input trace to its log. The machine's; off by
+    /// Whether every Pixel process writes the input trace to its log. The machine's; off by
     /// default.
     pub input_trace: bool,
-    /// Whether every DSA process writes each stage of each resize to its log. The machine's;
+    /// Whether every Pixel process writes each stage of each resize to its log. The machine's;
     /// off by default.
     pub resize_trace: bool,
     /// Whether adb reaches the user's Android through the host's loopback address. Off by
@@ -207,7 +207,7 @@ pub struct MachineSettings {
 }
 
 impl MachineSettings {
-    /// The release channel DSA follows.
+    /// The release channel Pixel follows.
     pub fn release_channel(&self) -> ReleaseChannel {
         ReleaseChannel::from_prereleases(self.prerelease_updates)
     }
@@ -251,7 +251,7 @@ pub fn normalise_vulkan_driver(value: &str) -> Result<String, String> {
         return Ok(lower);
     }
     Err(format!(
-        "the Vulkan driver {:?} is not one DSA knows; use auto (a native Vulkan driver, and \
+        "the Vulkan driver {:?} is not one Pixel knows; use auto (a native Vulkan driver, and \
          Dozen only when none works), native (never Dozen) or dozen (only Dozen)",
         value.trim()
     ))
@@ -396,7 +396,7 @@ pub fn normalise_render_gpu(value: &str) -> Result<String, String> {
 }
 
 /// Checks a render GPU value a user asks for against the GPUs of this computer, the names
-/// `dsa gpus` lists, and writes it the way it is kept. A keyword (`display`, the automatic
+/// `pixel gpus` lists, and writes it the way it is kept. A keyword (`display`, the automatic
 /// choice, `integrated` or `discrete`) is always taken. A name must be part of one of `gpus`,
 /// ignoring case, as the renderer matches it: a value no GPU has would leave the renderer to
 /// rank the GPUs itself while the settings still showed the value as chosen. An empty `gpus`
@@ -535,7 +535,7 @@ pub struct FileSettings {
 }
 
 /// The settings of a service, in its own folder `dir`: with `first_channel`, the channel of
-/// the installer that put DSA on the computer, for a computer whose settings record none yet,
+/// the installer that put Pixel on the computer, for a computer whose settings record none yet,
 /// and `previous_render_gpu`, how a user who has never saved settings finds the render GPU
 /// they chose before settings existed. Each is left out with `None`.
 pub fn service_settings(
@@ -558,7 +558,7 @@ pub fn service_settings(
 /// that every later upgrade keeps the channel and the log says which one it is.
 pub fn keep_first_channel_logged(store: &FileSettings, build: &str) {
     match store.keep_first_channel() {
-        Ok(channel) => eprintln!("{build}: DSA follows the {channel} release channel"),
+        Ok(channel) => eprintln!("{build}: Pixel follows the {channel} release channel"),
         Err(why) => eprintln!("{build}: recording the release channel failed: {why}"),
     }
 }
@@ -577,7 +577,7 @@ impl FileSettings {
     }
 
     /// Starts a computer whose settings record no release channel yet on `channel`, the
-    /// channel of the installer that put DSA here. Stable unless this is called.
+    /// channel of the installer that put Pixel here. Stable unless this is called.
     pub fn with_first_channel(mut self, channel: ReleaseChannel) -> FileSettings {
         self.first_channel = channel;
         self
@@ -1113,7 +1113,7 @@ mod tests {
     use super::*;
 
     fn scratch(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("dsa-settings-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-settings-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         dir
     }
@@ -1455,7 +1455,7 @@ mod tests {
 
     #[test]
     fn pr3_a_render_gpu_no_gpu_of_this_computer_has_is_rejected() {
-        // The GPUs `dsa gpus` listed on the reporter's laptop.
+        // The GPUs `pixel gpus` listed on the reporter's laptop.
         let gpus = ["Intel(R) UHD Graphics"];
         let refused = check_render_gpu_choice("bogusvalue", &gpus).unwrap_err();
         assert!(refused.contains("\"bogusvalue\""), "{refused}");
@@ -1696,7 +1696,7 @@ mod tests {
             FullScreenDefaults::default(),
             "the user's own"
         );
-        // A part left to the default is kept as DSA's default for it.
+        // A part left to the default is kept as Pixel's default for it.
         let unset = store
             .set(
                 "uid:1000",
@@ -1947,7 +1947,7 @@ mod tests {
                 },
             )
             .unwrap();
-        // A pre-release installer upgrades DSA: the stable channel the user chose stays.
+        // A pre-release installer upgrades Pixel: the stable channel the user chose stays.
         let upgraded = FileSettings::new(&dir).with_first_channel(ReleaseChannel::Prerelease);
         assert_eq!(
             upgraded.keep_first_channel().unwrap(),

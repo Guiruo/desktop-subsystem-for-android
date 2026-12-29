@@ -16,7 +16,7 @@
 use std::collections::BTreeMap;
 use std::sync::mpsc::Sender;
 
-use dsa_protocol::control;
+use pixel_protocol::control;
 
 /// The longest package name the host takes, in bytes. Android allows no more than 255.
 pub const MAX_PACKAGE_BYTES: usize = 255;

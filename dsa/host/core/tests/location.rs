@@ -8,18 +8,18 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::host_api::{HostApiClient, PerUser, UserAndroid};
-use dsa_host_core::host_api_conformance::RunningService;
-use dsa_host_core::ime::ImeEvent;
-use dsa_host_core::input::PointerEvent;
-use dsa_host_core::keys::KeyEvent;
-use dsa_host_core::location::{
+use pixel_host_core::host_api::{HostApiClient, PerUser, UserAndroid};
+use pixel_host_core::host_api_conformance::RunningService;
+use pixel_host_core::ime::ImeEvent;
+use pixel_host_core::input::PointerEvent;
+use pixel_host_core::keys::KeyEvent;
+use pixel_host_core::location::{
     self, Access, Fix, LocationBridge, LocationEvent, LocationHub, LocationProvider, Wanted,
 };
-use dsa_host_core::session::SessionState;
-use dsa_host_core::tasks::TaskRequestError;
-use dsa_protocol::control::{self, envelope::Body};
-use dsa_transport::local;
+use pixel_host_core::session::SessionState;
+use pixel_host_core::tasks::TaskRequestError;
+use pixel_protocol::control::{self, envelope::Body};
+use pixel_transport::local;
 
 const WAIT: Duration = Duration::from_secs(10);
 

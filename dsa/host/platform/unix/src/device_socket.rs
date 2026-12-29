@@ -2,7 +2,7 @@
 //! user's guest makes to its device ports (sound, video, cameras, sensors).
 //!
 //! The process that owns the VM accepts the guest's vsock connections, and the user's device
-//! lender (`dsa-devices`) serves them in the user's own session. Between the two is one Unix
+//! lender (`pixel-devices`) serves them in the user's own session. Between the two is one Unix
 //! socket per port, in a folder only the user can enter. The lender takes a connection only
 //! from the service (root, on Linux) or the user themself, and the service hands a guest's
 //! connection only to a socket the user owns, in a folder the user owns, so one user's guest
@@ -15,8 +15,8 @@ use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use dsa_transport::stream::{accept_with_timeout, FramedConnection, StreamSocket};
-use dsa_transport::{Connection, Listener, TransportError};
+use pixel_transport::stream::{accept_with_timeout, FramedConnection, StreamSocket};
+use pixel_transport::{Connection, Listener, TransportError};
 
 use crate::socket::peer_uid;
 
@@ -158,7 +158,7 @@ mod tests {
     use super::*;
 
     fn scratch(name: &str) -> PathBuf {
-        std::env::temp_dir().join(format!("dsa-device-socket-{name}-{}", std::process::id()))
+        std::env::temp_dir().join(format!("pixel-device-socket-{name}-{}", std::process::id()))
     }
 
     #[test]

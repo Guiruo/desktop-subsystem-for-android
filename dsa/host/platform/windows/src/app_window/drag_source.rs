@@ -5,21 +5,21 @@
 //! comes back to the window thread as [`WM_APP_DRAG_OUT`], and [`run_pending`] starts
 //! `DoDragDrop` with a data object that carries the files as virtual files
 //! (`CFSTR_FILEDESCRIPTORW` and `CFSTR_FILECONTENTS`) and the text as `CF_UNICODETEXT`. The
-//! files are never written to the host's disk by DSA: the app the user drops them on (Explorer,
+//! files are never written to the host's disk by Pixel: the app the user drops them on (Explorer,
 //! the desktop, a mail client) reads each one through an `IStream`, whose reads go to the
 //! guest in pieces over the control channel. When `DoDragDrop` returns, dropped or cancelled,
 //! the drag ends in the guest too, which gives back its access to the app's files.
 //!
-//! [`LeaveWatch`]: dsa_host_core::drag::LeaveWatch
+//! [`LeaveWatch`]: pixel_host_core::drag::LeaveWatch
 
 use std::mem::ManuallyDrop;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use dsa_host_core::compositor::window_tasks::WindowTasks;
-use dsa_host_core::drag::{DragOffer, DragOut, DragRead, READ_BYTES};
-use dsa_host_core::host_api::HostApiClient;
+use pixel_host_core::compositor::window_tasks::WindowTasks;
+use pixel_host_core::drag::{DragOffer, DragOut, DragRead, READ_BYTES};
+use pixel_host_core::host_api::HostApiClient;
 use windows::core::{implement, Ref, BOOL, HRESULT, PCWSTR};
 use windows::Win32::Foundation::{
     DRAGDROP_S_CANCEL, DRAGDROP_S_DROP, DRAGDROP_S_USEDEFAULTCURSORS, DV_E_FORMATETC, E_FAIL,
@@ -50,7 +50,7 @@ use super::accessibility::ApiConnect;
 pub const WM_APP_DRAG_OUT: u32 = WM_APP + 6;
 
 /// The build the window host names itself by when it drags out of a window.
-const BUILD: &str = "dsa-app-window drag";
+const BUILD: &str = "pixel-app-window drag";
 
 /// Asks the service whether an app drags out of the window `hwnd` (as an integer) that the
 /// press left at `out`.
@@ -81,7 +81,7 @@ pub fn starter(
         let (api, worker_note, worker_busy) =
             (Arc::clone(&api), Arc::clone(&note), Arc::clone(&busy));
         let spawned = std::thread::Builder::new()
-            .name("dsa-app-window-drag".into())
+            .name("pixel-app-window-drag".into())
             .spawn(move || {
                 ask(&api, &worker_note, hwnd, out);
                 worker_busy.store(false, Ordering::Release);
@@ -100,7 +100,7 @@ fn ask(api: &ApiConnect, note: &Arc<dyn Fn(&str) + Send + Sync>, hwnd: isize, ou
         Ok(client) => client,
         Err(error) => {
             note(&format!(
-                "a drag out of task {}: the DSA service cannot be reached: {error}",
+                "a drag out of task {}: the Pixel service cannot be reached: {error}",
                 out.task_id
             ));
             return;
@@ -668,14 +668,14 @@ mod tests {
     }
 
     /// Connects to the in-memory local API as one user.
-    struct AsUser(dsa_transport::local::MemoryLocalConnector);
+    struct AsUser(pixel_transport::local::MemoryLocalConnector);
 
-    impl dsa_transport::Connector for AsUser {
+    impl pixel_transport::Connector for AsUser {
         fn connect(
             &mut self,
             _: Duration,
-        ) -> Result<Box<dyn dsa_transport::Connection>, dsa_transport::TransportError> {
-            self.0.connect_as(dsa_transport::local::Peer {
+        ) -> Result<Box<dyn pixel_transport::Connection>, pixel_transport::TransportError> {
+            self.0.connect_as(pixel_transport::local::Peer {
                 user: "test-user".into(),
                 administrator: false,
             })
@@ -684,12 +684,12 @@ mod tests {
 
     #[test]
     fn nfr5_a_drag_out_of_a_window_taken_over_after_a_gpu_reset_asks_the_new_task() {
-        use dsa_host_core::compositor::window_hosts::ToHost;
-        use dsa_host_core::host_api::{UserAndroid, UserAndroids};
-        use dsa_host_core::host_api_conformance::{FakeAndroids, RunningService};
+        use pixel_host_core::compositor::window_hosts::ToHost;
+        use pixel_host_core::host_api::{UserAndroid, UserAndroids};
+        use pixel_host_core::host_api_conformance::{FakeAndroids, RunningService};
         // The task the fake Android has something to drag out of.
         const DRAGGING: i32 = 7;
-        let (listener, connector) = dsa_transport::local::pair();
+        let (listener, connector) = pixel_transport::local::pair();
         let androids = Arc::new(FakeAndroids::default());
         let android = {
             let _ = androids.android("test-user");
@@ -698,7 +698,7 @@ mod tests {
         android.start();
         let _service = RunningService::start(Box::new(listener), androids.clone());
         let api: ApiConnect = Arc::new(move || {
-            Box::new(AsUser(connector.clone())) as Box<dyn dsa_transport::Connector>
+            Box::new(AsUser(connector.clone())) as Box<dyn pixel_transport::Connector>
         });
         let notes: Arc<Mutex<Vec<String>>> = Arc::default();
         let said = Arc::clone(&notes);
@@ -722,7 +722,7 @@ mod tests {
                 task_id: 3,
                 x: 10.0,
                 y: 20.0,
-                tool: dsa_protocol::control::PointerTool::Mouse as i32,
+                tool: pixel_protocol::control::PointerTool::Mouse as i32,
                 pointer_id: 0,
             },
         );

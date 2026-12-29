@@ -3,14 +3,14 @@
 # build from a reduced tree (the framework build), and picks where the tree goes. The
 # runner's image carries SDKs and toolchains the build never uses (the build brings its own
 # Clang, JDK and Go), so they go. It prints the free space before and after, adds swap for the
-# compiler's peaks, and writes DSA_TRANSLATOR_WORK (a folder on the disk with the most room,
-# named after the build: free-disk.sh [name] [--deep], dsa-translator by default) to $GITHUB_ENV.
+# compiler's peaks, and writes PIXEL_TRANSLATOR_WORK (a folder on the disk with the most room,
+# named after the build: free-disk.sh [name] [--deep], pixel-translator by default) to $GITHUB_ENV.
 #
 # --deep also takes the runner's own swap file and the rest of its toolchains (the host LLVMs,
 # browsers, JVM languages and package managers), for a build in the whole tree (services.jar),
 # whose tree, analysis swap and output only just fit the runner's disk.
 set -euo pipefail
-name="${1:-dsa-translator}"
+name="${1:-pixel-translator}"
 deep="${2:-}"
 
 echo "::group::Disk before"
@@ -66,11 +66,11 @@ sudo mkdir -p "$work"
 sudo chown "$(id -u):$(id -g)" "$work"
 
 # 16 GiB of RAM is not always enough when four translator files compile at once.
-if ! swapon --show=NAME --noheadings | grep -q dsa-swap; then
-  sudo fallocate -l 12G "$swap_dir/dsa-swap" 2>/dev/null || sudo dd if=/dev/zero of="$swap_dir/dsa-swap" bs=1M count=12288 status=none
-  sudo chmod 600 "$swap_dir/dsa-swap"
-  sudo mkswap "$swap_dir/dsa-swap" >/dev/null
-  sudo swapon "$swap_dir/dsa-swap"
+if ! swapon --show=NAME --noheadings | grep -q pixel-swap; then
+  sudo fallocate -l 12G "$swap_dir/pixel-swap" 2>/dev/null || sudo dd if=/dev/zero of="$swap_dir/pixel-swap" bs=1M count=12288 status=none
+  sudo chmod 600 "$swap_dir/pixel-swap"
+  sudo mkswap "$swap_dir/pixel-swap" >/dev/null
+  sudo swapon "$swap_dir/pixel-swap"
 fi
 
 # The build's genrule and kati sandboxes run in user namespaces, which Ubuntu 24.04 keeps
@@ -83,5 +83,5 @@ free -h
 echo "::endgroup::"
 echo "the tree goes in $work"
 if [[ -n "${GITHUB_ENV:-}" ]]; then
-  echo "DSA_TRANSLATOR_WORK=$work" >> "$GITHUB_ENV"
+  echo "PIXEL_TRANSLATOR_WORK=$work" >> "$GITHUB_ENV"
 fi

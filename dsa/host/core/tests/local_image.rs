@@ -1,4 +1,4 @@
-//! Installing an Android image from a folder: `dsa android install-image`, which a
+//! Installing an Android image from a folder: `pixel android install-image`, which a
 //! development build's install script runs. The folder's image goes through the update path's
 //! own checks, so nothing an update would refuse gets in this way. Its setup file is checked
 //! against the signed program list beside it, as the service checks a downloaded update.
@@ -6,15 +6,15 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use dsa_host_core::update::local::{
+use pixel_host_core::update::local::{
     check_setup_in_folder, install_from_folder, LIST, PROGRAM_LIST,
 };
-use dsa_host_core::update::manifest::{self, FileEntry, ImageEntry, Manifest, FORMAT};
-use dsa_host_core::update::policy::{decide, Decision, InstalledImage};
-use dsa_host_core::update::program::{self, ProgramError, ProgramManifest, SetupFile};
-use dsa_host_core::update::store::ImageStore;
-use dsa_host_core::update::versions::{development_build_of, image_order};
-use dsa_host_core::update::UpdateError;
+use pixel_host_core::update::manifest::{self, FileEntry, ImageEntry, Manifest, FORMAT};
+use pixel_host_core::update::policy::{decide, Decision, InstalledImage};
+use pixel_host_core::update::program::{self, ProgramError, ProgramManifest, SetupFile};
+use pixel_host_core::update::store::ImageStore;
+use pixel_host_core::update::versions::{development_build_of, image_order};
+use pixel_host_core::update::UpdateError;
 use ed25519_dalek::{Signer, SigningKey};
 use sha2::{Digest, Sha256};
 
@@ -199,7 +199,7 @@ fn fr14_a_development_image_orders_after_the_release_before_it_and_before_the_re
 /// program list naming it, signed by `signer`.
 fn setup_folder(setup: &[u8], signer: &SigningKey) -> PathBuf {
     let dir = fresh_dir("setup");
-    let name = "DSA-v0.2.4-dev.3-win-x64-setup.exe";
+    let name = "Pixel-v0.2.4-dev.3-win-x64-setup.exe";
     std::fs::write(dir.join(name), setup).unwrap();
     let list = ProgramManifest {
         format: program::FORMAT,
@@ -225,7 +225,7 @@ fn fr15_a_setup_file_in_a_folder_is_checked_against_its_signed_program_list() {
     let dir = setup_folder(b"setup", &project_key());
     let (list, path) = check_setup_in_folder(&dir, &trusted()).unwrap();
     assert_eq!(list.version, "0.2.4-dev.3");
-    assert_eq!(path, dir.join("DSA-v0.2.4-dev.3-win-x64-setup.exe"));
+    assert_eq!(path, dir.join("Pixel-v0.2.4-dev.3-win-x64-setup.exe"));
 
     let stranger = setup_folder(b"setup", &SigningKey::from_bytes(&[6; 32]));
     assert!(matches!(

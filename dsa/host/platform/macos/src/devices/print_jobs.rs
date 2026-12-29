@@ -13,19 +13,19 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
-use dsa_host_core::print::{PrintJob, PrintOutcome};
-use dsa_host_core::print_follower::{follow_print_jobs, PrintFollowing, PrintRun};
-use dsa_transport::Connector;
+use pixel_host_core::print::{PrintJob, PrintOutcome};
+use pixel_host_core::print_follower::{follow_print_jobs, PrintFollowing, PrintRun};
+use pixel_transport::Connector;
 
 use super::Log;
 
 /// How the follower talks to the service.
 const FOLLOWING: PrintFollowing = PrintFollowing {
-    build: "dsa-devices print",
+    build: "pixel-devices print",
     answer: Duration::from_secs(5),
     retry: Duration::from_secs(1),
     poll: Duration::from_millis(100),
-    thread_name: "dsa-print-job",
+    thread_name: "pixel-print-job",
 };
 
 /// Prints one job and says what became of it. It may block until the user answers.
@@ -61,7 +61,7 @@ pub fn serve(mut connector: Box<dyn Connector>, print: Print, stop: Arc<AtomicBo
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_host_core::print::PrintSettings;
+    use pixel_host_core::print::PrintSettings;
 
     fn job() -> PrintJob {
         PrintJob {

@@ -26,7 +26,7 @@ test -f "$root/LICENSE" || fail "LICENSE is missing"
 
 count=0
 for wxl in "$root"/dsa/host/platform/windows/installer/dsa.*.wxl; do
-  culture="$(basename "$wxl" .wxl)"; culture="${culture#dsa.}"
+  culture="$(basename "$wxl" .wxl)"; culture="${culture#pixel.}"
   case "$culture" in
     en-us) lang=en ;;
     pt-br) lang=pt_BR ;;

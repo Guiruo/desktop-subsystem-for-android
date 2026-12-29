@@ -3,9 +3,9 @@
 
 use std::sync::Arc;
 
-use dsa_host_core::dns::wire::{self, Name, Rcode, Rdata, TYPE_A, TYPE_AAAA};
-use dsa_host_core::dns::DnsService;
-use dsa_host_unix::dns_resolver::SystemResolver;
+use pixel_host_core::dns::wire::{self, Name, Rcode, Rdata, TYPE_A, TYPE_AAAA};
+use pixel_host_core::dns::DnsService;
+use pixel_host_unix::dns_resolver::SystemResolver;
 
 fn ask(service: &DnsService, name: &str, qtype: u16) -> wire::Message {
     let query = wire::encode(&wire::query(

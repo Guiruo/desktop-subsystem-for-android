@@ -26,7 +26,7 @@ if ($build -lt 22000) {
     return
 }
 
-Add-Type -Namespace Dsa -Name Spi -MemberDefinition @'
+Add-Type -Namespace Pixel -Name Spi -MemberDefinition @'
 [DllImport("user32.dll", SetLastError = true)]
 public static extern bool SystemParametersInfoW(uint action, uint uiParam, ref uint value, uint flags);
 [DllImport("user32.dll", SetLastError = true)]
@@ -40,7 +40,7 @@ $saveAndTell = [uint32]3
 
 function Read-Gestures {
     $value = [uint32]0
-    if ([Dsa.Spi]::SystemParametersInfoW($get, 0, [ref]$value, 0)) { return $value }
+    if ([Pixel.Spi]::SystemParametersInfoW($get, 0, [ref]$value, 0)) { return $value }
     $null
 }
 
@@ -48,7 +48,7 @@ function Read-Gestures {
 function Read-Neighbours {
     (0x2026, 0x2028, 0x202A, 0x202C, 0x202E, 0x2030, 0x2032, 0x2034, 0x2036, 0x2038 | ForEach-Object {
         $value = [uint32]0
-        $read = [Dsa.Spi]::SystemParametersInfoW([uint32]$_, 0, [ref]$value, 0)
+        $read = [Pixel.Spi]::SystemParametersInfoW([uint32]$_, 0, [ref]$value, 0)
         '0x{0:X4}={1}' -f $_, $(if ($read) { $value } else { '?' })
     }) -join ' '
 }
@@ -61,11 +61,11 @@ if ($null -eq $before) {
 }
 # The newer actions take their value in pvParam itself (as SPI_SETCARETTIMEOUT does); if this
 # one takes a pointer to it instead, the second form gives it that.
-$turnedOff = [Dsa.Spi]::SystemParametersInfoW($set, 0, [IntPtr]::Zero, $saveAndTell)
+$turnedOff = [Pixel.Spi]::SystemParametersInfoW($set, 0, [IntPtr]::Zero, $saveAndTell)
 $why = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
 if (-not $turnedOff -or (Read-Gestures) -ne 0) {
     $zero = [uint32]0
-    $turnedOff = [Dsa.Spi]::SystemParametersInfoW($set, 0, [ref]$zero, $saveAndTell)
+    $turnedOff = [Pixel.Spi]::SystemParametersInfoW($set, 0, [ref]$zero, $saveAndTell)
     if (-not $turnedOff) { $why = [Runtime.InteropServices.Marshal]::GetLastWin32Error() }
 }
 if (-not $turnedOff) {

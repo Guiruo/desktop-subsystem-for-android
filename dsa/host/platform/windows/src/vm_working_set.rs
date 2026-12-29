@@ -1,7 +1,7 @@
 //! Emptying the working set of a VM's memory process (`vmmem`), for the core's idle VM trim
-//! ([`dsa_host_core::idle_vm_trim`]).
+//! ([`pixel_host_core::idle_vm_trim`]).
 //!
-//! Hyper-V keeps each VM's memory in a `vmmem` process (`vmmemDSA` for DSA's VMs).
+//! Hyper-V keeps each VM's memory in a `vmmem` process (`vmmemPixel` for Pixel's VMs).
 //! `EmptyWorkingSet` on it takes the guest's pages out of RAM: the private ones go to the modified
 //! list, and from there to the page file, and the clean ones (the disk files the VM maps directly)
 //! to the standby list. A page the guest touches again comes back by itself. The process is
@@ -19,7 +19,7 @@
 use std::collections::HashMap;
 use std::sync::Mutex;
 
-use dsa_host_core::idle_vm_trim::{EmptyRefused, VmMemoryLook, VmWorkingSet};
+use pixel_host_core::idle_vm_trim::{EmptyRefused, VmMemoryLook, VmWorkingSet};
 
 /// The VM processes of the running VMs, found by their VM IDs.
 #[derive(Default)]

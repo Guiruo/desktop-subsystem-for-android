@@ -26,8 +26,8 @@
 //! time above [`FRAME_BUDGET`]. The numbers go to `resize.md` for the job's summary, with
 //! the agent's lines about work that held its thread.
 //!
-//! Runs when CI gives it what it needs: `DSA_CROSVM`, `DSA_WIDGET_TEST_IMAGE` and, when the
-//! image folder carries no kernel, `DSA_WIDGET_TEST_KERNEL`. It needs `/dev/kvm` and
+//! Runs when CI gives it what it needs: `PIXEL_CROSVM`, `PIXEL_WIDGET_TEST_IMAGE` and, when the
+//! image folder carries no kernel, `PIXEL_WIDGET_TEST_KERNEL`. It needs `/dev/kvm` and
 //! `/dev/vhost-vsock`. What it read stays in `/tmp/resize-test-<pid>` for the job to keep.
 #![cfg(target_os = "linux")]
 
@@ -41,11 +41,11 @@ use std::time::{Duration, Instant};
 
 use boot_check::{lock, Process as Service, Watchdog};
 
-use dsa_host_core::compositor::window_sizing::guest_choice;
-use dsa_host_core::guest_log::LogFilter;
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_core::tasks::Task;
-use dsa_host_unix::socket::UnixLocalConnector;
+use pixel_host_core::compositor::window_sizing::guest_choice;
+use pixel_host_core::guest_log::LogFilter;
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_core::tasks::Task;
+use pixel_host_unix::socket::UnixLocalConnector;
 
 /// The whole check, boot included.
 const BUDGET: Duration = Duration::from_secs(900);
@@ -347,7 +347,7 @@ fn report(measured: &[Measured], slow_work: &[String]) -> String {
 #[test]
 fn fr4_the_check_reads_each_stage_of_a_resize_from_the_guests_trace() {
     let lines: Vec<TraceLine> = [
-        "11-12 00:33:13.124  1106  1133 I DsaAgent: resize-trace task=4 size=600x800 stage=agent.summary utc=2026-11-12T00:33:13.124Z mono=1.0 applied=none bounds=1.5 queued=640.2",
+        "11-12 00:33:13.124  1106  1133 I PixelAgent: resize-trace task=4 size=600x800 stage=agent.summary utc=2026-11-12T00:33:13.124Z mono=1.0 applied=none bounds=1.5 queued=640.2",
         "11-12 00:33:14.288   536   542 I dsa-hwcomposer: resize-trace task=4 size=600x800 stage=hwc.summary utc=2026-11-12T00:33:14.288Z mono=2.0 since_bounds=1168.2 held=1162.1 late=false skipped=1",
         "11-12 00:33:15.000   536   542 I dsa-hwcomposer: resize-trace task=4 size=700x800 stage=hwc.summary utc=2026-11-12T00:33:15.000Z mono=3.0 since_bounds=99.0 held=90.0 late=false",
         "a line that is no trace at all",
@@ -485,18 +485,18 @@ fn reported_size(api: &mut HostApiClient, task_id: i32) -> Option<(u32, u32)> {
 fn fr4_resizing_a_real_app_watched_by_an_accessibility_client_shows_each_size_in_time_on_the_real_image(
 ) {
     let (Some(crosvm), Some(image)) = (
-        std::env::var_os("DSA_CROSVM").map(PathBuf::from),
-        std::env::var_os("DSA_WIDGET_TEST_IMAGE").map(PathBuf::from),
+        std::env::var_os("PIXEL_CROSVM").map(PathBuf::from),
+        std::env::var_os("PIXEL_WIDGET_TEST_IMAGE").map(PathBuf::from),
     ) else {
-        eprintln!("skipped: DSA_CROSVM and DSA_WIDGET_TEST_IMAGE name no crosvm and image");
+        eprintln!("skipped: PIXEL_CROSVM and PIXEL_WIDGET_TEST_IMAGE name no crosvm and image");
         return;
     };
-    let kernel = std::env::var_os("DSA_WIDGET_TEST_KERNEL").map(PathBuf::from);
+    let kernel = std::env::var_os("PIXEL_WIDGET_TEST_KERNEL").map(PathBuf::from);
     let started = Instant::now();
     let _watchdog = Watchdog::start("the resize check", BUDGET + OVERRUN);
     let dir = scratch();
     let socket = dir.join("host.sock");
-    let config = dir.join("dsa-hostd.json");
+    let config = dir.join("pixel-hostd.json");
     let settings = serde_json::json!({
         "image_dir": image,
         "kernel": kernel,
@@ -510,7 +510,7 @@ fn fr4_resizing_a_real_app_watched_by_an_accessibility_client_shows_each_size_in
     });
     std::fs::write(&config, settings.to_string()).unwrap();
     let service = Service::spawn(
-        Command::new(env!("CARGO_BIN_EXE_dsa-linux-hostd"))
+        Command::new(env!("CARGO_BIN_EXE_pixel-linux-hostd"))
             .arg("--config")
             .arg(&config),
         dir.join("hostd.log"),
@@ -518,11 +518,11 @@ fn fr4_resizing_a_real_app_watched_by_an_accessibility_client_shows_each_size_in
     // The window manager shows the task in a window of the job's headless desktop and starts
     // the renderer, which renders on the software Vulkan driver the job installs.
     let _compositor = Service::spawn(
-        Command::new(env!("CARGO_BIN_EXE_dsa-compositor")).env("DSA_SOCKET", &socket),
+        Command::new(env!("CARGO_BIN_EXE_pixel-compositor")).env("PIXEL_SOCKET", &socket),
         dir.join("compositor.log"),
     );
     let _devices = Service::spawn(
-        Command::new(env!("CARGO_BIN_EXE_dsa-devices"))
+        Command::new(env!("CARGO_BIN_EXE_pixel-devices"))
             .arg("--socket")
             .arg(&socket),
         dir.join("devices.log"),
@@ -617,7 +617,7 @@ fn fr4_resizing_a_real_app_watched_by_an_accessibility_client_shows_each_size_in
         if why.is_some() || tree_wait.elapsed() >= TREE_WAIT {
             let accessibility: Vec<String> = lock(&log)
                 .iter()
-                .filter(|line| line.contains("DsaAgent") && line.contains("accessibility"))
+                .filter(|line| line.contains("PixelAgent") && line.contains("accessibility"))
                 .cloned()
                 .collect();
             fail(

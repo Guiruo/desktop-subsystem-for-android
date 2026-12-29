@@ -31,7 +31,7 @@ const SECTORS: u64 = DISK_BYTES / SECTOR;
 /// The UUID of the disk's one partition, as the kernel prints and looks it up.
 pub const PARTITION_UUID: &str = "5f8b3c2e-9a41-4d6e-b07c-1e2d3f4a5b6c";
 /// The partition's name in the partition table. Android makes a `/dev/block/by-name` link for
-/// the partitions of every disk, so the name is DSA's own and never one of Android's.
+/// the partitions of every disk, so the name is Pixel's own and never one of Android's.
 pub const PARTITION_NAME: &str = "dsa_pstore";
 const DISK_GUID: &str = "2c7d9e1f-6b3a-4f58-8e0d-a9b8c7d6e5f4";
 /// GPT's type for Linux file system data, the generic Linux type.
@@ -109,7 +109,7 @@ fn vhd_footer() -> [u8; 512] {
     f[8..12].copy_from_slice(&2u32.to_be_bytes());
     f[12..16].copy_from_slice(&0x0001_0000u32.to_be_bytes());
     f[16..24].copy_from_slice(&u64::MAX.to_be_bytes());
-    f[28..32].copy_from_slice(b"dsa ");
+    f[28..32].copy_from_slice(b"pixel ");
     f[32..36].copy_from_slice(&0x0001_0000u32.to_be_bytes());
     f[36..40].copy_from_slice(b"Wi2k");
     f[40..48].copy_from_slice(&DISK_BYTES.to_be_bytes());

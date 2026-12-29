@@ -52,25 +52,25 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 
-use dsa_host_core::compositor::caption::BandSample;
-use dsa_host_core::compositor::grown_window::ScreenRect;
-use dsa_host_core::compositor::task_windows::fit_within;
-use dsa_host_core::compositor::window_hosts::{FromHost, ToHost};
-use dsa_host_core::compositor::window_mode::{
+use pixel_host_core::compositor::caption::BandSample;
+use pixel_host_core::compositor::grown_window::ScreenRect;
+use pixel_host_core::compositor::task_windows::fit_within;
+use pixel_host_core::compositor::window_hosts::{FromHost, ToHost};
+use pixel_host_core::compositor::window_mode::{
     caption_revealed, picture_in_picture_place, ModeState, WindowMode,
 };
-use dsa_host_core::compositor::window_monitor::{
+use pixel_host_core::compositor::window_monitor::{
     placed_on, remember_monitor, remembered_monitor, Area, DesktopMonitor,
 };
-use dsa_host_core::compositor::window_sizing::{
+use pixel_host_core::compositor::window_sizing::{
     edge_drag_proposal, frame_rect, is_edge_drag, kept_frame_action, maximized_outer,
     maximized_position, min_client_size, rescaled_rect, size_is_held, to_task_position,
     to_task_size, to_window_position, FrameRectRequest, KeptFrame, LoopKind, MoveLoop,
     SizeProposal,
 };
-use dsa_host_core::compositor::window_tasks::WindowTasks;
-use dsa_host_core::ime::ImeCursor;
-use dsa_host_core::input::InputEvent;
+use pixel_host_core::compositor::window_tasks::WindowTasks;
+use pixel_host_core::ime::ImeCursor;
+use pixel_host_core::input::InputEvent;
 use windows_sys::Win32::Foundation::{
     GetLastError, ERROR_CLASS_ALREADY_EXISTS, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM,
 };
@@ -143,10 +143,10 @@ pub struct OpenWindow {
     pub hwnd: isize,
     /// Where the window places the input method's windows: the cursor of the task's focused
     /// editor, as the guest last reported it.
-    pub ime_cursor: Option<dsa_host_core::ime::ImeCursor>,
+    pub ime_cursor: Option<pixel_host_core::ime::ImeCursor>,
     /// The guest's focused editor as the window's input method reads it, as the guest last
     /// described it.
-    pub ime_editor: Option<dsa_host_core::ime::ImeEditor>,
+    pub ime_editor: Option<pixel_host_core::ime::ImeEditor>,
 }
 
 /// Where a report about a window goes: to the window manager.
@@ -202,7 +202,7 @@ const TICK_TIMER: usize = 1;
 const TICK_MILLIS: u32 = 200;
 
 const TASK_CLASS: &str = window_marks::TASK_WINDOW_CLASS;
-const MESSAGE_CLASS: &str = "DsaAppWindowMessages";
+const MESSAGE_CLASS: &str = "PixelAppWindowMessages";
 const TASK_STYLE: WINDOW_STYLE = WS_OVERLAPPEDWINDOW;
 // Without a redirection surface, everything in the client area comes from the visual.
 const TASK_EX_STYLE: WINDOW_EX_STYLE = WS_EX_NOREDIRECTIONBITMAP | WS_EX_APPWINDOW;
@@ -299,7 +299,7 @@ pub fn start(setup: UiSetup) -> Result<UiHandle, String> {
     let (ready_tx, ready_rx) = mpsc::channel();
     let (commands_tx, commands_rx) = mpsc::channel();
     let thread = thread::Builder::new()
-        .name("dsa-app-window-ui".into())
+        .name("pixel-app-window-ui".into())
         .spawn(move || run(setup, commands_rx, ready_tx))
         .map_err(|e| format!("could not start the window thread: {e}"))?;
     match ready_rx.recv() {
@@ -637,7 +637,7 @@ unsafe fn window_data<'a>(hwnd: HWND) -> Option<&'a WindowData> {
     data.as_ref()
 }
 
-/// The registered message dsa tap sends before a press it injects through the local API.
+/// The registered message pixel tap sends before a press it injects through the local API.
 fn trace_press_message() -> u32 {
     thread_local! {
         static MESSAGE: u32 = window_marks::trace_press_message();
@@ -660,7 +660,7 @@ unsafe fn trace_press(hwnd: HWND, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     input_trace(
         "app.pointer",
         data.task_id,
-        &format!("phase=Down source=dsa-tap x={x} y={y}"),
+        &format!("phase=Down source=pixel-tap x={x} y={y}"),
     );
     present::pressed(data.task_id, (x as f32, y as f32));
     1
@@ -1364,7 +1364,7 @@ unsafe fn menu_chosen(hwnd: HWND, data: &WindowData, item: SystemMenuItem) {
     }
     if let Some(action) = system_menu::action(item) {
         // Each of these opens a window in another program (the app's new task, Android's
-        // settings, DSA's settings). The user asked for it here, so that window may come to
+        // settings, Pixel's settings). The user asked for it here, so that window may come to
         // the front rather than only flash on the taskbar.
         AllowSetForegroundWindow(ASFW_ANY);
         (data.report)(FromHost::MenuChosen {
@@ -1953,7 +1953,7 @@ unsafe fn placement_worth_tracing(data: &WindowData, flags: u32, size: (u32, u32
     resized || !data.in_move_loop.get()
 }
 
-/// Logs `win.pos_changing`: the rectangle Windows `asked` for and, when DSA changed it,
+/// Logs `win.pos_changing`: the rectangle Windows `asked` for and, when Pixel changed it,
 /// the one it lets through (`gave`) and the steps that changed it.
 unsafe fn trace_pos_changing(
     hwnd: HWND,
@@ -2025,7 +2025,7 @@ unsafe fn placement_words(hwnd: HWND) -> String {
     )
 }
 
-/// `SetWindowPos` by DSA itself, with the window's rectangle before and after in the resize
+/// `SetWindowPos` by Pixel itself, with the window's rectangle before and after in the resize
 /// trace (`wm.set_pos`) and `why` it was placed.
 unsafe fn set_pos_traced(
     hwnd: HWND,
@@ -2038,7 +2038,7 @@ unsafe fn set_pos_traced(
     let traced = data.filter(|_| trace_detailed());
     let before = window_rect(hwnd);
     SetWindowPos(hwnd, after, rect.0, rect.1, rect.2, rect.3, flags);
-    // Every size DSA gives a window itself is logged with its reason, trace or no trace: a
+    // Every size Pixel gives a window itself is logged with its reason, trace or no trace: a
     // window that changes size without the user is the first thing a report asks about.
     if let Some(data) = data {
         let after_size = window_rect(hwnd).1;
@@ -2071,7 +2071,7 @@ unsafe fn set_pos_traced(
     }
 }
 
-/// Why DSA gave a window a size itself, in words, for the `why` [`set_pos_traced`] is called
+/// Why Pixel gave a window a size itself, in words, for the `why` [`set_pos_traced`] is called
 /// with. The tag itself follows, so the line can be matched with the resize trace.
 fn size_change_reason(why: &str) -> String {
     let words = match why {
@@ -2085,7 +2085,7 @@ fn size_change_reason(why: &str) -> String {
         "mode_titled" => "the window got its title bar back",
         "mode_untopmost" => "the window left picture in picture",
         "mode_pip" => "the window went to picture in picture",
-        _ => "DSA placed the window",
+        _ => "Pixel placed the window",
     };
     format!("{words} ({why})")
 }
@@ -3113,7 +3113,7 @@ mod tests {
 
     #[test]
     fn fr22_a_still_window_whose_only_frame_has_a_light_band_ends_with_dark_glyphs() {
-        use dsa_host_core::compositor::caption::{frame_band_sample, CaptionTone};
+        use pixel_host_core::compositor::caption::{frame_band_sample, CaptionTone};
         // MX Player's settings screen in R51's window: 1439 task pixels wide, a band of 58, a
         // light grey bar (#E0E0E0) over the first 105 rows, and an app that never asks for
         // dark status bar icons, which is read as a dark bar.

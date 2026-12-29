@@ -7,12 +7,12 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_guest_channeld::keymint_key::{self, fetch, run, store, Retry, RootKey, FILE_NAME};
-use dsa_protocol::auth::BootSecret;
-use dsa_protocol::control::{envelope::Body, Envelope, KeyMintRootKey, Role};
-use dsa_protocol::handshake::{host_accept, local_hello};
-use dsa_transport::memory::{self, MemoryConnector, MemoryListener};
-use dsa_transport::{Connection, Connector, Listener, TransportError};
+use pixel_guest_channeld::keymint_key::{self, fetch, run, store, Retry, RootKey, FILE_NAME};
+use pixel_protocol::auth::BootSecret;
+use pixel_protocol::control::{envelope::Body, Envelope, KeyMintRootKey, Role};
+use pixel_protocol::handshake::{host_accept, local_hello};
+use pixel_transport::memory::{self, MemoryConnector, MemoryListener};
+use pixel_transport::{Connection, Connector, Listener, TransportError};
 
 const WAIT: Duration = Duration::from_secs(10);
 
@@ -20,7 +20,7 @@ fn secret() -> BootSecret {
     BootSecret::from_bytes([0x5a; 32])
 }
 
-fn guest_hello() -> dsa_protocol::control::Hello {
+fn guest_hello() -> pixel_protocol::control::Hello {
     local_hello(Role::Guest, "dsa-channeld keymint test")
 }
 
@@ -47,20 +47,20 @@ fn host_answers(listener: &mut MemoryListener, answer: KeyMintRootKey) {
     let mut connection = listener.accept(WAIT).expect("the daemon connects");
     host_accept(
         connection.as_mut(),
-        &local_hello(Role::Host, "dsa-hostd test"),
+        &local_hello(Role::Host, "pixel-hostd test"),
         &secret(),
         WAIT,
     )
     .expect("the handshake passes");
     let request = connection.recv(Some(WAIT)).expect("a request comes");
     assert!(matches!(
-        dsa_protocol::decode(&request),
+        pixel_protocol::decode(&request),
         Ok(Envelope {
             body: Some(Body::KeymintRootKeyRequest(_))
         })
     ));
     connection
-        .send(&dsa_protocol::encode(&Envelope {
+        .send(&pixel_protocol::encode(&Envelope {
             body: Some(Body::KeymintRootKey(answer)),
         }))
         .unwrap();
@@ -275,7 +275,7 @@ fn fr36_keymint_key_is_not_given_to_a_guest_with_another_secret() {
         let mut connection = listener.accept(WAIT).expect("the daemon connects");
         let accepted = host_accept(
             connection.as_mut(),
-            &local_hello(Role::Host, "dsa-hostd test"),
+            &local_hello(Role::Host, "pixel-hostd test"),
             &secret(),
             WAIT,
         );

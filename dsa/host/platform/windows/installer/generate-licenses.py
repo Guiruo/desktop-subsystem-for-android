@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates the third-party licence bundle and master NOTICE for DSA.
+"""Generates the third-party licence bundle and master NOTICE for Pixel.
 
 It reads the dependency list from Cargo.lock and cargo metadata, validates that
 every dependency complies with the licence policy in dsa/deny.toml, and writes
@@ -548,10 +548,11 @@ extent permitted under your local laws, the contributors exclude the implied war
 merchantability, fitness for a particular purpose and non-infringement.
 """
 
-SETUP_UI_NOTICE = """Desktop Subsystem for Android Setup UI
+SETUP_UI_NOTICE = """归若的Pixel For Windows Setup UI
 
-The setup user interface (DsaSetup.exe) is developed as part of Desktop Subsystem for
-Android and is licensed under the Apache License, Version 2.0.
+The setup user interface (PixelSetup.exe) is developed as part of 归若的Pixel For
+Windows and is licensed under the Apache License, Version 2.0. It is a self-contained
+WinUI 3 program: setup.exe carries its whole publish folder, runtimes included.
 
 It incorporates or links against the following third-party components:
 - WixToolset.BootstrapperApplicationApi (5.0.2):
@@ -559,31 +560,37 @@ It incorporates or links against the following third-party components:
   Source code available from the WiX Toolset project (https://github.com/wixtoolset).
 - WixToolset Bootstrapper runtime (mbanative.dll):
   Licensed under the Microsoft Reciprocal License (MS-RL).
-- Microsoft.NETFramework.ReferenceAssemblies (build-time targeting pack):
-  Licensed under the MIT License.
+- .NET runtime (8.0):
+  Licensed under the MIT License. Source code: https://github.com/dotnet/runtime
+- Windows App SDK runtime (1.7):
+  Copyright Microsoft Corporation. Redistributed under the Microsoft Windows App SDK
+  licence terms that ship with the runtime in the publish folder.
+- System.Management (8.0.0):
+  Licensed under the MIT License. Source code: https://github.com/dotnet/runtime
+
+The MIT License text is in mit.txt.
 """
 
-SETTINGS_APP_NOTICE = """DSA Settings
+SETTINGS_APP_NOTICE = """Pixel Settings
 
-The settings app (settings\\DsaSettings.exe) and the APK Installer
-(settings\\DsaApkInstaller.exe) are developed as part of Desktop Subsystem for Android and are
-licensed under the Apache License, Version 2.0. They are self-contained WPF apps that share
-one folder: it carries the runtime both are built on.
+The settings app (settings\\PixelSettings.exe) and the APK Installer
+(settings\\PixelApkInstaller.exe) are developed as part of 归若的Pixel For Windows and are
+licensed under the Apache License, Version 2.0. They are self-contained WinUI 3 apps
+that share one folder: it carries the runtimes both are built on.
 
 It incorporates the following third-party components:
-- .NET runtime and WPF (8.0):
-  Licensed under the MIT License. Source code: https://github.com/dotnet/runtime and
-  https://github.com/dotnet/wpf
-- WPF UI (3.0.5), Windows 11 style controls for WPF:
-  Copyright (c) 2021-2024 Leszek Pomianowski and WPF UI Contributors.
-  Licensed under the MIT License. Source code: https://github.com/lepoco/wpfui
+- .NET runtime (8.0):
+  Licensed under the MIT License. Source code: https://github.com/dotnet/runtime
+- Windows App SDK runtime (1.7):
+  Copyright Microsoft Corporation. Redistributed under the Microsoft Windows App SDK
+  licence terms that ship with the runtime in the publish folder.
 
 The MIT License text is in mit.txt.
 """
 
 GFXSTREAM_NOTICE = """gfxstream Graphics Remoting Transport
 
-Desktop Subsystem for Android includes patches and components from the Android Open Source
+归若的Pixel For Windows includes patches and components from the Android Open Source
 Project gfxstream repository (platform/hardware/google/gfxstream).
 
 Copyright (C) Google LLC.
@@ -598,7 +605,7 @@ are licensed under the MIT License or BSD-3-Clause License.
 
 AOSP_NOTICE = """Android Open Source Project (AOSP) Guest Images
 
-DSA guest system images are built from the Android Open Source Project (AOSP),
+Pixel guest system images are built from the Android Open Source Project (AOSP),
 primarily licensed under the Apache License, Version 2.0.
 Individual guest components may be subject to additional open-source licenses,
 including the GNU General Public License v2.0 (for Linux kernel drivers and tools),
@@ -607,8 +614,8 @@ the BSD 2-Clause and 3-Clause licenses, and the MIT License.
 Each published guest image carries its corresponding complete AOSP NOTICE file
 (NOTICE.xml.gz or NOTICE.html.gz) alongside the image assets in GitHub Releases.
 
-The guest images also carry DSA's own guest programs. The guest composer HAL
-(dsa-hwcomposer) includes code generated from AOSP's hardware/interfaces and
+The guest images also carry Pixel's own guest programs. The guest composer HAL
+(pixel-hwcomposer) includes code generated from AOSP's hardware/interfaces and
 frameworks/native (Apache License, Version 2.0) and the Protocol Buffers runtime
 (protobuf 3.21.12), which is distributed under the following license:
 
@@ -680,19 +687,19 @@ def is_allowed_expression(expr: str, allow_list: set) -> bool:
         raise ValueError(f"Failed to parse SPDX expression '{expr}': {exc}")
 
 
-# Where each part of DSA is shipped, for the third-party notice.
+# Where each part of Pixel is shipped, for the third-party notice.
 PART_TITLES = {
-    "setup": "Setup program (setup.exe, DsaSetup.exe)",
-    "settings": "Settings app and APK Installer (settings\\DsaSettings.exe, DsaApkInstaller.exe)",
+    "setup": "Setup program (setup.exe, PixelSetup.exe)",
+    "settings": "Settings app and APK Installer (settings\\PixelSettings.exe, PixelApkInstaller.exe)",
     "graphics": "Host graphics path (gfxstream_backend.dll)",
     "guest": "Guest image (vm\\bzImage and the Android image)",
-    "linux": "Linux host's VM (/usr/lib/dsa/bin/crosvm and passt)",
-    "data": "Address data (geodata\\address-boundaries.bin, /usr/lib/dsa/geodata, "
-            "DSA.app/Contents/Resources/geodata)",
+    "linux": "Linux host's VM (/usr/lib/pixel/bin/crosvm and passt)",
+    "data": "Address data (geodata\\address-boundaries.bin, /usr/lib/pixel/geodata, "
+            "Pixel.app/Contents/Resources/geodata)",
 }
 DISTRIBUTIONS = {"linked", "build-only", "aggregate", "separate-program", "data"}
 
-REPO_URL = "https://github.com/thisisthepy/desktop-subsystem-for-android"
+REPO_URL = "https://github.com/Guiruo/desktop-subsystem-for-android"
 
 
 def load_components(workspace_dir: Path) -> dict:
@@ -821,11 +828,11 @@ def check_components(workspace_dir: Path) -> list:
 def components_notice(workspace_dir: Path) -> str:
     data = load_components(workspace_dir)
     lines = [
-        "Third-party components of Desktop Subsystem for Android",
+        "Third-party components of 归若的Pixel For Windows",
         "=======================================================",
         "",
         "Rust crates are listed in rust-crates.txt. Every other component is listed here,",
-        "by the part of DSA that ships it.",
+        "by the part of Pixel that ships it.",
         "",
     ]
     for part, title in PART_TITLES.items():
@@ -864,13 +871,13 @@ def kernel_source_notice(workspace_dir: Path, release_tag: str | None = None) ->
     return f"""Guest kernel: where its source is
 
 The guest kernel (vm\\bzImage) is a separate program licensed under the GNU General Public
-License, version 2 (see kernel-GPL-2.0.txt). It runs in its own virtual machine; no DSA
+License, version 2 (see kernel-GPL-2.0.txt). It runs in its own virtual machine; no Pixel
 program links with it.
 
 Its complete corresponding source is published beside it, as
 {where}
 
-The bundle holds the WSL2 Linux kernel at tag {tag}, DSA's patches, configuration fragment
+The bundle holds the WSL2 Linux kernel at tag {tag}, Pixel's patches, configuration fragment
 and build script, the merged configuration the kernel was built with, and how to rebuild
 it. Every Android image release that carries this kernel has the same asset.
 """
@@ -964,8 +971,8 @@ def generate_bundle(workspace_dir: Path, out_dir: Path, master_notice: Path | No
     # 3. Master NOTICE.txt
     master_lines = [
         "================================================================================",
-        "Desktop Subsystem for Android (DSA)",
-        "Copyright ThisIsThePy. All rights reserved.",
+        "归若的Pixel For Windows (Pixel)",
+        "归若的Pixel For Windows.",
         "================================================================================",
         "",
         "Licensed under the Apache License, Version 2.0 (the \"License\");",
@@ -980,7 +987,7 @@ def generate_bundle(workspace_dir: Path, out_dir: Path, master_notice: Path | No
         "See the License for the specific language governing permissions and",
         "limitations under the License.",
         "",
-        "Desktop Subsystem for Android is an independent open source project. It is not",
+        "归若的Pixel For Windows is an independent open source project. It is not",
         "affiliated with, endorsed by or sponsored by Microsoft or Google.",
         "Android is a trademark of Google LLC.",
         "",
@@ -991,13 +998,13 @@ def generate_bundle(workspace_dir: Path, out_dir: Path, master_notice: Path | No
         "This package includes or distributes the following third-party components:",
         "",
         "1. Guest Kernel (bzImage)",
-        "   - Source: Microsoft WSL2 Linux Kernel with DSA binder and partition patches",
+        "   - Source: Microsoft WSL2 Linux Kernel with Pixel binder and partition patches",
         "   - License: GNU General Public License v2.0 (GPL-2.0-only)",
         "   - Full license text: see licenses/kernel-GPL-2.0.txt",
         "   - Where its source is: see licenses/kernel-source-offer.txt",
         "   - Kernel configurations and build scripts: dsa/kernel/ in the source repository",
         "",
-        "2. Windows Setup Program and WiX Runtime (setup.exe, DsaSetup.exe)",
+        "2. Windows Setup Program and WiX Runtime (setup.exe, PixelSetup.exe)",
         "   - WixToolset.BootstrapperApplicationApi, mbanative.dll, WiX 5 Burn engine",
         "   - License: Microsoft Reciprocal License (MS-RL)",
         "   - Full license text: see licenses/wix-MS-RL.txt and licenses/setup-ui.txt",
@@ -1012,7 +1019,7 @@ def generate_bundle(workspace_dir: Path, out_dir: Path, master_notice: Path | No
         "   - License: Apache License 2.0, GNU General Public License v2.0, BSD, MIT",
         "   - Detailed attribution notices: carried alongside each image release asset",
         "",
-        "5. Settings App and APK Installer (settings\\DsaSettings.exe, DsaApkInstaller.exe)",
+        "5. Settings App and APK Installer (settings\\PixelSettings.exe, PixelApkInstaller.exe)",
         "   - .NET runtime and WPF, WPF UI (lepoco/wpfui)",
         "   - License: MIT License",
         "   - Full details: see licenses/settings-app.txt",

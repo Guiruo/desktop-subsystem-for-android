@@ -115,7 +115,7 @@ case "$path" in
 esac
 EOF
 chmod +x "$work/bin/gh"
-export TAGS="$work/tags" GITHUB_REPOSITORY=thisisthepy/desktop-subsystem-for-android
+export TAGS="$work/tags" GITHUB_REPOSITORY=Guiruo/desktop-subsystem-for-android
 mkdir -p "$TAGS/objects"
 built=1111111111111111111111111111111111111111
 other=2222222222222222222222222222222222222222
@@ -132,7 +132,7 @@ echo "$other" > "$TAGS/objects/3333333333333333333333333333333333333333"
 echo "$built" > "$TAGS/objects/3333333333333333333333333333333333333333"
 tagcheck v0.1.12 "$built" || fail "an annotated tag at the commit built was refused"
 
-# main has no planning documents. The release sync keeps .github/ and dsa/, and what the
+# main has no planning documents. The release sync keeps .github/ and pixel/, and what the
 # release workflows run does not name the documents it strips.
 for file in "$decide" "$tagcheck" "$root/.github/scripts/release/release-channel.sh" \
     "$root/.github/scripts/release/publish-program-list.sh" \
@@ -145,7 +145,7 @@ for file in "$decide" "$tagcheck" "$root/.github/scripts/release/release-channel
 done
 grep -Fq 'for path in PROJECT.md AGENTS.md CLAUDE.md; do' "$sync" \
     || fail "the release sync strips other root files than expected; check what main keeps"
-if grep -Eq 'private_paths\+=\("(\.github|dsa|scripts)' "$sync"; then
+if grep -Eq 'private_paths\+=\("(\.github|pixel|scripts)' "$sync"; then
     fail "the release sync strips what the release workflows run"
 fi
 

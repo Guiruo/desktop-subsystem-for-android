@@ -2,7 +2,7 @@
 //!
 //! Each file the app drags is a file promise (`NSFilePromiseProvider`): the target (Finder,
 //! the desktop, Mail) names the folder after the drop, and the promise is written there by
-//! streaming the file from the guest in pieces over the control channel. DSA keeps no copy of
+//! streaming the file from the guest in pieces over the control channel. Pixel keeps no copy of
 //! its own. Text is a pasteboard item of plain text. The task view is the dragging source;
 //! when the session ends, and once every promise a drop asked for has been written
 //! ([`PromiseTracker`]), the drag ends in the guest, which gives back its access to the app's
@@ -14,8 +14,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Condvar, LazyLock, Mutex, OnceLock};
 use std::time::Duration;
 
-use dsa_host_core::drag::{DragContent, DragOffer};
-use dsa_host_core::host_api::HostApiClient;
+use pixel_host_core::drag::{DragContent, DragOffer};
+use pixel_host_core::host_api::HostApiClient;
 use objc2::msg_send;
 use objc2::rc::{Allocated, Retained};
 use objc2::runtime::{AnyClass, AnyObject, ClassBuilder, Sel};
@@ -96,7 +96,7 @@ impl DragState {
                 .unwrap_or_else(|e| e.into_inner())
                 .end_drag(self.offer.drag_id, dropped);
             if let Err(error) = ended {
-                eprintln!("dsa-app-window: the drag ended, but Android was not told: {error}");
+                eprintln!("pixel-app-window: the drag ended, but Android was not told: {error}");
             }
             let providers =
                 std::mem::take(&mut *self.providers.lock().unwrap_or_else(|e| e.into_inner()));
@@ -162,11 +162,11 @@ unsafe extern "C-unwind" fn write_promise(
     let error: *mut AnyObject = match result {
         Ok(()) => std::ptr::null_mut(),
         Err(why) => {
-            eprintln!("dsa-app-window: {why}");
+            eprintln!("pixel-app-window: {why}");
             match class(c"NSError") {
                 Ok(error_class) => msg_send![
                     error_class,
-                    errorWithDomain: &*ns_string("DSA"),
+                    errorWithDomain: &*ns_string("Pixel"),
                     code: 1isize,
                     userInfo: std::ptr::null::<AnyObject>()
                 ],
@@ -202,7 +202,7 @@ fn delegate_class() -> Result<&'static AnyClass, String> {
     static CLASS: OnceLock<Result<&'static AnyClass, String>> = OnceLock::new();
     CLASS
         .get_or_init(|| unsafe {
-            let mut b = ClassBuilder::new(c"DSAFilePromiseDelegate", class(c"NSObject")?)
+            let mut b = ClassBuilder::new(c"PixelFilePromiseDelegate", class(c"NSObject")?)
                 .ok_or("the file promise delegate class is already defined")?;
             b.add_method(
                 sel!(filePromiseProvider:fileNameForType:),

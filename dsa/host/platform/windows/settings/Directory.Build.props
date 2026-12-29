@@ -7,8 +7,16 @@
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <Product>Desktop Subsystem for Android</Product>
-    <Company>Thisisthepy</Company>
-    <Copyright>Copyright ThisIsThePy. Licensed under the Apache License 2.0.</Copyright>
+    <Product>归若的Pixel For Windows</Product>
+    <Company>归若的Pixel For Windows</Company>
+    <Copyright>Licensed under the Apache License 2.0.</Copyright>
+  </PropertyGroup>
+  <!-- The two WinUI 3 apps (PixelSettings, PixelApkInstaller) are unpackaged: the installer
+       copies their published folder, as it did the WPF apps'. Core and its tests are
+       plain .NET and take none of this. -->
+  <PropertyGroup Condition="'$(UseWinUI)' == 'true'">
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <PublishTrimmed>false</PublishTrimmed>
   </PropertyGroup>
 </Project>

@@ -7,7 +7,7 @@
 #
 #   pwsh scripts/compile-check.ps1 cargo-check  dsa/host/core/Cargo.toml
 #   pwsh scripts/compile-check.ps1 cargo-clippy dsa/host/core/Cargo.toml -Extra '--all-targets','--','-D','warnings'
-#   pwsh scripts/compile-check.ps1 dotnet-build dsa/host/platform/windows/settings/DsaSettings.sln
+#   pwsh scripts/compile-check.ps1 dotnet-build dsa/host/platform/windows/settings/PixelSettings/PixelSettings.csproj
 param(
     [Parameter(Mandatory, Position = 0)]
     [ValidateSet('cargo-check', 'cargo-clippy', 'dotnet-build')]

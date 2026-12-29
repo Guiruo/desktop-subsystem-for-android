@@ -3,7 +3,7 @@
 //! display language ([`crate::ui_language`]). The reason after each sentence comes from the
 //! service or Windows as it is.
 
-use dsa_host_core::ui_language::UiLanguage;
+use pixel_host_core::ui_language::UiLanguage;
 
 use crate::ui_language::fill;
 
@@ -166,7 +166,7 @@ pub fn messages(language: UiLanguage) -> Messages {
 /// What the window shown while an app waits for Android says of itself to a screen reader,
 /// in `language`. It shows the boot animation instead of these words.
 pub fn starting(language: UiLanguage) -> &'static str {
-    dsa_host_core::ui_text::caption::starting_android(language)
+    pixel_host_core::ui_text::caption::starting_android(language)
 }
 
 /// `template` with `{name}`, `{package}`, `{file}` and `{why}` filled in.

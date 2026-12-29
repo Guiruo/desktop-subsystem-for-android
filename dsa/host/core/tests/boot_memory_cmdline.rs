@@ -1,8 +1,8 @@
 //! What the guest kernel sets aside at boot, by the guest's architecture: the command line
 //! words every host gives it.
 
-use dsa_host_core::image_files::GuestArch;
-use dsa_host_core::memory::guest_boot_memory_cmdline;
+use pixel_host_core::image_files::GuestArch;
+use pixel_host_core::memory::guest_boot_memory_cmdline;
 
 fn words(arch: GuestArch) -> Vec<String> {
     guest_boot_memory_cmdline(arch)

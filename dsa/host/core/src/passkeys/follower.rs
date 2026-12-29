@@ -17,7 +17,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use dsa_transport::Connector;
+use pixel_transport::Connector;
 
 use super::{Ceremony, CeremonyResult, PasskeyEvent};
 use crate::host_api::HostApiClient;

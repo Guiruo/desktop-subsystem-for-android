@@ -14,8 +14,8 @@
 use std::collections::BTreeSet;
 use std::time::{Duration, Instant};
 
-use dsa_protocol::window_host::types::Attach;
-use dsa_transport::{Connection, Connector, FrameSender, TransportError};
+use pixel_protocol::window_host::types::Attach;
+use pixel_transport::{Connection, Connector, FrameSender, TransportError};
 
 use super::window_hosts::connect_window_host;
 
@@ -241,7 +241,7 @@ impl KeptWindows {
 mod tests {
     use super::*;
     use crate::compositor::window_hosts::{accept_window_host, answer_attached};
-    use dsa_transport::{memory, Listener};
+    use pixel_transport::{memory, Listener};
     use std::sync::atomic::{AtomicU32, Ordering};
     use std::sync::Arc;
 

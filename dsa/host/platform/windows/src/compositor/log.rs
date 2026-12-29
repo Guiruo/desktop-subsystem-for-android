@@ -1,37 +1,37 @@
-//! Logging to the user's LocalAppData DSA directory.
+//! Logging to the user's LocalAppData Pixel directory.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime};
 
-use dsa_host_core::input_trace as input_trace_line;
-use dsa_host_core::log_file::RotatingLog;
-use dsa_host_core::resize_trace::{self, ResizeTrace};
+use pixel_host_core::input_trace as input_trace_line;
+use pixel_host_core::log_file::RotatingLog;
+use pixel_host_core::resize_trace::{self, ResizeTrace};
 
-/// Returns the default log folder for the current user: `%LOCALAPPDATA%\DSA\logs`.
+/// Returns the default log folder for the current user: `%LOCALAPPDATA%\Pixel\logs`.
 pub fn default_log_dir() -> PathBuf {
     crate::paths::UserRoot::current()
         .map(|root| root.logs())
         .unwrap_or_else(|| PathBuf::from("logs"))
 }
 
-/// Returns the default log file path: `%LOCALAPPDATA%\DSA\logs\dsa-wm.log`.
+/// Returns the default log file path: `%LOCALAPPDATA%\Pixel\logs\pixel-wm.log`.
 pub fn default_log_file() -> PathBuf {
     crate::paths::UserRoot::current()
         .map(|root| root.window_manager_log())
-        .unwrap_or_else(|| PathBuf::from("logs").join("dsa-wm.log"))
+        .unwrap_or_else(|| PathBuf::from("logs").join("pixel-wm.log"))
 }
 
-/// Returns the app window host's log file path: `%LOCALAPPDATA%\DSA\logs\dsa-app-window.log`.
+/// Returns the app window host's log file path: `%LOCALAPPDATA%\Pixel\logs\pixel-app-window.log`.
 pub fn default_app_window_log_file() -> PathBuf {
     crate::paths::UserRoot::current()
         .map(|root| root.app_window_log())
-        .unwrap_or_else(|| PathBuf::from("logs").join("dsa-app-window.log"))
+        .unwrap_or_else(|| PathBuf::from("logs").join("pixel-app-window.log"))
 }
 
 /// A thread-safe file logger. The file is bounded as every host log is
-/// (`dsa_host_core::log_file`): over 32 MiB it moves to `<name>.1` and a new file starts.
+/// (`pixel_host_core::log_file`): over 32 MiB it moves to `<name>.1` and a new file starts.
 pub struct CompositorLogger {
     file: Mutex<RotatingLog>,
     path: PathBuf,
@@ -88,7 +88,7 @@ fn humantime_now() -> String {
 pub fn note(logger: Option<&CompositorLogger>, message: &str) {
     match logger {
         Some(logger) => logger.log(message),
-        None => eprintln!("dsa-wm: {message}"),
+        None => eprintln!("pixel-wm: {message}"),
     }
 }
 
@@ -236,7 +236,7 @@ pub fn crash_line_with(
 pub const CRASH_DUMPS_KEPT: usize = 5;
 
 /// The file name of the minidump a crash of `process` at `unix_secs` writes:
-/// `<process>-<UTC time>.dmp`, such as `dsa-wm-20261116T055552Z.dmp`.
+/// `<process>-<UTC time>.dmp`, such as `pixel-wm-20261116T055552Z.dmp`.
 pub fn crash_dump_name(process: &str, unix_secs: u64) -> String {
     let days = (unix_secs / 86_400) as i64;
     let rest = unix_secs % 86_400;
@@ -322,7 +322,7 @@ unsafe fn write_minidump(
     let process = std::env::current_exe()
         .ok()
         .and_then(|exe| Some(exe.file_stem()?.to_string_lossy().into_owned()))
-        .unwrap_or_else(|| "dsa".into());
+        .unwrap_or_else(|| "pixel".into());
     let secs = SystemTime::now()
         .duration_since(SystemTime::UNIX_EPOCH)
         .map(|since| since.as_secs())
@@ -462,7 +462,7 @@ pub fn read_trace_settings(pipe_name: &str, build: &str) -> Result<(), String> {
     let mut connector = crate::pipe::NamedPipeConnector {
         name: pipe_name.to_string(),
     };
-    let mut client = dsa_host_core::host_api::HostApiClient::connect(
+    let mut client = pixel_host_core::host_api::HostApiClient::connect(
         &mut connector,
         build,
         Duration::from_secs(5),
@@ -482,7 +482,7 @@ fn input_trace_wanted(setting: bool) -> bool {
     resize_trace::detail_requested(env.as_deref(), setting)
 }
 
-/// Whether this process writes the input trace: the environment variable `DSA_INPUT_TRACE` is
+/// Whether this process writes the input trace: the environment variable `PIXEL_INPUT_TRACE` is
 /// set, or the `input_trace` setting is on: as it was when the process started, or as the
 /// service last said it ([`follow_input_trace_setting`]).
 pub fn input_trace_on() -> bool {
@@ -527,7 +527,7 @@ pub fn host_clock() -> Duration {
     qpc_to_duration(now, frequency)
 }
 
-pub use dsa_host_core::compositor::present_watch::qpc_to_duration;
+pub use pixel_host_core::compositor::present_watch::qpc_to_duration;
 
 /// The performance counter's ticks a second.
 pub fn qpc_frequency() -> i64 {
@@ -543,7 +543,7 @@ pub fn qpc_frequency() -> i64 {
 /// [`host_clock`] for the platform-neutral clock pairing.
 pub struct PerformanceCounterClock;
 
-impl dsa_host_core::clock_trace::HostClock for PerformanceCounterClock {
+impl pixel_host_core::clock_trace::HostClock for PerformanceCounterClock {
     fn now(&self) -> Duration {
         host_clock()
     }
@@ -567,7 +567,7 @@ pub fn input_trace(stage: &str, task_id: i32, detail: &str) {
 }
 
 /// The resize trace of this process. Its per-stage lines are on when the environment
-/// variable `DSA_RESIZE_TRACE` is set, or the `resize_trace` setting was on when the process
+/// variable `PIXEL_RESIZE_TRACE` is set, or the `resize_trace` setting was on when the process
 /// started.
 fn resize_trace() -> &'static Mutex<ResizeTrace> {
     static TRACE: OnceLock<Mutex<ResizeTrace>> = OnceLock::new();
@@ -708,29 +708,29 @@ mod tests {
     #[test]
     fn nfr5_a_crash_line_names_the_module_and_offset_and_the_dump() {
         let line = crash_line_with(
-            Some("dsa-wm-host"),
+            Some("pixel-wm-host"),
             0xC000_0005,
             0x7ffb_0cf7_10a3,
             Some(("igd10umt64xe.dll", 0xc10a3)),
-            Some(Path::new("crash/dsa-wm-20261116T055552Z.dmp")),
+            Some(Path::new("crash/pixel-wm-20261116T055552Z.dmp")),
         );
         assert_eq!(
             line,
-            "crash in thread 'dsa-wm-host': access violation (code 0xc0000005) at address \
+            "crash in thread 'pixel-wm-host': access violation (code 0xc0000005) at address \
              0x7ffb0cf710a3 (in igd10umt64xe.dll at offset 0xc10a3); a minidump is in \
-             crash/dsa-wm-20261116T055552Z.dmp; the process ends"
+             crash/pixel-wm-20261116T055552Z.dmp; the process ends"
         );
     }
 
     #[test]
     fn nfr5_a_crash_dump_is_named_after_the_process_and_the_utc_time() {
         assert_eq!(
-            crash_dump_name("dsa-wm", 1_794_808_552),
-            "dsa-wm-20261116T055552Z.dmp"
+            crash_dump_name("pixel-wm", 1_794_808_552),
+            "pixel-wm-20261116T055552Z.dmp"
         );
         assert_eq!(
-            crash_dump_name("dsa-app-window", 0),
-            "dsa-app-window-19700101T000000Z.dmp"
+            crash_dump_name("pixel-app-window", 0),
+            "pixel-app-window-19700101T000000Z.dmp"
         );
         // A leap day.
         assert_eq!(
@@ -742,11 +742,11 @@ mod tests {
     #[test]
     fn nfr5_only_the_newest_crash_dumps_are_kept_whichever_process_wrote_them() {
         let names: Vec<String> = [
-            "dsa-wm-20261101T000000Z.dmp",
-            "dsa-app-window-20261102T000000Z.dmp",
-            "dsa-wm-20261103T000000Z.dmp",
+            "pixel-wm-20261101T000000Z.dmp",
+            "pixel-app-window-20261102T000000Z.dmp",
+            "pixel-wm-20261103T000000Z.dmp",
             "notes.txt",
-            "dsa-wm-20261104T000000Z.dmp",
+            "pixel-wm-20261104T000000Z.dmp",
         ]
         .into_iter()
         .map(String::from)
@@ -754,8 +754,8 @@ mod tests {
         assert_eq!(
             crash_dumps_to_delete(&names, 2),
             vec![
-                "dsa-wm-20261101T000000Z.dmp".to_string(),
-                "dsa-app-window-20261102T000000Z.dmp".to_string()
+                "pixel-wm-20261101T000000Z.dmp".to_string(),
+                "pixel-app-window-20261102T000000Z.dmp".to_string()
             ]
         );
         assert!(crash_dumps_to_delete(&names, 5).is_empty());
@@ -808,8 +808,8 @@ mod tests {
     #[test]
     fn nfr5_a_native_crash_is_logged_with_its_thread_exception_and_address() {
         assert_eq!(
-            crash_line(Some("dsa-wm-hosts"), 0xC000_0005, 0x7ff6_1234),
-            "crash in thread 'dsa-wm-hosts': access violation (code 0xc0000005) at address \
+            crash_line(Some("pixel-wm-hosts"), 0xC000_0005, 0x7ff6_1234),
+            "crash in thread 'pixel-wm-hosts': access violation (code 0xc0000005) at address \
              0x7ff61234; the process ends"
         );
         assert!(crash_line(None, 0xC000_00FD, 0).contains("stack overflow"));
@@ -820,11 +820,11 @@ mod tests {
     fn nfr5_a_panic_is_logged_with_its_thread_place_and_message() {
         assert_eq!(
             panic_line(
-                Some("dsa-wm-hosts"),
+                Some("pixel-wm-hosts"),
                 Some(("src/compositor/hosts.rs", 42)),
                 "boom"
             ),
-            "panic in thread 'dsa-wm-hosts' at src/compositor/hosts.rs:42: boom"
+            "panic in thread 'pixel-wm-hosts' at src/compositor/hosts.rs:42: boom"
         );
         assert_eq!(
             panic_line(None, None, "boom"),

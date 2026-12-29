@@ -9,8 +9,8 @@ use std::mem::{size_of, zeroed};
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd, RawFd};
 use std::time::Duration;
 
-use dsa_transport::stream::{accept_with_timeout, FramedConnection, StreamSocket};
-use dsa_transport::{Connection, Connector, Listener, TransportError};
+use pixel_transport::stream::{accept_with_timeout, FramedConnection, StreamSocket};
+use pixel_transport::{Connection, Connector, Listener, TransportError};
 
 /// Any CID: a listener bound to it accepts from the host and from local peers.
 pub const VMADDR_CID_ANY: u32 = libc::VMADDR_CID_ANY;

@@ -7,8 +7,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::{Envelope, RootElevationConfig};
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::{Envelope, RootElevationConfig};
 
 use crate::su_packet::{peer_uid, Packet};
 use crate::su_relay::{package_for_uid, update_guard, Outcome, SuRelay, ANSWER_TIMEOUT};
@@ -166,7 +166,7 @@ pub fn run() -> io::Result<()> {
             state.daemon = Some(Arc::clone(&daemon));
         }
         while let Ok(bytes) = daemon.recv() {
-            match dsa_protocol::decode(&bytes).ok().and_then(|e| e.body) {
+            match pixel_protocol::decode(&bytes).ok().and_then(|e| e.body) {
                 Some(Body::RootElevationConfig(config)) => {
                     relay.apply_config(&config);
                     let mut state = state.lock().unwrap_or_else(|e| e.into_inner());
@@ -180,7 +180,7 @@ pub fn run() -> io::Result<()> {
                     state.config = Some(config.clone());
                     state.terminate_disallowed();
                     if daemon
-                        .send(&dsa_protocol::encode(&Envelope {
+                        .send(&pixel_protocol::encode(&Envelope {
                             body: Some(Body::RootElevationConfig(config)),
                         }))
                         .is_err()
@@ -375,7 +375,7 @@ mod tests {
 
     #[test]
     fn fr35_the_helper_waits_for_the_matching_host_decision() {
-        use dsa_protocol::control::{RootApp, RootLevel, SuDecision};
+        use pixel_protocol::control::{RootApp, RootLevel, SuDecision};
         let mut fd = [-1; 2];
         // SAFETY: fd points to two writable descriptors.
         assert_eq!(
@@ -423,7 +423,7 @@ mod tests {
             },
         )
         .unwrap();
-        let request = dsa_protocol::decode(&host.recv().unwrap()).unwrap();
+        let request = pixel_protocol::decode(&host.recv().unwrap()).unwrap();
         let Some(Body::SuRequest(request)) = request.body else {
             panic!("expected a root request")
         };
@@ -444,7 +444,7 @@ mod tests {
 
     #[test]
     fn fr35_a_refusal_never_starts_the_requested_command() {
-        use dsa_protocol::control::{RootApp, RootLevel, SuDecision};
+        use pixel_protocol::control::{RootApp, RootLevel, SuDecision};
         let mut fd = [-1; 2];
         // SAFETY: fd points to two writable descriptors.
         assert_eq!(
@@ -485,7 +485,7 @@ mod tests {
             },
         )
         .unwrap();
-        let request = dsa_protocol::decode(&host.recv().unwrap()).unwrap();
+        let request = pixel_protocol::decode(&host.recv().unwrap()).unwrap();
         let Some(Body::SuRequest(request)) = request.body else {
             panic!("expected a root request")
         };
@@ -507,7 +507,7 @@ mod tests {
 
     #[test]
     fn fr35_an_approval_after_the_configuration_changes_does_not_run() {
-        use dsa_protocol::control::{RootApp, RootLevel, SuDecision};
+        use pixel_protocol::control::{RootApp, RootLevel, SuDecision};
         let mut fd = [-1; 2];
         // SAFETY: fd points to two writable descriptors.
         assert_eq!(
@@ -548,7 +548,7 @@ mod tests {
             },
         )
         .unwrap();
-        let request = dsa_protocol::decode(&host.recv().unwrap()).unwrap();
+        let request = pixel_protocol::decode(&host.recv().unwrap()).unwrap();
         let Some(Body::SuRequest(request)) = request.body else {
             panic!("expected a root request")
         };
@@ -571,7 +571,7 @@ mod tests {
 
     #[test]
     fn fr35_commands_on_standard_input_are_asked_for_and_run_as_approved() {
-        use dsa_protocol::control::{RootApp, RootLevel, SuDecision};
+        use pixel_protocol::control::{RootApp, RootLevel, SuDecision};
         let mut fd = [-1; 2];
         // SAFETY: fd points to two writable descriptors.
         assert_eq!(
@@ -634,7 +634,7 @@ echo done
             },
         )
         .unwrap();
-        let request = dsa_protocol::decode(&host.recv().unwrap()).unwrap();
+        let request = pixel_protocol::decode(&host.recv().unwrap()).unwrap();
         let Some(Body::SuRequest(request)) = request.body else {
             panic!("expected a root request")
         };

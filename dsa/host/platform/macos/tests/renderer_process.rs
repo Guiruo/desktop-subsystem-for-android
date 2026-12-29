@@ -1,7 +1,7 @@
-//! The graphics renderer runs in a process of its own (`dsa-gfx`), and the window manager
+//! The graphics renderer runs in a process of its own (`pixel-gfx`), and the window manager
 //! outlives it.
 //!
-//! The renderer here is this test program itself, started again as `dsa-gfx` with its end of
+//! The renderer here is this test program itself, started again as `pixel-gfx` with its end of
 //! the socket pair at descriptor 3. The test plays the window manager (the supervisor, and a
 //! window that hands the renderer a global `IOSurface` for its display, as the window manager
 //! does without its launchd Mach service) and the guest (a process pipe and a command stream
@@ -24,12 +24,12 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::renderer::{
+use pixel_host_core::renderer::{
     spawn_supervisor, Given, RendererHandler, RendererLink, TextureBook, ADDRESS_VARIABLE,
 };
-use dsa_host_macos::compositor::surface::Surface;
-use dsa_host_unix::renderer_launch::{CurrentFds, UnixLauncher};
-use dsa_protocol::renderer::types::{envelope::Body, Start, Started, Target};
+use pixel_host_macos::compositor::surface::Surface;
+use pixel_host_unix::renderer_launch::{CurrentFds, UnixLauncher};
+use pixel_protocol::renderer::types::{envelope::Body, Start, Started, Target};
 
 const WAIT: Duration = Duration::from_secs(60);
 const DISPLAY: u32 = 7;
@@ -39,7 +39,7 @@ const DISPLAY: u32 = 7;
 #[test]
 fn nfr5_renderer_child_process() {
     if std::env::var_os(ADDRESS_VARIABLE).is_some() {
-        dsa_host_macos::gfx::process::run(&[]);
+        pixel_host_macos::gfx::process::run(&[]);
     }
 }
 
@@ -159,7 +159,7 @@ struct WindowManager {
 
 impl WindowManager {
     fn start(name: &str, backend: Option<&Path>) -> WindowManager {
-        let sockets = std::env::temp_dir().join(format!("dsa-gfx-{name}-{}", std::process::id()));
+        let sockets = std::env::temp_dir().join(format!("pixel-gfx-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&sockets);
         std::fs::create_dir_all(&sockets).unwrap();
         let window = Arc::new(Window {
@@ -188,7 +188,7 @@ impl WindowManager {
         // Without a backend, nothing at all is loaded.
         if backend.is_none() {
             launcher.env.push((
-                "DSA_RENDERER".into(),
+                "PIXEL_RENDERER".into(),
                 "/nonexistent/libgfxstream_backend.dylib".into(),
             ));
         }
@@ -196,7 +196,7 @@ impl WindowManager {
         let supervisor = spawn_supervisor(
             Box::new(launcher),
             Arc::clone(&window) as Arc<dyn RendererHandler>,
-            "dsa-wm test".into(),
+            "pixel-wm test".into(),
             Arc::clone(&stop),
         )
         .unwrap();
@@ -247,7 +247,7 @@ fn nfr5_the_window_manager_starts_a_killed_renderer_again_and_says_why() {
     let log = wm.log();
     assert!(
         log.contains(&format!(
-            "the graphics renderer (dsa-gfx, pid {first}) ended: it was killed (SIGKILL)"
+            "the graphics renderer (pixel-gfx, pid {first}) ended: it was killed (SIGKILL)"
         )),
         "{log}"
     );

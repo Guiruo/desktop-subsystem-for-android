@@ -12,15 +12,15 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
-use dsa_host_core::session::GuestLauncher;
-use dsa_host_windows::android_vm::AndroidVmLauncher;
-use dsa_host_windows::hcn::{
+use pixel_host_core::session::GuestLauncher;
+use pixel_host_windows::android_vm::AndroidVmLauncher;
+use pixel_host_windows::hcn::{
     endpoints_named, host_holds, host_interface_holding, host_route_to, networks_named,
     shared_status, SharedNetwork, VmNetwork, VmNetworking,
 };
-use dsa_host_windows::network::{endpoint_name, nat_path_problem, network_name};
-use dsa_host_windows::vm::AndroidVmConfig;
-use dsa_protocol::auth::BootSecret;
+use pixel_host_windows::network::{endpoint_name, nat_path_problem, network_name};
+use pixel_host_windows::vm::AndroidVmConfig;
+use pixel_protocol::auth::BootSecret;
 
 /// NAT networking for one VM, with what the settings read of it.
 fn nat() -> (VmNetworking, SharedNetwork) {
@@ -45,7 +45,7 @@ fn assert_gone(vm: &str) {
 #[test]
 #[ignore = "makes HCN networks on this machine; run on the Installer test's runners"]
 fn fr28_the_nat_network_and_its_endpoint_are_removed_when_the_vm_stops() {
-    let vm = "dsa-test-fr28-stop";
+    let vm = "pixel-test-fr28-stop";
     let (mut networking, shared) = nat();
     let adapter = networking.attach(vm).expect("HCN makes the VM's network");
     assert_eq!(networks_named(&network_name(vm)).unwrap().len(), 1);
@@ -65,7 +65,7 @@ fn fr28_the_nat_network_and_its_endpoint_are_removed_when_the_vm_stops() {
 #[test]
 #[ignore = "makes HCN networks on this machine; run on the Installer test's runners"]
 fn fr28_the_network_goes_when_the_service_lets_go_of_the_vm() {
-    let vm = "dsa-test-fr28-drop";
+    let vm = "pixel-test-fr28-drop";
     let (mut networking, _shared) = nat();
     networking.attach(vm).expect("HCN makes the VM's network");
     drop(networking);
@@ -80,7 +80,7 @@ fn unbootable(dir: &std::path::Path) -> AndroidVmConfig {
     std::fs::write(&kernel, b"not a kernel").unwrap();
     std::fs::write(&initrd, b"ramdisk").unwrap();
     AndroidVmConfig {
-        owner: "DSA test".into(),
+        owner: "Pixel test".into(),
         kernel,
         initrd: Some(initrd),
         kernel_cmdline: String::new(),
@@ -109,7 +109,7 @@ fn unbootable(dir: &std::path::Path) -> AndroidVmConfig {
 #[test]
 #[ignore = "makes HCN networks on this machine; run on the Installer test's runners"]
 fn fr28_a_vm_that_fails_or_dies_while_it_starts_leaves_no_network() {
-    let vm = "dsa-test-fr28-failed-start";
+    let vm = "pixel-test-fr28-failed-start";
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("fr28-failed-start");
     let attached = Arc::new(AtomicBool::new(false));
     let asked = Arc::clone(&attached);
@@ -142,7 +142,7 @@ fn fr28_a_vm_that_fails_or_dies_while_it_starts_leaves_no_network() {
 #[test]
 #[ignore = "makes HCN networks on this machine; run on the Installer test's runners"]
 fn fr28_a_network_left_by_a_service_that_ended_uncleanly_is_used_again_and_moves_are_removed() {
-    let vm = "dsa-test-fr28-leftovers";
+    let vm = "pixel-test-fr28-leftovers";
     let moved = format!("{vm} 1");
     // A service that ended with the VM on its network, after moving it once: nothing removed
     // either network.
@@ -179,7 +179,7 @@ fn fr28_a_network_left_by_a_service_that_ended_uncleanly_is_used_again_and_moves
 #[test]
 #[ignore = "makes HCN networks on this machine; run on the Installer test's runners"]
 fn fr28_the_host_reaches_the_guests_address_and_the_guest_routes_through_the_host() {
-    let vm = "dsa-test-fr28-routes";
+    let vm = "pixel-test-fr28-routes";
     let (mut networking, shared) = nat();
     networking.attach(vm).expect("HCN makes the VM's network");
     let status = shared_status(&shared).expect("the settings show the network");
@@ -232,7 +232,7 @@ fn fr28_the_host_reaches_the_guests_address_and_the_guest_routes_through_the_hos
     );
     let own =
         host_interface_holding(gateway).expect("an adapter of this computer holds the gateway");
-    // Windows names that adapter after the network, cut short ("vEthernet (DSA dsa-test-fr)"
+    // Windows names that adapter after the network, cut short ("vEthernet (Pixel pixel-test-fr)"
     // here), so it is known by its interface, never by that name.
     eprintln!("this computer's adapter for Android's network: {own:?}");
     // The host sends to the guest's addresses through that adapter, not its default route.

@@ -9,7 +9,7 @@
 #       prints the version the next pre-release gets, given the published tags on standard
 #       input. The Development build names its installer <that version>-dev.<run number>.
 #
-# The rules, which DSA's update channels rely on:
+# The rules, which Pixel's update channels rely on:
 #
 #   stable       moves only major.minor, and its patch is 0: after v1.0.0 the next stable is
 #                v1.1.0 or v2.0.0. Its major.minor is above the newest stable release's.

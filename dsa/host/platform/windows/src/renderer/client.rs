@@ -1,4 +1,4 @@
-//! The window manager's side of the renderer process: starting `dsa-gfx.exe`, and handing it
+//! The window manager's side of the renderer process: starting `pixel-gfx.exe`, and handing it
 //! the task windows' textures.
 //!
 //! [`ProgramLauncher`] starts the renderer beside the window manager with the name of a pipe
@@ -20,17 +20,17 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::compositor::{GraphicsRenderer, GraphicsStreamKind};
-use dsa_host_core::renderer::{
+use pixel_host_core::compositor::{GraphicsRenderer, GraphicsStreamKind};
+use pixel_host_core::renderer::{
     describe_exit_code, Given, Launched, Pending, RendererChild, RendererHandler, RendererLauncher,
     RendererLink, RendererProcessMemory, TextureBook, ADDRESS_VARIABLE, HELLO_TIMEOUT,
     QUESTION_TIMEOUT, WINDOW_MANAGER_ARGUMENT,
 };
-use dsa_protocol::renderer::types::{
+use pixel_protocol::renderer::types::{
     envelope::Body, ForgetDisplay, GuestVm, MemoryReport, MemoryRequest, Start, Started, Target,
 };
-use dsa_transport::local::LocalListener;
-use dsa_transport::TransportError;
+use pixel_transport::local::LocalListener;
+use pixel_transport::TransportError;
 use windows_sys::Win32::Foundation::{
     CloseHandle, DuplicateHandle, DUPLICATE_SAME_ACCESS, HANDLE, WAIT_OBJECT_0,
 };
@@ -39,7 +39,7 @@ use windows_sys::Win32::System::Threading::{
     PROCESS_DUP_HANDLE, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE,
 };
 
-use dsa_host_core::graphics_state::GraphicsState;
+use pixel_host_core::graphics_state::GraphicsState;
 
 use super::{
     adoption_pipe, describe_frame_path, graphics_state_of, start_with, started_adapter,
@@ -59,7 +59,7 @@ const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 /// How often the window manager looks whether the VM changed, to tell the renderer.
 const VM_POLL: Duration = Duration::from_millis(100);
 
-pub use dsa_host_core::renderer::describe_device_state;
+pub use pixel_host_core::renderer::describe_device_state;
 
 /// The compositor's stream renderer once the renderer runs in its own process: the
 /// compositor never takes a stream itself (`Compositor::without_graphics_streams`), so this
@@ -70,7 +70,7 @@ impl GraphicsRenderer for ServedByRenderer {
     fn serve_stream(
         &self,
         _kind: GraphicsStreamKind,
-        mut connection: Box<dyn dsa_transport::Connection>,
+        mut connection: Box<dyn pixel_transport::Connection>,
     ) -> Result<(), String> {
         connection.close();
         Err(format!(
@@ -161,7 +161,7 @@ impl Drop for ProcessHandle {
 /// The renderer the shared slot names, for the textures to go into.
 pub type RendererProcess = Arc<Mutex<Option<ProcessHandle>>>;
 
-/// A started `dsa-gfx.exe`.
+/// A started `pixel-gfx.exe`.
 struct ProcessChild(Child);
 
 impl RendererChild for ProcessChild {
@@ -196,7 +196,7 @@ impl Drop for ProcessChild {
     }
 }
 
-/// A `dsa-gfx.exe` that the window manager before this one started, and this one took over.
+/// A `pixel-gfx.exe` that the window manager before this one started, and this one took over.
 /// It is no child of this process, so it is watched and ended through a handle to it.
 struct AdoptedChild {
     pid: u32,
@@ -247,7 +247,7 @@ impl Drop for AdoptedChild {
 /// that waits answers at once; with none, the pipe does not exist and the call fails at once.
 const ADOPTION_CALL: Duration = Duration::from_secs(2);
 
-/// Starts `dsa-gfx.exe` from beside the window manager.
+/// Starts `pixel-gfx.exe` from beside the window manager.
 pub struct ProgramLauncher {
     /// The renderer's program.
     pub program: PathBuf,
@@ -344,7 +344,7 @@ impl RendererLauncher for ProgramLauncher {
         }
         let count = PIPES.fetch_add(1, Ordering::Relaxed) + 1;
         let name = format!(
-            "dsa-gfx-{}-{}-{count}",
+            "pixel-gfx-{}-{}-{count}",
             crate::compositor::current_session(),
             std::process::id(),
         );
@@ -532,7 +532,7 @@ impl RendererClient {
     ) -> std::io::Result<thread::JoinHandle<()>> {
         let client = Arc::clone(self);
         thread::Builder::new()
-            .name("dsa-wm-renderer-vm".into())
+            .name("pixel-wm-renderer-vm".into())
             .spawn(move || {
                 while !stop.load(Ordering::Relaxed) {
                     let current = *vm.lock().unwrap_or_else(|e| e.into_inner());
@@ -570,7 +570,7 @@ impl RendererClient {
 
     /// Answers a frame's request: the texture the frame router gives for the display, handed
     /// over to the renderer when it does not hold it yet.
-    fn answer(&self, request: dsa_protocol::renderer::types::TargetRequest, link: &RendererLink) {
+    fn answer(&self, request: pixel_protocol::renderer::types::TargetRequest, link: &RendererLink) {
         let sink = self.lock().sink.clone();
         // The router makes the texture outside the client's lock: it may wait on the GPU.
         let handle =
@@ -779,7 +779,7 @@ impl DisplayPresenter for RendererClient {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_protocol::renderer::types::DeviceState;
+    use pixel_protocol::renderer::types::DeviceState;
 
     fn client() -> Arc<RendererClient> {
         RendererClient::new(GpuRequest::Ranking, (0, 0), Arc::default(), None)

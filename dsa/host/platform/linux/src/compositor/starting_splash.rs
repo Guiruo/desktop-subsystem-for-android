@@ -1,10 +1,10 @@
-//! The window `dsa-compositor --launch` shows while Android starts: the boot animation on the
+//! The window `pixel-compositor --launch` shows while Android starts: the boot animation on the
 //! splash background of the desktop's colour scheme, until Android is ready and the app is
 //! asked for; then it fades out.
 //!
-//! What each frame shows, and when one is due, is `dsa_host_core::compositor::boot_animation`,
+//! What each frame shows, and when one is due, is `pixel_host_core::compositor::boot_animation`,
 //! shared with every host, and its rasteriser draws the frame into the window's shared memory
-//! buffer; the fade and the window's size are `dsa_host_core::compositor::boot_splash`. Frames
+//! buffer; the fade and the window's size are `pixel_host_core::compositor::boot_splash`. Frames
 //! are paced by the compositor's frame callbacks, so none is drawn while the window is hidden,
 //! minimized or on another workspace, and none at all once the first frame stands still
 //! (animations turned off on the desktop). The window shows no words, not even a title;
@@ -17,8 +17,8 @@ use std::sync::Arc;
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::compositor::boot_animation::{self, raster::Rasterizer, Frame, FrameStats};
-use dsa_host_core::compositor::boot_splash;
+use pixel_host_core::compositor::boot_animation::{self, raster::Rasterizer, Frame, FrameStats};
+use pixel_host_core::compositor::boot_splash;
 use wayland_client::globals::{registry_queue_init, GlobalListContents};
 use wayland_client::protocol::wl_buffer::{self, WlBuffer};
 use wayland_client::protocol::wl_callback::{self, WlCallback};
@@ -49,7 +49,7 @@ impl StartingWindow {
         let shared = Arc::clone(&stop);
         let package = package.to_string();
         let thread = std::thread::Builder::new()
-            .name("dsa-starting-window".into())
+            .name("pixel-starting-window".into())
             .spawn(move || {
                 if let Err(why) = run(&package, &shared) {
                     super::session::log(&format!("the starting window is not shown: {why}"));
@@ -102,7 +102,7 @@ impl Buffer {
         let len = stride * height as usize;
         // SAFETY: a new anonymous file, owned from here on, sized and mapped whole.
         let (fd, map) = unsafe {
-            let raw = libc::memfd_create(c"dsa-starting".as_ptr(), libc::MFD_CLOEXEC);
+            let raw = libc::memfd_create(c"pixel-starting".as_ptr(), libc::MFD_CLOEXEC);
             if raw < 0 {
                 return Err(std::io::Error::last_os_error().to_string());
             }
@@ -179,12 +179,12 @@ const ACCESS_KEY: i32 = 0;
 /// one active frame named "Starting Android..." in `language`, with no buttons and no tree.
 /// It joins the accessibility bus only while the session's accessibility is on.
 fn announce(
-    language: dsa_host_core::ui_language::UiLanguage,
+    language: pixel_host_core::ui_language::UiLanguage,
 ) -> Arc<crate::accessibility::watch::Shared> {
     use crate::accessibility::objects::{starting_window_facts, Access};
     use crate::accessibility::watch::Shared;
     let shared = Shared::new(
-        Access::new(language, dsa_host_core::accessibility::PRESENCE_GRACE),
+        Access::new(language, pixel_host_core::accessibility::PRESENCE_GRACE),
         None,
         Arc::new(|_| {}),
         Arc::new(|line: &str| super::session::log(line)),
@@ -307,7 +307,7 @@ fn run(package: &str, stop: &AtomicBool) -> Result<(), String> {
                     size: view,
                     dpi,
                     background: {
-                        let argb = dsa_host_core::compositor::splash::background(dark);
+                        let argb = pixel_host_core::compositor::splash::background(dark);
                         [(argb >> 16) as u8, (argb >> 8) as u8, argb as u8]
                     },
                     commands: Vec::new(),

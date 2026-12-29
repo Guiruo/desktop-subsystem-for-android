@@ -13,7 +13,7 @@
 //! bound to this computer's hardware.
 //!
 //! [`SealedKeys`] is the part every platform shares. Each secret lives in a file of the user's
-//! DSA folder, `<purpose>.sealed`, which names the [`Sealer`] that made it, and it is opened with
+//! Pixel folder, `<purpose>.sealed`, which names the [`Sealer`] that made it, and it is opened with
 //! that sealer whichever one a new secret would get now. So:
 //!
 //! - a key sealed by the credential store because the computer had no usable hardware is
@@ -54,8 +54,8 @@ impl KeyPurpose {
     /// What a person reads when the credential store asks about the secret.
     pub fn description(self) -> &'static str {
         match self {
-            KeyPurpose::Backup => "Desktop Subsystem for Android backup key",
-            KeyPurpose::KeyMintRoot => "Desktop Subsystem for Android KeyMint root key",
+            KeyPurpose::Backup => "归若的Pixel For Windows backup key",
+            KeyPurpose::KeyMintRoot => "归若的Pixel For Windows KeyMint root key",
         }
     }
 
@@ -140,7 +140,7 @@ impl fmt::Display for KeyError {
     }
 }
 
-/// How a kept secret is protected on this computer, as the settings app and `dsa status` show
+/// How a kept secret is protected on this computer, as the settings app and `pixel status` show
 /// it.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct KeyProtection {
@@ -229,7 +229,7 @@ pub trait Sealer: Send + Sync {
 }
 
 /// What a sealed file starts with, before the sealer's name.
-pub const SEALED_MAGIC: &[u8] = b"DSA sealed key 1\n";
+pub const SEALED_MAGIC: &[u8] = b"Pixel sealed key 1\n";
 
 /// `<sealer name>\n<sealed bytes>` after the magic.
 pub fn parse_sealed(data: &[u8]) -> Option<(&str, &[u8])> {
@@ -273,7 +273,7 @@ fn read_sealed(dir: &Path, purpose: KeyPurpose) -> Result<Option<Vec<u8>>, KeyEr
 }
 
 fn not_sealed_here(path: &Path) -> KeyError {
-    KeyError::Unreadable(format!("{} is not a sealed key DSA made", path.display()))
+    KeyError::Unreadable(format!("{} is not a sealed key Pixel made", path.display()))
 }
 
 /// The secret in `sealed`, which `sealer` sealed for `purpose`.
@@ -433,7 +433,7 @@ pub enum Hardware {
     /// It can, with this sealer.
     Usable(Arc<dyn Sealer>),
     /// It cannot; the text says why (no TPM, a TPM turned off, locked out or too old, a Mac
-    /// without a Secure Enclave, a copy of DSA not signed to use it).
+    /// without a Secure Enclave, a copy of Pixel not signed to use it).
     Unusable(String),
 }
 
@@ -475,7 +475,7 @@ impl StoredSealer {
 
     fn purpose(label: &str) -> Result<KeyPurpose, KeyError> {
         KeyPurpose::named(label)
-            .ok_or_else(|| KeyError::Failed(format!("{label} is not a key DSA keeps")))
+            .ok_or_else(|| KeyError::Failed(format!("{label} is not a key Pixel keeps")))
     }
 }
 
@@ -850,7 +850,7 @@ mod tests {
     }
 
     fn scratch(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("dsa-host-keys-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-host-keys-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         dir
     }

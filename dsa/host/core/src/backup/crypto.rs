@@ -19,7 +19,7 @@ use std::io::{self, BufRead, BufReader, Read, Write};
 
 use chacha20poly1305::aead::{Aead, KeyInit, Payload};
 use chacha20poly1305::{XChaCha20Poly1305, XNonce};
-use dsa_protocol::auth::hmac_sha256;
+use pixel_protocol::auth::hmac_sha256;
 use sha2::{Digest, Sha256};
 
 use crate::host_keys::{Secret, SECRET_LEN};
@@ -44,10 +44,10 @@ pub struct BackupKey {
 
 impl BackupKey {
     pub fn new(secret: &Secret) -> BackupKey {
-        let mut encryption = hmac_sha256(secret.bytes(), b"DSA backup encryption key v1");
+        let mut encryption = hmac_sha256(secret.bytes(), b"Pixel backup encryption key v1");
         let cipher = XChaCha20Poly1305::new(chacha20poly1305::Key::from_slice(&encryption));
         encryption.fill(0);
-        let id = hmac_sha256(secret.bytes(), b"DSA backup key id v1");
+        let id = hmac_sha256(secret.bytes(), b"Pixel backup key id v1");
         BackupKey {
             cipher,
             id: id[..8].try_into().expect("8 of 32 bytes"),
@@ -60,7 +60,7 @@ impl BackupKey {
     }
 
     pub fn id_hex(&self) -> String {
-        dsa_protocol::auth::to_hex(&self.id)
+        pixel_protocol::auth::to_hex(&self.id)
     }
 }
 
@@ -167,7 +167,7 @@ impl<W: Write> Write for EncryptingWriter<W> {
 /// Why a backup file did not open.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum OpenError {
-    /// It is not a backup file DSA made.
+    /// It is not a backup file Pixel made.
     NotBackup,
     /// It was encrypted with another key (the id it records).
     OtherKey(String),
@@ -178,7 +178,7 @@ pub enum OpenError {
 impl std::fmt::Display for OpenError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            OpenError::NotBackup => f.write_str("it is not a DSA backup file"),
+            OpenError::NotBackup => f.write_str("it is not a Pixel backup file"),
             OpenError::OtherKey(id) => write!(
                 f,
                 "it was encrypted with another backup key (key {id}); enter that key's recovery \
@@ -218,7 +218,7 @@ impl<R: Read> DecryptingReader<R> {
             return Err(OpenError::NotBackup);
         }
         if header[8..16] != key.id {
-            return Err(OpenError::OtherKey(dsa_protocol::auth::to_hex(
+            return Err(OpenError::OtherKey(pixel_protocol::auth::to_hex(
                 &header[8..16],
             )));
         }

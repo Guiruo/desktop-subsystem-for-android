@@ -1,7 +1,7 @@
 //! `wl_pointer`'s buttons and wheel, and the edges of a window that a press resizes.
 
-use dsa_host_core::compositor::caption::{CaptionHit, CaptionLayout, TitleBarHit};
-use dsa_host_core::input::MouseButton;
+use pixel_host_core::compositor::caption::{CaptionHit, CaptionLayout, TitleBarHit};
+use pixel_host_core::input::MouseButton;
 
 use crate::compositor::title_bar::TitleBar;
 
@@ -171,7 +171,7 @@ pub fn window_hit(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_host_core::compositor::caption::CaptionButton;
+    use pixel_host_core::compositor::caption::CaptionButton;
 
     #[test]
     fn fr5_mouse_buttons_are_named_as_the_guest_names_them() {
@@ -261,7 +261,7 @@ mod tests {
 
     #[test]
     fn fr5_the_mouse_back_and_forward_buttons_reach_the_guest_as_back_and_forward() {
-        use dsa_host_core::input::buttons;
+        use pixel_host_core::input::buttons;
         // Wayland names them BTN_SIDE and BTN_EXTRA on most mice, BTN_BACK and BTN_FORWARD on
         // some; X11 numbers them 8 and 9. Each reaches the guest's pointer as bit 8 (back) or
         // bit 16 (forward), which the guest turns into KEYCODE_BACK and KEYCODE_FORWARD.

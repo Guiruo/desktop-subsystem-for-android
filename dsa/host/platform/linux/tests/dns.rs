@@ -4,7 +4,7 @@
 //! name that does not exist does not resolve. The queries go from Android's resolver through
 //! the control daemon's stub and the DNS port to the host's resolver.
 //!
-//! It needs crosvm, passt and the image (`DSA_CROSVM`, `DSA_WIDGET_TEST_IMAGE`), adb (`DSA_ADB`),
+//! It needs crosvm, passt and the image (`PIXEL_CROSVM`, `PIXEL_WIDGET_TEST_IMAGE`), adb (`PIXEL_ADB`),
 //! and `sudo` without a password to add the hosts file entry, as CI's runners have. Without
 //! crosvm or the image it says it skipped.
 #![cfg(target_os = "linux")]
@@ -19,15 +19,15 @@ use std::time::{Duration, Instant};
 
 use boot_check::adb::Adb;
 use boot_check::{lock, Process as Service, Watchdog};
-use dsa_host_core::guest_log::LogFilter;
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_unix::socket::UnixLocalConnector;
+use pixel_host_core::guest_log::LogFilter;
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_unix::socket::UnixLocalConnector;
 
 /// The name only the runner's hosts file has, and its address (TEST-NET-2, never routed).
-const HOST_ONLY: &str = "dsa-host-only.dns-check.test";
+const HOST_ONLY: &str = "pixel-host-only.dns-check.test";
 const HOST_ONLY_ADDRESS: &str = "198.51.100.7";
 /// A name nothing resolves (RFC 6761 keeps `.invalid` from ever existing).
-const NOWHERE: &str = "dsa-nowhere.invalid";
+const NOWHERE: &str = "pixel-nowhere.invalid";
 
 const BUDGET: Duration = Duration::from_secs(690);
 const OVERRUN: Duration = Duration::from_secs(60);
@@ -131,14 +131,14 @@ fn resolve_in_android(adb: &Adb, name: &str) -> Result<Option<String>, String> {
 #[test]
 fn fr28_android_resolves_names_through_the_host() {
     let (Some(crosvm), Some(image)) = (
-        std::env::var_os("DSA_CROSVM").map(PathBuf::from),
-        std::env::var_os("DSA_WIDGET_TEST_IMAGE").map(PathBuf::from),
+        std::env::var_os("PIXEL_CROSVM").map(PathBuf::from),
+        std::env::var_os("PIXEL_WIDGET_TEST_IMAGE").map(PathBuf::from),
     ) else {
-        eprintln!("skipped: DSA_CROSVM and DSA_WIDGET_TEST_IMAGE name no crosvm and image");
+        eprintln!("skipped: PIXEL_CROSVM and PIXEL_WIDGET_TEST_IMAGE name no crosvm and image");
         return;
     };
-    let kernel = std::env::var_os("DSA_WIDGET_TEST_KERNEL").map(PathBuf::from);
-    let adb_program = std::env::var_os("DSA_ADB")
+    let kernel = std::env::var_os("PIXEL_WIDGET_TEST_KERNEL").map(PathBuf::from);
+    let adb_program = std::env::var_os("PIXEL_ADB")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("adb"));
     let started = Instant::now();
@@ -147,7 +147,7 @@ fn fr28_android_resolves_names_through_the_host() {
     let _entry = HostsEntry::add().expect("the hosts file entry only the host knows");
     let dir = scratch();
     let socket = dir.join("host.sock");
-    let config = dir.join("dsa-hostd.json");
+    let config = dir.join("pixel-hostd.json");
     let settings = serde_json::json!({
         "image_dir": image,
         "kernel": kernel,
@@ -161,17 +161,17 @@ fn fr28_android_resolves_names_through_the_host() {
     });
     std::fs::write(&config, settings.to_string()).unwrap();
     let service = Service::spawn(
-        Command::new(env!("CARGO_BIN_EXE_dsa-linux-hostd"))
+        Command::new(env!("CARGO_BIN_EXE_pixel-linux-hostd"))
             .arg("--config")
             .arg(&config),
         dir.join("hostd.log"),
     );
     let _compositor = Service::spawn(
-        Command::new(env!("CARGO_BIN_EXE_dsa-compositor")).env("DSA_SOCKET", &socket),
+        Command::new(env!("CARGO_BIN_EXE_pixel-compositor")).env("PIXEL_SOCKET", &socket),
         dir.join("compositor.log"),
     );
     let _devices = Service::spawn(
-        Command::new(env!("CARGO_BIN_EXE_dsa-devices"))
+        Command::new(env!("CARGO_BIN_EXE_pixel-devices"))
             .arg("--socket")
             .arg(&socket),
         dir.join("devices.log"),

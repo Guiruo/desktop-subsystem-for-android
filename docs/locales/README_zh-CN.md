@@ -1,38 +1,38 @@
 <div align="center">
 
-<img src="../../.github/assets/dsa-logo.png" width="112" height="112" alt="DSA 徽标">
+<img src="../../.github/assets/pixel-logo.png" width="112" height="112" alt="归若的Pixel For Windows 徽标">
 
-# Desktop Subsystem for Android™
+# 归若的Pixel For Windows
 
 **让 Android 应用成为真正的桌面窗口，全部基于开源技术。**
 
-[![Test](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test.yml)
-[![Installer test](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-installer.yml/badge.svg?branch=develop)](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-installer.yml)
-[![Image test](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-image.yml/badge.svg?branch=develop)](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-image.yml)
-[![Kernel test](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-kernel.yml/badge.svg?branch=develop)](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-kernel.yml)
-[![Release](https://img.shields.io/github/v/release/thisisthepy/desktop-subsystem-for-android?sort=semver)](https://github.com/thisisthepy/desktop-subsystem-for-android/releases/latest)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/thisisthepy/desktop-subsystem-for-android/blob/main/LICENSE)
+[![Test](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test.yml)
+[![Installer test](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-installer.yml/badge.svg?branch=develop)](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-installer.yml)
+[![Image test](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-image.yml/badge.svg?branch=develop)](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-image.yml)
+[![Kernel test](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-kernel.yml/badge.svg?branch=develop)](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-kernel.yml)
+[![Release](https://img.shields.io/github/v/release/Guiruo/desktop-subsystem-for-android?sort=semver)](https://github.com/Guiruo/desktop-subsystem-for-android/releases/latest)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/Guiruo/desktop-subsystem-for-android/blob/main/LICENSE)
 
 [English](../../README.md) · [한국어](README_ko.md) · [日本語](README_ja.md) · **简体中文** · [繁體中文](README_zh-TW.md) · [Español](README_es.md) · [Français](README_fr.md) · [Deutsch](README_de.md) · [Português (Brasil)](README_pt-BR.md) · [Русский](README_ru.md) · [Italiano](README_it.md) · [Tiếng Việt](README_vi.md) · [Bahasa Indonesia](README_id.md) · [Türkçe](README_tr.md)
 
 </div>
 
-> DSA 是一个独立的开源项目。
+> 归若的Pixel For Windows 是一个独立的开源项目。
 > 它与 Microsoft 或 Google 没有关联，也未获得二者的认可或赞助。
 > Android 是 Google LLC 的商标。
 > Windows 是 Microsoft 集团公司的商标。
 
 ## 这是什么
 
-DSA 在自己的轻量级虚拟机中运行 Android，
+归若的Pixel For Windows 在自己的轻量级虚拟机中运行 Android，
 并把每个 Android 任务显示在一个原生桌面窗口中。
 每个应用都有自己的任务栏按钮、开始菜单项、通知，
 以及在已安装应用列表中的条目，
 就像 Windows Subsystem for Android（WSA）那样。
 Microsoft 已于 2025 年 3 月 5 日终止了 WSA。
-DSA 的每个部分都是开源的，因此任何人都可以让它延续下去。
+归若的Pixel For Windows 的每个部分都是开源的，因此任何人都可以让它延续下去。
 
-**状态。** DSA 可在 Windows 11 上运行，支持 x64 和 ARM64 电脑。
+**状态。** 归若的Pixel For Windows 可在 Windows 11 上运行，支持 x64 和 ARM64 电脑。
 1.0 之前的版本都是预发布版本；
 从 1.0 起，版本分为稳定渠道和预发布渠道
 （参见[更新与发布渠道](#更新与发布渠道)）。
@@ -62,15 +62,15 @@ Linux 和 macOS 正在开发中，尚未发布
 - 应用的全屏请求（例如视频播放器的全屏按钮）会填满屏幕；
   指针碰到屏幕顶部边缘时会显示标题栏。
   只隐藏自身栏的应用（例如短视频信息流）则留在窗口中。
-  这两种行为都可以在 DSA Settings 中为所有应用或单个应用设置，
+  这两种行为都可以在 归若的Pixel For Windows 设置 中为所有应用或单个应用设置，
   F11 始终可以切换全屏。
 - 在每台显示器上都输出清晰的画面。
   当您把应用移到缩放比例不同的显示器上时，
   窗口一到达那里，应用就会以新的比例重新绘制，
-  或者由 DSA 缩放其窗口，您可以为每个应用分别选择。
-  默认情况下，声明自己能处理缩放变化的应用会重新绘制，其他应用由 DSA 缩放。
+  或者由 归若的Pixel For Windows 缩放其窗口，您可以为每个应用分别选择。
+  默认情况下，声明自己能处理缩放变化的应用会重新绘制，其他应用由 归若的Pixel For Windows 缩放。
   已知在运行中更改缩放比例会出问题的应用（例如 YouTube），
-  默认由 DSA 缩放。
+  默认由 归若的Pixel For Windows 缩放。
 - 应用中的文字跟随 Windows 的文本大小设置。
 - 鼠标（支持悬停）、最多十指的触控、
   触控笔（压感、橡皮擦、笔杆按钮），以及支持所有布局的键盘。
@@ -81,7 +81,7 @@ Linux 和 macOS 正在开发中，尚未发布
   都直接作用于编辑框自身的文本。
   没有 Android 键盘应用。
 - 可以在文件资源管理器和应用窗口之间双向拖放文件。
-- DSA 窗口处于前台时，关闭 Windows 11 的三指和四指触控手势
+- 归若的Pixel For Windows 窗口处于前台时，关闭 Windows 11 的三指和四指触控手势
   （默认开启此行为），让应用接收这些手势。
 - 每个应用的无障碍树都公开给 Windows UI Automation（界面自动化），
   供屏幕阅读器和自动化工具使用
@@ -105,7 +105,7 @@ Linux 和 macOS 正在开发中，尚未发布
   您的 Windows 文件夹也可以与 Android 共享。
 - Android 的文件显示在文件资源管理器导航窗格的 **Android** 下。
 - 安装 APK 的方式包括：双击、使用上下文菜单、把文件拖到窗口上，
-  或使用 `dsa install`。
+  或使用 `pixel install`。
   在 Android 启动之前，会有一个窗口显示该 APK 的信息。
 - Android 分享面板中的“Share on PC”：
   文本、链接和文件会发送到 Windows 共享窗口，包括附近共享。
@@ -126,7 +126,7 @@ Linux 和 macOS 正在开发中，尚未发布
   每一项都同时受 Windows 隐私设置和 Android 权限的控制。
 - Android 的网络位置由主机提供，无论是否安装 Google Play。
   没有 Google Play 时，地址查询（`Geocoder`）
-  会在本机上根据 DSA 自带的行政区划边界数据给出答案：
+  会在本机上根据 归若的Pixel For Windows 自带的行政区划边界数据给出答案：
   一个位置会被转换为所在的国家、省和城市，
   在韩国还会转换为区和洞。
   整个过程不涉及服务器，也不需要密钥，位置信息始终留在本机。
@@ -150,29 +150,29 @@ Linux 和 macOS 正在开发中，尚未发布
   未获允许的应用完全看不到 `su`。
   每个请求都会被记录。
 - 把应用数据加密备份到您的用户文件夹，默认关闭。
-- DSA Settings：应用及其窗口、后台应用、小部件、显示与 GPU、内存、
+- 归若的Pixel For Windows 设置：应用及其窗口、后台应用、小部件、显示与 GPU、内存、
   网络、设备标识、更新、附加组件、root 访问权限、带 adb 的开发者模式、
   Android 实时日志和诊断。
-  其中的每一项也都有对应的 `dsa` 命令。
+  其中的每一项也都有对应的 `pixel` 命令。
 
 **由您选择的附加组件**
 
-DSA 不附带任何 Google 软件。
+归若的Pixel For Windows 不附带任何 Google 软件。
 下面每一项都只在您要求时才从其来源下载，
-下载前 DSA 会向您显示来源和条款，
+下载前 归若的Pixel For Windows 会向您显示来源和条款，
 下载后会放在 Android 旁边的附加组件磁盘上。
 系统映像永远不会被修改，
-每一项都可以通过 DSA Settings 或命令行再次删除。
+每一项都可以通过 归若的Pixel For Windows 设置 或命令行再次删除。
 
-- **Google Play。** 使用 `dsa gapps install`，
-  或 DSA Settings 中的 **Advanced** > **Google Play**，
+- **Google Play。** 使用 `pixel gapps install`，
+  或 归若的Pixel For Windows 设置 中的 **Advanced** > **Google Play**，
   下载适用于您 Android 版本的公开 LiteGapps Core 软件包
   （Google Play 服务、Play 商店和账号同步）。
   此 Android 未经 Google 认证，因此 Google 可能会要求您注册设备；
-  DSA Settings 会显示 Android ID 和用于注册的页面。
+  归若的Pixel For Windows 设置 会显示 Android ID 和用于注册的页面。
   Google Play 绝不会妨碍 Android 启动。
   Google 的应用遵循 Google 的条款。
-- **Widevine L3。** 使用 `dsa drm widevine install`，
+- **Widevine L3。** 使用 `pixel drm widevine install`，
   或 **Advanced** > **Protected content**，
   从适用于您 Android 版本的 Google Android 模拟器映像中
   原样取出 Google 的 Widevine 模块
@@ -182,7 +182,7 @@ DSA 不附带任何 Google 软件。
   因此请在 Windows 浏览器或应用中观看高清内容。
 - **ARM 转译。** 在 x64 电脑上，仅为 ARM 构建的应用通过转译器运行。
   开源转译器 Digitalis 随 x64 映像提供，从第一次启动起就会使用。
-  您可以把它换成 Google 的转译器（`dsa arm-translation fetch google`）
+  您可以把它换成 Google 的转译器（`pixel arm-translation fetch google`）
   或您自己的软件包。
   只有 64 位 ARM 应用（`arm64-v8a`）可以运行。
   在 ARM64 电脑上，Android 本身就能运行 ARM 应用。
@@ -193,14 +193,14 @@ DSA 不附带任何 Google 软件。
 
 ## UI Automation
 
-DSA 把每个 Android 应用窗口中的用户界面
+归若的Pixel For Windows 把每个 Android 应用窗口中的用户界面
 公开给 Windows UI Automation（UIA），也就是 Windows 应用使用的同一套接口。
 屏幕阅读器、测试工具和其他 UIA 客户端
 会把 Android 应用的按钮、列表和文本框看作其窗口中的元素，
 而不是一张图片。
 
-**工作原理。** 当某个 UIA 客户端第一次向 DSA 应用窗口请求其树时，
-窗口会请 Android 中的 DSA 代理开始监视该任务。
+**工作原理。** 当某个 UIA 客户端第一次向 归若的Pixel For Windows 应用窗口请求其树时，
+窗口会请 Android 中的 归若的Pixel For Windows 代理开始监视该任务。
 代理只读取该任务的 Android 无障碍节点，并发送给主机：
 先发送整棵树，之后只发送变化部分。
 主机把这棵树保存在窗口进程中，
@@ -258,14 +258,14 @@ DSA 把每个 Android 应用窗口中的用户界面
 先按名称找到应用的窗口，
 再按 AutomationId、名称或控件类型找到其中的元素。
 对于需要按下某个坐标点而不是某个元素的脚本，
-`dsa tap <package> <x> <y>` 会在应用的任务内按下该点。
+`pixel tap <package> <x> <y>` 会在应用的任务内按下该点。
 
 **尚未支持。** 目前没有 Text 模式，没有 RangeValue 或 ExpandCollapse 模式，
 不能通过 UIA 长按，没有标题级别，
 也没有通知或实时区域事件。
 Android 的无障碍焦点不会导出，只导出输入焦点。
 改进工作在议题
-[#744](https://github.com/thisisthepy/desktop-subsystem-for-android/issues/744)
+[#744](https://github.com/Guiruo/desktop-subsystem-for-android/issues/744)
 （未关闭）中跟踪。
 
 ## 无障碍
@@ -277,7 +277,7 @@ Android 的无障碍焦点不会导出，只导出输入焦点。
 JAWS 使用同一棵树；项目尚未对其进行检查，欢迎反馈。
 
 **正在改进的内容。** 以下各项来自一位屏幕阅读器用户的报告，即议题
-[#744](https://github.com/thisisthepy/desktop-subsystem-for-android/issues/744)。
+[#744](https://github.com/Guiruo/desktop-subsystem-for-android/issues/744)。
 每一项都尚未完成，并在该议题中跟踪：
 
 - **更快的焦点。** 目前焦点变化会先在 Android 中等待，然后才到达 Windows，
@@ -291,9 +291,9 @@ JAWS 使用同一棵树；项目尚未对其进行检查，欢迎反馈。
   NVDA 需要用它按字符、单词和行来朗读和查看文本。
   编辑框的值可以读取和设置。
 
-**DSA 自己的窗口。**
+**归若的Pixel For Windows 自己的窗口。**
 
-- **DSA Settings** 可以用键盘和屏幕阅读器操作：
+- **归若的Pixel For Windows 设置** 可以用键盘和屏幕阅读器操作：
   其导航、行和控件都是带名称的 UIA 元素。
 - **APK Installer** 为其每个元素命名，
   其 **More** 链接可以通过 UIA 展开和折叠。
@@ -309,34 +309,34 @@ JAWS 使用同一棵树；项目尚未对其进行检查，欢迎反馈。
 Linux 版本尚未发布。macOS 主机目前还不导出应用树。
 
 **报告问题。** 请提交一个
-[议题](https://github.com/thisisthepy/desktop-subsystem-for-android/issues/new)，
+[议题](https://github.com/Guiruo/desktop-subsystem-for-android/issues/new)，
 写明屏幕阅读器及其版本、应用、您做了什么、听到了什么以及期望听到什么。
-附上由 `dsa logs collect -o diag.zip` 生成的诊断包会有帮助。
-也欢迎到 [DSA Discord](https://discord.gg/MtpQnR4eQQ) 提问。
+附上由 `pixel logs collect -o diag.zip` 生成的诊断包会有帮助。
+也欢迎到 [归若的Pixel For Windows Discord](https://discord.gg/MtpQnR4eQQ) 提问。
 
 ## 支持的平台
 
 | 主机 | 状态 |
 |---|---|
-| Windows 11，x64 | 已发布，文件名为 `DSA-v<version>-win-x64-setup.exe` |
-| Windows 11，ARM64 | 已发布，文件名为 `DSA-v<version>-win-arm64-setup.exe`。Android 同样是 ARM64，因此 ARM 应用无需转译即可运行 |
+| Windows 11，x64 | 已发布，文件名为 `归若的Pixel For Windows-v<version>-win-x64-setup.exe` |
+| Windows 11，ARM64 | 已发布，文件名为 `归若的Pixel For Windows-v<version>-win-arm64-setup.exe`。Android 同样是 ARM64，因此 ARM 应用无需转译即可运行 |
 | Linux（x64、ARM64） | 开发中，尚未发布。KVM 主机、Wayland 合成器以及 `.deb` 和 `.rpm` 软件包已在 CI 中构建并运行 |
 | macOS（Apple 芯片） | 开发中，尚未发布。基于 Apple Virtualization 框架的主机及其应用包已在 CI 中构建 |
 
 ### Android 版本
 
-DSA 支持最新的两个 Android 主版本：目前是 Android 16 和 Android 17。
+归若的Pixel For Windows 支持最新的两个 Android 主版本：目前是 Android 16 和 Android 17。
 当再往后第二个更新的主版本发布时，旧版本就不再受支持，
 因此 Android 16 会一直受支持到 Android 18 发布为止。
 映像更新程序会把每个用户迁移到受支持的版本，
 并且绝不会自行降到更低的主版本。
-您可以在 DSA Settings 中或使用 `dsa android use`
+您可以在 归若的Pixel For Windows 设置 中或使用 `pixel android use`
 选择任一受支持的版本；
 切换到较旧的版本会清除 Android 数据，
 因为 Android 无法读取较新版本写入的数据。
 
 <p align="center">
-  <img src="../../.github/assets/android-support.svg" alt="DSA 支持的 Android 版本时间线：自 2026 年 10 月的 DSA 0.1.0 起支持 Android 16 和 17，Android 18 和 19 预计于 2027 年和 2028 年推出" width="860">
+  <img src="../../.github/assets/android-support.svg" alt="归若的Pixel For Windows 支持的 Android 版本时间线：自 2026 年 10 月的 归若的Pixel For Windows 0.1.0 起支持 Android 16 和 17，Android 18 和 19 预计于 2027 年和 2028 年推出" width="860">
 </p>
 
 今天之后的日期是预计日期，并非已发布版本。
@@ -352,43 +352,43 @@ DSA 支持最新的两个 Android 主版本：目前是 Android 16 和 Android 1
    或在管理员终端中运行
    `dism /online /enable-feature /featurename:VirtualMachinePlatform /all`。
    然后重启电脑。
-2. 从[最新版本](https://github.com/thisisthepy/desktop-subsystem-for-android/releases/latest)
-   下载 `DSA-v<version>-win-x64-setup.exe`
-   （ARM64 电脑请下载 `DSA-v<version>-win-arm64-setup.exe`），
+2. 从[最新版本](https://github.com/Guiruo/desktop-subsystem-for-android/releases/latest)
+   下载 `归若的Pixel For Windows-v<version>-win-x64-setup.exe`
+   （ARM64 电脑请下载 `归若的Pixel For Windows-v<version>-win-arm64-setup.exe`），
    并用 `SHA256SUMS.txt` 进行校验。
-3. 运行它。安装程序会安装 `DsaHost` 服务、`dsa` 命令、DSA Settings、
+3. 运行它。安装程序会安装 `PixelHost` 服务、`pixel` 命令、归若的Pixel For Windows 设置、
    APK Installer 和第一个 Android 映像
    （如果安装程序未包含映像，则会下载）。
    Android 会在您登录时启动，所以您打开的第一个应用无需等待启动。
 
 无需自行编译内核，也不会更改您的 WSL 设置：
-DSA 自带内核和虚拟机。
-卸载会删除 DSA 写入的所有内容，只保留每个用户的 Android 磁盘。
+归若的Pixel For Windows 自带内核和虚拟机。
+卸载会删除 归若的Pixel For Windows 写入的所有内容，只保留每个用户的 Android 磁盘。
 
 ## 更新与发布渠道
 
-DSA 会更新自身和 Android 映像。
+归若的Pixel For Windows 会更新自身和 Android 映像。
 两者都经过签名，签名、大小或哈希值不匹配的内容一律不会应用。
 
-- **DSA 本身。** 服务会检查一份签名的版本列表，
+- **归若的Pixel For Windows 本身。** 服务会检查一份签名的版本列表，
   并在没有任何用户的 Android 运行时安装更新的版本；
-  否则会等待，而 `dsa update` 会立即安装。
-  更新前后都会通知您。更新绝不会把 DSA 降到更低的版本。
+  否则会等待，而 `pixel update` 会立即安装。
+  更新前后都会通知您。更新绝不会把 归若的Pixel For Windows 降到更低的版本。
 - **渠道。** 从 1.0 起有两个渠道：
   **stable**（稳定版），以及用于尚在完善中的版本的 **pre-release**（预发布版）。
   预发布渠道会取两者中较新的那个版本。
   您的渠道取决于您使用的安装程序，升级时保持不变。
-  可以在 DSA Settings 的 **Updates** 页面上用
+  可以在 归若的Pixel For Windows 设置 的 **Updates** 页面上用
   **Get pre-release versions** 更改，
-  或使用 `dsa settings set prerelease-updates on|off`（需要管理员）。
-  退出预发布渠道绝不会让 DSA 回退：它会等待更新的稳定版本。
+  或使用 `pixel settings set prerelease-updates on|off`（需要管理员）。
+  退出预发布渠道绝不会让 归若的Pixel For Windows 回退：它会等待更新的稳定版本。
   1.0 之前的每个版本都是预发布版本。
 - **Android 映像。** 映像更新与渠道无关。
-  无法启动的映像会被替换为上一个正常的映像，`dsa status` 会提示这一点。
+  无法启动的映像会被替换为上一个正常的映像，`pixel status` 会提示这一点。
   开启 **Restart Android into updates by itself** 后，
   当没有打开任何应用窗口时，Android 会重启并进入已下载的更新。
 - **关闭更新。** 管理员可以在 **Updates** 页面上关闭
-  **Update DSA automatically** 和
+  **Update 归若的Pixel For Windows automatically** 和
   **Update the Android image automatically**。
 
 稳定版本只从 `main` 经过审查后发布。
@@ -396,19 +396,19 @@ DSA 会更新自身和 Android 映像。
 
 ## 快速入门
 
-从开始菜单打开 Android 应用，或使用 `dsa` 命令：
+从开始菜单打开 Android 应用，或使用 `pixel` 命令：
 
 ```
-dsa status                          # Android 的状态以及待安装的更新
-dsa install app.apk                 # 安装 APK 或拆分 APK 包（.xapk、.apks、.apkm）
-dsa apps list                       # 已安装的应用
-dsa launch com.android.settings     # 在单独的窗口中打开应用
-dsa settings set clipboard off      # 更改设置（DSA Settings 中有相同的开关）
-dsa logcat -d -b all *:W            # Android 的日志，警告及以上级别
-dsa logs collect -o diag.zip        # 问题报告所需的全部内容，打包为一个 zip
+pixel status                          # Android 的状态以及待安装的更新
+pixel install app.apk                 # 安装 APK 或拆分 APK 包（.xapk、.apks、.apkm）
+pixel apps list                       # 已安装的应用
+pixel launch com.android.settings     # 在单独的窗口中打开应用
+pixel settings set clipboard off      # 更改设置（归若的Pixel For Windows 设置 中有相同的开关）
+pixel logcat -d -b all *:W            # Android 的日志，警告及以上级别
+pixel logs collect -o diag.zip        # 问题报告所需的全部内容，打包为一个 zip
 ```
 
-不带参数运行 `dsa` 会列出所有命令。
+不带参数运行 `pixel` 会列出所有命令。
 Android 的日志保存在内存中，只有在有程序读取时才会传到主机。
 请把 `diag.zip` 附在问题报告中。
 
@@ -417,10 +417,10 @@ Android 的日志保存在内存中，只有在有程序读取时才会传到主
 以下是目前的情况：
 
 - 只发布了 Windows 版本。Linux 和 macOS 正在开发中。
-- DSA Settings 只有英语和韩语界面。
+- 归若的Pixel For Windows 设置 只有英语和韩语界面。
 - 只能运行 64 位应用：`arm64-v8a`，以及在 x64 上的 `x86_64`。32 位应用无法运行。
 - Widevine 为 L3 级别，因此受保护的视频流最多以标清播放。
-- Google Play 在 DSA 上未经 Google 认证；Google 可能会要求您注册设备。
+- Google Play 在 归若的Pixel For Windows 上未经 Google 认证；Google 可能会要求您注册设备。
 - 剪贴板只共享文本。
 - 缩放选项 **System (forced)** 尚不可用，其效果与 **System** 相同。
 - UI Automation 导出存在 [UI Automation](#ui-automation) 一节中列出的不足。
@@ -442,17 +442,17 @@ flowchart LR
     apps["Android apps"] --> sf["SurfaceFlinger"]
     sf --> hwc["hwcomposer"]
     apps --> angle["ANGLE"] --> vk["Vulkan (gfxstream guest)"]
-    agent["DSA agent"]
+    agent["归若的Pixel For Windows agent"]
     hal["HAL clients"]
     hwc & agent --> channeld["channeld"]
   end
   subgraph host["Host"]
-    service["dsa-hostd service"]
-    wm["dsa-wm window manager"]
+    service["pixel-hostd service"]
+    wm["pixel-wm window manager"]
     win["one window per task"]
     renderer["host Vulkan renderer"]
     devices["host devices"]
-    cli["dsa / DSA Settings"]
+    cli["pixel / 归若的Pixel For Windows 设置"]
   end
   channeld <-- "control protocol over vsock" --> service
   vk -- "Vulkan remoting" --> renderer --> wm --> win
@@ -477,12 +477,12 @@ flowchart LR
 
 ## 从源代码构建
 
-Rust crate 在 `dsa/` 中组成一个工作区：
+Rust crate 在 `pixel/` 中组成一个工作区：
 
 ```
-cd dsa
+cd pixel
 cargo test --workspace
-cargo build -p dsa-host-windows --release
+cargo build -p pixel-host-windows --release
 ```
 
 其他部分有各自的构建方式，说明放在它们旁边：
@@ -503,8 +503,8 @@ Python 工具使用 `uv run` 运行。
 |---|---|
 | `dsa/protocol/` | 客户机与主机之间的控制协议及其代码生成器 |
 | `dsa/host/core/` | 与平台无关的主机 |
-| `dsa/host/cli/` | `dsa` 命令 |
-| `dsa/host/platform/windows/` | Windows 主机、窗口管理器、安装程序和 DSA Settings |
+| `dsa/host/cli/` | `pixel` 命令 |
+| `dsa/host/platform/windows/` | Windows 主机、窗口管理器、安装程序和 归若的Pixel For Windows 设置 |
 | `dsa/host/platform/linux/`、`macos/`、`unix/` | Linux 和 macOS 主机及其共享部分 |
 | `dsa/graphics/` | Vulkan 远程调用，以 gfxstream 为基础 |
 | `dsa/guest/` | 代理、hwcomposer、HAL 服务和映像配置 |
@@ -514,21 +514,21 @@ Python 工具使用 `uv run` 运行。
 
 ## 参与贡献
 
-DSA 还很年轻，仍在不断稳定中，
+归若的Pixel For Windows 还很年轻，仍在不断稳定中，
 所以无论您手上是否有修复方案，每一份报告都有帮助。
 
 <p>
-  <a href="https://github.com/thisisthepy/desktop-subsystem-for-android/issues/new"><img alt="提交议题" src="https://img.shields.io/badge/GitHub-open%20an%20issue-24292f?logo=github&amp;logoColor=white"></a>
+  <a href="https://github.com/Guiruo/desktop-subsystem-for-android/issues/new"><img alt="提交议题" src="https://img.shields.io/badge/GitHub-open%20an%20issue-24292f?logo=github&amp;logoColor=white"></a>
   <a href="https://discord.gg/MtpQnR4eQQ"><img alt="加入 Discord" src="https://img.shields.io/badge/Discord-join%20the%20chat-5865F2?logo=discord&amp;logoColor=white"></a>
 </p>
 
 - **发现了错误或有新想法？**
-  [提交议题](https://github.com/thisisthepy/desktop-subsystem-for-android/issues/new)。
+  [提交议题](https://github.com/Guiruo/desktop-subsystem-for-android/issues/new)。
   请说明您做了什么、发生了什么，
-  并附上您的 Windows 版本号（`winver`）以及 DSA 和 Android 的版本（`dsa status`）。
-  附上由 `dsa logs collect -o diag.zip` 生成的诊断包，会让错误更容易排查。
+  并附上您的 Windows 版本号（`winver`）以及 归若的Pixel For Windows 和 Android 的版本（`pixel status`）。
+  附上由 `pixel logs collect -o diag.zip` 生成的诊断包，会让错误更容易排查。
 - **想先问问或只是聊聊？** 欢迎来
-  [DSA Discord](https://discord.gg/MtpQnR4eQQ)。
+  [归若的Pixel For Windows Discord](https://discord.gg/MtpQnR4eQQ)。
   问题、您想运行的应用以及早期反馈，在那里都很受欢迎。
 - **要提交修改？** 开发在 `develop` 分支上进行；`main` 由它发布而来。
   请向 `develop` 提交拉取请求，每个提交只包含一个逻辑修改，
@@ -538,21 +538,21 @@ DSA 还很年轻，仍在不断稳定中，
 
 ## 许可证
 
-[Apache-2.0](https://github.com/thisisthepy/desktop-subsystem-for-android/blob/main/LICENSE)。
+[Apache-2.0](https://github.com/Guiruo/desktop-subsystem-for-android/blob/main/LICENSE)。
 随附的每个第三方组件都保留其自己的许可证，并在安装程序中列出。
 
 ## 商标
 
 Android 是 Google LLC 的商标。
 Windows 是 Microsoft 集团公司的商标。
-DSA 与 Microsoft 或 Google 没有关联，也未获得二者的认可或赞助。
+归若的Pixel For Windows 与 Microsoft 或 Google 没有关联，也未获得二者的认可或赞助。
 
 ## Star 历史
 
-<a href="https://www.star-history.com/#thisisthepy/desktop-subsystem-for-android&Date">
+<a href="https://www.star-history.com/#Guiruo/desktop-subsystem-for-android&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=thisisthepy/desktop-subsystem-for-android&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=thisisthepy/desktop-subsystem-for-android&type=Date" />
-    <img alt="thisisthepy/desktop-subsystem-for-android 的 Star 历史" src="https://api.star-history.com/svg?repos=thisisthepy/desktop-subsystem-for-android&type=Date" width="720" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Guiruo/desktop-subsystem-for-android&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Guiruo/desktop-subsystem-for-android&type=Date" />
+    <img alt="Guiruo/desktop-subsystem-for-android 的 Star 历史" src="https://api.star-history.com/svg?repos=Guiruo/desktop-subsystem-for-android&type=Date" width="720" />
   </picture>
 </a>

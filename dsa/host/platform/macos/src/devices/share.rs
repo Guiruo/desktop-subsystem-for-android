@@ -1,6 +1,6 @@
 //! "Share on PC": what apps in the user's Android share, in the Mac's share menu.
 //!
-//! The follower watches the shares over the local API ([`dsa_host_core::share::serve`]),
+//! The follower watches the shares over the local API ([`pixel_host_core::share::serve`]),
 //! copies the shared files into the user's caches folder, and opens the Mac's share menu
 //! (`NSSharingServicePicker`) with the same text, links and files, so the user can send them
 //! with AirDrop, Mail, Messages or any app that shares. The menu needs a view to open from:
@@ -9,7 +9,7 @@
 
 use std::path::PathBuf;
 
-/// The folder shared files are copied to: `DSA/Shares` in the user's caches folder.
+/// The folder shared files are copied to: `Pixel/Shares` in the user's caches folder.
 pub fn default_spool_dir() -> Option<PathBuf> {
     std::env::var_os("HOME")
         .map(PathBuf::from)
@@ -17,7 +17,7 @@ pub fn default_spool_dir() -> Option<PathBuf> {
         .map(|home| {
             home.join("Library")
                 .join("Caches")
-                .join("DSA")
+                .join("Pixel")
                 .join("Shares")
         })
 }
@@ -32,8 +32,8 @@ mod mac {
     use std::sync::{Arc, Mutex, OnceLock};
     use std::time::Duration;
 
-    use dsa_host_core::share::{self, ShareContent, ShareOutcome, ShareUi};
-    use dsa_transport::Connector;
+    use pixel_host_core::share::{self, ShareContent, ShareOutcome, ShareUi};
+    use pixel_transport::Connector;
     use objc2::msg_send;
     use objc2::rc::{autoreleasepool, Allocated, Retained};
     use objc2::runtime::{AnyClass, AnyObject, ClassBuilder, Sel};
@@ -44,7 +44,7 @@ mod mac {
     use crate::objc::{class, file_url, ns_string, on_main, CGPoint, CGRect, CGSize};
 
     /// What the follower calls itself to the service.
-    const BUILD: &str = "dsa-devices share";
+    const BUILD: &str = "pixel-devices share";
 
     /// How long the share menu may stay open before the share counts as closed.
     const MENU_LIMIT: Duration = Duration::from_secs(30 * 60);
@@ -87,7 +87,7 @@ mod mac {
         static CLASS: OnceLock<Result<&'static AnyClass, String>> = OnceLock::new();
         CLASS
             .get_or_init(|| unsafe {
-                let mut b = ClassBuilder::new(c"DSASharePickerDelegate", class(c"NSObject")?)
+                let mut b = ClassBuilder::new(c"PixelSharePickerDelegate", class(c"NSObject")?)
                     .ok_or("the share menu's delegate class is already defined")?;
                 b.add_method(
                     sel!(sharingServicePicker:didChooseSharingService:),

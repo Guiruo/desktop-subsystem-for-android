@@ -3,8 +3,8 @@
 use std::io::{Cursor, Read, Seek, SeekFrom};
 use std::path::PathBuf;
 
-use dsa_host_core::disk::gpt::{partitions, SECTOR};
-use dsa_host_core::disk::zram_backing::{
+use pixel_host_core::disk::gpt::{partitions, SECTOR};
+use pixel_host_core::disk::zram_backing::{
     disk_bytes, dynamic_vhd, gpt_head, gpt_tail, make_for_boot, partition_bytes, Format,
     BLOCK_BYTES, BOOTCONFIG_ON, MIN_PARTITION_BYTES, PARTITION_NAME, PARTITION_OFFSET,
     ZRAM_PERCENT,
@@ -107,7 +107,7 @@ fn nfr1_the_guest_finds_the_zram_backing_partition_by_its_name() {
     assert_eq!(found[0].start % MIB, 0);
     assert_eq!((found[0].start + found[0].len) % MIB, 0);
     assert_eq!(&image[(disk - SECTOR) as usize..][..8], b"EFI PART");
-    // The name is DSA's own, never a prefix of one of Android's.
+    // The name is Pixel's own, never a prefix of one of Android's.
     assert_eq!(PARTITION_NAME, "dsa_zram_backing");
     for android in ["misc", "super", "userdata", "metadata", "vbmeta", "boot"] {
         assert!(!PARTITION_NAME.starts_with(android));

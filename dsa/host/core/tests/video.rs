@@ -5,19 +5,19 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::video::{
+use pixel_host_core::video::{
     serve_connection, Codec, CodecSupport, DecoderReport, Packet, Picture, StreamStats,
     VideoDecoder, VideoDecoders, VideoEnd, PICTURES_IN_FLIGHT, STATS_INTERVAL,
 };
-use dsa_host_core::video_layout::nv12_holds_no_picture;
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::{
+use pixel_host_core::video_layout::nv12_holds_no_picture;
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::{
     Envelope, Hello, Role, VideoCodec, VideoDecoderOpen, VideoFlush, VideoFrame, VideoPacket,
 };
-use dsa_protocol::handshake::local_hello;
-use dsa_protocol::{decode, encode};
-use dsa_transport::memory;
-use dsa_transport::{Connection, Connector, Listener};
+use pixel_protocol::handshake::local_hello;
+use pixel_protocol::{decode, encode};
+use pixel_transport::memory;
+use pixel_transport::{Connection, Connector, Listener};
 
 const WAIT: Duration = Duration::from_secs(5);
 
@@ -122,7 +122,7 @@ fn connect(role: Role) -> Connected {
     };
     let host = thread::spawn(move || {
         let connection = listener.accept(WAIT).expect("accepts");
-        serve_connection(connection, &decoders, "dsa-host test")
+        serve_connection(connection, &decoders, "pixel-host test")
     });
     let mut guest = connector.connect(WAIT).expect("connects");
     let hello: Hello = local_hello(role, "dsa-codec2 test");
@@ -348,7 +348,7 @@ fn pr4_each_packet_reaches_the_decoder_with_its_presentation_time() {
     };
     let host = thread::spawn(move || {
         let connection = listener.accept(WAIT).expect("accepts");
-        serve_connection(connection, &decoders, "dsa-host test")
+        serve_connection(connection, &decoders, "pixel-host test")
     });
     let mut guest = connector.connect(WAIT).expect("connects");
     send(
@@ -435,10 +435,10 @@ fn nfr2_the_platform_hears_once_the_last_decoder_closed_so_it_lets_its_device_go
     let host = {
         let stop = Arc::clone(&stop);
         thread::spawn(move || {
-            dsa_host_core::video::serve(
+            pixel_host_core::video::serve(
                 Box::new(listener),
                 decoders,
-                "dsa-host test".into(),
+                "pixel-host test".into(),
                 stop,
                 Arc::new(|_: &str| {}),
             )
@@ -546,10 +546,10 @@ fn connect_freeing(idle_after: Duration) -> Freeing {
         let lines = Arc::clone(&lines);
         thread::spawn(move || {
             let connection = listener.accept(WAIT).expect("accepts");
-            dsa_host_core::video::serve_connection_idle(
+            pixel_host_core::video::serve_connection_idle(
                 connection,
                 &decoders,
-                "dsa-host test",
+                "pixel-host test",
                 &|line: &str| lines.lock().unwrap().push(line.to_string()),
                 idle_after,
             )
@@ -646,7 +646,7 @@ fn nfr1_an_idle_stream_gives_back_its_buffers_once_and_plays_on_after() {
 
 #[test]
 fn nfr1_a_stream_end_line_says_what_its_pictures_in_flight_held() {
-    let line = dsa_host_core::video::stream_end_line(
+    let line = pixel_host_core::video::stream_end_line(
         Codec::Av1,
         Some((3840, 1920)),
         900,

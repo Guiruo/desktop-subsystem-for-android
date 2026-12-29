@@ -1,15 +1,15 @@
-//! Which host processes belong to a user's Android, for `dsa memory` and the service's log.
+//! Which host processes belong to a user's Android, for `pixel memory` and the service's log.
 
-use dsa_host_core::memory::HostRole;
-use dsa_host_windows::host_memory::{role_of, select, ProcessInfo};
+use pixel_host_core::memory::HostRole;
+use pixel_host_windows::host_memory::{role_of, select, ProcessInfo};
 
 const USER: &str = "S-1-5-21-1000-2000-3000-1001";
 const OTHER_USER: &str = "S-1-5-21-1000-2000-3000-1002";
 const VM: &str = "6A5F2A1E-0000-4000-8000-000000000001";
-const WINDOW_MANAGER: &str = r"C:\Program Files\DSA\dsa-wm.exe";
-const TEMPLATE: &str = r"C:\Program Files\DSA\dsa-app-window.exe";
-const CLOCK: &str = r"C:\Users\me\AppData\Local\DSA\apps\a\Clock.exe";
-const SETTINGS: &str = r"C:\Users\me\AppData\Local\DSA\apps\b\Settings.exe";
+const WINDOW_MANAGER: &str = r"C:\Program Files\Pixel\pixel-wm.exe";
+const TEMPLATE: &str = r"C:\Program Files\Pixel\pixel-app-window.exe";
+const CLOCK: &str = r"C:\Users\me\AppData\Local\Pixel\apps\a\Clock.exe";
+const SETTINGS: &str = r"C:\Users\me\AppData\Local\Pixel\apps\b\Settings.exe";
 const EXPLORER: &str = r"C:\Windows\explorer.exe";
 
 fn process(pid: u32, image: &str, account: &str, mib: u64) -> ProcessInfo {
@@ -27,7 +27,7 @@ fn process(pid: u32, image: &str, account: &str, mib: u64) -> ProcessInfo {
 #[test]
 fn nfr1_the_vms_mapped_disk_pages_are_its_shared_working_set() {
     // As measured on a direct-mapped VM: 1336 MiB resident, 478 of them pages of the disks.
-    let mut vmmem = process(4, "vmmemDSA", &format!("NT VIRTUAL MACHINE\\{VM}"), 1336);
+    let mut vmmem = process(4, "vmmemPixel", &format!("NT VIRTUAL MACHINE\\{VM}"), 1336);
     vmmem.shared_working_set_kb = 478 * 1024;
     let mut wm = process(20, WINDOW_MANAGER, USER, 60);
     wm.shared_working_set_kb = 30 * 1024;
@@ -44,10 +44,10 @@ fn nfr1_the_vms_mapped_disk_pages_are_its_shared_working_set() {
 #[test]
 fn nfr1_the_mapped_disk_pages_never_exceed_the_working_set() {
     // Two counters read at once may disagree for a moment.
-    let mut vmmem = process(4, "vmmemDSA", &format!("NT VIRTUAL MACHINE\\{VM}"), 100);
+    let mut vmmem = process(4, "vmmemPixel", &format!("NT VIRTUAL MACHINE\\{VM}"), 100);
     vmmem.shared_working_set_kb = 200 * 1024;
     assert_eq!(
-        dsa_host_windows::host_memory::mapped_kb(HostRole::Vm, &vmmem),
+        pixel_host_windows::host_memory::mapped_kb(HostRole::Vm, &vmmem),
         100 * 1024
     );
 }
@@ -73,7 +73,7 @@ fn nfr1_the_vms_memory_process_is_told_apart_by_its_vm_id() {
 #[test]
 fn nfr1_the_vms_memory_process_matches_with_any_suffix() {
     let vm_id = VM.to_ascii_lowercase();
-    for name in ["vmmemDSA", "vmmemDSA.exe", "VmmemDSA"] {
+    for name in ["vmmemPixel", "vmmemPixel.exe", "VmmemPixel"] {
         let vmmem = process(4, name, &format!("NT VIRTUAL MACHINE\\{VM}"), 2444);
         assert_eq!(
             role_of(&vmmem, USER, Some(&vm_id)),
@@ -139,7 +139,7 @@ fn nfr1_the_processes_are_listed_vm_first_then_window_manager_then_app_windows()
 
 #[test]
 fn nfr5_the_renderers_memory_shows_under_its_own_process() {
-    const RENDERER: &str = r"C:\Program Files\DSA\dsa-gfx.exe";
+    const RENDERER: &str = r"C:\Program Files\Pixel\pixel-gfx.exe";
     assert_eq!(
         role_of(&process(21, RENDERER, USER, 310), USER, Some(VM)),
         Some(HostRole::Renderer)
@@ -169,9 +169,9 @@ fn nfr5_the_renderers_memory_shows_under_its_own_process() {
 }
 
 #[test]
-fn nfr1_dsa_memory_lists_the_settings_app_and_the_service() {
-    const SETTINGS_APP: &str = r"C:\Program Files\DSA\settings\DsaSettings.exe";
-    const SERVICE: &str = r"C:\Program Files\DSA\dsa-hostd.exe";
+fn nfr1_pixel_memory_lists_the_settings_app_and_the_service() {
+    const SETTINGS_APP: &str = r"C:\Program Files\Pixel\settings\PixelSettings.exe";
+    const SERVICE: &str = r"C:\Program Files\Pixel\pixel-hostd.exe";
     // The service runs as SYSTEM, once for the machine, and is listed for every user.
     let service = process(2, SERVICE, "S-1-5-18", 31);
     assert_eq!(role_of(&service, USER, Some(VM)), Some(HostRole::Service));
@@ -208,7 +208,7 @@ fn nfr1_dsa_memory_lists_the_settings_app_and_the_service() {
 
 #[test]
 fn nfr1_each_process_reports_its_private_working_set() {
-    let mut settings = process(40, r"C:\Program Files\DSA\DsaSettings.exe", USER, 324);
+    let mut settings = process(40, r"C:\Program Files\Pixel\PixelSettings.exe", USER, 324);
     settings.private_working_set_kb = Some(250 * 1024);
     let mut older = process(41, WINDOW_MANAGER, USER, 111);
     older.private_working_set_kb = None;
@@ -223,7 +223,7 @@ fn nfr1_the_vms_shared_pages_split_into_sections_and_disk_files() {
     // As in the audit: 2278 MiB resident, of which 115 MiB disk file pages; the sections
     // have 200 MiB committed, all of it in the VM's shared working set. The shared pages
     // beyond what the sections committed are the disk files'.
-    let mut vmmem = process(4, "vmmemDSA", &format!("NT VIRTUAL MACHINE\\{VM}"), 2278);
+    let mut vmmem = process(4, "vmmemPixel", &format!("NT VIRTUAL MACHINE\\{VM}"), 2278);
     vmmem.shared_working_set_kb = (115 + 200) * 1024;
     let found = select(&[vmmem.clone()], USER, Some(VM), 200 * 1024);
     assert_eq!(found[0].section_kb, 200 * 1024);

@@ -17,7 +17,7 @@
 //!
 //! [`settings`] is the rule and is tested on every platform; `follow` applies it.
 
-use dsa_host_core::power_hints::Performance;
+use pixel_host_core::power_hints::Performance;
 
 /// `PROCESS_POWER_THROTTLING_EXECUTION_SPEED`.
 pub const EXECUTION_SPEED: u32 = 0x1;
@@ -80,9 +80,9 @@ mod system {
     use std::sync::Weak;
     use std::time::Instant;
 
-    use dsa_host_core::power_hints::{Performance, PowerHints};
-    use dsa_host_core::resize_trace::{utc_stamp, wall_now};
-    use dsa_host_core::session::{GuestPower, Session};
+    use pixel_host_core::power_hints::{Performance, PowerHints};
+    use pixel_host_core::resize_trace::{utc_stamp, wall_now};
+    use pixel_host_core::session::{GuestPower, Session};
     use windows_sys::Win32::System::Threading::{
         OpenProcess, ProcessPowerThrottling, SetPriorityClass, SetProcessInformation,
         PROCESS_POWER_THROTTLING_CURRENT_VERSION, PROCESS_POWER_THROTTLING_STATE,

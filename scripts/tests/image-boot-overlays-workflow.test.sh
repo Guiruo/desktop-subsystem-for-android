@@ -17,13 +17,13 @@ grep -Fq '"dsa/host/platform/linux/tests/overlays.rs"' "$workflow"
 # place aborted every ARM app as it started, and only an app's start showed it.
 grep -Fq 'run: bash dsa/guest/arm-probe/build.sh .scratch/arm-probe' "$workflow"
 grep -Fq 'name: guest-arm-probe' "$workflow"
-grep -Fq 'export DSA_ARM_PROBE="$GITHUB_WORKSPACE/.scratch/arm-probe/dsa-arm-probe.apk"' "$workflow"
+grep -Fq 'export PIXEL_ARM_PROBE="$GITHUB_WORKSPACE/.scratch/arm-probe/dsa-arm-probe.apk"' "$workflow"
 grep -Fq '"dsa/guest/arm-probe/**"' "$workflow"
 # The check installs an app named as Play services, because the small Google apps build holds
 # no Play services that installs, and sees the agent keep its unused services off.
 grep -Fq 'run: bash dsa/guest/gms-probe/build.sh .scratch/gms-probe' "$workflow"
 grep -Fq 'name: guest-gms-probe' "$workflow"
-grep -Fq 'export DSA_GMS_PROBE="$GITHUB_WORKSPACE/.scratch/gms-probe/dsa-gms-probe.apk"' "$workflow"
+grep -Fq 'export PIXEL_GMS_PROBE="$GITHUB_WORKSPACE/.scratch/gms-probe/dsa-gms-probe.apk"' "$workflow"
 grep -Fq '"dsa/guest/gms-probe/**"' "$workflow"
 # The translator is downloaded before the image's inputs are named and the image is made, so
 # the image carries it and its cache entry names it.
@@ -56,11 +56,11 @@ grep -Fq '"dsa/host/platform/linux/tests/memory_check/**"' "$workflow"
 grep -Fq -- '--skip nfr1_nfr2_the_direct_mapped_disks_are_measured_against_the_cached_ones' "$workflow"
 grep -Fq 'filter: nfr1_nfr2_the_direct_mapped_disks_are_measured_against_the_cached_ones' "$workflow"
 grep -Fq 'summary: /tmp/overlays-test-*/direct-mapped.md' "$workflow"
-grep -Fq 'dsa-release direct-mapped "$dir"' "$workflow"
-grep -Fq 'dsa-release direct-mapped-partitions' "$workflow"
+grep -Fq 'pixel-release direct-mapped "$dir"' "$workflow"
+grep -Fq 'pixel-release direct-mapped-partitions' "$workflow"
 if grep -Fq 'direct-mapped-image:' "$workflow"; then
   echo "the direct-mapped measurement boots the published image, not one of its own" >&2
   exit 1
 fi
-grep -Fq 'dsa-release direct-mapped "$dir"' "$(dirname "$workflow")/release-image.yml"
+grep -Fq 'pixel-release direct-mapped "$dir"' "$(dirname "$workflow")/release-image.yml"
 echo "image boot overlays workflow: ok"

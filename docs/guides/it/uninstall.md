@@ -4,29 +4,28 @@
 
 ## Windows
 
-Disinstalli Desktop Subsystem for Android™ (DSA) in uno di questi due modi:
+Disinstalli Pixel for Windows (Pixel) in uno di questi due modi:
 
-- **Impostazioni** di Windows > **App** > **App installate**: trovi Desktop Subsystem for
-  Android, poi selezioni **Disinstalla**.
+- **Impostazioni** di Windows > **App** > **App installate**: trovi Pixel for Windows, poi selezioni **Disinstalla**.
 - Esegua di nuovo il programma di installazione e selezioni **Uninstall**.
 
 La disinstallazione rimuove questi elementi, per tutti gli utenti del PC, connessi o no:
 
-- il programma, il servizio `DsaHost`, il comando `dsa`, DSA Settings e l'APK Installer;
+- il programma, il servizio `PixelHost`, il comando `pixel`, Pixel Settings e l'APK Installer;
 - le immagini Android e gli aggiornamenti scaricati;
 - le voci delle app Android nel menu Start e le loro voci in **App installate**;
 - **Android** in Esplora file, l'associazione dei file `.apk` e le voci del menu contestuale;
-- le impostazioni e i log di DSA.
+- le impostazioni e i log di Pixel.
 
-**Conserva** il disco Android di ogni utente, `%LOCALAPPDATA%\DSA\android.vhdx`, così una
+**Conserva** il disco Android di ogni utente, `%LOCALAPPDATA%\Pixel\android.vhdx`, così una
 successiva installazione ritrova le app e i dati. Per rimuovere anche i dati, esegua
-`dsa reset-data --yes` prima della disinstallazione, oppure elimini quel file dopo.
+`pixel reset-data --yes` prima della disinstallazione, oppure elimini quel file dopo.
 
 Se il reindirizzamento delle cartelle ha spostato il menu Start di un utente, le voci delle
 app Android di quell'utente restano, perché il programma di disinstallazione cerca solo nella
 posizione predefinita. Le elimini a mano.
 
-La configurazione di WSL resta intatta, perché DSA non la modifica mai.
+La configurazione di WSL resta intatta, perché Pixel non la modifica mai.
 
 ## Linux (non ancora rilasciato)
 
@@ -40,5 +39,5 @@ aggiunto.
 
 ---
 
-Android è un marchio di Google LLC. Windows è un marchio del gruppo di società Microsoft. DSA
+Android è un marchio di Google LLC. Windows è un marchio del gruppo di società Microsoft. Pixel
 non è affiliato a Google o Microsoft, né approvato o sponsorizzato da loro.

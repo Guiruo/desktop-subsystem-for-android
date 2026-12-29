@@ -8,16 +8,16 @@
 
 use std::sync::atomic::{AtomicU16, Ordering};
 
-use dsa_host_windows::guid::Guid;
-use dsa_host_windows::hvsocket::{HvSocketConnector, HvSocketListener};
-use dsa_transport::{Connector, Listener};
+use pixel_host_windows::guid::Guid;
+use pixel_host_windows::hvsocket::{HvSocketConnector, HvSocketListener};
+use pixel_transport::{Connector, Listener};
 
 /// A service ID no other test (or test process) is using.
 fn fresh_service() -> Guid {
     static NEXT: AtomicU16 = AtomicU16::new(0);
     let n = NEXT.fetch_add(1, Ordering::Relaxed);
     let pid = std::process::id();
-    Guid::new(pid, n, 0x4453, *b"dsa-test")
+    Guid::new(pid, n, 0x4453, *b"pixel-test")
 }
 
 fn hvsocket_loopback() -> (Box<dyn Listener>, Box<dyn Connector>) {
@@ -31,7 +31,7 @@ fn hvsocket_loopback() -> (Box<dyn Listener>, Box<dyn Connector>) {
     (Box::new(listener), Box::new(connector))
 }
 
-dsa_transport::transport_conformance!(hvsocket_loopback());
+pixel_transport::transport_conformance!(hvsocket_loopback());
 
 /// The window manager starts processes (a fresh graphics renderer when Android's VM stops,
 /// the app windows) while it listens for the guest. A listening socket those processes

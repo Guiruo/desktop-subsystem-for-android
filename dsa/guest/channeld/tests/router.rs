@@ -5,11 +5,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 
-use dsa_guest_channeld::router::{
+use pixel_guest_channeld::router::{
     agent_caller, Delivery, Listener, Peer, Router, SendError, AGENT_PROCESS,
 };
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::{
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::{
     AgentConnected, AppInfo, AuthProof, CaptionCompat, CloseTask, DisplaySize, Envelope, GuestBoot,
     Hello, LaunchApp, LocationRequest, PowerHint, PowerHintKind, PowerState, Rect, TaskFrames,
     TaskRemoved, TaskUpdated, TasksShown,
@@ -42,7 +42,7 @@ impl Listener for Recorder {
 }
 
 fn frame(body: Body) -> Vec<u8> {
-    dsa_protocol::encode(&Envelope { body: Some(body) })
+    pixel_protocol::encode(&Envelope { body: Some(body) })
 }
 
 fn task_updated(task_id: i32) -> Vec<u8> {
@@ -407,7 +407,7 @@ fn fr3_a_client_cannot_speak_the_handshake() {
         assert!(matches!(error, SendError::NotAllowed(_)), "{error:?}");
     }
     let error = router
-        .from_guest(AGENT, dsa_protocol::encode(&Envelope { body: None }))
+        .from_guest(AGENT, pixel_protocol::encode(&Envelope { body: None }))
         .unwrap_err();
     assert!(matches!(error, SendError::NotAllowed(_)), "{error:?}");
     assert!(host.try_recv().is_err());
@@ -459,7 +459,7 @@ fn apart_from_boot(host: &mpsc::Receiver<Vec<u8>>) -> Vec<Vec<u8>> {
 
 /// `(boot_completed, agent_connected)`, if the frame is a report of how far the guest has got.
 fn boot_report(frame: &[u8]) -> Option<(bool, bool)> {
-    match dsa_protocol::decode(frame).unwrap().body {
+    match pixel_protocol::decode(frame).unwrap().body {
         Some(Body::GuestBoot(boot)) => Some((boot.boot_completed, boot.agent_connected)),
         _ => None,
     }
@@ -609,7 +609,7 @@ fn fr20_developer_mode_reaches_the_switch_and_no_client() {
 
     router.host_connected();
     let mode = |on| {
-        frame(Body::DeveloperMode(dsa_protocol::control::DeveloperMode {
+        frame(Body::DeveloperMode(pixel_protocol::control::DeveloperMode {
             on,
         }))
     };
@@ -629,7 +629,7 @@ fn fr29_file_sharing_reaches_the_switch_and_the_agent() {
     let router = router.on_file_sharing(move |sharing| seen.lock().unwrap().push(sharing.clone()));
     let agent = Arc::new(Recorder::default());
     router.subscribe(AGENT, agent.clone());
-    let sharing = dsa_protocol::control::FileSharing {
+    let sharing = pixel_protocol::control::FileSharing {
         on: true,
         port: 5590,
         location: "Host".into(),
@@ -656,7 +656,7 @@ impl Listener for CertificateAgent {
     fn deliver(&self, frame: &[u8]) -> Delivery {
         if let Ok(Envelope {
             body: Some(Body::HostCertificates(_)),
-        }) = dsa_protocol::decode(frame)
+        }) = pixel_protocol::decode(frame)
         {
             let done = !self.installed.lock().unwrap().is_empty();
             self.heard_after_install.lock().unwrap().push(done);
@@ -679,7 +679,7 @@ fn fr28_host_certificates_are_installed_before_the_agent_hears_of_them() {
     });
     router.subscribe(AGENT, agent.clone());
     router.from_host(&frame(Body::HostCertificates(
-        dsa_protocol::control::HostCertificates {
+        pixel_protocol::control::HostCertificates {
             enabled: true,
             certificates: vec![vec![0x30, 0x00]],
         },
@@ -694,14 +694,14 @@ fn fr28_host_certificates_are_installed_before_the_agent_hears_of_them() {
 
 #[test]
 fn pr7_where_the_shared_picture_memory_is_reaches_the_kernels_switch_and_no_client() {
-    use dsa_guest_channeld::shared_memory::{property_value, PROPERTY};
+    use pixel_guest_channeld::shared_memory::{property_value, PROPERTY};
     let (router, _host) = router();
     let switched = Arc::new(Mutex::new(Vec::new()));
     let seen = Arc::clone(&switched);
     let router = router.on_shared_memory(move |region| seen.lock().unwrap().push(region.clone()));
     let agent = Arc::new(Recorder::default());
     router.subscribe(AGENT, agent.clone());
-    let region = dsa_protocol::control::GuestSharedMemory {
+    let region = pixel_protocol::control::GuestSharedMemory {
         name: "video_pictures".into(),
         guest_physical_address: 0x1_0800_0000,
         length: 64 << 20,
@@ -715,12 +715,12 @@ fn pr7_where_the_shared_picture_memory_is_reaches_the_kernels_switch_and_no_clie
         property_value(&region).as_deref(),
         Some("0x108000000,67108864")
     );
-    let other = dsa_protocol::control::GuestSharedMemory {
+    let other = pixel_protocol::control::GuestSharedMemory {
         name: "something_else".into(),
         ..region.clone()
     };
     assert_eq!(property_value(&other), None);
-    let empty = dsa_protocol::control::GuestSharedMemory {
+    let empty = pixel_protocol::control::GuestSharedMemory {
         length: 0,
         ..region
     };
@@ -736,7 +736,7 @@ fn fr29_the_request_for_androids_files_reaches_the_switch_and_no_client() {
     let agent = Arc::new(Recorder::default());
     router.subscribe(AGENT, agent.clone());
     router.from_host(&frame(Body::AndroidFiles(
-        dsa_protocol::control::AndroidFiles {
+        pixel_protocol::control::AndroidFiles {
             port: 5591,
             token: "3f9a".into(),
         },
@@ -843,8 +843,8 @@ fn fr36_the_host_hears_what_the_gnss_hal_and_the_network_provider_want_together(
 
 #[test]
 fn fr30_the_hosts_controllers_stop_at_the_daemon_and_the_system_settings_reach_the_agent() {
-    use dsa_guest_channeld::gamepad::{GamepadDevices, InputEvent, PadMaker, VirtualPad};
-    use dsa_protocol::control::{GamepadConnected, GamepadState, SystemSettings};
+    use pixel_guest_channeld::gamepad::{GamepadDevices, InputEvent, PadMaker, VirtualPad};
+    use pixel_protocol::control::{GamepadConnected, GamepadState, SystemSettings};
 
     #[derive(Clone, Default)]
     struct Pads(Arc<Mutex<Vec<Vec<InputEvent>>>>);
@@ -898,7 +898,7 @@ fn fr30_the_hosts_controllers_stop_at_the_daemon_and_the_system_settings_reach_t
 
 #[test]
 fn fr36_only_the_agent_sends_backups_and_passkey_requests() {
-    use dsa_protocol::control::{BackupUpload, KeyMintRootKeyRequest, PasskeyRequest};
+    use pixel_protocol::control::{BackupUpload, KeyMintRootKeyRequest, PasskeyRequest};
     let (router, host) = router();
     let passkey = frame(Body::PasskeyRequest(PasskeyRequest {
         request_id: 1,
@@ -931,7 +931,7 @@ fn fr36_only_the_agent_sends_backups_and_passkey_requests() {
 
 #[test]
 fn nfr1_the_daemon_fills_in_each_listed_process_share_of_the_system_disk() {
-    use dsa_protocol::control::{GuestMemory, ProcessMemory};
+    use pixel_protocol::control::{GuestMemory, ProcessMemory};
     let (to_host, host) = mpsc::channel();
     let router = Router::new(to_host, |_| Ok(())).on_dax_share(|pid| match pid {
         655 => Some(80 * 1024),
@@ -954,7 +954,7 @@ fn nfr1_the_daemon_fills_in_each_listed_process_share_of_the_system_disk() {
         ..GuestMemory::default()
     }));
     router.from_guest(AGENT, report).unwrap();
-    let sent = dsa_protocol::decode(&host.try_recv().unwrap()).unwrap();
+    let sent = pixel_protocol::decode(&host.try_recv().unwrap()).unwrap();
     let Some(Body::GuestMemory(memory)) = sent.body else {
         panic!("expected GuestMemory, got {sent:?}");
     };
@@ -976,7 +976,7 @@ fn nfr1_the_daemon_fills_in_each_listed_process_share_of_the_system_disk() {
             })),
         )
         .unwrap();
-    let sent = dsa_protocol::decode(&host.try_recv().unwrap()).unwrap();
+    let sent = pixel_protocol::decode(&host.try_recv().unwrap()).unwrap();
     let Some(Body::GuestMemory(memory)) = sent.body else {
         panic!("expected GuestMemory");
     };
@@ -985,7 +985,7 @@ fn nfr1_the_daemon_fills_in_each_listed_process_share_of_the_system_disk() {
 
 #[test]
 fn nfr1_without_a_dax_source_the_memory_report_passes_unchanged() {
-    use dsa_protocol::control::{GuestMemory, ProcessMemory};
+    use pixel_protocol::control::{GuestMemory, ProcessMemory};
     let (router, host) = router();
     let report = frame(Body::GuestMemory(GuestMemory {
         top_processes: vec![ProcessMemory {

@@ -3,10 +3,10 @@
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::compositor::caption::{CaptionButton, CaptionHit};
-use dsa_host_core::compositor::window_hosts::FromHost;
-use dsa_host_core::input::{buttons, ContactPhase, PointerTool, WindowInput};
-use dsa_host_core::keys::{keycode, KeyInput};
+use pixel_host_core::compositor::caption::{CaptionButton, CaptionHit};
+use pixel_host_core::compositor::window_hosts::FromHost;
+use pixel_host_core::input::{buttons, ContactPhase, PointerTool, WindowInput};
+use pixel_host_core::keys::{keycode, KeyInput};
 use wayland_client::protocol::{
     wl_keyboard::{self, WlKeyboard},
     wl_pointer::{self, WlPointer},
@@ -258,11 +258,11 @@ impl State {
         };
         let (x, y) = geometry.to_guest(inside);
         self.events.send(Event::DragOut {
-            out: dsa_host_core::drag::DragOut {
+            out: pixel_host_core::drag::DragOut {
                 task_id,
                 x,
                 y,
-                tool: dsa_protocol::control::PointerTool::Mouse as i32,
+                tool: pixel_protocol::control::PointerTool::Mouse as i32,
                 pointer_id: 0,
             },
             serial: self.data_state.press_serial,
@@ -583,7 +583,7 @@ impl State {
             return;
         };
         self.send_key(task_id, key_code, down, time);
-        if down && dsa_host_core::keys::meta::of_modifier(key_code) == 0 {
+        if down && pixel_host_core::keys::meta::of_modifier(key_code) == 0 {
             self.start_repeat(code, Repeating::Key(key_code));
         }
     }
@@ -653,7 +653,7 @@ impl State {
         let Some(window) = self.windows.get_mut(&task_id) else {
             return;
         };
-        let mut events: Vec<dsa_host_core::input::InputEvent> = window
+        let mut events: Vec<pixel_host_core::input::InputEvent> = window
             .keys
             .release_all(time)
             .into_iter()

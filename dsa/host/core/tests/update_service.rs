@@ -8,26 +8,26 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::handshake::ControlHandshake;
-use dsa_host_core::host_api::UserAndroid;
-use dsa_host_core::session::{GuestLauncher, Session, SessionConfig, SessionState};
-use dsa_host_core::start_failure::{host_problem_reason, FailureSide};
-use dsa_host_core::ui_language::UiLanguage;
-use dsa_host_core::update::manifest::{self, FileEntry, ImageEntry, Manifest, FORMAT};
-use dsa_host_core::update::policy::InstalledImage;
-use dsa_host_core::update::program::ReleaseChannel;
-use dsa_host_core::update::service::{
+use pixel_host_core::handshake::ControlHandshake;
+use pixel_host_core::host_api::UserAndroid;
+use pixel_host_core::session::{GuestLauncher, Session, SessionConfig, SessionState};
+use pixel_host_core::start_failure::{host_problem_reason, FailureSide};
+use pixel_host_core::ui_language::UiLanguage;
+use pixel_host_core::update::manifest::{self, FileEntry, ImageEntry, Manifest, FORMAT};
+use pixel_host_core::update::policy::InstalledImage;
+use pixel_host_core::update::program::ReleaseChannel;
+use pixel_host_core::update::service::{
     check, check_reporting, next_image_check, CheckNow, Download, StoreVersions, UpdateNotices,
     UpdatingAndroid,
 };
-use dsa_host_core::update::store::{Fetch, ImageStore};
-use dsa_host_core::update::versions::{AndroidVersions, Channel};
-use dsa_host_core::update::UpdateError;
-use dsa_protocol::auth::BootSecret;
-use dsa_protocol::control::Role;
-use dsa_protocol::handshake::{guest_connect, local_hello};
-use dsa_transport::memory;
-use dsa_transport::Connector;
+use pixel_host_core::update::store::{Fetch, ImageStore};
+use pixel_host_core::update::versions::{AndroidVersions, Channel};
+use pixel_host_core::update::UpdateError;
+use pixel_protocol::auth::BootSecret;
+use pixel_protocol::control::Role;
+use pixel_protocol::handshake::{guest_connect, local_hello};
+use pixel_transport::memory;
+use pixel_transport::Connector;
 use ed25519_dalek::{Signer, SigningKey};
 use sha2::{Digest, Sha256};
 
@@ -269,9 +269,9 @@ fn updating_android_on(
                         &boot_secret,
                         WAIT,
                     );
-                    let _ = agent.send(&dsa_protocol::encode(&dsa_protocol::control::Envelope {
-                        body: Some(dsa_protocol::control::envelope::Body::GuestBoot(
-                            dsa_protocol::control::GuestBoot {
+                    let _ = agent.send(&pixel_protocol::encode(&pixel_protocol::control::Envelope {
+                        body: Some(pixel_protocol::control::envelope::Body::GuestBoot(
+                            pixel_protocol::control::GuestBoot {
                                 boot_completed: true,
                                 agent_connected: true,
                             },
@@ -408,14 +408,14 @@ fn fr14_a_stop_asked_for_during_the_rollback_does_not_cancel_it() {
         assert!(Instant::now() < deadline, "no rollback began");
         thread::sleep(Duration::from_millis(1));
     }
-    // What `dsa start --wait` reads meanwhile: Android is still starting, and why.
+    // What `pixel start --wait` reads meanwhile: Android is still starting, and why.
     assert_eq!(android.state(), SessionState::Starting);
     let problem = android.problem().unwrap_or_default();
     assert!(
         problem.contains("going back to the previous one"),
         "{problem}"
     );
-    // `dsa stop`, or a restart from the tray, in the middle of the rollback.
+    // `pixel stop`, or a restart from the tray, in the middle of the rollback.
     android.stop();
 
     let notice = wait_for_notice(&android);
@@ -505,9 +505,9 @@ fn fr14_a_new_image_whose_agent_never_connects_is_given_up_within_bounded_time()
         )
         .unwrap();
         daemon
-            .send(&dsa_protocol::encode(&dsa_protocol::control::Envelope {
-                body: Some(dsa_protocol::control::envelope::Body::GuestBoot(
-                    dsa_protocol::control::GuestBoot {
+            .send(&pixel_protocol::encode(&pixel_protocol::control::Envelope {
+                body: Some(pixel_protocol::control::envelope::Body::GuestBoot(
+                    pixel_protocol::control::GuestBoot {
                         boot_completed: true,
                         agent_connected,
                     },
@@ -595,9 +595,9 @@ fn fr14_a_new_image_on_a_disk_from_other_keys_is_neither_blamed_nor_kept() {
     )
     .unwrap();
     daemon
-        .send(&dsa_protocol::encode(&dsa_protocol::control::Envelope {
-            body: Some(dsa_protocol::control::envelope::Body::GuestBoot(
-                dsa_protocol::control::GuestBoot {
+        .send(&pixel_protocol::encode(&pixel_protocol::control::Envelope {
+            body: Some(pixel_protocol::control::envelope::Body::GuestBoot(
+                pixel_protocol::control::GuestBoot {
                     boot_completed: true,
                     agent_connected: false,
                 },
@@ -657,7 +657,7 @@ fn undecided_android(
         rollback: Default::default(),
         image_restart: Default::default(),
     });
-    dsa_host_core::update::service::follow_waiting_image(&android, Duration::from_millis(50));
+    pixel_host_core::update::service::follow_waiting_image(&android, Duration::from_millis(50));
     (android, connector, secret)
 }
 
@@ -669,7 +669,7 @@ fn daemon_of_next_boot(
     secret: &Mutex<Option<BootSecret>>,
     last: Option<&BootSecret>,
     agent_connected: bool,
-) -> (Box<dyn dsa_transport::Connection>, BootSecret) {
+) -> (Box<dyn pixel_transport::Connection>, BootSecret) {
     let deadline = Instant::now() + WAIT;
     let boot_secret = loop {
         if let Some(boot_secret) = secret.lock().unwrap().clone() {
@@ -692,11 +692,11 @@ fn daemon_of_next_boot(
     (daemon, boot_secret)
 }
 
-fn say_booted(daemon: &mut dyn dsa_transport::Connection, agent_connected: bool) {
+fn say_booted(daemon: &mut dyn pixel_transport::Connection, agent_connected: bool) {
     daemon
-        .send(&dsa_protocol::encode(&dsa_protocol::control::Envelope {
-            body: Some(dsa_protocol::control::envelope::Body::GuestBoot(
-                dsa_protocol::control::GuestBoot {
+        .send(&pixel_protocol::encode(&pixel_protocol::control::Envelope {
+            body: Some(pixel_protocol::control::envelope::Body::GuestBoot(
+                pixel_protocol::control::GuestBoot {
                     boot_completed: true,
                     agent_connected,
                 },
@@ -730,10 +730,10 @@ fn fr14_a_refusal_of_the_image_from_before_an_update_reads_as_a_step_of_the_upda
     // With no newer image yet, it is a mismatch to act on, said in plain words.
     let reason = android.last_reason().expect("a reason");
     assert!(
-        reason.starts_with("Android's image was made for another release of DSA"),
+        reason.starts_with("Android's image was made for another release of Pixel"),
         "{reason}"
     );
-    assert!(reason.contains("dsa update"), "{reason}");
+    assert!(reason.contains("pixel update"), "{reason}");
 
     // The updated image arrives: the refusal was a step of the update.
     check(
@@ -791,7 +791,7 @@ fn fr14_an_undecided_trial_image_is_kept_once_android_finishes_starting_from_it(
     wait_until("the user is told", || {
         android.update_notice().as_deref() == Some("Android was updated to 16.0.2")
     });
-    assert_eq!(alert_keys(&android), ["dsa:update:android:applied:16.0.2"]);
+    assert_eq!(alert_keys(&android), ["pixel:update:android:applied:16.0.2"]);
     drop(daemon);
 }
 
@@ -824,7 +824,7 @@ fn fr14_a_trial_image_booted_without_a_trial_is_kept_once_android_finishes_start
     wait_until("the user is told", || {
         android.update_notice().as_deref() == Some("Android was updated to 16.0.2")
     });
-    assert_eq!(alert_keys(&android), ["dsa:update:android:applied:16.0.2"]);
+    assert_eq!(alert_keys(&android), ["pixel:update:android:applied:16.0.2"]);
     drop(daemon);
 }
 
@@ -861,7 +861,7 @@ fn fr14_a_finished_boot_of_an_image_not_on_trial_changes_nothing() {
         "the previous image is not removed"
     );
     assert_eq!(*boots.lock().unwrap(), ["16.0.1"]);
-    assert_eq!(alert_keys(&android), ["dsa:update:android:ready:16.0.2"]);
+    assert_eq!(alert_keys(&android), ["pixel:update:android:ready:16.0.2"]);
     done.store(true, Ordering::Relaxed);
 }
 
@@ -877,7 +877,7 @@ fn fr14_a_trial_image_that_does_not_boot_is_still_undone_while_boots_are_followe
     .unwrap();
     let (android, done) = updating_android(&store, &["16.0.2"]);
     let android = Arc::new(android);
-    dsa_host_core::update::service::follow_waiting_image(&android, Duration::from_millis(10));
+    pixel_host_core::update::service::follow_waiting_image(&android, Duration::from_millis(10));
     android.start();
     let notice = wait_for_notice(&android);
     assert!(
@@ -1163,7 +1163,7 @@ fn fr14_a_host_failure_of_an_earlier_start_does_not_excuse_the_next_trial() {
 const REFUSED_WITHOUT_HYPERVISOR: &str = "HcsCreateComputeSystem failed (HRESULT 0x80370102): \
     {\"Error\":-2143878910,\"ErrorMessage\":\"The virtual machine could not be started because \
     a required feature is not installed.\",\"ErrorEvents\":[{\"Message\":\"Cannot create system \
-    'dsa-android' since Hyper-V is not installed on the host.\",\"EventId\":11008}]} (on all 3 \
+    'pixel-android' since Hyper-V is not installed on the host.\",\"EventId\":11008}]} (on all 3 \
     attempts, with and without shared memory)";
 
 /// A computer whose virtualization is off: every start is refused before the guest runs.
@@ -1174,7 +1174,7 @@ struct VirtualizationOff {
     /// The starts asked of it.
     starts: Arc<AtomicU32>,
     /// What it reads of the computer's virtualization after a refused start.
-    reading: dsa_host_core::host_virtualization::HostVirtualization,
+    reading: pixel_host_core::host_virtualization::HostVirtualization,
 }
 
 impl GuestLauncher for VirtualizationOff {
@@ -1188,7 +1188,7 @@ impl GuestLauncher for VirtualizationOff {
     fn failure_side(&mut self) -> FailureSide {
         self.side
     }
-    fn host_virtualization(&mut self) -> dsa_host_core::host_virtualization::HostVirtualization {
+    fn host_virtualization(&mut self) -> pixel_host_core::host_virtualization::HostVirtualization {
         self.reading
     }
 }
@@ -1202,7 +1202,7 @@ fn android_without_virtualization(
     android_without_virtualization_reading(
         store,
         side,
-        dsa_host_core::host_virtualization::HostVirtualization::unknown(),
+        pixel_host_core::host_virtualization::HostVirtualization::unknown(),
     )
 }
 
@@ -1211,7 +1211,7 @@ fn android_without_virtualization(
 fn android_without_virtualization_reading(
     store: &Arc<ImageStore>,
     side: FailureSide,
-    reading: dsa_host_core::host_virtualization::HostVirtualization,
+    reading: pixel_host_core::host_virtualization::HostVirtualization,
 ) -> (UpdatingAndroid, Arc<AtomicU32>) {
     let starts = Arc::new(AtomicU32::new(0));
     let (listener, _connector) = memory::pair();
@@ -1259,7 +1259,7 @@ fn trial_over(android: &UpdatingAndroid) -> String {
 
 #[test]
 fn fr14_a_computer_with_virtualization_off_keeps_the_new_image_on_trial() {
-    use dsa_host_core::start_failure::{localized_host_problem, virtualization_off};
+    use pixel_host_core::start_failure::{localized_host_problem, virtualization_off};
     // #1065 on 1.0.0: an installation without a bundled image downloads Android 17, and its
     // first start is refused by the host three times over (0x80370102). 1.0.0 put the image on
     // the failed list and went back to `none`. Both launchers are covered: one that says the
@@ -1313,10 +1313,10 @@ fn fr14_a_computer_with_virtualization_off_keeps_the_new_image_on_trial() {
 
 #[test]
 fn fr14_a_refused_start_carries_what_the_host_read_and_names_only_its_causes() {
-    use dsa_host_core::host_virtualization::{
+    use pixel_host_core::host_virtualization::{
         HostVirtualization, HypervisorLaunch, Reading, VirtualizationCause,
     };
-    use dsa_host_core::start_failure::{
+    use pixel_host_core::start_failure::{
         localized_host_problem, virtualization_cause_text, virtualization_off,
     };
     // #1065: the firmware's virtualization and Virtual Machine Platform were on; only the boot
@@ -1363,7 +1363,7 @@ fn fr14_a_refused_start_carries_what_the_host_read_and_names_only_its_causes() {
 
 #[test]
 fn fr14_virtualization_off_found_at_the_services_start_is_said_before_any_image_is_there() {
-    use dsa_host_core::start_failure::{virtualization_off, HYPERVISOR_NOT_RUNNING};
+    use pixel_host_core::start_failure::{virtualization_off, HYPERVISOR_NOT_RUNNING};
     let store = store_without_an_image();
     let (android, starts) = android_without_virtualization(&store, FailureSide::Host);
     // Before the service has found anything, the status says no image is there yet.
@@ -1387,8 +1387,8 @@ fn fr14_virtualization_off_found_at_the_services_start_is_said_before_any_image_
 
 #[test]
 fn fr14_images_that_failed_only_because_of_the_host_are_tried_again_once_it_can_run_vms() {
-    use dsa_host_core::start_failure::host_problem;
-    use dsa_host_core::update::service::retry_host_failures;
+    use pixel_host_core::start_failure::host_problem;
+    use pixel_host_core::update::service::retry_host_failures;
     // A failed list left by a build that blamed the image for the host's refusal (17), beside
     // an image that did fail on its own (16).
     let store = store_without_an_image();
@@ -1438,11 +1438,11 @@ fn fr14_images_that_failed_only_because_of_the_host_are_tried_again_once_it_can_
 
 #[test]
 fn fr1_after_the_fix_and_a_restart_the_image_is_tried_again_without_a_reinstall() {
-    use dsa_host_core::host_virtualization::{
+    use pixel_host_core::host_virtualization::{
         with_reading, HostVirtualization, HypervisorLaunch, Reading,
     };
-    use dsa_host_core::start_failure::host_problem;
-    use dsa_host_core::update::service::retry_host_failures;
+    use pixel_host_core::start_failure::host_problem;
+    use pixel_host_core::update::service::retry_host_failures;
     // #1065: only the boot configuration kept the hypervisor off. A build that blamed the image
     // for it left the image failed, with the reason as this build tags it.
     let reading = HostVirtualization {
@@ -1531,8 +1531,8 @@ fn fr14_when_every_image_failed_here_the_check_says_which_why_and_how_to_try_aga
         "16.0.0-1 does not boot",
         // How to try again, and how to report it.
         "settings app",
-        "dsa android use 17",
-        "dsa logs collect -o",
+        "pixel android use 17",
+        "pixel logs collect -o",
     ] {
         assert!(notice.contains(said), "{said:?} is missing: {notice}");
     }
@@ -1596,7 +1596,7 @@ fn versions_of(store: &Arc<ImageStore>, check_now: &Arc<CheckNow>) -> StoreVersi
 fn fr14_choosing_a_version_tries_its_failed_images_again() {
     let store = store_where_every_image_failed();
     let check_now = Arc::new(CheckNow::default());
-    // "Version to use: Android 16" in the settings app, or `dsa android use 16`.
+    // "Version to use: Android 16" in the settings app, or `pixel android use 16`.
     let report = versions_of(&store, &check_now)
         .choose(Channel::Major(16), false)
         .unwrap();
@@ -1665,14 +1665,14 @@ fn fr14_losing_the_only_image_brings_the_next_check_forward() {
 }
 
 /// Connects as `user`, as if the operating system had reported that user.
-struct DesktopOf(dsa_transport::local::MemoryLocalConnector, &'static str);
+struct DesktopOf(pixel_transport::local::MemoryLocalConnector, &'static str);
 
 impl Connector for DesktopOf {
     fn connect(
         &mut self,
         _: Duration,
-    ) -> Result<Box<dyn dsa_transport::Connection>, dsa_transport::TransportError> {
-        self.0.connect_as(dsa_transport::local::Peer {
+    ) -> Result<Box<dyn pixel_transport::Connection>, pixel_transport::TransportError> {
+        self.0.connect_as(pixel_transport::local::Peer {
             user: self.1.into(),
             administrator: false,
         })
@@ -1683,27 +1683,27 @@ impl Connector for DesktopOf {
 fn desktops(
     android: &Arc<UpdatingAndroid>,
 ) -> (
-    dsa_host_core::host_api_conformance::RunningService,
-    dsa_transport::local::MemoryLocalConnector,
+    pixel_host_core::host_api_conformance::RunningService,
+    pixel_transport::local::MemoryLocalConnector,
 ) {
-    let (listener, connector) = dsa_transport::local::pair();
+    let (listener, connector) = pixel_transport::local::pair();
     let android = Arc::clone(android);
-    let androids = Arc::new(dsa_host_core::host_api::PerUser::new(move |_: &str| {
+    let androids = Arc::new(pixel_host_core::host_api::PerUser::new(move |_: &str| {
         Ok(Arc::clone(&android) as Arc<dyn UserAndroid>)
     }));
     let service =
-        dsa_host_core::host_api_conformance::RunningService::start(Box::new(listener), androids);
+        pixel_host_core::host_api_conformance::RunningService::start(Box::new(listener), androids);
     (service, connector)
 }
 
 /// What `user`'s desktop is given to show when it watches their notifications now, as a
 /// window manager does: each notification posted until the watch has been quiet a while.
 fn shown_on_desktop(
-    connector: &dsa_transport::local::MemoryLocalConnector,
+    connector: &pixel_transport::local::MemoryLocalConnector,
     user: &'static str,
-) -> Vec<dsa_host_core::notifications::Notification> {
-    use dsa_host_core::notifications::NotificationEvent;
-    let mut watch = dsa_host_core::host_api::HostApiClient::connect(
+) -> Vec<pixel_host_core::notifications::Notification> {
+    use pixel_host_core::notifications::NotificationEvent;
+    let mut watch = pixel_host_core::host_api::HostApiClient::connect(
         &mut DesktopOf(connector.clone(), user),
         "desktop",
         WAIT,
@@ -1720,14 +1720,14 @@ fn shown_on_desktop(
     shown
 }
 
-fn keys(shown: &[dsa_host_core::notifications::Notification]) -> Vec<&str> {
+fn keys(shown: &[pixel_host_core::notifications::Notification]) -> Vec<&str> {
     shown.iter().map(|n| n.key.as_str()).collect()
 }
 
 #[test]
 fn fr14_the_desktop_is_told_once_before_and_once_after_an_image_update() {
-    use dsa_host_core::native_abi::in_user_language;
-    use dsa_host_core::update::service::check_alerting;
+    use pixel_host_core::native_abi::in_user_language;
+    use pixel_host_core::update::service::check_alerting;
     let store = fresh_store();
     let (android, done) = updating_android(&store, &[]);
     let android = Arc::new(android);
@@ -1747,7 +1747,7 @@ fn fr14_the_desktop_is_told_once_before_and_once_after_an_image_update() {
     };
     assert!(check().is_some());
     let shown = shown_on_desktop(&desktop, "alice");
-    assert_eq!(keys(&shown), ["dsa:update:android:ready:16.0.2"]);
+    assert_eq!(keys(&shown), ["pixel:update:android:ready:16.0.2"]);
     let english = in_user_language(shown[0].clone(), UiLanguage::English);
     assert_eq!(english.title, "Android update ready");
     assert!(
@@ -1766,7 +1766,7 @@ fn fr14_the_desktop_is_told_once_before_and_once_after_an_image_update() {
     android.start();
     assert_eq!(wait_for_notice(&android), "Android was updated to 16.0.2");
     let shown = shown_on_desktop(&desktop, "alice");
-    assert_eq!(keys(&shown), ["dsa:update:android:applied:16.0.2"]);
+    assert_eq!(keys(&shown), ["pixel:update:android:applied:16.0.2"]);
     assert_eq!(
         in_user_language(shown[0].clone(), UiLanguage::English).text,
         "Android 16.0.2 started and is now in use."
@@ -1777,8 +1777,8 @@ fn fr14_the_desktop_is_told_once_before_and_once_after_an_image_update() {
 
 #[test]
 fn fr14_a_desktop_that_was_away_is_told_only_how_the_update_ended() {
-    use dsa_host_core::native_abi::in_user_language;
-    use dsa_host_core::update::service::check_alerting;
+    use pixel_host_core::native_abi::in_user_language;
+    use pixel_host_core::update::service::check_alerting;
     let store = fresh_store();
     let (android, done) = updating_android(&store, &["16.0.2"]);
     let android = Arc::new(android);
@@ -1802,7 +1802,7 @@ fn fr14_a_desktop_that_was_away_is_told_only_how_the_update_ended() {
     // is shown, with why.
     let (_service, desktop) = desktops(&android);
     let shown = shown_on_desktop(&desktop, "alice");
-    assert_eq!(keys(&shown), ["dsa:update:android:failed:16.0.2"]);
+    assert_eq!(keys(&shown), ["pixel:update:android:failed:16.0.2"]);
     let english = in_user_language(shown[0].clone(), UiLanguage::English);
     assert_eq!(english.title, "Android update failed");
     assert!(
@@ -1834,7 +1834,7 @@ fn dozing_android(
     Arc<Mutex<Vec<String>>>,
     Arc<AtomicBool>,
 ) {
-    use dsa_protocol::control::{envelope::Body, DeviceIdle, Envelope, GuestBoot};
+    use pixel_protocol::control::{envelope::Body, DeviceIdle, Envelope, GuestBoot};
     let (listener, connector) = memory::pair();
     let secret = Arc::new(Mutex::new(None));
     let boots = Arc::new(Mutex::new(Vec::new()));
@@ -1878,7 +1878,7 @@ fn dozing_android(
                         &boot_secret,
                         WAIT,
                     );
-                    let _ = agent.send(&dsa_protocol::encode(&Envelope {
+                    let _ = agent.send(&pixel_protocol::encode(&Envelope {
                         body: Some(Body::GuestBoot(GuestBoot {
                             boot_completed: true,
                             agent_connected: true,
@@ -1890,7 +1890,7 @@ fn dozing_android(
                         let idle = Envelope {
                             body: Some(Body::DeviceIdle(DeviceIdle { idle: true })),
                         };
-                        if agent.send(&dsa_protocol::encode(&idle)).is_err() {
+                        if agent.send(&pixel_protocol::encode(&idle)).is_err() {
                             break;
                         }
                         thread::sleep(Duration::from_millis(50));
@@ -1909,7 +1909,7 @@ fn dozing_android(
         rollback: Default::default(),
         image_restart: Default::default(),
     });
-    dsa_host_core::update::service::follow_waiting_image(&android, Duration::from_millis(50));
+    pixel_host_core::update::service::follow_waiting_image(&android, Duration::from_millis(50));
     (android, boots, done)
 }
 
@@ -1923,7 +1923,7 @@ fn wait_until(what: &str, mut done: impl FnMut() -> bool) {
 
 /// The service's check finds 16.0.2 and downloads it.
 fn download_new_image(store: &ImageStore, android: &UpdatingAndroid) {
-    dsa_host_core::update::service::check_alerting(
+    pixel_host_core::update::service::check_alerting(
         store,
         &server(&[16], &[("16.0.2", 16, 2)], &key()),
         "mem://list.json",
@@ -1954,8 +1954,8 @@ fn open_a_window(android: &UpdatingAndroid) {
 
 #[test]
 fn fr14_a_downloaded_image_is_applied_without_the_user_restarting() {
-    use dsa_host_core::native_abi::in_user_language;
-    use dsa_host_core::update::alerts::{buttons_of, LATER, RESTART_NOW};
+    use pixel_host_core::native_abi::in_user_language;
+    use pixel_host_core::update::alerts::{buttons_of, LATER, RESTART_NOW};
 
     // No app window is open, so Android dozes: it restarts into the new image at once, and
     // the desktop is told once that is over, not asked.
@@ -1968,7 +1968,7 @@ fn fr14_a_downloaded_image_is_applied_without_the_user_restarting() {
         download_new_image(&store, &android);
         wait_applied(&store, &boots);
         let shown = shown_on_desktop(&desktop, "alice");
-        assert_eq!(keys(&shown), ["dsa:update:android:applied:16.0.2"]);
+        assert_eq!(keys(&shown), ["pixel:update:android:applied:16.0.2"]);
         assert_eq!(android.restart_pending(), None);
         done.store(true, Ordering::Relaxed);
     }
@@ -1989,7 +1989,7 @@ fn fr14_a_downloaded_image_is_applied_without_the_user_restarting() {
         let shown = shown_on_desktop(&desktop, "alice");
         assert_eq!(
             keys(&shown),
-            ["dsa:update:android:restart:16.0.2"],
+            ["pixel:update:android:restart:16.0.2"],
             "asked, without the news that it waits for the next start"
         );
         let asked = in_user_language(shown[0].clone(), UiLanguage::English);
@@ -2008,10 +2008,10 @@ fn fr14_a_downloaded_image_is_applied_without_the_user_restarting() {
             android
                 .update_notice()
                 .is_some_and(|notice| notice.contains("restart Android")),
-            "dsa status says how to apply it"
+            "pixel status says how to apply it"
         );
 
-        let mut client = dsa_host_core::host_api::HostApiClient::connect(
+        let mut client = pixel_host_core::host_api::HostApiClient::connect(
             &mut DesktopOf(desktop.clone(), "alice"),
             "desktop",
             WAIT,
@@ -2021,7 +2021,7 @@ fn fr14_a_downloaded_image_is_applied_without_the_user_restarting() {
         assert_eq!(version.as_deref(), Some("16.0.2"), "{detail}");
         wait_applied(&store, &boots);
         let shown = shown_on_desktop(&desktop, "alice");
-        assert_eq!(keys(&shown), ["dsa:update:android:applied:16.0.2"]);
+        assert_eq!(keys(&shown), ["pixel:update:android:applied:16.0.2"]);
         let (version, _) = client.restart_for_update().unwrap();
         assert_eq!(version, None, "nothing waits any more");
         done.store(true, Ordering::Relaxed);
@@ -2042,7 +2042,7 @@ fn fr14_a_downloaded_image_is_applied_without_the_user_restarting() {
         });
         assert_eq!(
             keys(&shown_on_desktop(&desktop, "alice")),
-            ["dsa:update:android:restart:16.0.2"]
+            ["pixel:update:android:restart:16.0.2"]
         );
         thread::sleep(Duration::from_millis(500));
         assert_eq!(boots.lock().unwrap().len(), 1);
@@ -2050,7 +2050,7 @@ fn fr14_a_downloaded_image_is_applied_without_the_user_restarting() {
         wait_applied(&store, &boots);
         assert_eq!(
             keys(&shown_on_desktop(&desktop, "alice")),
-            ["dsa:update:android:applied:16.0.2"]
+            ["pixel:update:android:applied:16.0.2"]
         );
         done.store(true, Ordering::Relaxed);
     }
@@ -2069,7 +2069,7 @@ fn fr14_a_downloaded_image_is_applied_without_the_user_restarting() {
         assert_eq!(boots.lock().unwrap().len(), 1, "not restarted");
         assert!(store.state().unwrap().on_trial, "not applied yet");
         let shown = shown_on_desktop(&desktop, "alice");
-        assert_eq!(keys(&shown), ["dsa:update:android:ready:16.0.2"]);
+        assert_eq!(keys(&shown), ["pixel:update:android:ready:16.0.2"]);
         assert!(
             in_user_language(shown[0].clone(), UiLanguage::English)
                 .text
@@ -2116,7 +2116,7 @@ fn fr14_a_pinned_major_that_loses_support_stays() {
 
 #[test]
 fn fr14_the_installer_pin_is_applied_once() {
-    use dsa_host_core::update::versions::Channel;
+    use pixel_host_core::update::versions::Channel;
     let store = fresh_store();
     store.apply_preset(16).unwrap();
     store.choose(Channel::Latest, false).unwrap();
@@ -2130,7 +2130,7 @@ fn fr14_the_installer_pin_is_applied_once() {
 
 #[test]
 fn fr14_a_pin_below_the_running_major_erases_nothing() {
-    use dsa_host_core::update::versions::Channel;
+    use pixel_host_core::update::versions::Channel;
     let store = fresh_store();
     store.choose(Channel::Major(17), false).unwrap();
     let fetch = server(&[16, 17], &[("17.0.1", 17, 1)], &key());

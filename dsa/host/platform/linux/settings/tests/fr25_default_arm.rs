@@ -1,12 +1,12 @@
-//! The default ARM translator in the ARM apps section of DSA Settings for Linux, without a
-//! display: what it reads from dsa's answer, what the section says for each translator, and
+//! The default ARM translator in the ARM apps section of Pixel Settings for Linux, without a
+//! display: what it reads from pixel's answer, what the section says for each translator, and
 //! the command line that goes back to the default one.
 
 use std::sync::{Arc, Mutex};
 
-use dsa_settings_linux::api::{Dsa, Failure};
-use dsa_settings_linux::model::{ArmSource, ArmTranslation, Client};
-use dsa_settings_linux::view;
+use pixel_settings_linux::api::{Pixel, Failure};
+use pixel_settings_linux::model::{ArmSource, ArmTranslation, Client};
+use pixel_settings_linux::view;
 use serde_json::{json, Value};
 
 /// A stand-in for the service: it records each command line and answers with `answer`.
@@ -15,7 +15,7 @@ struct Fake {
     answer: String,
 }
 
-impl Dsa for Fake {
+impl Pixel for Fake {
     fn run(&self, args: &[String]) -> Result<String, Failure> {
         self.calls.lock().unwrap().push(args.to_vec());
         Ok(self.answer.clone())
@@ -42,7 +42,7 @@ fn mine() -> Value {
     })
 }
 
-/// What `dsa arm-translation --json` says: `translator` names where the one in use comes from.
+/// What `pixel arm-translation --json` says: `translator` names where the one in use comes from.
 fn status(package: Value, default: Value, source: &str, enabled: bool) -> Value {
     let used = match source {
         "default" => &default,
@@ -139,7 +139,7 @@ fn fr25_the_section_says_when_translation_is_off_and_offers_no_default_where_the
         view::arm_status(&none),
         "Not supported: no ARM translation package is installed."
     );
-    // A dsa from before the default translator says nothing of it.
+    // A pixel from before the default translator says nothing of it.
     let old = ArmTranslation::read(&json!({
         "package": mine(), "enabled": true, "supported": true, "restart_needed": false
     }));

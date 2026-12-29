@@ -21,9 +21,9 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, SystemTime};
 
-use dsa_protocol::control;
-use dsa_protocol::host_api::types;
-use dsa_transport::Connector;
+use pixel_protocol::control;
+use pixel_protocol::host_api::types;
+use pixel_transport::Connector;
 
 use crate::drag::{self, DragChunk, DragItem, DragRead};
 use crate::host_api::HostApiClient;

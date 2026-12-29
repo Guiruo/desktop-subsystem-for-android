@@ -30,17 +30,17 @@ function Check-Throws([string]$Name, [scriptblock]$Block, [string]$Says) {
 }
 
 $fork = 'someone/desktop-subsystem-for-android'
-$official = 'thisisthepy/desktop-subsystem-for-android'
+$official = 'Guiruo/desktop-subsystem-for-android'
 
-Check 'repo_is_taken_from_the_repo_parameter' (Resolve-DevBuildRepo $fork 'https://github.com/thisisthepy/desktop-subsystem-for-android.git') $fork
+Check 'repo_is_taken_from_the_repo_parameter' (Resolve-DevBuildRepo $fork 'https://github.com/Guiruo/desktop-subsystem-for-android.git') $fork
 Check 'repo_defaults_to_the_https_origin_of_a_forks_clone' (Resolve-DevBuildRepo '' "https://github.com/$fork.git") $fork
 Check 'repo_defaults_to_the_ssh_origin_of_a_forks_clone' (Resolve-DevBuildRepo '' "git@github.com:$fork.git") $fork
 Check 'repo_defaults_to_an_origin_without_git_suffix' (Resolve-DevBuildRepo '' "https://github.com/$fork") $fork
 Check 'repo_defaults_to_an_ssh_url_origin' (Resolve-DevBuildRepo '' "ssh://git@github.com/$fork.git") $fork
 Check 'repo_defaults_to_the_official_origin' (Resolve-DevBuildRepo '' "https://github.com/$official.git") $official
-Check-Throws 'an_origin_that_is_not_github_is_refused' { Resolve-DevBuildRepo '' 'https://example.com/someone/dsa.git' } '-Repo owner/name'
+Check-Throws 'an_origin_that_is_not_github_is_refused' { Resolve-DevBuildRepo '' 'https://example.com/someone/pixel.git' } '-Repo owner/name'
 Check-Throws 'no_origin_and_no_repo_is_refused' { Resolve-DevBuildRepo '' '' } '-Repo owner/name'
-Check-Throws 'a_repo_that_is_not_owner_name_is_refused' { Resolve-DevBuildRepo 'https://github.com/someone/dsa' '' } 'owner/name'
+Check-Throws 'a_repo_that_is_not_owner_name_is_refused' { Resolve-DevBuildRepo 'https://github.com/someone/pixel' '' } 'owner/name'
 
 function New-Run([string]$repo, [string]$head = $repo, [string]$path = '.github/workflows/dev-build.yml', [string]$branch = 'develop', [string]$conclusion = 'success') {
     [pscustomobject]@{

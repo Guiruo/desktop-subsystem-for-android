@@ -3,12 +3,12 @@
 # ///
 """Lists the licence of everything the shipped crosvm links, and fails on copyleft.
 
-crosvm's crates come from `cargo metadata` for the features DSA builds, following only the
+crosvm's crates come from `cargo metadata` for the features Pixel builds, following only the
 dependencies that are linked into the program (build scripts and dev dependencies are not
 shipped). A crate inside crosvm's own tree that names no licence is under crosvm's LICENSE
 (BSD-3-Clause), as minijail's crates are under minijail's. The shared libraries the program
 needs come from its dynamic section: each must be one the system provides, or gfxstream's
-renderer, which DSA ships under Apache-2.0.
+renderer, which Pixel ships under Apache-2.0.
 
 Anything GPL, LGPL or AGPL that cannot be chosen away (an `OR` with a permissive licence
 can) fails the check. The list is written for the package's licence notices.
@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 # Shared libraries the system provides and the package does not ship. glibc is LGPL, but it
-# is the system's C library, which every program on the computer links, not part of DSA.
+# is the system's C library, which every program on the computer links, not part of Pixel.
 SYSTEM_LIBRARIES = {
     "libc.so.6", "libm.so.6", "libdl.so.2", "libpthread.so.0", "librt.so.1",
     "libgcc_s.so.1", "libstdc++.so.6", "libcap.so.2", "libwayland-client.so.0",
@@ -99,7 +99,7 @@ def library_problems(libraries: list) -> list:
         if lib in SYSTEM_LIBRARIES or lib in SHIPPED_LIBRARIES or LOADERS.match(lib):
             continue
         problems.append(f"crosvm needs {lib}, which is neither a known system library nor one "
-                        "DSA ships with a checked licence; add it with its licence")
+                        "Pixel ships with a checked licence; add it with its licence")
     return problems
 
 
@@ -153,7 +153,7 @@ def main() -> int:
     libraries = needed_libraries(args.binary)
     problems = crate_problems(rows) + library_problems(libraries)
     if problems:
-        print("The shipped crosvm cannot be distributed with DSA:", file=sys.stderr)
+        print("The shipped crosvm cannot be distributed with Pixel:", file=sys.stderr)
         for problem in problems:
             print(f"  {problem}", file=sys.stderr)
         return 1

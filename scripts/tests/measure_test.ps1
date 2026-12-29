@@ -65,7 +65,7 @@ Check 'nfr4_the_whole_command_is_rounded' $frame.command_ms 900
 $unshown = Get-FirstFrameSummary ([pscustomobject]@{ request_ms = 12.0; first_frame_ms = 845.3; first_shown_ms = $null }) 900
 Check 'nfr4_without_a_shown_time_the_presented_time_stands_in' $unshown.seen_ms 845.3
 
-# fr5: the host clock in ms, as the DSA processes log it.
+# fr5: the host clock in ms, as the Pixel processes log it.
 Check 'fr5_the_host_clock_is_ticks_over_frequency_in_ms' (ConvertTo-HostMs 25000000 10000000) 2500
 Check 'fr5_no_ticks_is_zero' (ConvertTo-HostMs 0 10000000) 0
 

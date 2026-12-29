@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = []
 # ///
-"""Checks that every icon file DSA ships is there and holds every size it must.
+"""Checks that every icon file Pixel ships is there and holds every size it must.
 
     uv run dsa/brand/check.py           # the files where they ship
     uv run dsa/brand/check.py --out D   # the files a `generate.py --out D` run wrote
@@ -114,7 +114,7 @@ def fr17_the_macos_icon_holds_every_size_and_its_layers(out):
         }
         for name in icons.MACOS_LAYERS:
             if f"{name}.png" not in names:
-                fail(f"DSA.icon/icon.json does not name the layer {name}.png")
+                fail(f"Pixel.icon/icon.json does not name the layer {name}.png")
             layer = read(out, icons.MACOS_ICON / "Assets" / f"{name}.png")
             size = icons.MACOS_LAYER_SIZE
             if layer is not None and png_size(layer) != (size, size):
@@ -134,7 +134,7 @@ def fr17_the_readme_logo_is_there(out):
 
 def fr11_the_apk_installer_is_the_open_box_with_no_badge(out):
     """The APK Installer ships the open box master on every host, with no badge on it and
-    not the DSA symbol.
+    not the Pixel symbol.
 
     The colour master is the open cardboard box with plain fills and gradients only (no
     filter or mask, so every renderer draws it the same), and the symbolic one is that box
@@ -152,7 +152,7 @@ def fr11_the_apk_installer_is_the_open_box_with_no_badge(out):
             fail(f"{name}-symbolic.svg is not the box as an outline on the 16 px grid")
         symbol = (icons.BRAND / "symbol.svg").read_text(encoding="utf-8")
         if inner_paths(symbol) & inner_paths(own):
-            fail(f"{name}.svg reuses the DSA symbol's shapes")
+            fail(f"{name}.svg reuses the Pixel symbol's shapes")
         scalable, symbolic = icons.linux_paths(icons.LINUX_APPS[app])
         for path, master in ((scalable, name), (symbolic, f"{name}-symbolic")):
             data = read(out, path)
@@ -171,23 +171,23 @@ def fr11_the_apk_installer_is_the_open_box_with_no_badge(out):
 
 
 def plain_symbol(out, app):
-    """Fails unless every icon of `app` on every host is the plain DSA symbol: the same files
-    as DSA's own icon, so nothing is drawn on top of it."""
+    """Fails unless every icon of `app` on every host is the plain Pixel symbol: the same files
+    as Pixel's own icon, so nothing is drawn on top of it."""
     plain_windows = icons.WINDOWS / "installer" / "setup-ui" / "assets" / "logo"
     for path, _ in (p for p in icons.WINDOWS_ICONS if p[1] == app):
         for suffix in (".ico", ".png"):
             ours = read(out, path.with_suffix(suffix))
             plain = read(out, plain_windows.with_suffix(suffix))
             if ours is not None and plain is not None and ours != plain:
-                fail(f"{path.name}{suffix} ({app}) is not the plain DSA symbol of logo{suffix}")
+                fail(f"{path.name}{suffix} ({app}) is not the plain Pixel symbol of logo{suffix}")
     plain_linux = icons.linux_paths(icons.LINUX_APPS[None])
     for ours_path, plain_path in zip(icons.linux_paths(icons.LINUX_APPS[app]), plain_linux):
         ours, plain = read(out, ours_path), read(out, plain_path)
         if ours is not None and plain is not None and lf(ours) != lf(plain):
-            fail(f"{ours_path.name} is not the plain DSA symbol of {plain_path.name}")
+            fail(f"{ours_path.name} is not the plain Pixel symbol of {plain_path.name}")
     ours, plain = read(out, icons.MACOS_APP_ICNS[app]), read(out, icons.MACOS_ICNS)
     if ours is not None and plain is not None and ours != plain:
-        fail(f"{icons.MACOS_APP_ICNS[app].name} is not the plain DSA symbol of DSA.icns")
+        fail(f"{icons.MACOS_APP_ICNS[app].name} is not the plain Pixel symbol of Pixel.icns")
     has_badge(out, app)
 
 
@@ -214,13 +214,13 @@ def has_badge(out, app):
 
 
 def fr17_the_settings_icon_has_no_badge(out):
-    """Settings is the plain DSA symbol on Windows, Linux and macOS, with no gear badge."""
+    """Settings is the plain Pixel symbol on Windows, Linux and macOS, with no gear badge."""
     plain_symbol(out, "settings")
 
 
 def fr29_the_files_icon_has_no_badge(out):
-    """Android's entry in Explorer's navigation pane and DSA Files on Linux and macOS are
-    the plain DSA symbol, like the plain penguin of WSL's "Linux", with no folder badge."""
+    """Android's entry in Explorer's navigation pane and Pixel Files on Linux and macOS are
+    the plain Pixel symbol, like the plain penguin of WSL's "Linux", with no folder badge."""
     plain_symbol(out, "files")
 
 

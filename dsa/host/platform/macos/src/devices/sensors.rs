@@ -8,7 +8,7 @@
 
 use std::time::Duration;
 
-use dsa_host_core::sensors::{HostSensorInfo, HostSensors, ReadingSink, RunningSensor, SensorKind};
+use pixel_host_core::sensors::{HostSensorInfo, HostSensors, ReadingSink, RunningSensor, SensorKind};
 
 /// The Mac's sensors: none that macOS lets a program read.
 #[derive(Debug, Default)]

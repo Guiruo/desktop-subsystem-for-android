@@ -33,7 +33,7 @@ use crate::vhdx::guid_bytes;
 
 /// The partition's name, which the guest finds it by (`/dev/block/by-name/dsa_zram_backing`).
 /// Android makes a by-name link for the partitions of every disk below its boot devices, so the
-/// name is DSA's own and never one of Android's.
+/// name is Pixel's own and never one of Android's.
 pub const PARTITION_NAME: &str = "dsa_zram_backing";
 /// The partition's UUID.
 pub const PARTITION_UUID: &str = "3d6f1a9c-2b84-4e57-9c0a-7f5e2d1b8a46";
@@ -180,7 +180,7 @@ fn vhd_footer(disk_bytes: u64, unique_id: [u8; 16]) -> Vec<u8> {
     f[8..12].copy_from_slice(&2u32.to_be_bytes());
     f[12..16].copy_from_slice(&0x0001_0000u32.to_be_bytes());
     f[16..24].copy_from_slice(&DYNAMIC_HEADER_OFFSET.to_be_bytes());
-    f[28..32].copy_from_slice(b"dsa ");
+    f[28..32].copy_from_slice(b"pixel ");
     f[32..36].copy_from_slice(&0x0001_0000u32.to_be_bytes());
     f[36..40].copy_from_slice(b"Wi2k");
     f[40..48].copy_from_slice(&disk_bytes.to_be_bytes());

@@ -4,28 +4,28 @@
 
 ## Windows
 
-Desktop Subsystem for Android™ (DSA) yazılımını iki yoldan biriyle kaldırın:
+Pixel for Windows (Pixel) yazılımını iki yoldan biriyle kaldırın:
 
-- Windows **Ayarlar** > **Uygulamalar** > **Yüklü uygulamalar**: Desktop Subsystem for Android'i
+- Windows **Ayarlar** > **Uygulamalar** > **Yüklü uygulamalar**: Pixel for Windows'i
   bulun, ardından **Kaldır**'ı seçin.
 - Kurulumu yeniden çalıştırın ve **Uninstall** (kaldır) düğmesini seçin.
 
 Kaldırma, oturum açmış olsun ya da olmasın bilgisayarın tüm kullanıcıları için şunları siler:
 
-- program, `DsaHost` hizmeti, `dsa` komutu, DSA Settings ve APK Installer;
+- program, `PixelHost` hizmeti, `pixel` komutu, Pixel Settings ve APK Installer;
 - indirilen Android görüntüleri ve güncellemeleri;
 - Android uygulamalarının Başlat menüsü girdileri ve **Yüklü uygulamalar** içindeki girdileri;
 - Dosya Gezgini'ndeki **Android**, `.apk` dosya ilişkilendirmesi ve bağlam menüsü girdileri;
-- DSA'nın ayarları ve günlükleri.
+- Pixel'nın ayarları ve günlükleri.
 
-Her kullanıcının Android diskini, `%LOCALAPPDATA%\DSA\android.vhdx` dosyasını **korur**; böylece
+Her kullanıcının Android diskini, `%LOCALAPPDATA%\Pixel\android.vhdx` dosyasını **korur**; böylece
 sonraki bir yükleme uygulamalarınızı ve verilerinizi yeniden bulur. Verilerinizi de silmek için
-kaldırmadan önce `dsa reset-data --yes` komutunu çalıştırın veya sonradan o dosyayı silin.
+kaldırmadan önce `pixel reset-data --yes` komutunu çalıştırın veya sonradan o dosyayı silin.
 
 Klasör yeniden yönlendirmesi bir kullanıcının Başlat menüsünü taşıdıysa, o kullanıcının Android
 uygulama girdileri kalır, çünkü kaldırıcı yalnızca varsayılan konuma bakar. Bunları elle silin.
 
-WSL kurulumunuza dokunulmaz, çünkü DSA onu hiçbir zaman değiştirmez.
+WSL kurulumunuza dokunulmaz, çünkü Pixel onu hiçbir zaman değiştirmez.
 
 ## Linux (henüz yayımlanmadı)
 
@@ -39,5 +39,5 @@ Paketi kaldırmak, eklediği paket deposu girdisini de kaldırır.
 ---
 
 Android, Google LLC'nin ticari markasıdır. Windows, Microsoft şirketler grubunun ticari markasıdır.
-DSA, Google veya Microsoft ile bağlantılı değildir, onlar tarafından onaylanmamış ve
+Pixel, Google veya Microsoft ile bağlantılı değildir, onlar tarafından onaylanmamış ve
 desteklenmemektedir.

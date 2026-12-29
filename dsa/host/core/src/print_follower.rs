@@ -14,7 +14,7 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-use dsa_transport::Connector;
+use pixel_transport::Connector;
 
 use crate::host_api::HostApiClient;
 use crate::print::{PrintEvent, PrintJob, PrintOutcome};

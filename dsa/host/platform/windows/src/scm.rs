@@ -17,7 +17,8 @@ use windows_sys::Win32::Foundation::{
     ERROR_SERVICE_DISABLED, ERROR_SERVICE_NOT_ACTIVE, NO_ERROR,
 };
 use windows_sys::Win32::System::Services::{
-    ChangeServiceConfigW, CloseServiceHandle, ControlService, OpenSCManagerW, OpenServiceW,
+    ChangeServiceConfigW, CloseServiceHandle, ControlService, DeleteService, OpenSCManagerW,
+    OpenServiceW,
     QueryServiceStatus, RegisterServiceCtrlHandlerExW, SetServiceStatus,
     StartServiceCtrlDispatcherW, StartServiceW, SC_HANDLE, SC_MANAGER_CONNECT,
     SERVICE_ACCEPT_SHUTDOWN, SERVICE_ACCEPT_STOP, SERVICE_AUTO_START, SERVICE_CHANGE_CONFIG,
@@ -109,7 +110,7 @@ fn report_with_checkpoint(state: u32, exit_code: u32, wait_hint_ms: u32, checkpo
 /// stays silent past it looks hung to the SCM and to setup waiting for it.
 fn keep_reporting_stop_pending() {
     let spawned = std::thread::Builder::new()
-        .name("dsa-stop-pending".into())
+        .name("pixel-stop-pending".into())
         .spawn(|| {
             let Some(shared) = STATE.get() else { return };
             loop {
@@ -244,7 +245,7 @@ pub fn run_as_service(body: ServiceBody) -> Result<(), String> {
     if unsafe { StartServiceCtrlDispatcherW(table.as_ptr()) } == 0 {
         return Err(format!(
             "not started by the Service Control Manager ({}); \
-             run `dsa-hostd serve <config>` to serve in the foreground",
+             run `pixel-hostd serve <config>` to serve in the foreground",
             std::io::Error::last_os_error()
         ));
     }
@@ -334,7 +335,7 @@ impl WindowsServiceStarter {
                 let err = std::io::Error::last_os_error();
                 if err.raw_os_error() == Some(ERROR_SERVICE_DISABLED as i32) {
                     return Err(format!(
-                        "the service {:?} is held while setup replaces DSA's files; it starts \
+                        "the service {:?} is held while setup replaces Pixel's files; it starts \
                          again when setup is done",
                         self.name
                     ));
@@ -428,7 +429,7 @@ pub enum StartType {
 
 /// Sets how the service `name` starts. Setup holds the service with
 /// [`StartType::Disabled`] from just before it stops it until its new files are in place:
-/// the `dsa` command (which the settings app runs every few seconds) starts a stopped
+/// the `pixel` command (which the settings app runs every few seconds) starts a stopped
 /// service on its own, and would otherwise bring the old one back while setup replaces it.
 pub fn set_start_type(name: &str, start: StartType) -> Result<(), String> {
     let service = open_service(name, SERVICE_CHANGE_CONFIG)?;
@@ -506,6 +507,29 @@ pub fn stop_and_wait(name: &str, timeout: Duration) -> Result<bool, String> {
     }
     drop(service);
     wait_until_stopped(name, timeout)?;
+    Ok(true)
+}
+
+/// Whether a service named `name` is registered.
+pub fn exists(name: &str) -> bool {
+    open_service(name, SERVICE_QUERY_STATUS).is_ok()
+}
+
+/// Deletes the registration of the service `name`, which must already be stopped.
+/// Returns whether there was one to delete.
+pub fn delete_service(name: &str) -> Result<bool, String> {
+    use windows_sys::Win32::Foundation::DELETE;
+    if !exists(name) {
+        return Ok(false);
+    }
+    let service = open_service(name, DELETE)?;
+    // SAFETY: a valid service handle opened with the right to delete it.
+    if unsafe { DeleteService(service.0) } == 0 {
+        return Err(format!(
+            "deleting service {name:?} failed: {}",
+            std::io::Error::last_os_error()
+        ));
+    }
     Ok(true)
 }
 

@@ -13,8 +13,8 @@
 //! type nothing or a control character (arrows, Enter, Backspace, Ctrl with a letter), and
 //! never a key its input method has claimed.
 
-use dsa_protocol::control;
-use dsa_protocol::host_api::types as wire;
+use pixel_protocol::control;
+use pixel_protocol::host_api::types as wire;
 
 /// The guest's key codes (`android.view.KeyEvent.KEYCODE_*`). The host maps its keys to
 /// these, and they pass through to the guest unchanged.

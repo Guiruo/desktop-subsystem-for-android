@@ -1,15 +1,15 @@
 //! Tests for Hyper-V socket service GUID registration.
 #![cfg(windows)]
 
-use dsa_host_core::audio::AUDIO_PORT;
-use dsa_host_core::compositor::{GRAPHICS_COMMAND_PORT, GRAPHICS_PROCESS_PIPE_PORT};
-use dsa_host_windows::guest_communication_services::{
+use pixel_host_core::audio::AUDIO_PORT;
+use pixel_host_core::compositor::{GRAPHICS_COMMAND_PORT, GRAPHICS_PROCESS_PIPE_PORT};
+use pixel_host_windows::guest_communication_services::{
     is_service_guid_registered_under, read_service_element_name_under,
     register_graphics_service_guids_under, register_service_guid_under,
     unregister_service_guid_under, RegistryHive, AUDIO_ELEMENT_NAME, DEFAULT_SERVICE_SDDL,
     GRAPHICS_COMMAND_ELEMENT_NAME, GRAPHICS_PROCESS_PIPE_ELEMENT_NAME,
 };
-use dsa_host_windows::guid::Guid;
+use pixel_host_windows::guid::Guid;
 
 fn test_base_key() -> String {
     format!(
@@ -116,8 +116,8 @@ fn pr1_unregistered_service_guid_is_reported_not_registered() {
 
 #[test]
 fn fr36_the_keymint_root_key_port_is_registered_for_the_service_only() {
-    use dsa_host_core::keymint_root::KEYMINT_PORT;
-    use dsa_host_windows::guest_communication_services::{KEYMINT_ELEMENT_NAME, SERVICE_ONLY_SDDL};
+    use pixel_host_core::keymint_root::KEYMINT_PORT;
+    use pixel_host_windows::guest_communication_services::{KEYMINT_ELEMENT_NAME, SERVICE_ONLY_SDDL};
     let base_key = format!("{}_keymint", test_base_key());
     let guid = Guid::vsock_service(KEYMINT_PORT);
     assert_eq!(guid.to_string(), "000015e4-facb-11e6-bd58-64006a7986d3");
@@ -133,8 +133,8 @@ fn fr36_the_keymint_root_key_port_is_registered_for_the_service_only() {
 
 #[test]
 fn fr28_the_dns_port_is_registered_for_the_service_only() {
-    use dsa_host_core::dns::DNS_PORT;
-    use dsa_host_windows::guest_communication_services::DNS_ELEMENT_NAME;
+    use pixel_host_core::dns::DNS_PORT;
+    use pixel_host_windows::guest_communication_services::DNS_ELEMENT_NAME;
     let base_key = format!("{}_dns", test_base_key());
     let guid = Guid::vsock_service(DNS_PORT);
     assert_eq!(guid.to_string(), "000015e5-facb-11e6-bd58-64006a7986d3");
@@ -149,7 +149,7 @@ fn fr28_the_dns_port_is_registered_for_the_service_only() {
 
 #[test]
 fn pr4_the_audio_port_is_registered_beside_the_graphics_ports() {
-    // dsa-wm listens on the audio port in the user's session, which Windows allows only for
+    // pixel-wm listens on the audio port in the user's session, which Windows allows only for
     // a registered service.
     let base_key = format!("{}_audio", test_base_key());
     let audio_guid = Guid::vsock_service(AUDIO_PORT);

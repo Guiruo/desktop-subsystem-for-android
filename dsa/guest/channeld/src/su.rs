@@ -73,8 +73,8 @@ fn read_initial_stdin(fd: i32, timeout_ms: i32) -> (Vec<u8>, bool) {
 
 #[cfg(any(target_os = "android", target_os = "linux"))]
 fn client() -> Result<i32, Box<dyn std::error::Error>> {
-    use dsa_guest_channeld::su_args::{parse, stdin_commands, SuCommand, VERSION, VERSION_CODE};
-    use dsa_guest_channeld::su_wire::{self, Frame};
+    use pixel_guest_channeld::su_args::{parse, stdin_commands, SuCommand, VERSION, VERSION_CODE};
+    use pixel_guest_channeld::su_wire::{self, Frame};
     use std::io::{self, IsTerminal, Read, Write};
     use std::os::unix::net::UnixStream;
 

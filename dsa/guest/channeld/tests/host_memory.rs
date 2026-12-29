@@ -1,10 +1,10 @@
 //! Which apps the daemon names to see the computer's memory as the device's.
 
-use dsa_guest_channeld::host_memory::{
+use pixel_guest_channeld::host_memory::{
     property_value, property_value_for, HostMemoryApps, APPS, NONE, PROPERTY, REAL_SIZE_APPS,
     REAL_SIZE_PROPERTY,
 };
-use dsa_guest_channeld::su_relay::uids_from_packages_list;
+use pixel_guest_channeld::su_relay::uids_from_packages_list;
 
 const PACKAGES: &str =
     "com.android.settings 1000 0 /data/user/0/com.android.settings platform none\n\
@@ -69,7 +69,7 @@ fn fr32_the_property_is_one_init_reads_for_the_kernel() {
     .unwrap();
     assert!(rc.contains(&format!("on property:{PROPERTY}=*")));
     assert!(rc.contains(&format!(
-        "write /sys/module/dsa_host_memory/parameters/uids ${{{PROPERTY}}}"
+        "write /sys/module/pixel_host_memory/parameters/uids ${{{PROPERTY}}}"
     )));
 }
 
@@ -99,6 +99,6 @@ fn fr32_the_agents_property_is_one_init_reads_for_the_kernel() {
     .unwrap();
     assert!(rc.contains(&format!("on property:{REAL_SIZE_PROPERTY}=*")));
     assert!(rc.contains(&format!(
-        "write /sys/module/dsa_host_memory/parameters/real_uids ${{{REAL_SIZE_PROPERTY}}}"
+        "write /sys/module/pixel_host_memory/parameters/real_uids ${{{REAL_SIZE_PROPERTY}}}"
     )));
 }

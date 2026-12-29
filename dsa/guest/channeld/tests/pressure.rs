@@ -2,8 +2,8 @@
 
 use std::time::{Duration, Instant};
 
-use dsa_guest_channeld::pressure::{PressureReporter, Sample, CALM_INTERVAL};
-use dsa_protocol::control::envelope::Body;
+use pixel_guest_channeld::pressure::{PressureReporter, Sample, CALM_INTERVAL};
+use pixel_protocol::control::envelope::Body;
 
 const MEMINFO: &str = "MemTotal:        2969600 kB\nMemFree:          102400 kB\n\
                        MemAvailable:     409600 kB\nCached:           300000 kB\n";
@@ -18,7 +18,7 @@ fn nfr2_a_sample_reads_the_total_the_available_memory_and_the_stall() {
     assert_eq!(sample.stall_percent, 12.5);
     assert!(sample.short());
     let Some(Body::GuestMemoryPressure(report)) =
-        dsa_protocol::decode(&sample.frame()).unwrap().body
+        pixel_protocol::decode(&sample.frame()).unwrap().body
     else {
         panic!("not a pressure report");
     };

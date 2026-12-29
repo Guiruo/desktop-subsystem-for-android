@@ -2,10 +2,10 @@
 
 use std::path::Path;
 
-use dsa_host_core::host_config::{
+use pixel_host_core::host_config::{
     check_image_sources, expand_locations, sized_memory_mb, UpdateSettings, DEFAULT_MEMORY_MB,
 };
-use dsa_host_core::update::program::ReleaseChannel;
+use pixel_host_core::update::program::ReleaseChannel;
 
 fn update(program_list_url: Option<&str>) -> UpdateSettings {
     UpdateSettings {
@@ -58,9 +58,9 @@ fn fr19_installer_locations_are_filled_in() {
     let text = expand_locations(
         r#"{"a":"{data}\\images","b":"{program}"}"#,
         Path::new(r"D:\Data\"),
-        Path::new("/opt/dsa"),
+        Path::new("/opt/pixel"),
     );
-    assert_eq!(text, r#"{"a":"D:\\Data\\images","b":"/opt/dsa"}"#);
+    assert_eq!(text, r#"{"a":"D:\\Data\\images","b":"/opt/pixel"}"#);
 }
 
 #[test]
@@ -89,7 +89,7 @@ fn fr15_the_installers_channel_is_the_configured_one_or_follows_the_version() {
 
 #[test]
 fn fr1_a_preset_installer_names_one_android_major() {
-    use dsa_host_core::host_config::InstallerPreset;
+    use pixel_host_core::host_config::InstallerPreset;
     assert_eq!(
         InstallerPreset::parse(r#"{"android_major": 16}"#).unwrap(),
         InstallerPreset { android_major: 16 }
@@ -100,7 +100,7 @@ fn fr1_a_preset_installer_names_one_android_major() {
 
 #[test]
 fn fr1_a_default_installation_has_no_preset() {
-    use dsa_host_core::host_config::InstallerPreset;
+    use pixel_host_core::host_config::InstallerPreset;
     let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
         .join(format!("preset-none-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
@@ -121,11 +121,11 @@ mod shared_file {
     use std::path::{Path, PathBuf};
     use std::time::Duration;
 
-    use dsa_host_core::host_config::{
+    use pixel_host_core::host_config::{
         service_settings_store, settings_store, updates_config, HostConfigFile, UpdateSettings,
     };
-    use dsa_host_core::update::policy::InstalledImage;
-    use dsa_host_core::update::program::ReleaseChannel;
+    use pixel_host_core::update::policy::InstalledImage;
+    use pixel_host_core::update::program::ReleaseChannel;
 
     /// A host's file reduced to the keys every host's file has, with the defaults every host's
     /// file gives them.
@@ -150,7 +150,7 @@ mod shared_file {
             120
         }
         fn ready_timeout_secs(&self) -> u64 {
-            dsa_host_core::host_config::default_ready_timeout_secs()
+            pixel_host_core::host_config::default_ready_timeout_secs()
         }
         fn stop_timeout_secs(&self) -> u64 {
             30

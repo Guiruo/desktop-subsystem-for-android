@@ -129,7 +129,7 @@ pub fn footer(disk_bytes: u64, sha256: &str) -> [u8; FOOTER_BYTES as usize] {
     f[8..12].copy_from_slice(&2u32.to_be_bytes());
     f[12..16].copy_from_slice(&0x0001_0000u32.to_be_bytes());
     f[16..24].copy_from_slice(&u64::MAX.to_be_bytes());
-    f[28..32].copy_from_slice(b"dsa ");
+    f[28..32].copy_from_slice(b"pixel ");
     f[32..36].copy_from_slice(&0x0001_0000u32.to_be_bytes());
     f[36..40].copy_from_slice(b"Wi2k");
     f[40..48].copy_from_slice(&disk_bytes.to_be_bytes());
@@ -139,7 +139,7 @@ pub fn footer(disk_bytes: u64, sha256: &str) -> [u8; FOOTER_BYTES as usize] {
     f[58] = heads;
     f[59] = spt;
     f[60..64].copy_from_slice(&2u32.to_be_bytes());
-    let id = Sha256::digest(format!("dsa direct-mapped system disk {sha256}"));
+    let id = Sha256::digest(format!("pixel direct-mapped system disk {sha256}"));
     f[68..84].copy_from_slice(&id[..16]);
     let sum: u32 = f.iter().map(|&b| u32::from(b)).sum();
     f[64..68].copy_from_slice(&(!sum).to_be_bytes());

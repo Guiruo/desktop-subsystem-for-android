@@ -2,7 +2,7 @@
 //!
 //! Every string the app shows is written in English in the code and wrapped in [`tr`] or
 //! [`trf`]. gettext looks it up in the translation of the user's language (`po/<language>.po`,
-//! installed as `/usr/share/locale/<language>/LC_MESSAGES/dsa-settings.mo`) and gives the
+//! installed as `/usr/share/locale/<language>/LC_MESSAGES/pixel-settings.mo`) and gives the
 //! English back when there is none. Placeholders are `{0}`, `{1}` and so on, filled by
 //! [`fill`], so a translation can put them in another order.
 
@@ -10,11 +10,11 @@
 pub const LOCALE_DIR: &str = "/usr/share/locale";
 
 /// Sets the locale from the environment and points gettext at the app's translations.
-/// `DSA_SETTINGS_LOCALE_DIR` names another folder, for running from a build.
+/// `PIXEL_SETTINGS_LOCALE_DIR` names another folder, for running from a build.
 pub fn init() {
     #[cfg(all(target_os = "linux", target_env = "gnu"))]
     {
-        let dir = std::env::var("DSA_SETTINGS_LOCALE_DIR").unwrap_or_else(|_| LOCALE_DIR.into());
+        let dir = std::env::var("PIXEL_SETTINGS_LOCALE_DIR").unwrap_or_else(|_| LOCALE_DIR.into());
         gnu::init(crate::TEXT_DOMAIN, &dir);
     }
 }

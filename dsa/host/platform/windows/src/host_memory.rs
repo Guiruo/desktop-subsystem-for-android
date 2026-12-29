@@ -3,11 +3,11 @@
 //!
 //! - The VM: Hyper-V gives each VM a `vmmem` process that holds the guest's memory. Its
 //!   account is `NT VIRTUAL MACHINE\<VM ID>`, which tells one user's VM from another's.
-//! - The window manager (`dsa-wm.exe`), the graphics renderer it starts (`dsa-gfx.exe`, which
-//!   holds the guest's GPU resources) and the app window hosts (`dsa-app-window.exe`, and each
-//!   app's own copy under `%LOCALAPPDATA%\DSA\apps\`) run in the user's session, under the
-//!   user's own account, and so does the settings app (`DsaSettings.exe`) while it is open.
-//! - The service (`dsa-hostd.exe`) runs once for the machine, as SYSTEM, and is listed for
+//! - The window manager (`pixel-wm.exe`), the graphics renderer it starts (`pixel-gfx.exe`, which
+//!   holds the guest's GPU resources) and the app window hosts (`pixel-app-window.exe`, and each
+//!   app's own copy under `%LOCALAPPDATA%\Pixel\apps\`) run in the user's session, under the
+//!   user's own account, and so does the settings app (`PixelSettings.exe`) while it is open.
+//! - The service (`pixel-hostd.exe`) runs once for the machine, as SYSTEM, and is listed for
 //!   every user.
 //! - The VM's working set also holds the pages of the graphics and video sections it shares
 //!   with the renderer and the window manager. Those count the same pages, so the VM's share
@@ -18,18 +18,18 @@
 //! rules that pick the processes are plain functions, tested on every platform; reading the
 //! processes is Windows only.
 
-use dsa_host_core::memory::{HostProcessMemory, HostRole};
+use pixel_host_core::memory::{HostProcessMemory, HostRole};
 
 /// The window manager's program file.
-pub const WINDOW_MANAGER_EXE: &str = "dsa-wm.exe";
+pub const WINDOW_MANAGER_EXE: &str = "pixel-wm.exe";
 /// The graphics renderer's program file, which the window manager starts.
-pub const RENDERER_EXE: &str = "dsa-gfx.exe";
+pub const RENDERER_EXE: &str = "pixel-gfx.exe";
 /// The app window host as installed; each app runs a copy of it named after the app.
-pub const APP_WINDOW_EXE: &str = "dsa-app-window.exe";
+pub const APP_WINDOW_EXE: &str = "pixel-app-window.exe";
 /// The settings app's program file.
-pub const SETTINGS_EXE: &str = "DsaSettings.exe";
+pub const SETTINGS_EXE: &str = "PixelSettings.exe";
 /// The service's program file.
-pub const SERVICE_EXE: &str = "dsa-hostd.exe";
+pub const SERVICE_EXE: &str = "pixel-hostd.exe";
 /// The account domain of every Hyper-V VM's processes.
 pub const VM_DOMAIN: &str = "NT VIRTUAL MACHINE";
 
@@ -57,7 +57,7 @@ fn file_name(image: &str) -> &str {
     image.rsplit(['\\', '/']).next().unwrap_or(image)
 }
 
-/// Whether `name` is a VM's memory process: `vmmem` with any suffix (`vmmemDSA`, `vmmemWSL`)
+/// Whether `name` is a VM's memory process: `vmmem` with any suffix (`vmmemPixel`, `vmmemWSL`)
 /// and with or without `.exe`. Whose VM it is stays the VM ID check's job.
 pub(crate) fn is_vmmem(name: &str) -> bool {
     name.to_ascii_lowercase().starts_with("vmmem")
@@ -94,7 +94,7 @@ pub fn role_of(process: &ProcessInfo, user_sid: &str, vm_id: Option<&str>) -> Op
         .image
         .to_ascii_lowercase()
         .replace('/', "\\")
-        .contains("\\dsa\\apps\\");
+        .contains("\\pixel\\apps\\");
     let app_window = name.eq_ignore_ascii_case(APP_WINDOW_EXE) || in_apps_folder;
     app_window.then_some(HostRole::AppWindow)
 }
@@ -197,7 +197,7 @@ pub fn vm_memory(vm_id: &str) -> std::io::Result<Vec<ProcessInfo>> {
 pub struct WindowsHostMemory;
 
 #[cfg(windows)]
-impl dsa_host_core::memory::HostMemory for WindowsHostMemory {
+impl pixel_host_core::memory::HostMemory for WindowsHostMemory {
     fn processes(&self, user: &str, vm_id: Option<&str>) -> Vec<HostProcessMemory> {
         match system::processes() {
             Ok(list) => {

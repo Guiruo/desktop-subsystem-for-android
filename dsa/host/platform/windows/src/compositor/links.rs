@@ -6,18 +6,18 @@
 //! checked itself go to the shell: given a file path or another scheme, the shell would run a
 //! program, and an app in Android must never be able to do that.
 
-use dsa_host_core::links::web_url;
+use pixel_host_core::links::web_url;
 use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 
-use dsa_transport::Connector;
+use pixel_transport::Connector;
 
 use crate::compositor::log::{note, CompositorLogger};
 
 /// The build the window manager names itself by when it watches links.
-const BUILD: &str = "dsa-wm links";
+const BUILD: &str = "pixel-wm links";
 
-pub use dsa_host_core::links::LinkOpener;
+pub use pixel_host_core::links::LinkOpener;
 
 /// Opens links in the user's default browser through the shell.
 pub struct ShellOpener;
@@ -61,5 +61,5 @@ pub fn follow(
     logger: Option<Arc<CompositorLogger>>,
 ) {
     let log = |message: &str| note(logger.as_deref(), message);
-    dsa_host_core::links::follow(&mut *connector, BUILD, opener, &stop, &log);
+    pixel_host_core::links::follow(&mut *connector, BUILD, opener, &stop, &log);
 }

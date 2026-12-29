@@ -118,9 +118,9 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use dsa_protocol::auth::BootSecret;
-use dsa_protocol::control::{self, envelope::Body};
-use dsa_transport::{Connection, FrameSender, Listener, TransportError};
+use pixel_protocol::auth::BootSecret;
+use pixel_protocol::control::{self, envelope::Body};
+use pixel_transport::{Connection, FrameSender, Listener, TransportError};
 
 use crate::accessibility::{
     AccessibilityTarget, AccessibilityWatch, ActionRequest, ActionResult, GuestAccessibility,
@@ -232,7 +232,7 @@ pub enum StopReason {
     },
     /// The agent connected but the handshake refused it.
     HandshakeRejected(String),
-    /// The agent connected, but it belongs to another DSA release: it speaks another version
+    /// The agent connected, but it belongs to another Pixel release: it speaks another version
     /// of the control protocol, or one built from another definition. `why` is the
     /// handshake's account of it. Its image does not fit this host, which is what happens to
     /// the boot that still runs the image from before an update.
@@ -287,7 +287,7 @@ impl fmt::Display for StopReason {
             }
             StopReason::GuestFromOtherRelease(why) => write!(
                 f,
-                "Android's image was made for another release of DSA, so DSA could not talk                  to it; get the image that matches with `dsa update`
+                "Android's image was made for another release of Pixel, so Pixel could not talk                  to it; get the image that matches with `pixel update`
 details: {why}"
             ),
             StopReason::ListenerFailed(why) => {
@@ -536,7 +536,7 @@ pub enum Refusal {
     /// The guest's daemon cannot work with this host, for example because it was built
     /// from a different protocol definition. Waiting longer cannot help, so the start fails.
     Incompatible(String),
-    /// The guest's daemon belongs to another DSA release: another protocol version, or a
+    /// The guest's daemon belongs to another Pixel release: another protocol version, or a
     /// protocol built from another definition. Its image does not fit this host, so the
     /// start fails, as for [`Refusal::Incompatible`].
     OtherRelease(String),
@@ -804,7 +804,7 @@ struct Shared {
     gapps: Mutex<Option<Sender<control::GappsState>>>,
     /// Held for the length of an exchange about the Google apps, so they go one at a time.
     gapps_turn: Mutex<()>,
-    /// Who waits for the control daemon's part of an add-on image an older DSA left on the
+    /// Who waits for the control daemon's part of an add-on image an older Pixel left on the
     /// user's disk, while one read is under way.
     addon_image: Mutex<Option<Sender<control::AddonImagePart>>>,
     /// Held for the length of one read of an add-on image, so they go one at a time.
@@ -1723,7 +1723,7 @@ impl Session {
             clock_pending: None,
         };
         let worker = thread::Builder::new()
-            .name("dsa-session".into())
+            .name("pixel-session".into())
             .spawn(move || worker.run())
             .expect("spawning the session thread");
         Session {
@@ -1785,7 +1785,7 @@ impl Session {
                 let opened = AdbBridge::start(port, guest).map_err(|error| {
                     format!(
                         "cannot listen for adb on 127.0.0.1:{port} ({error}); another program \
-                         may use it, so choose another port (dsa settings set adb-port <port>)"
+                         may use it, so choose another port (pixel settings set adb-port <port>)"
                     )
                 })?;
                 eprintln!(
@@ -1970,7 +1970,7 @@ impl Session {
         let secret_of = Arc::clone(&self.shared);
         let stop_of = Arc::clone(&self.shared.log_port_stop);
         let spawned = thread::Builder::new()
-            .name("dsa-file-shares".into())
+            .name("pixel-file-shares".into())
             .spawn(move || {
                 file_share::serve_shares(
                     listener,
@@ -2057,7 +2057,7 @@ impl Session {
             })?;
             let token = match wanted {
                 Some(token) => token.to_string(),
-                None => dsa_protocol::auth::to_hex(&dsa_protocol::auth::nonce()?),
+                None => pixel_protocol::auth::to_hex(&pixel_protocol::auth::nonce()?),
             };
             *self
                 .shared
@@ -2258,7 +2258,7 @@ impl Session {
     /// Asks the agent for a memory report now; it arrives in [`guest_memory`](Self::guest_memory).
     /// Needs an active session.
     pub fn request_guest_memory(&self) -> Result<(), SessionError> {
-        self.send(dsa_protocol::encode(&control::Envelope {
+        self.send(pixel_protocol::encode(&control::Envelope {
             body: Some(Body::RequestGuestMemory(control::RequestGuestMemory {})),
         }))
     }
@@ -2379,7 +2379,7 @@ impl Session {
         let transfer_id = install.transfer_id;
         let size = install.size;
         let name = install.name.clone();
-        self.send(dsa_protocol::encode(&control::Envelope {
+        self.send(pixel_protocol::encode(&control::Envelope {
             body: Some(Body::InstallApk(install)),
         }))?;
         let window = apk::CHUNK_BYTES as u64 * apk::CHUNKS_IN_FLIGHT;
@@ -2396,7 +2396,7 @@ impl Session {
                         "the APK did not arrive whole: {error}"
                     )));
                 }
-                if let Err(error) = self.send(dsa_protocol::encode(&control::Envelope {
+                if let Err(error) = self.send(pixel_protocol::encode(&control::Envelope {
                     body: Some(Body::ApkChunk(control::ApkChunk {
                         transfer_id,
                         offset: sent,
@@ -2451,7 +2451,7 @@ impl Session {
     }
 
     /// Asks the guest's control daemon to remove the ARM translation package's image an older
-    /// DSA left on the user's disk.
+    /// Pixel left on the user's disk.
     pub fn remove_arm_translation(&self) -> Result<GuestArmTranslation, SessionError> {
         let state = self.arm_translation_exchange(Body::ArmTranslationRemove(
             control::ArmTranslationRemove {},
@@ -2490,7 +2490,7 @@ impl Session {
             .arm_translation
             .lock()
             .unwrap_or_else(|e| e.into_inner()) = Some(tx);
-        let sent = self.send(dsa_protocol::encode(&control::Envelope {
+        let sent = self.send(pixel_protocol::encode(&control::Envelope {
             body: Some(body),
         }));
         let answer = sent.and_then(|()| {
@@ -2506,7 +2506,7 @@ impl Session {
         answer
     }
 
-    /// Asks the guest's control daemon to remove the Google apps' image an older DSA left on
+    /// Asks the guest's control daemon to remove the Google apps' image an older Pixel left on
     /// the user's disk.
     pub fn remove_gapps(&self) -> Result<GuestGapps, SessionError> {
         let state = self.gapps_exchange(Body::GappsRemove(control::GappsRemove {}))?;
@@ -2543,7 +2543,7 @@ impl Session {
             .device_id
             .lock()
             .unwrap_or_else(|e| e.into_inner()) = Some(tx);
-        let sent = self.send(dsa_protocol::encode(&control::Envelope {
+        let sent = self.send(pixel_protocol::encode(&control::Envelope {
             body: Some(Body::GoogleDeviceIdQuery(control::GoogleDeviceIdQuery {})),
         }));
         let id = match sent {
@@ -2558,7 +2558,7 @@ impl Session {
         id
     }
 
-    /// Reads up to `length` bytes from `offset` of the add-on image `image` that an older DSA
+    /// Reads up to `length` bytes from `offset` of the add-on image `image` that an older Pixel
     /// left on the user's disk, which the host moves onto the add-on disk. Says why when the
     /// guest cannot read it. Needs a guest that is active or dozing.
     pub fn read_addon_image(
@@ -2582,7 +2582,7 @@ impl Session {
             .addon_image
             .lock()
             .unwrap_or_else(|e| e.into_inner()) = Some(tx);
-        let sent = self.send(dsa_protocol::encode(&control::Envelope {
+        let sent = self.send(pixel_protocol::encode(&control::Envelope {
             body: Some(Body::AddonImageRead(control::AddonImageRead {
                 image: image as i32,
                 offset,
@@ -2621,7 +2621,7 @@ impl Session {
             .unwrap_or_else(|e| e.into_inner());
         let (tx, events) = mpsc::channel();
         *self.shared.gapps.lock().unwrap_or_else(|e| e.into_inner()) = Some(tx);
-        let sent = self.send(dsa_protocol::encode(&control::Envelope {
+        let sent = self.send(pixel_protocol::encode(&control::Envelope {
             body: Some(body),
         }));
         let answer = sent.and_then(|()| {
@@ -2636,7 +2636,7 @@ impl Session {
     /// Tells the agent an install will not be finished, and waits a moment for it to say it
     /// has dropped it, so the next install does not start beside it.
     fn cancel_install(&self, transfer_id: u32, events: &Receiver<InstallEvent>) {
-        let cancel = dsa_protocol::encode(&control::Envelope {
+        let cancel = pixel_protocol::encode(&control::Envelope {
             body: Some(Body::CancelInstall(control::CancelInstall { transfer_id })),
         });
         if self.send(cancel).is_err() {
@@ -2954,7 +2954,7 @@ impl Session {
             eprintln!("print: the outcome of job {job_id} came after Android let go of it");
             return Ok(());
         };
-        self.send(dsa_protocol::encode(&control::Envelope {
+        self.send(pixel_protocol::encode(&control::Envelope {
             body: Some(Body::PrintJobResult(outcome.to_control(guest_id))),
         }))
     }
@@ -3008,7 +3008,7 @@ impl Session {
         query_id: u32,
         outcome: &GeocodeOutcome,
     ) -> Result<(), SessionError> {
-        self.send(dsa_protocol::encode(&control::Envelope {
+        self.send(pixel_protocol::encode(&control::Envelope {
             body: Some(Body::GeocodeResult(geocode::result_to_control(
                 query_id, outcome,
             ))),
@@ -3041,7 +3041,7 @@ impl Session {
             eprintln!("share: the outcome of share {share_id} came for no share Android has open");
             return Ok(());
         }
-        self.send(dsa_protocol::encode(&control::Envelope {
+        self.send(pixel_protocol::encode(&control::Envelope {
             body: Some(Body::ShareResult(outcome.to_control(share_id))),
         }))
     }
@@ -3352,7 +3352,7 @@ impl Session {
         target: AccessibilityTarget,
         action: &ActionRequest,
     ) -> Result<(), SessionError> {
-        self.send(dsa_protocol::encode(&control::Envelope {
+        self.send(pixel_protocol::encode(&control::Envelope {
             body: Some(Body::AccessibilityAction(action.to_control_for(target))),
         }))
     }
@@ -3396,7 +3396,7 @@ impl Session {
             FileAction::View => control::FileAction::View,
             FileAction::Send => control::FileAction::Send,
         };
-        self.send(dsa_protocol::encode(&control::Envelope {
+        self.send(pixel_protocol::encode(&control::Envelope {
             body: Some(Body::OpenFile(control::OpenFile {
                 transfer_id,
                 name: file.name.clone(),
@@ -3412,7 +3412,7 @@ impl Session {
         loop {
             while sent < size && sent < stored + window {
                 let end = (sent + files::CHUNK_BYTES as u64).min(size);
-                self.send(dsa_protocol::encode(&control::Envelope {
+                self.send(pixel_protocol::encode(&control::Envelope {
                     body: Some(Body::FileChunk(control::FileChunk {
                         transfer_id,
                         offset: sent,
@@ -3553,7 +3553,7 @@ impl Session {
                 Body::RequestTaskFrame(control::RequestTaskFrame { task_id })
             }
         };
-        self.send(dsa_protocol::encode(&control::Envelope {
+        self.send(pixel_protocol::encode(&control::Envelope {
             body: Some(body),
         }))
     }
@@ -3572,7 +3572,7 @@ impl Session {
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .step(resize.task_id, resize.live, Instant::now());
-        let frame = dsa_protocol::encode(&control::Envelope {
+        let frame = pixel_protocol::encode(&control::Envelope {
             body: Some(Body::ResizeTask(resize)),
         });
         if !changed {
@@ -3658,7 +3658,7 @@ impl Session {
             .unwrap_or_else(|e| e.into_inner())
             .insert(request_id, tx);
         let result = self
-            .send(dsa_protocol::encode(&control::Envelope {
+            .send(pixel_protocol::encode(&control::Envelope {
                 body: Some(Body::QueryPackage(control::QueryPackage {
                     request_id,
                     package_name: package.to_string(),
@@ -3697,7 +3697,7 @@ impl Session {
             .unwrap_or_else(|e| e.into_inner())
             .insert(request_id, tx);
         let result = self
-            .send(dsa_protocol::encode(&control::Envelope {
+            .send(pixel_protocol::encode(&control::Envelope {
                 body: Some(Body::DragOut(control::DragOut {
                     request_id,
                     task_id: out.task_id,
@@ -3759,7 +3759,7 @@ impl Session {
             .unwrap_or_else(|e| e.into_inner())
             .insert(request_id, tx);
         let result = self
-            .send(dsa_protocol::encode(&control::Envelope {
+            .send(pixel_protocol::encode(&control::Envelope {
                 body: Some(Body::DragRead(control::DragRead {
                     request_id,
                     drag_id: read.drag_id,
@@ -3801,7 +3801,7 @@ impl Session {
     /// Tells the agent drag `drag_id` is over on the host, dropped or not, so it closes what
     /// it read and gives back its access to the drag's content.
     pub fn end_drag(&self, drag_id: u32, dropped: bool) -> Result<(), SessionError> {
-        self.send(dsa_protocol::encode(&control::Envelope {
+        self.send(pixel_protocol::encode(&control::Envelope {
             body: Some(Body::DragEnd(control::DragEnd { drag_id, dropped })),
         }))
     }
@@ -3823,7 +3823,7 @@ impl Session {
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .push(tx);
-        self.send(dsa_protocol::encode(&control::Envelope {
+        self.send(pixel_protocol::encode(&control::Envelope {
             body: Some(Body::RefreshApps(control::RefreshApps {})),
         }))?;
         answer.recv_timeout(timeout).map_err(|_| {
@@ -3853,7 +3853,7 @@ impl Session {
             AppSettingsPage::AspectRatio => control::AppSettingsPage::AspectRatio,
             AppSettingsPage::OpenByDefault => control::AppSettingsPage::OpenByDefault,
         };
-        self.send(dsa_protocol::encode(&control::Envelope {
+        self.send(pixel_protocol::encode(&control::Envelope {
             body: Some(Body::OpenAppSettings(control::OpenAppSettings {
                 package_name: package.unwrap_or_default().to_string(),
                 page: page as i32,
@@ -3880,7 +3880,7 @@ impl Session {
             .unwrap_or_else(|e| e.into_inner())
             .insert(request_id, tx);
         let result = self
-            .send(dsa_protocol::encode(&control::Envelope {
+            .send(pixel_protocol::encode(&control::Envelope {
                 body: Some(Body::UninstallApp(control::UninstallApp {
                     request_id,
                     package_name: package.to_string(),
@@ -3939,7 +3939,7 @@ impl Session {
             .insert(request_id, tx);
         eprintln!("apps: installing {package} again for {abi} (erase data: {erase_data})");
         let result = self
-            .send(dsa_protocol::encode(&control::Envelope {
+            .send(pixel_protocol::encode(&control::Envelope {
                 body: Some(Body::ReinstallApp(control::ReinstallApp {
                     request_id,
                     package_name: package.to_string(),
@@ -3989,7 +3989,7 @@ impl Session {
     ) -> Result<WidgetGallery, SessionError> {
         let (request_id, answers) = self.widget_request();
         let result = (|| {
-            self.send(dsa_protocol::encode(&control::Envelope {
+            self.send(pixel_protocol::encode(&control::Envelope {
                 body: Some(Body::ListWidgetProviders(control::ListWidgetProviders {
                     request_id,
                     lazy_previews,
@@ -4067,7 +4067,7 @@ impl Session {
         }
         let (request_id, answers) = self.widget_request();
         let result = (|| {
-            self.send(dsa_protocol::encode(&control::Envelope {
+            self.send(pixel_protocol::encode(&control::Envelope {
                 body: Some(Body::GetWidgetPreviews(control::GetWidgetPreviews {
                     request_id,
                     providers: asked.clone(),
@@ -4107,7 +4107,7 @@ impl Session {
     pub fn add_widget(&self, provider: &str, timeout: Duration) -> Result<i32, SessionError> {
         if !widgets::valid_provider_name(provider) {
             return Err(SessionError::WidgetRefused(format!(
-                "{provider:?} is not a widget's name; `dsa widgets list` shows them"
+                "{provider:?} is not a widget's name; `pixel widgets list` shows them"
             )));
         }
         if self.widgets().len() >= widgets::MAX_WIDGETS {
@@ -4118,7 +4118,7 @@ impl Session {
         }
         let (request_id, answers) = self.widget_request();
         let result = (|| {
-            self.send(dsa_protocol::encode(&control::Envelope {
+            self.send(pixel_protocol::encode(&control::Envelope {
                 body: Some(Body::AddWidget(control::AddWidget {
                     request_id,
                     provider: provider.to_string(),
@@ -4188,7 +4188,7 @@ impl Session {
         }
         let (request_id, answers) = self.widget_request();
         let result = (|| {
-            self.send(dsa_protocol::encode(&control::Envelope {
+            self.send(pixel_protocol::encode(&control::Envelope {
                 body: Some(Body::ReconfigureWidget(control::ReconfigureWidget {
                     request_id,
                     widget_id,
@@ -4222,7 +4222,7 @@ impl Session {
     /// so. A widget the guest does not have is removed from the host's list at once. Needs an
     /// active session to reach the guest.
     pub fn remove_widget(&self, widget_id: i32) -> Result<(), SessionError> {
-        let result = self.send(dsa_protocol::encode(&control::Envelope {
+        let result = self.send(pixel_protocol::encode(&control::Envelope {
             body: Some(Body::RemoveWidget(control::RemoveWidget { widget_id })),
         }));
         // The window goes at once; the agent's list confirms it.
@@ -4239,7 +4239,7 @@ impl Session {
 
     /// Tells the agent the size of a widget's window. Needs an active session.
     pub fn resize_widget(&self, widget_id: i32, size: WidgetSize) -> Result<(), SessionError> {
-        self.send(dsa_protocol::encode(&control::Envelope {
+        self.send(pixel_protocol::encode(&control::Envelope {
             body: Some(Body::ResizeWidget(size.to_control(widget_id))),
         }))
     }
@@ -4253,7 +4253,7 @@ impl Session {
                 let _ = reply_rx.recv();
             }
         }
-        self.send(dsa_protocol::encode(&control::Envelope {
+        self.send(pixel_protocol::encode(&control::Envelope {
             body: Some(Body::WidgetPointer(pointer)),
         }))
     }
@@ -4266,7 +4266,7 @@ impl Session {
         ) {
             self.shared.publish_power(GuestPower::HostInput);
         }
-        self.send(dsa_protocol::encode(&control::Envelope {
+        self.send(pixel_protocol::encode(&control::Envelope {
             body: Some(Body::PointerEvent(event.to_control())),
         }))
     }
@@ -4275,7 +4275,7 @@ impl Session {
     /// session.
     pub fn key(&self, event: &KeyEvent) -> Result<(), SessionError> {
         self.shared.publish_power(GuestPower::HostInput);
-        self.send(dsa_protocol::encode(&control::Envelope {
+        self.send(pixel_protocol::encode(&control::Envelope {
             body: Some(Body::KeyEvent(event.to_control())),
         }))
     }
@@ -4283,7 +4283,7 @@ impl Session {
     /// Passes text composed or committed in a task's window to the guest. Needs an active
     /// session.
     pub fn ime(&self, event: &ImeEvent) -> Result<(), SessionError> {
-        self.send(dsa_protocol::encode(&control::Envelope {
+        self.send(pixel_protocol::encode(&control::Envelope {
             body: Some(event.to_control()),
         }))
     }
@@ -4352,7 +4352,7 @@ impl Session {
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .begin_dump(filter);
-        let sent = self.send(dsa_protocol::encode(&control::Envelope {
+        let sent = self.send(pixel_protocol::encode(&control::Envelope {
             body: Some(Body::LogDump(control::LogDump {
                 request_id,
                 buffers,
@@ -4379,7 +4379,7 @@ impl Session {
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .begin_diagnostics();
-        let sent = self.send(dsa_protocol::encode(&control::Envelope {
+        let sent = self.send(pixel_protocol::encode(&control::Envelope {
             body: Some(Body::CollectDiagnostics(control::CollectDiagnostics {
                 request_id,
             })),
@@ -4402,9 +4402,9 @@ impl Session {
     pub fn serve_log_port(&self, listener: Box<dyn Listener>, build: &str) {
         let shared = Arc::clone(&self.shared);
         let commands = self.commands.clone();
-        let hello = dsa_protocol::handshake::local_hello(control::Role::Host, build);
+        let hello = pixel_protocol::handshake::local_hello(control::Role::Host, build);
         let spawned = thread::Builder::new()
-            .name("dsa-guest-log".into())
+            .name("pixel-guest-log".into())
             .spawn(move || accept_log_connections(listener, shared, commands, hello));
         if let Err(error) = spawned {
             eprintln!("guest log: the log port cannot be served: {error}");
@@ -4447,10 +4447,10 @@ fn accept_log_connections(
         };
         let (shared, commands, hello) = (Arc::clone(&shared), commands.clone(), hello.clone());
         let spawned = thread::Builder::new()
-            .name("dsa-guest-log-connection".into())
+            .name("pixel-guest-log-connection".into())
             .spawn(move || {
                 let served = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    if let Err(error) = dsa_protocol::handshake::host_accept(
+                    if let Err(error) = pixel_protocol::handshake::host_accept(
                         connection.as_mut(),
                         &hello,
                         &secret,
@@ -4553,7 +4553,7 @@ impl Drop for Session {
 /// for a guest that is not running is dropped; what it said is sent again when the agent
 /// connects.
 fn send_quietly(shared: &Shared, commands: &Sender<Command>, body: Body) {
-    let frame = dsa_protocol::encode(&control::Envelope { body: Some(body) });
+    let frame = pixel_protocol::encode(&control::Envelope { body: Some(body) });
     match shared.send_direct(&frame) {
         Some(Ok(())) => {}
         Some(Err(error)) => {
@@ -5397,7 +5397,7 @@ impl Worker {
         let shared = Arc::clone(&self.shared);
         let request_id = request.request_id;
         let spawned = thread::Builder::new()
-            .name("dsa-su-approval".into())
+            .name("pixel-su-approval".into())
             .spawn(move || {
                 let decision = approval.answer(&approval_request);
                 send_quietly(&shared, &commands, Body::SuDecision(decision));
@@ -5947,7 +5947,7 @@ impl Worker {
     /// Sends a message of the lifecycle to the guest, in any running state. A frame that does
     /// not go out is logged; a lost channel is noticed by the next read.
     fn send_body(&mut self, body: Body) {
-        let frame = dsa_protocol::encode(&control::Envelope { body: Some(body) });
+        let frame = pixel_protocol::encode(&control::Envelope { body: Some(body) });
         let direct = {
             let mut sender = self.shared.sender.lock().unwrap_or_else(|e| e.into_inner());
             sender.as_mut().map(|sender| sender.send(&frame))
@@ -6394,7 +6394,7 @@ impl Worker {
             ..outcome(Ok(()))
         };
         let spawned = thread::Builder::new()
-            .name("dsa-memory-resize".into())
+            .name("pixel-memory-resize".into())
             .spawn(move || {
                 done.result = resizer.set_memory_mb(done.mb);
                 let _ = commands.send(Command::MemoryResized(done));
@@ -7067,7 +7067,7 @@ impl Worker {
                 return;
             };
             match connection.recv(Some(POLL)) {
-                Ok(frame) => match dsa_protocol::decode(&frame) {
+                Ok(frame) => match pixel_protocol::decode(&frame) {
                     Ok(envelope) => self.received(envelope.body),
                     Err(error) => {
                         eprintln!("control channel: dropping malformed frame: {error}");

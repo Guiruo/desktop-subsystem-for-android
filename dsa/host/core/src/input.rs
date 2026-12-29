@@ -8,8 +8,8 @@
 //! window must hold on to the mouse while a button is down. Nothing here names a window
 //! system, so the rules run in tests and in whichever process owns the window.
 
-use dsa_protocol::control;
-use dsa_protocol::host_api::types as wire;
+use pixel_protocol::control;
+use pixel_protocol::host_api::types as wire;
 
 use crate::compositor::window_sizing::{to_task_position, to_window_position, Scale};
 

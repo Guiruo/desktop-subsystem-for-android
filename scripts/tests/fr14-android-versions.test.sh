@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The supported Android versions are written once, in dsa/android-versions.json. The image
+# The supported Android versions are written once, in pixel/android-versions.json. The image
 # inputs, both image workflows and the README rows that name the versions must say the same,
 # so a new major is added in one place and every other place is caught if it is left behind.
 set -euo pipefail
@@ -21,14 +21,14 @@ def fail(message):
     failed = True
 
 
-supported = sorted(set(json.load(open("dsa/android-versions.json"))["supported_majors"]))
+supported = sorted(set(json.load(open("pixel/android-versions.json"))["supported_majors"]))
 if len(supported) != 2:
-    fail(f"dsa/android-versions.json names {supported}; DSA supports exactly the latest two majors")
+    fail(f"pixel/android-versions.json names {supported}; Pixel supports exactly the latest two majors")
 
 
 def check(where, found):
     if sorted(set(found)) != supported:
-        fail(f"{where} names Android {sorted(set(found))}, but dsa/android-versions.json says {supported}")
+        fail(f"{where} names Android {sorted(set(found))}, but pixel/android-versions.json says {supported}")
 
 
 inputs = json.load(open("dsa/guest/image/inputs.json"))["images"]
@@ -40,8 +40,8 @@ if not matrix:
     fail(".github/workflows/release-image.yml has no android matrix")
 for line in matrix:
     check(".github/workflows/release-image.yml (matrix)", [int(m) for m in line.split(",")])
-if "dsa/android-versions.json" not in release:
-    fail(".github/workflows/release-image.yml does not take the supported versions from dsa/android-versions.json")
+if "pixel/android-versions.json" not in release:
+    fail(".github/workflows/release-image.yml does not take the supported versions from pixel/android-versions.json")
 
 test = open(".github/workflows/test-image.yml").read()
 options = re.search(r"\n      android:\n(?:        .*\n)*?        options:\n((?:          - .*\n)+)", test)
@@ -62,10 +62,10 @@ for path, pattern in (("README.md", r"today Android ([0-9]+) and Android ([0-9]+
     else:
         check(path, [int(n) for n in found.groups()])
 
-# The README timeline's list: the majors DSA has started supporting and still supports.
+# The README timeline's list: the majors Pixel has started supporting and still supports.
 import tomllib
 timeline = tomllib.load(open(".github/scripts/readme/android-versions.toml", "rb"))
-started = [a["major"] for a in timeline["android"] if "dsa_start" in a and "dsa_end" not in a]
+started = [a["major"] for a in timeline["android"] if "pixel_start" in a and "pixel_end" not in a]
 check(".github/scripts/readme/android-versions.toml (supported now)", started)
 
 if failed:

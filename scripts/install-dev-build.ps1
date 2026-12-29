@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-Installs a Development build of DSA on this computer: the installer, the Android image, or
+Installs a Development build of Pixel on this computer: the installer, the Android image, or
 both, whichever the run made.
 
 .DESCRIPTION
-The "Development build" workflow (.github/workflows/dev-build.yml) builds DSA for Windows x64
+The "Development build" workflow (.github/workflows/dev-build.yml) builds Pixel for Windows x64
 without testing or publishing it, and keeps what it made as workflow artifacts for three
 days. This script installs them here:
 
@@ -15,13 +15,13 @@ days. This script installs them here:
   2. Downloads its artifacts into .scratch\dev-build\<run>\ in this repository.
   3. Checks them before anything is installed. The setup file against SHA256SUMS.txt and
      against the signed program.json beside it, with the release keys the installed service
-     trusts (dsa-hostd check-setup, the service's own check of a downloaded update; a DSA
+     trusts (pixel-hostd check-setup, the service's own check of a downloaded update; a Pixel
      from before the Development build has no such command, and then the script says so and
      goes on with the SHA-256 alone). The image's files against the sizes and SHA-256 its
      images.json names.
   4. Runs setup silently, when the run made an installer. Setup stops every user's Android
      while it replaces the program, as an update does.
-  5. Installs the image, when the run made one, with "dsa android install-image": the
+  5. Installs the image, when the run made one, with "pixel android install-image": the
      installed service checks the signed images.json against the keys it trusts, applies the
      update rules and checks every file's hash again, then the image boots on trial at the
      next start of Android (a running Android restarts into it once no app window is open),
@@ -53,7 +53,7 @@ fork installs that fork's Development builds. The run must belong to that reposi
 A Development build made in a fork is signed with that fork's secrets, and nothing here
 trusts it for being in a fork. The setup file must pass the installed service's own check
 against the signed program list from the same run, and the image's signed list the
-service's check, with the keys the installed DSA already trusts, exactly as for a build of
+service's check, with the keys the installed Pixel already trusts, exactly as for a build of
 the official repository. So a fork's build installs only when the fork signs with the
 official repository's keys; a fork with keys of its own is refused.
 
@@ -84,8 +84,8 @@ $ErrorActionPreference = "Stop"
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $artifacts = @("development-installer", "development-image", "development-image-list")
-# The repository that publishes DSA's releases, which the "how to go back" lines install.
-$officialRepo = "thisisthepy/desktop-subsystem-for-android"
+# The repository that publishes Pixel's releases, which the "how to go back" lines install.
+$officialRepo = "Guiruo/desktop-subsystem-for-android"
 
 # owner/name from a GitHub remote URL (https://github.com/owner/name.git,
 # git@github.com:owner/name.git, ssh://git@github.com/owner/name), or $null for anything else.
@@ -156,7 +156,7 @@ function Find-Run {
 
 # The installed service's program, from its registration.
 function Get-InstalledService {
-    $service = Get-CimInstance Win32_Service -Filter "Name='DsaHost'" -ErrorAction SilentlyContinue
+    $service = Get-CimInstance Win32_Service -Filter "Name='PixelHost'" -ErrorAction SilentlyContinue
     if (-not $service) { return $null }
     if ($service.PathName -match '^"([^"]+)"') { $program = $Matches[1] } else { $program = ($service.PathName -split ' ')[0] }
     if (Test-Path $program) { return $program }
@@ -173,7 +173,7 @@ function Install-Downloaded([string]$dir) {
     $installed = @()
 
     if (Test-Path $installerDir) {
-        $setup = Get-ChildItem $installerDir -Filter "DSA-v*-win-x64-setup.exe" | Select-Object -First 1
+        $setup = Get-ChildItem $installerDir -Filter "Pixel-v*-win-x64-setup.exe" | Select-Object -First 1
         $log = Join-Path $dir "setup.log"
         Write-Host "Installing $($setup.Name) (every user's Android stops while setup runs)"
         $process = Start-Process -FilePath $setup.FullName -ArgumentList "/quiet", "/norestart", "/log", "`"$log`"" -Wait -PassThru
@@ -181,20 +181,20 @@ function Install-Downloaded([string]$dir) {
         if ($process.ExitCode -ne 0 -and $process.ExitCode -ne 3010) {
             throw "setup ended with exit code $($process.ExitCode); $log says why"
         }
-        $version = ($setup.Name -replace '^DSA-v', '' -replace '-win-x64-setup\.exe$', '')
-        $installed += "DSA $version"
+        $version = ($setup.Name -replace '^Pixel-v', '' -replace '-win-x64-setup\.exe$', '')
+        $installed += "Pixel $version"
     }
 
     if (Test-Path $imageDir) {
         $hostd = Get-InstalledService
-        if (-not $hostd) { throw "DSA is not installed here; install a Development build that made the installer first (or one with build set to all)" }
-        $dsa = Join-Path (Split-Path $hostd) "dsa.exe"
-        $help = & $dsa android install-image 2>&1 | Out-String
+        if (-not $hostd) { throw "Pixel is not installed here; install a Development build that made the installer first (or one with build set to all)" }
+        $pixel = Join-Path (Split-Path $hostd) "pixel.exe"
+        $help = & $pixel android install-image 2>&1 | Out-String
         if ($help -notmatch "install-image needs the folder") {
-            throw "the installed DSA has no 'dsa android install-image'; install a Development build's installer first (run the Development build with build set to all or installer, then this script)"
+            throw "the installed Pixel has no 'pixel android install-image'; install a Development build's installer first (run the Development build with build set to all or installer, then this script)"
         }
         Write-Host "Installing the Android image through the service's update checks"
-        & $dsa android install-image $imageDir
+        & $pixel android install-image $imageDir
         if ($LASTEXITCODE -ne 0) { throw "the image was not installed (the reason is above)" }
         $list = Get-Content -Raw (Join-Path $imageDir "images.json") | ConvertFrom-Json
         $installed += "Android $($list.images[0].version)"
@@ -203,15 +203,15 @@ function Install-Downloaded([string]$dir) {
     Write-Host ""
     Write-Host "Installed: $($installed -join ', ')."
     if (Test-Path $imageDir) {
-        Write-Host "The image boots on trial at the next start of Android; 'dsa android version' shows it, 'dsa android restart' restarts into it now."
+        Write-Host "The image boots on trial at the next start of Android; 'pixel android version' shows it, 'pixel android restart' restarts into it now."
     }
-    $releaseSetup = "DSA-v$Release-win-x64-setup.exe"
+    $releaseSetup = "Pixel-v$Release-win-x64-setup.exe"
     $back = Join-Path $root ".scratch\dev-build\v$Release"
-    $uninstall = if ($setup) { "Start-Process -Wait '$($setup.FullName)' -ArgumentList '/uninstall','/quiet'" } else { "Settings > Apps > Installed apps > Desktop Subsystem for Android > Uninstall" }
+    $uninstall = if ($setup) { "Start-Process -Wait '$($setup.FullName)' -ArgumentList '/uninstall','/quiet'" } else { "Settings > Apps > Installed apps > Pixel for Windows > Uninstall" }
     Write-Host @"
 
 To go back to the release v${Release}:
-  1. Uninstall DSA. Each user's Android disk stays; the downloaded images and setup files go.
+  1. Uninstall Pixel. Each user's Android disk stays; the downloaded images and setup files go.
      $uninstall
   2. Install v$Release. Its service then downloads the newest released Android image.
      gh release download v$Release --repo $officialRepo --pattern '$releaseSetup' --dir '$back'
@@ -260,8 +260,8 @@ foreach ($name in $present) {
 # The installer: SHA256SUMS.txt, and the signed program list as the service checks an update.
 $installerDir = Join-Path $dir "development-installer"
 if (Test-Path $installerDir) {
-    $setup = Get-ChildItem $installerDir -Filter "DSA-v*-win-x64-setup.exe" | Select-Object -First 1
-    if (-not $setup) { throw "the installer artifact has no DSA-v*-win-x64-setup.exe" }
+    $setup = Get-ChildItem $installerDir -Filter "Pixel-v*-win-x64-setup.exe" | Select-Object -First 1
+    if (-not $setup) { throw "the installer artifact has no Pixel-v*-win-x64-setup.exe" }
     $sums = Get-Content (Join-Path $installerDir "SHA256SUMS.txt")
     $pattern = "^([0-9a-f]{64})\s+\*?$([regex]::Escape($setup.Name))$"
     $line = $sums | Where-Object { $_ -match $pattern } | Select-Object -First 1
@@ -274,12 +274,12 @@ if (Test-Path $installerDir) {
         if ($LASTEXITCODE -eq 0) {
             Write-Host "Setup file checked against its signed program list: $($said.Trim())"
             $checked = $true
-        } elseif ($said -notmatch "usage: dsa-hostd") {
+        } elseif ($said -notmatch "usage: pixel-hostd") {
             throw "the setup file does not pass the service's check: $($said.Trim())"
         }
     }
     if (-not $checked) {
-        Write-Warning "the installed DSA cannot check a program list (it is older than the Development build, or not installed), so the setup file was checked against SHA256SUMS.txt from the same run only; later Development builds are checked against the signed program list"
+        Write-Warning "the installed Pixel cannot check a program list (it is older than the Development build, or not installed), so the setup file was checked against SHA256SUMS.txt from the same run only; later Development builds are checked against the signed program list"
     }
 }
 

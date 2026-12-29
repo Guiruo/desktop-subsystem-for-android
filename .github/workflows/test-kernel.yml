@@ -80,9 +80,9 @@ jobs:
       # Deletes the cached kernel a new one replaces.
       actions: write
     env:
-      DSA_KERNEL_OUT: ${{ github.workspace }}/.scratch/kernel-out-${{ matrix.arch }}
+      PIXEL_KERNEL_OUT: ${{ github.workspace }}/.scratch/kernel-out-${{ matrix.arch }}
       # A debug kernel merges the memory debugging fragment last (build.sh reads it here).
-      DSA_KERNEL_EXTRA_CONFIG: ${{ inputs.debug && format('{0}/dsa/kernel/android-debug.config', github.workspace) || '' }}
+      PIXEL_KERNEL_EXTRA_CONFIG: ${{ inputs.debug && format('{0}/dsa/kernel/android-debug.config', github.workspace) || '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -94,7 +94,7 @@ jobs:
         uses: ./.github/actions/guest-kernel
         with:
           arch: ${{ matrix.arch }}
-          out: ${{ env.DSA_KERNEL_OUT }}
+          out: ${{ env.PIXEL_KERNEL_OUT }}
           check-config: "true"
           # A debug kernel is never kept, so it can never replace the shipped kernel's cache.
           save: ${{ github.ref == 'refs/heads/develop' && !inputs.debug }}
@@ -115,7 +115,7 @@ jobs:
 
       - name: Check the kernel image
         run: |
-          image="$(ls "$DSA_KERNEL_OUT"/${{ matrix.image }}-*)"
+          image="$(ls "$PIXEL_KERNEL_OUT"/${{ matrix.image }}-*)"
           file "$image"
           if [[ "${{ matrix.arch }}" == arm64 ]]; then
             # Hyper-V's UEFI firmware starts the image as an EFI application, so it must be
@@ -129,5 +129,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}${{ inputs.debug && '-debug' || '' }}
-          path: ${{ env.DSA_KERNEL_OUT }}/
+          path: ${{ env.PIXEL_KERNEL_OUT }}/
           if-no-files-found: error

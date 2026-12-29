@@ -1,5 +1,5 @@
 """Tests for build-geodata.py: how Korea's dongs become address parts, how boundaries are
-simplified, and the file format, which dsa_host_core::boundaries reads.
+simplified, and the file format, which pixel_host_core::boundaries reads.
 
 tests/data/address-boundaries-fixture.bin in the host core is written by `fixture()` below.
 The Rust tests read that file, and test_fr36_the_fixture_is_what_the_writer_makes keeps it the

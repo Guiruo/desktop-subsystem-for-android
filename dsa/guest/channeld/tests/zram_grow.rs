@@ -1,6 +1,6 @@
 //! The second zram device for memory the guest gains after boot.
 
-use dsa_guest_channeld::zram_grow::{
+use pixel_guest_channeld::zram_grow::{
     extra_mib, step, stored_bytes, swap_header, swapped_on, Step, ZRAM_EXTRA_PROPERTY, ZRAM_PERCENT,
 };
 
@@ -48,7 +48,7 @@ fn nfr1_the_second_device_grows_and_goes_only_when_empty() {
 
 #[test]
 fn nfr2_zram1_goes_once_it_holds_nothing_and_is_asked_for_again_until_then() {
-    use dsa_guest_channeld::zram_grow::{ask_again, EMPTY_BELOW_BYTES, REASK_INTERVAL};
+    use pixel_guest_channeld::zram_grow::{ask_again, EMPTY_BELOW_BYTES, REASK_INTERVAL};
     // The owner's PC, 1.0.1-dev.37: memory added at 5832 s went back 18 s later, and zram1 was
     // left with "it still holds 0 MiB of swapped pages", under a MiB. The daemon asked only when
     // its target changed, so zram1 stayed for the rest of the boot.

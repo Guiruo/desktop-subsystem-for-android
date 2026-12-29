@@ -1,6 +1,6 @@
 //! "Share on PC": what apps in the user's Android share, handed to the desktop.
 //!
-//! The follower watches the shares over the local API ([`dsa_host_core::share::serve`]),
+//! The follower watches the shares over the local API ([`pixel_host_core::share::serve`]),
 //! copies the shared files into the user's cache folder, and hands them to the desktop through
 //! the desktop portal's OpenURI interface (`org.freedesktop.portal.OpenURI`), which every
 //! desktop that runs Flatpak apps has. The desktop has no share window of its own, so the
@@ -17,8 +17,8 @@ use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::Arc;
 
-use dsa_host_core::share::{self, ShareContent, ShareOutcome, ShareUi};
-use dsa_transport::Connector;
+use pixel_host_core::share::{self, ShareContent, ShareOutcome, ShareUi};
+use pixel_transport::Connector;
 use zbus::blocking::Connection;
 use zbus::zvariant::{Fd, Value};
 
@@ -26,11 +26,11 @@ use super::dbus::portal_request;
 use super::Log;
 
 /// The build the follower names itself by.
-const BUILD: &str = "dsa-devices share";
+const BUILD: &str = "pixel-devices share";
 
 const OPEN_URI: &str = "org.freedesktop.portal.OpenURI";
 
-/// The folder shared files are copied to: `dsa/shares` in the user's cache folder, which the
+/// The folder shared files are copied to: `pixel/shares` in the user's cache folder, which the
 /// apps the user shares them with can read.
 pub fn default_spool_dir() -> Option<PathBuf> {
     let cache = std::env::var_os("XDG_CACHE_HOME")
@@ -42,7 +42,7 @@ pub fn default_spool_dir() -> Option<PathBuf> {
                 .filter(|dir| dir.is_absolute())
                 .map(|home| home.join(".cache"))
         })?;
-    Some(cache.join("dsa").join("shares"))
+    Some(cache.join("pixel").join("shares"))
 }
 
 /// Shows what the user's Android shares until `stop`.
@@ -100,7 +100,7 @@ pub fn handoff(content: &ShareContent, spool: &Path) -> Result<Handoff, String> 
             }
         };
         let name =
-            dsa_host_core::drag::safe_name(&format!("{}.txt", content.title), "text/plain", 0);
+            pixel_host_core::drag::safe_name(&format!("{}.txt", content.title), "text/plain", 0);
         let path = folder.join(name);
         fs::write(&path, text.as_bytes())
             .map_err(|e| format!("writing {}: {e}", path.display()))?;
@@ -148,7 +148,7 @@ static TOKENS: AtomicU32 = AtomicU32::new(1);
 /// Hands `handoff` to the OpenURI portal, asking the user which app takes it.
 fn portal_open(handoff: &Handoff) -> Result<ShareOutcome, String> {
     let connection = Connection::session().map_err(|e| e.to_string())?;
-    let token = format!("dsa_share_{}", TOKENS.fetch_add(1, Ordering::Relaxed));
+    let token = format!("pixel_share_{}", TOKENS.fetch_add(1, Ordering::Relaxed));
     let mut options: HashMap<&str, Value<'_>> = HashMap::new();
     options.insert("handle_token", Value::from(token.as_str()));
     let (code, _) = match handoff {
@@ -183,7 +183,7 @@ fn portal_open(handoff: &Handoff) -> Result<ShareOutcome, String> {
 /// Opens `handoff` with `xdg-open`, in the program the desktop names for it.
 fn xdg_open(handoff: &Handoff) -> ShareOutcome {
     let target = match handoff {
-        Handoff::Link(url) => match dsa_host_core::links::web_url(url) {
+        Handoff::Link(url) => match pixel_host_core::links::web_url(url) {
             Ok(url) => url.to_string(),
             Err(why) => return ShareOutcome::Failed(why),
         },
@@ -208,7 +208,7 @@ mod tests {
 
     fn scratch(name: &str) -> PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("dsa-linux-share-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("pixel-linux-share-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir

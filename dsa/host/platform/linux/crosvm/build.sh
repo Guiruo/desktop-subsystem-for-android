@@ -60,7 +60,7 @@ checkout "$CROSVM_REMOTE" "$CROSVM_REVISION" "$crosvm_src"
 git -C "$crosvm_src" submodule update --init third_party/minijail
 echo "crosvm $(git -C "$crosvm_src" rev-parse HEAD)"
 
-# The patches DSA keeps on top of the pinned revision, in name order (see patches/). Files an
+# The patches Pixel keeps on top of the pinned revision, in name order (see patches/). Files an
 # earlier run's patches added are removed first; build output, which crosvm's .gitignore
 # names, stays.
 git -C "$crosvm_src" clean -fdq

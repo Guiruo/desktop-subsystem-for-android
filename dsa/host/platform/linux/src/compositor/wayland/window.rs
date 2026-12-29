@@ -3,18 +3,18 @@
 
 use std::time::Instant;
 
-use dsa_host_core::compositor::caption::{
+use pixel_host_core::compositor::caption::{
     scaled, shown_tone, BandSample, CaptionButton, CaptionLayout, CaptionState, CaptionTone,
     TITLE_TEXT_AT_100,
 };
-use dsa_host_core::compositor::caption_icon::caption_icon_source;
-use dsa_host_core::compositor::task_windows::WindowChange;
-use dsa_host_core::compositor::window_hosts::FromHost;
-use dsa_host_core::compositor::window_mode::{picture_in_picture_place, WindowMode};
-use dsa_host_core::ime::ImeCursor;
-use dsa_host_core::input::PointerMapper;
-use dsa_host_core::keys::KeyMapper;
-use dsa_host_core::tasks::AppInfo;
+use pixel_host_core::compositor::caption_icon::caption_icon_source;
+use pixel_host_core::compositor::task_windows::WindowChange;
+use pixel_host_core::compositor::window_hosts::FromHost;
+use pixel_host_core::compositor::window_mode::{picture_in_picture_place, WindowMode};
+use pixel_host_core::ime::ImeCursor;
+use pixel_host_core::input::PointerMapper;
+use pixel_host_core::keys::KeyMapper;
+use pixel_host_core::tasks::AppInfo;
 use wayland_client::protocol::wl_surface::{self, WlSurface};
 use wayland_client::{Connection, Dispatch, QueueHandle};
 use wayland_protocols::xdg::decoration::zv1::client::zxdg_toplevel_decoration_v1::{

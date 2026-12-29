@@ -1,35 +1,35 @@
 <div align="center">
 
-<img src="../../.github/assets/dsa-logo.png" width="112" height="112" alt="Логотип DSA">
+<img src="../../.github/assets/pixel-logo.png" width="112" height="112" alt="Логотип Pixel">
 
-# Desktop Subsystem for Android™
+# Pixel for Windows
 
 **Приложения Android в настоящих окнах рабочего стола, на открытом программном стеке.**
 
-[![Test](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test.yml)
-[![Installer test](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-installer.yml/badge.svg?branch=develop)](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-installer.yml)
-[![Image test](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-image.yml/badge.svg?branch=develop)](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-image.yml)
-[![Kernel test](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-kernel.yml/badge.svg?branch=develop)](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-kernel.yml)
-[![Release](https://img.shields.io/github/v/release/thisisthepy/desktop-subsystem-for-android?sort=semver)](https://github.com/thisisthepy/desktop-subsystem-for-android/releases/latest)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/thisisthepy/desktop-subsystem-for-android/blob/main/LICENSE)
+[![Test](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test.yml)
+[![Installer test](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-installer.yml/badge.svg?branch=develop)](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-installer.yml)
+[![Image test](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-image.yml/badge.svg?branch=develop)](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-image.yml)
+[![Kernel test](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-kernel.yml/badge.svg?branch=develop)](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-kernel.yml)
+[![Release](https://img.shields.io/github/v/release/Guiruo/desktop-subsystem-for-android?sort=semver)](https://github.com/Guiruo/desktop-subsystem-for-android/releases/latest)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/Guiruo/desktop-subsystem-for-android/blob/main/LICENSE)
 
 [English](../../README.md) · [한국어](README_ko.md) · [日本語](README_ja.md) · [简体中文](README_zh-CN.md) · [繁體中文](README_zh-TW.md) · [Español](README_es.md) · [Français](README_fr.md) · [Deutsch](README_de.md) · [Português (Brasil)](README_pt-BR.md) · **Русский** · [Italiano](README_it.md) · [Tiếng Việt](README_vi.md) · [Bahasa Indonesia](README_id.md) · [Türkçe](README_tr.md)
 
 </div>
 
-> DSA это независимый проект с открытым исходным кодом. Он не связан с Microsoft или Google,
+> Pixel это независимый проект с открытым исходным кодом. Он не связан с Microsoft или Google,
 > не одобрен и не спонсируется ими. Android является товарным знаком Google LLC. Windows
 > является товарным знаком группы компаний Microsoft.
 
 ## Что это такое
 
-DSA запускает Android в собственной лёгкой виртуальной машине и показывает каждую задачу
+Pixel запускает Android в собственной лёгкой виртуальной машине и показывает каждую задачу
 Android в отдельном нативном окне рабочего стола. У каждого приложения есть своя кнопка на
 панели задач, свой пункт в меню «Пуск», свои уведомления и своя запись в списке установленных
 приложений, как это было в подсистеме Windows для Android (WSA), которую Microsoft прекратила
-5 марта 2025 года. Весь код DSA открыт, поэтому продолжить его развитие может любой.
+5 марта 2025 года. Весь код Pixel открыт, поэтому продолжить его развитие может любой.
 
-**Состояние.** DSA работает в Windows 11 на ПК с x64 и ARM64. Выпуски до 1.0 являются
+**Состояние.** Pixel работает в Windows 11 на ПК с x64 и ARM64. Выпуски до 1.0 являются
 предварительными. Начиная с 1.0 выпуски выходят в стабильном и в предварительном канале (см.
 [Обновления и каналы выпусков](#обновления-и-каналы-выпусков)). Функции проверяются в CI, а
 ручная проверка на реальном оборудовании продолжается с каждым выпуском, поэтому, пожалуйста,
@@ -56,14 +56,14 @@ Android в отдельном нативном окне рабочего сто�
 - Запрос приложения на полноэкранный режим, например кнопка полного экрана в видеоплеере,
   заполняет весь экран. Строка заголовка появляется, когда указатель касается верхнего края.
   Приложения, которые только скрывают свои панели, например лента коротких видео, остаются в
-  своём окне. И то и другое настраивается в DSA Settings, для всех приложений или для каждого
+  своём окне. И то и другое настраивается в Pixel Settings, для всех приложений или для каждого
   отдельно, а F11 всегда переключает полноэкранный режим.
 - Чёткое изображение на любом мониторе. Когда вы переносите приложение на монитор с другим
   масштабом, оно перерисовывается в новом масштабе, как только его окно попадает туда, или же
-  окно масштабирует DSA: это выбирается для каждого приложения. По умолчанию приложение,
+  окно масштабирует Pixel: это выбирается для каждого приложения. По умолчанию приложение,
   которое заявляет, что само обрабатывает смену масштаба, перерисовывается, а все остальные
-  масштабирует DSA. Приложения, которые, как известно, ломаются при смене масштаба во время
-  работы, например YouTube, по умолчанию масштабирует DSA.
+  масштабирует Pixel. Приложения, которые, как известно, ломаются при смене масштаба во время
+  работы, например YouTube, по умолчанию масштабирует Pixel.
 - Текст в приложениях следует настройке размера текста Windows.
 - Мышь (с наведением), сенсорный ввод до десяти пальцев, перо (нажим, ластик, боковая кнопка)
   и клавиатура с любой раскладкой.
@@ -73,7 +73,7 @@ Android в отдельном нативном окне рабочего сто�
   рукописный ввод и панель эмодзи работают с текстом самого редактора. Приложения клавиатуры
   Android нет.
 - Перетаскивание файлов между проводником и окнами приложений в обе стороны.
-- Трёх- и четырёхпальцевые сенсорные жесты Windows 11 отключаются, пока окно DSA находится на
+- Трёх- и четырёхпальцевые сенсорные жесты Windows 11 отключаются, пока окно Pixel находится на
   переднем плане (включено по умолчанию), чтобы эти жесты получало приложение.
 - Дерево специальных возможностей каждого приложения доступно для Windows UI Automation, для
   программ чтения с экрана и средств автоматизации (см. [UI Automation](#ui-automation) и
@@ -99,7 +99,7 @@ Android в отдельном нативном окне рабочего сто�
   Android.
 - Файлы Android в проводнике, в пункте **Android** области навигации.
 - Установка APK двойным щелчком, из контекстного меню, перетаскиванием файла на окно или
-  командой `dsa install`. Окно установки показывает, что это за APK, ещё до запуска Android.
+  командой `pixel install`. Окно установки показывает, что это за APK, ещё до запуска Android.
 - «Share on PC» в меню «Поделиться» Android: текст, ссылки и файлы передаются в окно
   «Поделиться» Windows, включая обмен с устройствами поблизости.
 
@@ -118,7 +118,7 @@ Android в отдельном нативном окне рабочего сто�
   Android.
 - На запросы сетевого местоположения Android отвечает хост, с Google Play или без него. Без
   Google Play поиск адресов (`Geocoder`) выполняется на компьютере по данным административных
-  границ, которые поставляются вместе с DSA: координаты превращаются в страну, область и город,
+  границ, которые поставляются вместе с Pixel: координаты превращаются в страну, область и город,
   а в Корее также в район и квартал. Сервер и ключ не нужны, а координаты не покидают
   компьютер. Точные адреса улиц и преобразование адреса в координаты не поддерживаются. С
   Google Play отвечает геокодер Google.
@@ -139,24 +139,24 @@ Android в отдельном нативном окне рабочего сто�
   записывается в журнал.
 - Зашифрованное резервное копирование данных приложений в вашу папку пользователя, по умолчанию
   выключено.
-- DSA Settings: приложения и их окна, фоновые приложения, виджеты, экран и GPU, память, сеть,
+- Pixel Settings: приложения и их окна, фоновые приложения, виджеты, экран и GPU, память, сеть,
   идентификация устройства, обновления, дополнения, права root, режим разработчика с adb,
-  журнал Android в реальном времени и диагностика. Всё это доступно и как команды `dsa`.
+  журнал Android в реальном времени и диагностика. Всё это доступно и как команды `pixel`.
 
 **Дополнения на ваш выбор**
 
-DSA не поставляет программы Google. Каждое из этих дополнений загружается из своего источника
-только по вашему запросу, после того как DSA покажет вам источник и условия, и размещается на
+Pixel не поставляет программы Google. Каждое из этих дополнений загружается из своего источника
+только по вашему запросу, после того как Pixel покажет вам источник и условия, и размещается на
 диске дополнений рядом с Android. Системный образ никогда не изменяется, и каждое дополнение
-можно снова удалить в DSA Settings или из командной строки.
+можно снова удалить в Pixel Settings или из командной строки.
 
-- **Google Play.** Команда `dsa gapps install` или **Advanced** > **Google Play** в DSA
+- **Google Play.** Команда `pixel gapps install` или **Advanced** > **Google Play** в Pixel
   Settings загружает общедоступный пакет LiteGapps Core (сервисы Google Play, Play Маркет и
   синхронизация аккаунта) для вашей версии Android. Этот Android не сертифицирован Google,
-  поэтому Google может попросить зарегистрировать устройство. DSA Settings показывает Android ID
+  поэтому Google может попросить зарегистрировать устройство. Pixel Settings показывает Android ID
   и страницу для регистрации. Google Play никогда не мешает запуску Android. На приложения
   Google распространяются условия Google.
-- **Widevine L3.** Команда `dsa drm widevine install` или **Advanced** > **Protected
+- **Widevine L3.** Команда `pixel drm widevine install` или **Advanced** > **Protected
   content** берёт модуль Widevine от Google без изменений из образа эмулятора Android от Google
   для вашей версии Android (около 2 ГБ для загрузки, сохраняется только Widevine). После этого
   стриминговые приложения могут воспроизводить защищённое видео. На уровне безопасности L3
@@ -165,7 +165,7 @@ DSA не поставляет программы Google. Каждое из эт�
 - **Трансляция ARM.** На ПК с x64 приложения, собранные только для ARM, работают через
   транслятор. Транслятор с открытым исходным кодом Digitalis входит в образ x64 и используется с
   первого запуска. Его можно заменить транслятором Google
-  (`dsa arm-translation fetch google`) или собственным пакетом. Работают только 64-битные
+  (`pixel arm-translation fetch google`) или собственным пакетом. Работают только 64-битные
   приложения ARM (`arm64-v8a`). На ПК с ARM64 Android сам запускает приложения ARM.
 
 **Не поставляются:** сервисы Google Play, магазин приложений и любые другие двоичные файлы
@@ -174,14 +174,14 @@ Microsoft.
 
 ## UI Automation
 
-DSA открывает пользовательский интерфейс внутри окна каждого приложения Android для Windows UI
+Pixel открывает пользовательский интерфейс внутри окна каждого приложения Android для Windows UI
 Automation (UIA, модель автоматизации пользовательского интерфейса), того же интерфейса,
 которым пользуются приложения Windows. Программы чтения с экрана, средства тестирования и
 другие клиенты UIA видят кнопки, списки и текстовые поля приложения Android как элементы его
 окна, а не как одну картинку.
 
-**Как это работает.** Когда клиент UIA впервые запрашивает у окна приложения DSA его дерево,
-окно просит агент DSA в Android следить за этой задачей. Агент читает узлы специальных
+**Как это работает.** Когда клиент UIA впервые запрашивает у окна приложения Pixel его дерево,
+окно просит агент Pixel в Android следить за этой задачей. Агент читает узлы специальных
 возможностей Android только для этой задачи и отправляет их хосту: сначала всё дерево, затем
 изменения. Хост хранит дерево в процессе окна, поэтому каждое чтение свойства и каждый вызов
 навигации обрабатываются локально, без обращения к виртуальной машине. Если ни один клиент UIA
@@ -234,14 +234,14 @@ Automation (UIA, модель автоматизации пользовател�
 **Использование из других инструментов.** Подходит любой клиент UIA, например Inspect и
 Accessibility Insights for Windows, или библиотеки, такие как FlaUI. Найдите окно приложения по
 имени, а затем его элементы по AutomationId, имени или типу элемента управления. Для скриптов,
-которым нужно нажать точку, а не элемент, команда `dsa tap <package> <x> <y>` нажимает внутри
+которым нужно нажать точку, а не элемент, команда `pixel tap <package> <x> <y>` нажимает внутри
 задачи приложения.
 
 **Чего пока нет.** Нет шаблона Text, шаблонов RangeValue и ExpandCollapse, долгого нажатия через
 UIA, уровня заголовка, событий уведомлений и динамических областей. Фокус специальных
 возможностей Android не экспортируется, экспортируется только фокус ввода. Улучшения
 отслеживаются в задаче
-[#744](https://github.com/thisisthepy/desktop-subsystem-for-android/issues/744) (открыта).
+[#744](https://github.com/Guiruo/desktop-subsystem-for-android/issues/744) (открыта).
 
 ## Специальные возможности
 
@@ -251,7 +251,7 @@ UIA, уровня заголовка, событий уведомлений и �
 мыши. JAWS использует то же дерево. Проект его ещё не проверял, поэтому отзывы приветствуются.
 
 **Что улучшается.** Эти пункты взяты из сообщения пользователя программы чтения с экрана, задача
-[#744](https://github.com/thisisthepy/desktop-subsystem-for-android/issues/744). Каждый из них
+[#744](https://github.com/Guiruo/desktop-subsystem-for-android/issues/744). Каждый из них
 открыт и отслеживается там:
 
 - **Более быстрый фокус.** Сейчас смена фокуса ждёт в Android, прежде чем дойти до Windows:
@@ -264,9 +264,9 @@ UIA, уровня заголовка, событий уведомлений и �
 - **Шаблон Text.** У полей ввода пока нет шаблона Text, с помощью которого NVDA читает и
   просматривает текст по символам, словам и строкам. Их значение можно прочитать и задать.
 
-**Собственные окна DSA.**
+**Собственные окна Pixel.**
 
-- **DSA Settings** работает с клавиатурой и программами чтения с экрана: навигация, строки и
+- **Pixel Settings** работает с клавиатурой и программами чтения с экрана: навигация, строки и
   элементы управления являются элементами UIA с именами.
 - **APK Installer** даёт имя каждому своему элементу, а его ссылка **More** раскрывается и
   сворачивается через UIA.
@@ -281,32 +281,32 @@ UIA, уровня заголовка, событий уведомлений и �
 Orca. Linux пока не выпущен. Хост macOS пока не экспортирует деревья приложений.
 
 **Как сообщить о проблеме.** Откройте
-[задачу](https://github.com/thisisthepy/desktop-subsystem-for-android/issues/new), указав
+[задачу](https://github.com/Guiruo/desktop-subsystem-for-android/issues/new), указав
 программу чтения с экрана и её версию, приложение, что вы делали, что услышали и что ожидали.
-Поможет диагностический архив, созданный командой `dsa logs collect -o diag.zip`. С вопросами
-также можно прийти в [Discord DSA](https://discord.gg/MtpQnR4eQQ).
+Поможет диагностический архив, созданный командой `pixel logs collect -o diag.zip`. С вопросами
+также можно прийти в [Discord Pixel](https://discord.gg/MtpQnR4eQQ).
 
 ## Поддерживаемые платформы
 
 | Хост | Состояние |
 |---|---|
-| Windows 11, x64 | Выпущен как `DSA-v<version>-win-x64-setup.exe` |
-| Windows 11, ARM64 | Выпущен как `DSA-v<version>-win-arm64-setup.exe`. Android тоже ARM64, поэтому приложения ARM работают без трансляции |
+| Windows 11, x64 | Выпущен как `Pixel-v<version>-win-x64-setup.exe` |
+| Windows 11, ARM64 | Выпущен как `Pixel-v<version>-win-arm64-setup.exe`. Android тоже ARM64, поэтому приложения ARM работают без трансляции |
 | Linux (x64, ARM64) | В разработке, не выпущен. Хост KVM, композитор Wayland и пакеты `.deb` и `.rpm` собираются и работают в CI |
 | macOS (Apple silicon) | В разработке, не выпущен. Хост на Virtualization framework от Apple и его пакет приложения собираются в CI |
 
 ### Версии Android
 
-DSA поддерживает две новейшие основные версии Android: сейчас это Android 16 и Android 17.
+Pixel поддерживает две новейшие основные версии Android: сейчас это Android 16 и Android 17.
 Версия перестаёт поддерживаться, когда выходит вторая более новая основная версия, поэтому
 Android 16 поддерживается до выхода Android 18. Средство обновления образа переводит каждого
 пользователя на поддерживаемую версию и никогда само не понижает основную версию. Любую из
-поддерживаемых версий можно выбрать в DSA Settings или командой `dsa android use`. Переход на
+поддерживаемых версий можно выбрать в Pixel Settings или командой `pixel android use`. Переход на
 более старую версию стирает данные Android, потому что Android не может читать данные, записанные
 более новой версией.
 
 <p align="center">
-  <img src="../../.github/assets/android-support.svg" alt="Временная шкала версий Android, которые поддерживает DSA: Android 16 и 17 начиная с DSA 0.1.0 в октябре 2026 года, Android 18 и 19 ожидаются в 2027 и 2028 годах" width="860">
+  <img src="../../.github/assets/android-support.svg" alt="Временная шкала версий Android, которые поддерживает Pixel: Android 16 и 17 начиная с Pixel 0.1.0 в октябре 2026 года, Android 18 и 19 ожидаются в 2027 и 2028 годах" width="860">
 </p>
 
 Даты позже сегодняшнего дня являются ожидаемыми, а не датами выпусков.
@@ -321,39 +321,39 @@ Android 16 поддерживается до выхода Android 18. Средс
    Другие компоненты Windows» или команда
    `dism /online /enable-feature /featurename:VirtualMachinePlatform /all` в терминале
    администратора. Перезагрузите компьютер.
-2. Скачайте `DSA-v<version>-win-x64-setup.exe`, а на ПК с ARM64
-   `DSA-v<version>-win-arm64-setup.exe`, из
-   [последнего выпуска](https://github.com/thisisthepy/desktop-subsystem-for-android/releases/latest)
+2. Скачайте `Pixel-v<version>-win-x64-setup.exe`, а на ПК с ARM64
+   `Pixel-v<version>-win-arm64-setup.exe`, из
+   [последнего выпуска](https://github.com/Guiruo/desktop-subsystem-for-android/releases/latest)
    и сверьте его с `SHA256SUMS.txt`.
-3. Запустите его. Программа установки устанавливает службу `DsaHost`, команду `dsa`, DSA
+3. Запустите его. Программа установки устанавливает службу `PixelHost`, команду `pixel`, Pixel
    Settings, APK Installer и первый образ Android (он загружается, если программа установки его
    не содержит). Android запускается при входе в систему, поэтому первое открытое приложение не
    ждёт загрузки.
 
-Не нужно собирать ядро и ничего менять в настройке WSL: DSA поставляет собственное ядро и
-собственную виртуальную машину. Удаление убирает всё, что записал DSA, кроме диска Android
+Не нужно собирать ядро и ничего менять в настройке WSL: Pixel поставляет собственное ядро и
+собственную виртуальную машину. Удаление убирает всё, что записал Pixel, кроме диска Android
 каждого пользователя.
 
 ## Обновления и каналы выпусков
 
-DSA обновляет себя и образ Android. Оба подписаны, и ничего не применяется, если подпись, размер
+Pixel обновляет себя и образ Android. Оба подписаны, и ничего не применяется, если подпись, размер
 или хеш не совпадают.
 
-- **Сам DSA.** Служба проверяет подписанный список выпусков и устанавливает более новую версию,
-  когда ни у одного пользователя не запущен Android. Иначе она ждёт, а `dsa update` устанавливает
-  обновление сразу. Вас уведомляют до и после. Обновление никогда не понижает версию DSA.
+- **Сам Pixel.** Служба проверяет подписанный список выпусков и устанавливает более новую версию,
+  когда ни у одного пользователя не запущен Android. Иначе она ждёт, а `pixel update` устанавливает
+  обновление сразу. Вас уведомляют до и после. Обновление никогда не понижает версию Pixel.
 - **Каналы.** Начиная с 1.0 их два: **стабильный** и **предварительный** для версий, работа над
   которыми ещё идёт. Предварительный канал берёт более новую из двух. Ваш канал определяется
   программой установки, которой вы пользовались, и сохраняется при обновлениях. Изменить его
-  можно параметром **Get pre-release versions** на странице **Updates** в DSA Settings или
-  командой `dsa settings set prerelease-updates on|off` (для администраторов). Выход из
-  предварительного канала никогда не откатывает DSA: он ждёт более нового стабильного выпуска.
+  можно параметром **Get pre-release versions** на странице **Updates** в Pixel Settings или
+  командой `pixel settings set prerelease-updates on|off` (для администраторов). Выход из
+  предварительного канала никогда не откатывает Pixel: он ждёт более нового стабильного выпуска.
   Все выпуски до 1.0 являются предварительными.
 - **Образ Android.** Обновления образа не зависят от канала. Образ, который не загружается,
-  заменяется последним рабочим, и `dsa status` сообщает об этом. С параметром **Restart Android
+  заменяется последним рабочим, и `pixel status` сообщает об этом. С параметром **Restart Android
   into updates by itself** Android перезапускается в загруженное обновление, когда не открыто ни
   одного окна приложения.
-- **Отключение обновлений.** Администраторы могут выключить **Update DSA automatically** и
+- **Отключение обновлений.** Администраторы могут выключить **Update Pixel automatically** и
   **Update the Android image automatically** на странице **Updates**.
 
 Стабильные выпуски создаются только из `main`, после проверки. Сборки `develop` являются
@@ -361,19 +361,19 @@ DSA обновляет себя и образ Android. Оба подписаны
 
 ## Быстрый старт
 
-Откройте приложение Android из меню «Пуск» или воспользуйтесь командой `dsa`:
+Откройте приложение Android из меню «Пуск» или воспользуйтесь командой `pixel`:
 
 ```
-dsa status                          # состояние Android и ожидающее обновление
-dsa install app.apk                 # установить APK или набор split-APK (.xapk, .apks, .apkm)
-dsa apps list                       # установленные приложения
-dsa launch com.android.settings     # открыть приложение в отдельном окне
-dsa settings set clipboard off      # изменить параметр (в DSA Settings те же переключатели)
-dsa logcat -d -b all *:W            # журнал Android, предупреждения и выше
-dsa logs collect -o diag.zip        # всё, что нужно для сообщения о проблеме, одним zip-файлом
+pixel status                          # состояние Android и ожидающее обновление
+pixel install app.apk                 # установить APK или набор split-APK (.xapk, .apks, .apkm)
+pixel apps list                       # установленные приложения
+pixel launch com.android.settings     # открыть приложение в отдельном окне
+pixel settings set clipboard off      # изменить параметр (в Pixel Settings те же переключатели)
+pixel logcat -d -b all *:W            # журнал Android, предупреждения и выше
+pixel logs collect -o diag.zip        # всё, что нужно для сообщения о проблеме, одним zip-файлом
 ```
 
-`dsa` без аргументов выводит все команды. Журнал Android хранится в памяти и передаётся хосту,
+`pixel` без аргументов выводит все команды. Журнал Android хранится в памяти и передаётся хосту,
 только пока его что-то читает. Приложите `diag.zip` к сообщению о проблеме.
 
 ## Ограничения
@@ -381,12 +381,12 @@ dsa logs collect -o diag.zip        # всё, что нужно для сооб�
 На сегодня действуют следующие ограничения:
 
 - Выпущена только версия для Windows. Linux и macOS в разработке.
-- DSA Settings отображается только на английском и корейском.
+- Pixel Settings отображается только на английском и корейском.
 - Работают только 64-битные приложения: `arm64-v8a` и, на x64, `x86_64`. 32-битные приложения
   не работают.
 - Widevine имеет уровень L3, поэтому защищённые потоки воспроизводятся не выше стандартной
   чёткости.
-- Google Play в DSA не сертифицирован Google, и Google может попросить зарегистрировать
+- Google Play в Pixel не сертифицирован Google, и Google может попросить зарегистрировать
   устройство.
 - Буфер обмена передаёт только текст.
 - Вариант масштабирования **System (forced)** пока недоступен и работает как **System**.
@@ -409,17 +409,17 @@ flowchart LR
     apps["Android apps"] --> sf["SurfaceFlinger"]
     sf --> hwc["hwcomposer"]
     apps --> angle["ANGLE"] --> vk["Vulkan (gfxstream guest)"]
-    agent["DSA agent"]
+    agent["Pixel agent"]
     hal["HAL clients"]
     hwc & agent --> channeld["channeld"]
   end
   subgraph host["Host"]
-    service["dsa-hostd service"]
-    wm["dsa-wm window manager"]
+    service["pixel-hostd service"]
+    wm["pixel-wm window manager"]
     win["one window per task"]
     renderer["host Vulkan renderer"]
     devices["host devices"]
-    cli["dsa / DSA Settings"]
+    cli["pixel / Pixel Settings"]
   end
   channeld <-- "control protocol over vsock" --> service
   vk -- "Vulkan remoting" --> renderer --> wm --> win
@@ -443,12 +443,12 @@ flowchart LR
 
 ## Сборка из исходного кода
 
-Крейты Rust образуют одно рабочее пространство в `dsa/`:
+Крейты Rust образуют одно рабочее пространство в `pixel/`:
 
 ```
-cd dsa
+cd pixel
 cargo test --workspace
-cargo build -p dsa-host-windows --release
+cargo build -p pixel-host-windows --release
 ```
 
 У остальных частей своя сборка, описанная рядом с ними:
@@ -469,8 +469,8 @@ cargo build -p dsa-host-windows --release
 |---|---|
 | `dsa/protocol/` | Протокол управления между гостем и хостом и его генераторы кода |
 | `dsa/host/core/` | Платформонезависимый хост |
-| `dsa/host/cli/` | Команда `dsa` |
-| `dsa/host/platform/windows/` | Хост Windows, оконный менеджер, программа установки и DSA Settings |
+| `dsa/host/cli/` | Команда `pixel` |
+| `dsa/host/platform/windows/` | Хост Windows, оконный менеджер, программа установки и Pixel Settings |
 | `dsa/host/platform/linux/`, `macos/`, `unix/` | Хосты Linux и macOS и их общий код |
 | `dsa/graphics/` | Удалённый Vulkan на основе gfxstream |
 | `dsa/guest/` | Агент, hwcomposer, службы HAL и конфигурация образа |
@@ -480,20 +480,20 @@ cargo build -p dsa-host-windows --release
 
 ## Участие в проекте
 
-DSA молод и ещё стабилизируется, поэтому помогает каждое сообщение, независимо от того, есть ли
+Pixel молод и ещё стабилизируется, поэтому помогает каждое сообщение, независимо от того, есть ли
 у вас готовое исправление.
 
 <p>
-  <a href="https://github.com/thisisthepy/desktop-subsystem-for-android/issues/new"><img alt="Открыть задачу" src="https://img.shields.io/badge/GitHub-open%20an%20issue-24292f?logo=github&amp;logoColor=white"></a>
+  <a href="https://github.com/Guiruo/desktop-subsystem-for-android/issues/new"><img alt="Открыть задачу" src="https://img.shields.io/badge/GitHub-open%20an%20issue-24292f?logo=github&amp;logoColor=white"></a>
   <a href="https://discord.gg/MtpQnR4eQQ"><img alt="Присоединиться к Discord" src="https://img.shields.io/badge/Discord-join%20the%20chat-5865F2?logo=discord&amp;logoColor=white"></a>
 </p>
 
-- **Нашли ошибку или есть идея?** [Откройте задачу](https://github.com/thisisthepy/desktop-subsystem-for-android/issues/new).
-  Опишите, что вы делали и что произошло, укажите сборку Windows (`winver`) и версии DSA и
-  Android (`dsa status`). Диагностический архив, созданный командой
-  `dsa logs collect -o diag.zip`, сильно упрощает поиск ошибки.
+- **Нашли ошибку или есть идея?** [Откройте задачу](https://github.com/Guiruo/desktop-subsystem-for-android/issues/new).
+  Опишите, что вы делали и что произошло, укажите сборку Windows (`winver`) и версии Pixel и
+  Android (`pixel status`). Диагностический архив, созданный командой
+  `pixel logs collect -o diag.zip`, сильно упрощает поиск ошибки.
 - **Хотите сначала спросить или просто обсудить?** Приходите в
-  [Discord DSA](https://discord.gg/MtpQnR4eQQ). Там рады вопросам, рассказам о том, что вы
+  [Discord Pixel](https://discord.gg/MtpQnR4eQQ). Там рады вопросам, рассказам о том, что вы
   пытаетесь запустить, и ранним отзывам.
 - **Отправляете изменение?** Работа ведётся в ветке `develop`, а `main` публикуется из неё.
   Открывайте запросы на слияние в `develop`, по одному логическому изменению на коммит и с тестом
@@ -502,21 +502,21 @@ DSA молод и ещё стабилизируется, поэтому помо
 
 ## Лицензия
 
-[Apache-2.0](https://github.com/thisisthepy/desktop-subsystem-for-android/blob/main/LICENSE).
+[Apache-2.0](https://github.com/Guiruo/desktop-subsystem-for-android/blob/main/LICENSE).
 Каждый поставляемый сторонний компонент сохраняет свою лицензию, они перечислены в программе
 установки.
 
 ## Товарные знаки
 
 Android является товарным знаком Google LLC. Windows является товарным знаком группы компаний
-Microsoft. DSA не связан с Microsoft или Google, не одобрен и не спонсируется ими.
+Microsoft. Pixel не связан с Microsoft или Google, не одобрен и не спонсируется ими.
 
 ## История звёзд
 
-<a href="https://www.star-history.com/#thisisthepy/desktop-subsystem-for-android&Date">
+<a href="https://www.star-history.com/#Guiruo/desktop-subsystem-for-android&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=thisisthepy/desktop-subsystem-for-android&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=thisisthepy/desktop-subsystem-for-android&type=Date" />
-    <img alt="История звёзд thisisthepy/desktop-subsystem-for-android" src="https://api.star-history.com/svg?repos=thisisthepy/desktop-subsystem-for-android&type=Date" width="720" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Guiruo/desktop-subsystem-for-android&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Guiruo/desktop-subsystem-for-android&type=Date" />
+    <img alt="История звёзд Guiruo/desktop-subsystem-for-android" src="https://api.star-history.com/svg?repos=Guiruo/desktop-subsystem-for-android&type=Date" width="720" />
   </picture>
 </a>

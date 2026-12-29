@@ -1,6 +1,6 @@
 # Builds the Windows installer and checks it on a real Windows machine: takes pictures of
-# setup.exe's screens, installs the package, checks the service and the dsa command, lets
-# the service update DSA to a newer version from a signed program list, and uninstalls;
+# setup.exe's screens, installs the package, checks the service and the pixel command, lets
+# the service update Pixel to a newer version from a signed program list, and uninstalls;
 # then does the same through setup.exe, quietly and through its screens. The
 # kernel and the Android image are built elsewhere, so the package here carries a
 # placeholder kernel and a small stand-in image laid out like a real one.
@@ -23,7 +23,7 @@ on:
   # push:
   #   branches: [develop]
   #   paths:
-  #     - "dsa/**"
+  #     - "pixel/**"
   #     - ".github/workflows/test-installer.yml"
   #     - ".github/scripts/installer/**"
   # On the release pull request into main, each update starts a run that waits for the
@@ -101,9 +101,9 @@ jobs:
     # Somewhere other than the defaults, with spaces, so that the folders chosen at
     # installation are known to reach the service.
     env:
-      PROGRAM_DIR: 'C:\DSA Test\Program'
-      DATA_DIR: 'C:\DSA Test\Data'
-      DSA_ARCH: ${{ matrix.arch }}
+      PROGRAM_DIR: 'C:\Pixel Test\Program'
+      DATA_DIR: 'C:\Pixel Test\Data'
+      PIXEL_ARCH: ${{ matrix.arch }}
       KERNEL_NAME: ${{ matrix.kernel }}
       RUST_TARGET: ${{ matrix.target }}
     steps:
@@ -133,15 +133,15 @@ jobs:
       - name: Keep the Rust build between runs
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: dsa -> target
+          workspaces: pixel -> target
           key: installer-${{ matrix.version }}-${{ matrix.arch }}
           save-if: ${{ github.ref == 'refs/heads/develop' }}
 
       - name: Check that this is the machine the package is for
         run: |
           $native = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
-          Write-Host "runner processor: $native, package: $env:DSA_ARCH"
-          if (($env:DSA_ARCH -eq 'arm64') -ne ($native -eq 'ARM64')) { throw "the $env:DSA_ARCH package is tested on a $native runner" }
+          Write-Host "runner processor: $native, package: $env:PIXEL_ARCH"
+          if (($env:PIXEL_ARCH -eq 'arm64') -ne ($native -eq 'ARM64')) { throw "the $env:PIXEL_ARCH package is tested on a $native runner" }
 
       - name: Install WiX 5
         run: |
@@ -164,12 +164,12 @@ jobs:
       # made for this run.
       - name: Make a signing key and a folder for the lists
         run: |
-          Push-Location dsa
-          cargo build -q --release -p dsa-host-core --bin dsa-release
-          if ($LASTEXITCODE -ne 0) { throw "building dsa-release failed" }
+          Push-Location pixel
+          cargo build -q --release -p pixel-host-core --bin pixel-release
+          if ($LASTEXITCODE -ne 0) { throw "building pixel-release failed" }
           Pop-Location
           $mirror = (New-Item -ItemType Directory -Force .scratch\update-mirror).FullName
-          $public = & dsa\target\release\dsa-release.exe keygen "$mirror\..\test-release.key"
+          $public = & dsa\target\release\pixel-release.exe keygen "$mirror\..\test-release.key"
           if ($LASTEXITCODE -ne 0) { throw "making the key failed" }
           "MIRROR=$mirror" >> $env:GITHUB_ENV
           "TEST_PUBLIC_KEY=$public" >> $env:GITHUB_ENV
@@ -178,7 +178,7 @@ jobs:
       # would not admit, so the test build also admits authenticated users.
       - name: Build the package and setup.exe
         run: >
-          dsa/host/platform/windows/installer/build.ps1 -Version 0.0.9 -PlaceholderKernel -Arch $env:DSA_ARCH
+          dsa/host/platform/windows/installer/build.ps1 -Version 0.0.9 -PlaceholderKernel -Arch $env:PIXEL_ARCH
           -ImageDir .scratch\stand-in-image -AndroidMajor 17
           -PipeSddl "D:P(A;;GA;;;SY)(A;;GRGW;;;IU)(A;;GRGW;;;AU)"
           -ListUrl "$env:MIRROR\images.json" -TrustedKey $env:TEST_PUBLIC_KEY
@@ -192,9 +192,9 @@ jobs:
       # gestures, so the test is left out there.
       - name: fr5_touch_gestures_are_off_only_while_a_task_window_is_in_front
         if: matrix.version != '2022'
-        working-directory: dsa
+        working-directory: pixel
         run: |
-          cargo test --release --target $env:RUST_TARGET -p dsa-host-windows --test task_windows -- --ignored --test-threads 1 --nocapture real_input::fr5_real_touch_gestures_are_off_only_while_a_task_window_is_in_front
+          cargo test --release --target $env:RUST_TARGET -p pixel-host-windows --test task_windows -- --ignored --test-threads 1 --nocapture real_input::fr5_real_touch_gestures_are_off_only_while_a_task_window_is_in_front
           if ($LASTEXITCODE -ne 0) { throw "the touch gestures were not off only while a task window was in front" }
 
       # Fingers and a pen put into this machine's input with Windows' synthetic pointer
@@ -213,20 +213,20 @@ jobs:
       # so the script sets them the way Settings does and checks they are off; the shell is
       # then started again so it reads the setting too.
       #
-      # DSA_INPUT_TRACE makes each task window log every touch and pen contact that comes
+      # PIXEL_INPUT_TRACE makes each task window log every touch and pen contact that comes
       # down or up in it, so a run that loses fingers says whether Windows delivered them to
       # the window at all.
       - name: fr5_real_fingers_and_a_pen_reach_a_task_window_as_touch_and_a_pen
-        working-directory: dsa
+        working-directory: pixel
         env:
-          DSA_INPUT_TRACE: "1"
+          PIXEL_INPUT_TRACE: "1"
         run: |
           & ../.github/scripts/installer/touch-gestures-off.ps1
           Get-Process WWAHost, StartMenuExperienceHost -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "running before the tests: $($_.ProcessName) ($($_.Id)) '$($_.MainWindowTitle)'" }
           Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 5
           if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe; Start-Sleep -Seconds 5 }
-          cargo test --release --target $env:RUST_TARGET -p dsa-host-windows --test task_windows -- --ignored --test-threads 1 --nocapture real_input --skip fr5_real_touch_gestures
+          cargo test --release --target $env:RUST_TARGET -p pixel-host-windows --test task_windows -- --ignored --test-threads 1 --nocapture real_input --skip fr5_real_touch_gestures
           if ($LASTEXITCODE -ne 0) { throw "touch or pen input on a task window did not reach its task" }
 
       # The Android VM's network made through this machine's Host Compute Network, as the
@@ -239,7 +239,7 @@ jobs:
       # the guest's address through that adapter. HCN needs the Host Network Service; a runner
       # image without it says so in a warning.
       - name: fr28_the_vms_network_is_removed_when_it_stops_and_the_host_reaches_the_guest
-        working-directory: dsa
+        working-directory: pixel
         run: |
           $hns = Get-Service hns -ErrorAction SilentlyContinue
           if (-not $hns) {
@@ -247,14 +247,14 @@ jobs:
             exit 0
           }
           Write-Host "Host Network Service: $($hns.Status)"
-          cargo test --release --target $env:RUST_TARGET -p dsa-host-windows --test hcn_network -- --ignored --test-threads 1 --nocapture
+          cargo test --release --target $env:RUST_TARGET -p pixel-host-windows --test hcn_network -- --ignored --test-threads 1 --nocapture
           if ($LASTEXITCODE -ne 0) { throw "the VM's network was not made, removed or routed as it must be" }
           # Windows takes the host's adapter of a removed network away shortly after. It names
-          # the adapter after the network cut short ("vEthernet (DSA dsa-test-fr)" for
-          # "DSA dsa-test-fr28-routes"), so the pattern matches that shortened start.
+          # the adapter after the network cut short ("vEthernet (Pixel pixel-test-fr)" for
+          # "Pixel pixel-test-fr28-routes"), so the pattern matches that shortened start.
           $deadline = (Get-Date).AddSeconds(20)
           do {
-            $left = Get-NetAdapter -IncludeHidden -ErrorAction SilentlyContinue | Where-Object Name -like 'vEthernet (DSA dsa-test-fr*'
+            $left = Get-NetAdapter -IncludeHidden -ErrorAction SilentlyContinue | Where-Object Name -like 'vEthernet (Pixel pixel-test-fr*'
             if (-not $left) { break }
             Start-Sleep -Seconds 2
           } while ((Get-Date) -lt $deadline)
@@ -279,7 +279,7 @@ jobs:
             Wait-SetupControl InstallButton -Enabled -Seconds 300 | Out-Null
             Save-SetupScreen "$PWD\screens\$theme-install.png"
             $publisher = Get-SetupText HeroPublisher
-            if ($publisher -cne 'ThisIsThePy') { throw "the first screen names the publisher '$publisher', not ThisIsThePy" }
+            if ($publisher -cne '归若的Pixel For Windows') { throw "the first screen names the publisher '$publisher', not 归若的Pixel For Windows" }
             if ($theme -eq 'light') { Copy-Item "screens\light-install.png" setup-screen.png }
             Invoke-SetupButton ChangeButton
             Wait-SetupControl ProgramFolderBox | Out-Null
@@ -313,37 +313,37 @@ jobs:
 
       - name: Install the package
         run: |
-          # fr29: the "DSA Files" shortcut an earlier version left must go.
-          $filesShortcut = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\DSA Files.lnk"
+          # fr29: the "Pixel Files" shortcut an earlier version left must go.
+          $filesShortcut = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Pixel Files.lnk"
           Set-Content $filesShortcut 'left by an earlier version'
-          $p = Start-Process msiexec -Wait -PassThru -ArgumentList '/i', 'dsa\target\installer\dsa-test-0.0.9.msi', '/qn', '/l*v', 'install.log', "INSTALLFOLDER=`"$env:PROGRAM_DIR`"", "DATAFOLDER=`"$env:DATA_DIR`""
+          $p = Start-Process msiexec -Wait -PassThru -ArgumentList '/i', 'dsa\target\installer\pixel-test-0.0.9.msi', '/qn', '/l*v', 'install.log', "INSTALLFOLDER=`"$env:PROGRAM_DIR`"", "DATAFOLDER=`"$env:DATA_DIR`""
           if ($p.ExitCode -ne 0) { Get-Content install.log -Tail 80; throw "install failed ($($p.ExitCode))" }
-          if (Test-Path $filesShortcut) { throw "installing left the DSA Files Start menu shortcut, which Windows search finds" }
+          if (Test-Path $filesShortcut) { throw "installing left the Pixel Files Start menu shortcut, which Windows search finds" }
 
       - name: Check the service, the command and the access lists
         run: |
-          $service = Get-Service DsaHost
-          if ($service.Status -ne 'Running') { throw "DsaHost is $($service.Status)" }
+          $service = Get-Service PixelHost
+          if ($service.Status -ne 'Running') { throw "PixelHost is $($service.Status)" }
           $entry = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' |
-            Where-Object { $_.DisplayName -eq 'Desktop Subsystem for Android (test package)' } | Select-Object -First 1
-          if ($entry.Publisher -cne 'ThisIsThePy') { throw "the package names its publisher '$($entry.Publisher)', not ThisIsThePy" }
-          $out = & "$env:PROGRAM_DIR\dsa.exe" status 2>&1
+            Where-Object { $_.DisplayName -eq '归若的Pixel For Windows（测试包）' } | Select-Object -First 1
+          if ($entry.Publisher -cne '归若的Pixel For Windows') { throw "the package names its publisher '$($entry.Publisher)', not 归若的Pixel For Windows" }
+          $out = & "$env:PROGRAM_DIR\pixel.exe" status 2>&1
           Write-Host $out
           # The window manager starts a stopped Android at sign-in, so Android may already be
           # starting by the time status is asked for.
-          if ($LASTEXITCODE -ne 0 -or -not ($out -match '^Android: (Stopped|Starting|Active|Dozing)')) { throw "dsa status: $out" }
+          if ($LASTEXITCODE -ne 0 -or -not ($out -match '^Android: (Stopped|Starting|Active|Dozing)')) { throw "pixel status: $out" }
           $acl = (Get-Acl $env:DATA_DIR).Sddl
           Write-Host $acl
           if ($acl -notmatch 'S-1-5-83-0') { throw "the VMs cannot read the data folder" }
           if ($acl -match ';;;BU\)') { throw "users can open the service's data folder" }
-          $log = Get-Content "$env:DATA_DIR\logs\dsa-hostd.log"
+          $log = Get-Content "$env:DATA_DIR\logs\pixel-hostd.log"
           $log
           # The programs carry the release's version, which differs from the crates' here.
-          if (-not ($log -match '^dsa-hostd 0\.0\.9:')) { throw "the service does not report the release's version" }
+          if (-not ($log -match '^pixel-hostd 0\.0\.9:')) { throw "the service does not report the release's version" }
           # This package is only for testing the installer, and its service says so.
           if (-not ($log -match 'TEST PACKAGE')) { throw "the service of a test package does not say it is one" }
           # Asking for status made the service set up this user's Android, in their profile.
-          if (-not (Test-Path "$env:LOCALAPPDATA\DSA")) { throw "no Android folder in the user's profile" }
+          if (-not (Test-Path "$env:LOCALAPPDATA\Pixel")) { throw "no Android folder in the user's profile" }
           $wslconfig = "$env:USERPROFILE\.wslconfig"
           $currentHash = (Get-FileHash -Path $wslconfig -Algorithm SHA256).Hash
           if ($currentHash -ne $env:INITIAL_WSLCONFIG_HASH) { throw ".wslconfig was modified by installation or service startup" }
@@ -352,58 +352,58 @@ jobs:
       # go through the service, which keeps them in its own folder.
       - name: fr17_settings_app_is_installed_and_settings_go_through_the_service
         run: |
-          $exe = "$env:PROGRAM_DIR\settings\DsaSettings.exe"
-          if (-not (Test-Path $exe)) { throw "DsaSettings.exe is not installed in $env:PROGRAM_DIR\settings" }
+          $exe = "$env:PROGRAM_DIR\settings\PixelSettings.exe"
+          if (-not (Test-Path $exe)) { throw "PixelSettings.exe is not installed in $env:PROGRAM_DIR\settings" }
           $info = (Get-Item $exe).VersionInfo
-          Write-Host "DsaSettings.exe: $($info.FileDescription) | $($info.ProductName) | $($info.CompanyName) | $($info.ProductVersion)"
-          if ($info.FileDescription -cne 'DSA Settings') { throw "DsaSettings.exe calls itself '$($info.FileDescription)'" }
-          if ($info.ProductName -cne 'Desktop Subsystem for Android') { throw "DsaSettings.exe names its product '$($info.ProductName)'" }
-          if ($info.ProductVersion -notlike '0.0.9*') { throw "DsaSettings.exe says it is version '$($info.ProductVersion)', not 0.0.9" }
-          $shortcut = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\DSA Settings.lnk"
+          Write-Host "PixelSettings.exe: $($info.FileDescription) | $($info.ProductName) | $($info.CompanyName) | $($info.ProductVersion)"
+          if ($info.FileDescription -cne 'Pixel Settings') { throw "PixelSettings.exe calls itself '$($info.FileDescription)'" }
+          if ($info.ProductName -cne '归若的Pixel For Windows') { throw "PixelSettings.exe names its product '$($info.ProductName)'" }
+          if ($info.ProductVersion -notlike '0.0.9*') { throw "PixelSettings.exe says it is version '$($info.ProductVersion)', not 0.0.9" }
+          $shortcut = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\归若的Pixel For Windows.lnk"
           if (-not (Test-Path $shortcut)) { throw "there is no Start menu shortcut $shortcut" }
           $target = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut).TargetPath
           if ($target -ne $exe) { throw "the Start menu shortcut points at '$target', not $exe" }
           # The APK Installer is its own program beside it, with its own name and no shortcut.
-          $installer = "$env:PROGRAM_DIR\settings\DsaApkInstaller.exe"
-          if (-not (Test-Path $installer)) { throw "DsaApkInstaller.exe is not installed in $env:PROGRAM_DIR\settings" }
+          $installer = "$env:PROGRAM_DIR\settings\PixelApkInstaller.exe"
+          if (-not (Test-Path $installer)) { throw "PixelApkInstaller.exe is not installed in $env:PROGRAM_DIR\settings" }
           $info = (Get-Item $installer).VersionInfo
-          Write-Host "DsaApkInstaller.exe: $($info.FileDescription) | $($info.ProductName) | $($info.ProductVersion)"
-          if ($info.FileDescription -cne 'APK Installer') { throw "DsaApkInstaller.exe calls itself '$($info.FileDescription)'" }
-          if ($info.ProductVersion -notlike '0.0.9*') { throw "DsaApkInstaller.exe says it is version '$($info.ProductVersion)', not 0.0.9" }
+          Write-Host "PixelApkInstaller.exe: $($info.FileDescription) | $($info.ProductName) | $($info.ProductVersion)"
+          if ($info.FileDescription -cne 'APK Installer') { throw "PixelApkInstaller.exe calls itself '$($info.FileDescription)'" }
+          if ($info.ProductVersion -notlike '0.0.9*') { throw "PixelApkInstaller.exe says it is version '$($info.ProductVersion)', not 0.0.9" }
           if (Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\APK Installer.lnk") { throw "the APK Installer has a Start menu shortcut" }
 
-          $dsa = "$env:PROGRAM_DIR\dsa.exe"
-          $settings = & $dsa settings --json
-          if ($LASTEXITCODE -ne 0) { throw "dsa settings failed: $settings" }
+          $pixel = "$env:PROGRAM_DIR\pixel.exe"
+          $settings = & $pixel settings --json
+          if ($LASTEXITCODE -ne 0) { throw "pixel settings failed: $settings" }
           Write-Host $settings
           $settings = $settings | ConvertFrom-Json
           if ($settings.render_gpu -ne 'display') { throw "the render GPU is '$($settings.render_gpu)' by default, not display" }
           if ($settings.freeze) { throw "freeze is on by default" }
           if ($settings.version -ne '0.0.9') { throw "the service reports version '$($settings.version)'" }
-          if (-not $settings.program_updates_available) { throw "this package updates DSA, but the service says it cannot" }
-          $changed = & $dsa settings set render-gpu discrete --json
-          if ($LASTEXITCODE -ne 0) { throw "dsa settings set failed: $changed" }
+          if (-not $settings.program_updates_available) { throw "this package updates Pixel, but the service says it cannot" }
+          $changed = & $pixel settings set render-gpu discrete --json
+          if ($LASTEXITCODE -ne 0) { throw "pixel settings set failed: $changed" }
           if (($changed | ConvertFrom-Json).render_gpu -ne 'discrete') { throw "the render GPU did not change: $changed" }
           if (-not (Test-Path "$env:DATA_DIR\settings\users")) { throw "the service keeps no settings in $env:DATA_DIR\settings" }
-          $again = & $dsa settings --json | ConvertFrom-Json
+          $again = & $pixel settings --json | ConvertFrom-Json
           if ($again.render_gpu -ne 'discrete') { throw "the service did not keep the render GPU" }
-          & $dsa settings set render-gpu display --json | Out-Null
+          & $pixel settings set render-gpu display --json | Out-Null
           # The device identity is kept by the installed service, per user, and resets.
-          $identity = & $dsa settings set device.model "CI tablet" --json | ConvertFrom-Json
+          $identity = & $pixel settings set device.model "CI tablet" --json | ConvertFrom-Json
           if ($identity.effective.model -ne 'CI tablet') { throw "the service did not keep the device model" }
-          $identity = & $dsa settings reset device --json | ConvertFrom-Json
+          $identity = & $pixel settings reset device --json | ConvertFrom-Json
           # The default model is the computer's when its firmware names one (a runner's VM
-          # names its own), and DSA's own only when it does not.
+          # names its own), and Pixel's own only when it does not.
           Write-Host "device model after the reset: $($identity.effective.model) (default $($identity.defaults.model), from $($identity.sources.model))"
           if (-not $identity.defaults.model) { throw "the device identity has no default model" }
-          if ($identity.sources.model -eq 'dsa' -and $identity.defaults.model -ne 'Desktop Subsystem for Android') { throw "DSA's own default model is '$($identity.defaults.model)'" }
+          if ($identity.sources.model -eq 'pixel' -and $identity.defaults.model -ne 'Pixel 10 Pro') { throw "Pixel's own default model is '$($identity.defaults.model)'" }
           if ($identity.effective.model -ne $identity.defaults.model) { throw "resetting the device identity did not restore the default model: '$($identity.effective.model)', not '$($identity.defaults.model)'" }
           if ($identity.chosen.model) { throw "the reset kept the chosen model '$($identity.chosen.model)'" }
-          $memory = & $dsa memory --json
-          if ($LASTEXITCODE -ne 0) { throw "dsa memory failed: $memory" }
+          $memory = & $pixel memory --json
+          if ($LASTEXITCODE -ne 0) { throw "pixel memory failed: $memory" }
           Write-Host $memory
-          $gpus = & $dsa gpus --json
-          if ($LASTEXITCODE -ne 0) { throw "dsa gpus failed: $gpus" }
+          $gpus = & $pixel gpus --json
+          if ($LASTEXITCODE -ne 0) { throw "pixel gpus failed: $gpus" }
           Write-Host $gpus
 
       # The app starts, shows its window and every page, in the light and the dark theme.
@@ -411,7 +411,7 @@ jobs:
         run: |
           . .github/scripts/installer/setup-ui.ps1
           New-Item -ItemType Directory -Force screens | Out-Null
-          $exe = "$env:PROGRAM_DIR\settings\DsaSettings.exe"
+          $exe = "$env:PROGRAM_DIR\settings\PixelSettings.exe"
           # Each picture is of one fresh start, on the page its pane item opens through UI Automation.
           foreach ($theme in 'light', 'dark') {
             Set-AppTheme -Dark:($theme -eq 'dark')
@@ -421,12 +421,12 @@ jobs:
               if (-not $window) {
                 Show-Desktop "settings-$theme-$page-timeout"
                 $exited = if ($app.HasExited) { "it exited with code $($app.ExitCode)" } else { "it is still running" }
-                throw "DSA Settings showed no window within 90 seconds; $exited"
+                throw "Pixel Settings showed no window within 90 seconds; $exited"
               }
               Open-SettingsPage $window $page
               Start-Sleep -Seconds 5
               Save-WindowScreen $window "$PWD\screens\settings-$theme-$page.png"
-              if ($app.HasExited) { throw "DSA Settings exited while showing $page (code $($app.ExitCode))" }
+              if ($app.HasExited) { throw "Pixel Settings exited while showing $page (code $($app.ExitCode))" }
               Stop-Process -Id $app.Id -Force
               $app.WaitForExit(10000) | Out-Null
             }
@@ -437,18 +437,18 @@ jobs:
       - name: Take pictures of the settings app's navigation pane
         run: |
           . .github/scripts/installer/setup-ui.ps1
-          Add-Type -Namespace Dsa -Name Pointer -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);'
+          Add-Type -Namespace Pixel -Name Pointer -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);'
           New-Item -ItemType Directory -Force screens | Out-Null
-          $exe = "$env:PROGRAM_DIR\settings\DsaSettings.exe"
+          $exe = "$env:PROGRAM_DIR\settings\PixelSettings.exe"
           foreach ($theme in 'light', 'dark') {
             Set-AppTheme -Dark:($theme -eq 'dark')
             $app = Start-Process $exe -PassThru
             $window = Wait-ProcessWindow $app.Id 90
-            if (-not $window) { throw "DSA Settings showed no window within 90 seconds" }
+            if (-not $window) { throw "Pixel Settings showed no window within 90 seconds" }
             Start-Sleep -Seconds 5
             $r = $window.Current.BoundingRectangle
             # The third item below the hamburger: rows are 40 px apart, under a 48 px title bar.
-            [Dsa.Pointer]::SetCursorPos([int]$r.X + 24, [int]$r.Y + 48 + 40 * 3 + 20) | Out-Null
+            [Pixel.Pointer]::SetCursorPos([int]$r.X + 24, [int]$r.Y + 48 + 40 * 3 + 20) | Out-Null
             Save-WindowScreen $window "$PWD\screens\settings-$theme-pane-open.png"
             $condition = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'PART_ToggleButton')
             $toggle = $window.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condition)
@@ -456,21 +456,21 @@ jobs:
             $toggle.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
             Start-Sleep -Seconds 2
             Save-WindowScreen $window "$PWD\screens\settings-$theme-pane-closed.png"
-            if ($app.HasExited) { throw "DSA Settings exited after closing its pane (code $($app.ExitCode))" }
+            if ($app.HasExited) { throw "Pixel Settings exited after closing its pane (code $($app.ExitCode))" }
             Stop-Process -Id $app.Id -Force
             $app.WaitForExit(10000) | Out-Null
           }
           Set-AppTheme
 
       # The Widgets page, in both themes and both languages. The stand-in Android here offers
-      # no widget, so a stand-in dsa answers the page's widget commands (widgets-fixture.ps1).
+      # no widget, so a stand-in pixel answers the page's widget commands (widgets-fixture.ps1).
       - name: Take pictures of the settings app's Widgets page
         run: |
           . .github/scripts/installer/setup-ui.ps1
           . .github/scripts/installer/widgets-fixture.ps1
           New-Item -ItemType Directory -Force screens | Out-Null
-          $exe = "$env:PROGRAM_DIR\settings\DsaSettings.exe"
-          $env:DSA_CLI = New-WidgetsFixture "$env:RUNNER_TEMP\widgets-fixture" "$env:PROGRAM_DIR\dsa.exe"
+          $exe = "$env:PROGRAM_DIR\settings\PixelSettings.exe"
+          $env:PIXEL_CLI = New-WidgetsFixture "$env:RUNNER_TEMP\widgets-fixture" "$env:PROGRAM_DIR\pixel.exe"
           try {
             foreach ($lang in 'en-US', 'ko-KR') {
               foreach ($theme in 'light', 'dark') {
@@ -479,40 +479,40 @@ jobs:
                 $window = Wait-ProcessWindow $app.Id 90
                 if (-not $window) {
                   Show-Desktop "settings-$theme-widgets-$lang-timeout"
-                  throw "DSA Settings showed no window for the Widgets page within 90 seconds"
+                  throw "Pixel Settings showed no window for the Widgets page within 90 seconds"
                 }
                 Open-SettingsPage $window 'widgets' $lang
                 Start-Sleep -Seconds 5
                 Assert-RowsShown $window 'Clock', 'Sticky note', 'Forecast'
                 Save-WindowScreen $window "$PWD\screens\settings-$theme-widgets-$lang.png"
-                if ($app.HasExited) { throw "DSA Settings exited while showing the Widgets page (code $($app.ExitCode))" }
+                if ($app.HasExited) { throw "Pixel Settings exited while showing the Widgets page (code $($app.ExitCode))" }
                 Stop-Process -Id $app.Id -Force
                 $app.WaitForExit(10000) | Out-Null
               }
             }
           } finally {
             Set-AppTheme
-            Remove-Item Env:DSA_CLI
+            Remove-Item Env:PIXEL_CLI
             Get-Process cmd, PING -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-            # What the page asked the stand-in dsa, for a page that stayed empty.
+            # What the page asked the stand-in pixel, for a page that stayed empty.
             $calls = "$env:RUNNER_TEMP\widgets-fixture\calls.txt"
             if (Test-Path $calls) {
-              Write-Host "the page ran dsa with:"
+              Write-Host "the page ran pixel with:"
               Get-Content $calls | ForEach-Object { Write-Host "  $_" }
             }
           }
 
       # The memory limit, the VM's size and the kernel's breakdown (Memory), freezing now
       # (General) and the trace switches (Advanced), in both themes and both languages. A
-      # stand-in dsa answers `dsa memory`, since no guest here reports its memory
+      # stand-in pixel answers `pixel memory`, since no guest here reports its memory
       # (memory-fixture.ps1); the settings come from the real service.
       - name: Take pictures of the settings app's memory limit, freeze and trace controls
         run: |
           . .github/scripts/installer/setup-ui.ps1
           . .github/scripts/installer/memory-fixture.ps1
           New-Item -ItemType Directory -Force screens | Out-Null
-          $exe = "$env:PROGRAM_DIR\settings\DsaSettings.exe"
-          $env:DSA_CLI = New-MemoryFixture "$env:RUNNER_TEMP\memory-fixture" "$env:PROGRAM_DIR\dsa.exe"
+          $exe = "$env:PROGRAM_DIR\settings\PixelSettings.exe"
+          $env:PIXEL_CLI = New-MemoryFixture "$env:RUNNER_TEMP\memory-fixture" "$env:PROGRAM_DIR\pixel.exe"
           try {
             foreach ($lang in 'en-US', 'ko-KR') {
               foreach ($theme in 'light', 'dark') {
@@ -522,12 +522,12 @@ jobs:
                   $window = Wait-ProcessWindow $app.Id 90
                   if (-not $window) {
                     Show-Desktop "settings-$theme-$page-$lang-timeout"
-                    throw "DSA Settings showed no window for the $page page within 90 seconds"
+                    throw "Pixel Settings showed no window for the $page page within 90 seconds"
                   }
                   Open-SettingsPage $window $page $lang
                   Start-Sleep -Seconds 5
                   Save-WindowScreen $window "$PWD\screens\settings-$theme-$page-$lang.png"
-                  if ($app.HasExited) { throw "DSA Settings exited while showing the $page page (code $($app.ExitCode))" }
+                  if ($app.HasExited) { throw "Pixel Settings exited while showing the $page page (code $($app.ExitCode))" }
                   Stop-Process -Id $app.Id -Force
                   $app.WaitForExit(10000) | Out-Null
                 }
@@ -535,7 +535,7 @@ jobs:
             }
           } finally {
             Set-AppTheme
-            Remove-Item Env:DSA_CLI
+            Remove-Item Env:PIXEL_CLI
           }
 
       # The adb card sits below the fold of the Network page, so the page is scrolled to it.
@@ -545,14 +545,14 @@ jobs:
         run: |
           . .github/scripts/installer/setup-ui.ps1
           New-Item -ItemType Directory -Force screens | Out-Null
-          $exe = "$env:PROGRAM_DIR\settings\DsaSettings.exe"
+          $exe = "$env:PROGRAM_DIR\settings\PixelSettings.exe"
           try {
             foreach ($lang in 'en-US', 'ko-KR') {
               foreach ($theme in 'light', 'dark') {
                 Set-AppTheme -Dark:($theme -eq 'dark')
                 $app = Start-Process $exe -ArgumentList '--lang', $lang -PassThru
                 $window = Wait-ProcessWindow $app.Id 90
-                if (-not $window) { throw "DSA Settings showed no window for the Network page within 90 seconds" }
+                if (-not $window) { throw "Pixel Settings showed no window for the Network page within 90 seconds" }
                 Open-SettingsPage $window 'network' $lang
                 Start-Sleep -Seconds 5
                 $box = $window.FindFirst($Scope::Descendants, (New-Object System.Windows.Automation.PropertyCondition($Auto::AutomationIdProperty, 'AdbPortBox')))
@@ -579,7 +579,7 @@ jobs:
                 $box.SetFocus()
                 Start-Sleep -Seconds 1
                 Save-WindowScreen $window "$PWD\screens\settings-$theme-adb-focused-$lang.png"
-                if ($app.HasExited) { throw "DSA Settings exited while showing the adb card (code $($app.ExitCode))" }
+                if ($app.HasExited) { throw "Pixel Settings exited while showing the adb card (code $($app.ExitCode))" }
                 Stop-Process -Id $app.Id -Force
                 $app.WaitForExit(10000) | Out-Null
               }
@@ -588,7 +588,7 @@ jobs:
               Set-AppTheme -Dark:($theme -eq 'dark')
               $app = Start-Process $exe -ArgumentList '--lang', 'en-US' -PassThru
               $window = Wait-ProcessWindow $app.Id 90
-              if (-not $window) { throw "DSA Settings showed no window for the Network page within 90 seconds" }
+              if (-not $window) { throw "Pixel Settings showed no window for the Network page within 90 seconds" }
               Open-SettingsPage $window 'network' 'en-US'
               Start-Sleep -Seconds 5
               # An unknown page name opens General, so this card's title proves the page opened.
@@ -609,12 +609,12 @@ jobs:
         run: |
           . .github/scripts/installer/setup-ui.ps1
           New-Item -ItemType Directory -Force screens | Out-Null
-          $exe = "$env:PROGRAM_DIR\settings\DsaSettings.exe"
+          $exe = "$env:PROGRAM_DIR\settings\PixelSettings.exe"
           $pages = 'memory', 'apps', 'background', 'widgets', 'display', 'device', 'network', 'updates', 'advanced', 'logs', 'about', 'general'
           foreach ($lang in 'en-US', 'ko-KR') {
             $app = Start-Process $exe -ArgumentList '--lang', $lang -PassThru
             $window = Wait-ProcessWindow $app.Id 90
-            if (-not $window) { throw "DSA Settings showed no window within 90 seconds" }
+            if (-not $window) { throw "Pixel Settings showed no window within 90 seconds" }
             try {
               foreach ($page in $pages) {
                 $label = Get-SettingsPageLabel $page $lang
@@ -646,7 +646,7 @@ jobs:
               if (-not $item.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) {
                 throw "invoking the About item through UI Automation did not open its page"
               }
-              if ($app.HasExited) { throw "DSA Settings exited (code $($app.ExitCode))" }
+              if ($app.HasExited) { throw "Pixel Settings exited (code $($app.ExitCode))" }
             } finally {
               Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue
               $app.WaitForExit(10000) | Out-Null
@@ -654,47 +654,47 @@ jobs:
           }
 
       # The "Running in the background" page with apps on it: this runner's Android does not
-      # boot, so a stand-in dsa says a music app and a download run in the background.
+      # boot, so a stand-in pixel says a music app and a download run in the background.
       - name: fr24_settings_app_lists_the_apps_that_run_in_the_background
         run: |
           . .github/scripts/installer/setup-ui.ps1
           New-Item -ItemType Directory -Force screens | Out-Null
-          $exe = "$env:PROGRAM_DIR\settings\DsaSettings.exe"
-          $env:DSA_CLI = (Resolve-Path .github/scripts/apk/fake-dsa.cmd).Path
-          $env:FAKE_DSA_STATE = "$PWD\.scratch\fake-android-unused"
-          $listed = & $env:DSA_CLI background list --json | ConvertFrom-Json
-          if ($listed.apps.Count -ne 2) { throw "the stand-in dsa lists $($listed.apps.Count) apps, not 2" }
+          $exe = "$env:PROGRAM_DIR\settings\PixelSettings.exe"
+          $env:PIXEL_CLI = (Resolve-Path .github/scripts/apk/fake-pixel.cmd).Path
+          $env:FAKE_PIXEL_STATE = "$PWD\.scratch\fake-android-unused"
+          $listed = & $env:PIXEL_CLI background list --json | ConvertFrom-Json
+          if ($listed.apps.Count -ne 2) { throw "the stand-in pixel lists $($listed.apps.Count) apps, not 2" }
           foreach ($theme in 'light', 'dark') {
             Set-AppTheme -Dark:($theme -eq 'dark')
             $app = Start-Process $exe -PassThru
             $window = Wait-ProcessWindow $app.Id 90
             if (-not $window) {
               Show-Desktop "settings-$theme-background-timeout"
-              throw "DSA Settings showed no window within 90 seconds"
+              throw "Pixel Settings showed no window within 90 seconds"
             }
             Open-SettingsPage $window 'background'
             Start-Sleep -Seconds 8
             Assert-RowsShown $window 'Music', 'Files' -MinVisible 2
             Save-WindowScreen $window "$PWD\screens\settings-$theme-background.png"
-            if ($app.HasExited) { throw "DSA Settings exited while showing the background apps (code $($app.ExitCode))" }
+            if ($app.HasExited) { throw "Pixel Settings exited while showing the background apps (code $($app.ExitCode))" }
             Stop-Process -Id $app.Id -Force
             $app.WaitForExit(10000) | Out-Null
           }
-          Remove-Item Env:DSA_CLI
+          Remove-Item Env:PIXEL_CLI
       # In a window as short as the app allows, some navigation items are out of view at
       # first. The mouse wheel over the pane, and Tab through the pane, bring every item into
       # view; the wheel over the page brings its last card into view.
       - name: fr17_a_short_settings_window_scrolls_to_every_page
         run: |
           . .github/scripts/installer/setup-ui.ps1
-          Add-Type -Namespace Dsa -Name Input -MemberDefinition @'
+          Add-Type -Namespace Pixel -Name Input -MemberDefinition @'
           [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
           [DllImport("user32.dll")] public static extern void mouse_event(uint flags, int dx, int dy, int data, System.UIntPtr extra);
           [DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr window);
           [DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint flags, System.UIntPtr extra);
           '@
           New-Item -ItemType Directory -Force screens | Out-Null
-          $exe = "$env:PROGRAM_DIR\settings\DsaSettings.exe"
+          $exe = "$env:PROGRAM_DIR\settings\PixelSettings.exe"
           $name = [System.Windows.Automation.AutomationElement]::NameProperty
           $items = 'General', 'Memory', 'Apps', 'Running in the background', 'Widgets', 'Display & GPU', 'Device identity', 'Network', 'Updates', 'Advanced', 'Logs', 'About'
 
@@ -715,10 +715,10 @@ jobs:
             @($items | Where-Object { Test-InView $Window (Find-Item $Window $_) })
           }
           # The runner sometimes opens the Start menu over the window (the ARM64 image does), and
-          # then the wheel scrolls the Start menu. The wheel goes only to a point where DSA
+          # then the wheel scrolls the Start menu. The wheel goes only to a point where Pixel Settings
           # Settings is under the cursor: a point across the element that nothing covers, or,
           # when every point is covered, one cleared by closing what covers it.
-          Add-Type -Namespace Dsa -Name Cover -MemberDefinition @'
+          Add-Type -Namespace Pixel -Name Cover -MemberDefinition @'
           [DllImport("user32.dll")] public static extern System.IntPtr WindowFromPoint(POINT point);
           [DllImport("user32.dll")] public static extern System.IntPtr GetAncestor(System.IntPtr window, uint flags);
           [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetClassName(System.IntPtr window, System.Text.StringBuilder name, int size);
@@ -728,13 +728,13 @@ jobs:
           [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X; public int Y; }
           '@
           function Get-Cover([int]$X, [int]$Y) {
-            $point = New-Object Dsa.Cover+POINT
+            $point = New-Object Pixel.Cover+POINT
             $point.X = $X; $point.Y = $Y
-            $root = [Dsa.Cover]::GetAncestor([Dsa.Cover]::WindowFromPoint($point), 2)   # GA_ROOT
+            $root = [Pixel.Cover]::GetAncestor([Pixel.Cover]::WindowFromPoint($point), 2)   # GA_ROOT
             $class = New-Object System.Text.StringBuilder 256
-            [Dsa.Cover]::GetClassName($root, $class, 256) | Out-Null
+            [Pixel.Cover]::GetClassName($root, $class, 256) | Out-Null
             $id = [uint32]0
-            [Dsa.Cover]::GetWindowThreadProcessId($root, [ref]$id) | Out-Null
+            [Pixel.Cover]::GetWindowThreadProcessId($root, [ref]$id) | Out-Null
             $process = Get-Process -Id $id -ErrorAction SilentlyContinue
             @{ Window = $root; Class = $class.ToString(); ProcessId = [int]$id; Process = $process.ProcessName }
           }
@@ -752,8 +752,8 @@ jobs:
               if ($found) { break }
               $cover = Get-Cover $xs[0] $y
               Write-Host "the point to wheel over is covered by window class '$($cover.Class)' of process $($cover.Process) ($($cover.ProcessId)); closing it"
-              [Dsa.Input]::keybd_event(0x1B, 0, 0, [UIntPtr]::Zero)   # Escape down
-              [Dsa.Input]::keybd_event(0x1B, 0, 2, [UIntPtr]::Zero)   # Escape up
+              [Pixel.Input]::keybd_event(0x1B, 0, 0, [UIntPtr]::Zero)   # Escape down
+              [Pixel.Input]::keybd_event(0x1B, 0, 2, [UIntPtr]::Zero)   # Escape up
               Get-Process StartMenuExperienceHost, SearchHost, ShellExperienceHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
               if ($try -ge 2) {
                 # Escape and closing the Start menu's hosts did not clear it: whatever window
@@ -761,62 +761,62 @@ jobs:
                 if ($cover.Process -eq 'explorer') {
                   Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
                 } elseif ($cover.Process -notin 'csrss', 'dwm', 'winlogon', 'System', 'Idle', '') {
-                  [Dsa.Cover]::PostMessage($cover.Window, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null   # WM_CLOSE
+                  [Pixel.Cover]::PostMessage($cover.Window, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null   # WM_CLOSE
                   Stop-Process -Id $cover.ProcessId -Force -ErrorAction SilentlyContinue
                 }
                 Start-Sleep -Seconds 3
               }
-              [Dsa.Input]::SetForegroundWindow([IntPtr]$window.Current.NativeWindowHandle) | Out-Null
+              [Pixel.Input]::SetForegroundWindow([IntPtr]$window.Current.NativeWindowHandle) | Out-Null
               Start-Sleep -Seconds 1
             }
             if (-not $found) {
               Save-WindowScreen $window "$PWD\screens\settings-covered.png"
-              throw "another window covers DSA Settings where the wheel goes"
+              throw "another window covers Pixel Settings where the wheel goes"
             }
-            [Dsa.Input]::SetCursorPos($found, $y) | Out-Null
+            [Pixel.Input]::SetCursorPos($found, $y) | Out-Null
             Start-Sleep -Milliseconds 200
             for ($i = 0; $i -lt $Notches; $i++) {
-              [Dsa.Input]::mouse_event(0x0800, 0, 0, -120, [UIntPtr]::Zero)   # wheel down
+              [Pixel.Input]::mouse_event(0x0800, 0, 0, -120, [UIntPtr]::Zero)   # wheel down
               Start-Sleep -Milliseconds 100
             }
             Start-Sleep -Milliseconds 500
           }
           # Keys go to the foreground window, and on the ARM64 runner the Start menu opens over
-          # DSA Settings and takes the keyboard (Tab then walks the Start menu's tiles). DSA
+          # Pixel Settings and takes the keyboard (Tab then walks the Start menu's tiles). Pixel Settings
           # Settings is made the foreground window before any key: the Start menu is closed
           # with Escape, and an Alt tap lets this process move the foreground.
           function Set-Foreground($Window) {
             $handle = [IntPtr]$Window.Current.NativeWindowHandle
             for ($try = 0; $try -lt 6; $try++) {
-              if ([Dsa.Cover]::GetForegroundWindow() -eq $handle) { return }
-              $front = [Dsa.Cover]::GetForegroundWindow()
+              if ([Pixel.Cover]::GetForegroundWindow() -eq $handle) { return }
+              $front = [Pixel.Cover]::GetForegroundWindow()
               $id = [uint32]0
-              [Dsa.Cover]::GetWindowThreadProcessId($front, [ref]$id) | Out-Null
-              Write-Host "the keyboard is with process $((Get-Process -Id $id -ErrorAction SilentlyContinue).ProcessName) ($id); bringing DSA Settings to the front"
-              [Dsa.Input]::keybd_event(0x1B, 0, 0, [UIntPtr]::Zero)   # Escape down
-              [Dsa.Input]::keybd_event(0x1B, 0, 2, [UIntPtr]::Zero)   # Escape up
+              [Pixel.Cover]::GetWindowThreadProcessId($front, [ref]$id) | Out-Null
+              Write-Host "the keyboard is with process $((Get-Process -Id $id -ErrorAction SilentlyContinue).ProcessName) ($id); bringing Pixel Settings to the front"
+              [Pixel.Input]::keybd_event(0x1B, 0, 0, [UIntPtr]::Zero)   # Escape down
+              [Pixel.Input]::keybd_event(0x1B, 0, 2, [UIntPtr]::Zero)   # Escape up
               if ($try -ge 2) {
                 Get-Process StartMenuExperienceHost, SearchHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
               }
-              [Dsa.Input]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero)   # Alt down
-              [Dsa.Input]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)   # Alt up
-              [Dsa.Input]::SetForegroundWindow($handle) | Out-Null
+              [Pixel.Input]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero)   # Alt down
+              [Pixel.Input]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)   # Alt up
+              [Pixel.Input]::SetForegroundWindow($handle) | Out-Null
               Start-Sleep -Seconds 1
             }
             Save-WindowScreen $Window "$PWD\screens\settings-not-foreground.png"
-            throw "DSA Settings could not be brought to the front for the keyboard"
+            throw "Pixel Settings could not be brought to the front for the keyboard"
           }
           function Start-Short([string]$Page) {
             Close-PrivacyExperience
             $app = Start-Process $exe -PassThru
             $window = Wait-ProcessWindow $app.Id 90
-            if (-not $window) { throw "DSA Settings showed no window within 90 seconds" }
+            if (-not $window) { throw "Pixel Settings showed no window within 90 seconds" }
             Open-SettingsPage $window $Page
             Start-Sleep -Seconds 4
             $transform = $window.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern)
             $transform.Move(40, 40)
             $transform.Resize(900, 360)   # the window's least height
-            [Dsa.Input]::SetForegroundWindow([IntPtr]$window.Current.NativeWindowHandle) | Out-Null
+            [Pixel.Input]::SetForegroundWindow([IntPtr]$window.Current.NativeWindowHandle) | Out-Null
             Start-Sleep -Seconds 2
             $shown = Get-ShownItems $window
             Write-Host "at first: $($shown -join ', ')"
@@ -827,7 +827,7 @@ jobs:
             @{ App = $app; Window = $window }
           }
           function Stop-Short($Run) {
-            if ($Run.App.HasExited) { throw "DSA Settings exited (code $($Run.App.ExitCode))" }
+            if ($Run.App.HasExited) { throw "Pixel Settings exited (code $($Run.App.ExitCode))" }
             Stop-Process -Id $Run.App.Id -Force
             $Run.App.WaitForExit(10000) | Out-Null
           }
@@ -860,9 +860,9 @@ jobs:
             Get-ShownItems $window | ForEach-Object { $seen[$_] = $true }
             Set-Foreground $window
             $r = (Find-Item $window 'General').Current.BoundingRectangle
-            [Dsa.Input]::SetCursorPos([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) | Out-Null
-            [Dsa.Input]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)   # left down
-            [Dsa.Input]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)   # left up
+            [Pixel.Input]::SetCursorPos([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) | Out-Null
+            [Pixel.Input]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)   # left down
+            [Pixel.Input]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)   # left up
             Start-Sleep -Seconds 1
             Set-Foreground $window
             # Logs and About sit in the pane's footer, and Tab may visit the pane toggle and the page
@@ -922,7 +922,7 @@ jobs:
       # Double-clicking an APK runs what the .apk association names; the window then shows what
       # the file is, read on the host while Android is not running. The screens a running
       # Android leads to (starting it, an update, a refused downgrade or signer, progress, done,
-      # a failure) come from a stand-in dsa, since this runner has no Android that boots.
+      # a failure) come from a stand-in pixel, since this runner has no Android that boots.
       - name: fr11_double_clicking_an_apk_opens_the_install_window
         run: |
           . .github/scripts/installer/setup-ui.ps1
@@ -933,11 +933,11 @@ jobs:
           Set-Content -Path "$apks\broken.apk" -Value 'not an apk' -NoNewline
           # As a browser marks a download.
           Set-Content -Path "$apks\many.apk" -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3`r`nReferrerUrl=https://apps.example.com/many`r`nHostUrl=https://downloads.example.com/many.apk"
-          $command =(Get-ItemProperty 'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Dsa.ApkFile\shell\open\command').'(default)'
+          $command =(Get-ItemProperty 'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Pixel.ApkFile\shell\open\command').'(default)'
           Write-Host "the .apk association runs: $command"
-          if ($command -notlike "*\settings\DsaApkInstaller.exe`" --install-apk `"%1`"") { throw "the .apk association runs $command" }
-          $friendly = (Get-ItemProperty 'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Applications\DsaApkInstaller.exe').FriendlyAppName
-          if ($friendly -notlike '@*\dsa-app-window.exe,-110') { throw "Open with names the APK Installer '$friendly'" }
+          if ($command -notlike "*\settings\PixelApkInstaller.exe`" --install-apk `"%1`"") { throw "the .apk association runs $command" }
+          $friendly = (Get-ItemProperty 'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Applications\PixelApkInstaller.exe').FriendlyAppName
+          if ($friendly -notlike '@*\pixel-app-window.exe,-110') { throw "Open with names the APK Installer '$friendly'" }
           function Open-Apk([string]$Name) {
             # What Explorer runs for a double-clicked APK.
             $line = $command.Replace('%1', "$apks\$Name")
@@ -961,20 +961,20 @@ jobs:
             $text = Get-SetupText $Id
             if ($text -notlike $Like) { Show-Desktop "apk-$Id"; throw "$Id says '$text', not '$Like'" }
           }
-          $env:REAL_DSA = "$env:PROGRAM_DIR\dsa.exe"
-          $env:FAKE_DSA_STATE = "$PWD\.scratch\fake-android-running"
-          $fake = (Resolve-Path .github/scripts/apk/fake-dsa.cmd).Path
+          $env:REAL_PIXEL = "$env:PROGRAM_DIR\pixel.exe"
+          $env:FAKE_PIXEL_STATE = "$PWD\.scratch\fake-android-running"
+          $fake = (Resolve-Path .github/scripts/apk/fake-pixel.cmd).Path
           foreach ($theme in 'light', 'dark') {
             Set-AppTheme -Dark:($theme -eq 'dark')
-            Remove-Item Env:DSA_CLI -ErrorAction SilentlyContinue
-            Remove-Item $env:FAKE_DSA_STATE -ErrorAction SilentlyContinue
+            Remove-Item Env:PIXEL_CLI -ErrorAction SilentlyContinue
+            Remove-Item $env:FAKE_PIXEL_STATE -ErrorAction SilentlyContinue
 
-            # The real dsa: everything comes from the file.
+            # The real pixel: everything comes from the file.
             $app = Open-Apk notes.apk
             try {
               Wait-SetupControl InstallButton -Enabled -Seconds 90 | Out-Null
             } catch {
-              if ($app.HasExited) { Write-Host "DsaApkInstaller.exe exited with code $($app.ExitCode)" }
+              if ($app.HasExited) { Write-Host "PixelApkInstaller.exe exited with code $($app.ExitCode)" }
               Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = '.NET Runtime', 'Application Error' } -MaxEvents 4 -ErrorAction SilentlyContinue |
                 ForEach-Object { Write-Host $_.Message }
               throw
@@ -1080,9 +1080,9 @@ jobs:
             Save-SetupScreen "$PWD\screens\apk-$theme-store-aab.png"
             Close-Apk $app
 
-            $env:DSA_CLI = $fake
+            $env:PIXEL_CLI = $fake
             # Installing starts Android, finds the app installed already, and shows both versions.
-            $env:FAKE_DSA_SCENARIO = 'update'
+            $env:FAKE_PIXEL_SCENARIO = 'update'
             $app = Open-Apk notes.apk
             Set-LaunchWhenReady $false
             Invoke-SetupButton InstallButton -Seconds 90
@@ -1102,9 +1102,9 @@ jobs:
             Close-Apk $app
 
             # Android refuses a downgrade and another signer; so does the window.
-            New-Item -ItemType File -Force $env:FAKE_DSA_STATE | Out-Null
+            New-Item -ItemType File -Force $env:FAKE_PIXEL_STATE | Out-Null
             foreach ($scenario in 'downgrade', 'signature') {
-              $env:FAKE_DSA_SCENARIO = $scenario
+              $env:FAKE_PIXEL_SCENARIO = $scenario
               $app = Open-Apk notes.apk
               Wait-SetupControl SummaryText -Seconds 90 | Out-Null
               Start-Sleep -Seconds 2
@@ -1114,7 +1114,7 @@ jobs:
             }
 
             # A refusal by Android shows its reason.
-            $env:FAKE_DSA_SCENARIO = 'failure'
+            $env:FAKE_PIXEL_SCENARIO = 'failure'
             $app = Open-Apk notes.apk
             Invoke-SetupButton InstallButton -Seconds 90
             Wait-SetupControl CloseButton -Enabled -Seconds 60 | Out-Null
@@ -1124,17 +1124,17 @@ jobs:
             Close-Apk $app
           }
           Set-AppTheme
-          Remove-Item Env:DSA_CLI, Env:FAKE_DSA_SCENARIO -ErrorAction SilentlyContinue
+          Remove-Item Env:PIXEL_CLI, Env:FAKE_PIXEL_SCENARIO -ErrorAction SilentlyContinue
 
       # The Apps page, in both themes and both languages. Nothing is installed in the stand-in
-      # Android here, so a stand-in dsa answers the page's list (apps-fixture.ps1).
+      # Android here, so a stand-in pixel answers the page's list (apps-fixture.ps1).
       - name: Take pictures of the settings app's Apps page
         run: |
           . .github/scripts/installer/setup-ui.ps1
           . .github/scripts/installer/apps-fixture.ps1
           New-Item -ItemType Directory -Force screens | Out-Null
-          $exe = "$env:PROGRAM_DIR\settings\DsaSettings.exe"
-          $env:DSA_CLI = New-AppsFixture "$env:RUNNER_TEMP\apps-fixture" "$env:PROGRAM_DIR\dsa.exe"
+          $exe = "$env:PROGRAM_DIR\settings\PixelSettings.exe"
+          $env:PIXEL_CLI = New-AppsFixture "$env:RUNNER_TEMP\apps-fixture" "$env:PROGRAM_DIR\pixel.exe"
           try {
             foreach ($lang in 'en-US', 'ko-KR') {
               foreach ($theme in 'light', 'dark') {
@@ -1143,7 +1143,7 @@ jobs:
                 $window = Wait-ProcessWindow $app.Id 90
                 if (-not $window) {
                   Show-Desktop "settings-$theme-apps-$lang-timeout"
-                  throw "DSA Settings showed no window for the Apps page within 90 seconds"
+                  throw "Pixel Settings showed no window for the Apps page within 90 seconds"
                 }
                 Open-SettingsPage $window 'apps' $lang
                 Start-Sleep -Seconds 5
@@ -1152,18 +1152,18 @@ jobs:
                 Set-PageScrolledToEnd $window
                 Assert-RowsShown $window $AppsFixtureLabels[-1]
                 Save-WindowScreen $window "$PWD\screens\settings-$theme-apps-$lang-end.png"
-                if ($app.HasExited) { throw "DSA Settings exited while showing the Apps page (code $($app.ExitCode))" }
+                if ($app.HasExited) { throw "Pixel Settings exited while showing the Apps page (code $($app.ExitCode))" }
                 Stop-Process -Id $app.Id -Force
                 $app.WaitForExit(10000) | Out-Null
 
                 # The window Windows' list of installed apps opens (its UninstallString). It
                 # does not ask again, so it shows the app and the uninstall's progress at once;
-                # the stand-in dsa's uninstall is slow and removes nothing.
+                # the stand-in pixel's uninstall is slow and removes nothing.
                 $app = Start-Process $exe -ArgumentList '--uninstall-app', 'com.example.notes', '--lang', $lang -PassThru
                 $window = Wait-ProcessWindow $app.Id 90
                 if (-not $window) {
                   Show-Desktop "uninstall-$theme-$lang-timeout"
-                  throw "DSA Settings showed no uninstall window within 90 seconds"
+                  throw "Pixel Settings showed no uninstall window within 90 seconds"
                 }
                 Start-Sleep -Seconds 4
                 Save-WindowScreen $window "$PWD\screens\uninstall-$theme-$lang.png"
@@ -1174,26 +1174,26 @@ jobs:
             }
           } finally {
             Set-AppTheme
-            Remove-Item Env:DSA_CLI -ErrorAction SilentlyContinue
+            Remove-Item Env:PIXEL_CLI -ErrorAction SilentlyContinue
             Get-Process cmd, PING -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           }
 
       # Every row of the Apps page and of the Android log is laid out with room for its text, and
-      # a row's search and actions reach dsa. Pictures alone let a blank list pass: this counts
+      # a row's search and actions reach pixel. Pictures alone let a blank list pass: this counts
       # rows through UI Automation and fails on none.
       - name: fr22_settings_apps_page_shows_every_app_and_its_actions_work
         run: |
           . .github/scripts/installer/setup-ui.ps1
           . .github/scripts/installer/apps-fixture.ps1
-          Add-Type -Namespace Dsa -Name RowInput -MemberDefinition @'
+          Add-Type -Namespace Pixel -Name RowInput -MemberDefinition @'
           [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
           [DllImport("user32.dll")] public static extern void mouse_event(uint flags, int dx, int dy, int data, System.UIntPtr extra);
           [DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr window);
           '@
           New-Item -ItemType Directory -Force screens | Out-Null
-          $exe = "$env:PROGRAM_DIR\settings\DsaSettings.exe"
+          $exe = "$env:PROGRAM_DIR\settings\PixelSettings.exe"
           $types = [System.Windows.Automation.ControlType]
-          $env:DSA_CLI = New-AppsFixture "$env:RUNNER_TEMP\apps-rows" "$env:PROGRAM_DIR\dsa.exe"
+          $env:PIXEL_CLI = New-AppsFixture "$env:RUNNER_TEMP\apps-rows" "$env:PROGRAM_DIR\pixel.exe"
           $calls = "$env:RUNNER_TEMP\apps-rows\calls.txt"
           function Find-Typed($Window, $Type) {
             $Window.FindAll($Scope::Descendants, (New-Object System.Windows.Automation.PropertyCondition($Auto::ControlTypeProperty, $Type)))
@@ -1205,7 +1205,7 @@ jobs:
               Start-Sleep -Milliseconds 250
             }
             Get-Content $calls -ErrorAction SilentlyContinue
-            throw "the page did not run dsa $Pattern"
+            throw "the page did not run pixel $Pattern"
           }
           function Press($Control) {
             $Control.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
@@ -1217,7 +1217,7 @@ jobs:
             Set-AppTheme
             $app = Start-Process $exe -ArgumentList '--lang', 'en-US' -PassThru
             $window = Wait-ProcessWindow $app.Id 90
-            if (-not $window) { throw "DSA Settings showed no window for the Apps page within 90 seconds" }
+            if (-not $window) { throw "Pixel Settings showed no window for the Apps page within 90 seconds" }
             Open-SettingsPage $window 'apps' 'en-US'
             Assert-RowsShown $window $AppsFixtureLabels
             $texts = Find-Typed $window $types::Text
@@ -1256,12 +1256,12 @@ jobs:
               (New-Object System.Windows.Automation.PropertyCondition($Auto::IsTogglePatternAvailableProperty, $true)))
             $switch = $window.FindFirst($Scope::Descendants, $condition)
             if (-not $switch) { throw "the Notes row has no switch" }
-            [Dsa.RowInput]::SetForegroundWindow([System.IntPtr]$window.Current.NativeWindowHandle) | Out-Null
+            [Pixel.RowInput]::SetForegroundWindow([System.IntPtr]$window.Current.NativeWindowHandle) | Out-Null
             $r = $switch.Current.BoundingRectangle
-            [Dsa.RowInput]::SetCursorPos([int]($r.Right - 20), [int]($r.Y + $r.Height / 2)) | Out-Null
+            [Pixel.RowInput]::SetCursorPos([int]($r.Right - 20), [int]($r.Y + $r.Height / 2)) | Out-Null
             Start-Sleep -Milliseconds 300
-            [Dsa.RowInput]::mouse_event(2, 0, 0, 0, [System.UIntPtr]::Zero)
-            [Dsa.RowInput]::mouse_event(4, 0, 0, 0, [System.UIntPtr]::Zero)
+            [Pixel.RowInput]::mouse_event(2, 0, 0, 0, [System.UIntPtr]::Zero)
+            [Pixel.RowInput]::mouse_event(4, 0, 0, 0, [System.UIntPtr]::Zero)
             Wait-Call 'app-window com.example.notes*--fixed-size on*'
             Start-Sleep -Seconds 1
 
@@ -1291,7 +1291,7 @@ jobs:
             # The Android log's list shows its lines.
             $app = Start-Process $exe -ArgumentList '--lang', 'en-US' -PassThru
             $window = Wait-ProcessWindow $app.Id 90
-            if (-not $window) { throw "DSA Settings showed no window for the log page within 90 seconds" }
+            if (-not $window) { throw "Pixel Settings showed no window for the log page within 90 seconds" }
             Open-SettingsPage $window 'logs' 'en-US'
             $deadline = (Get-Date).AddSeconds(30)
             $lines = @()
@@ -1306,49 +1306,49 @@ jobs:
             Stop-Process -Id $app.Id -Force
             $app.WaitForExit(10000) | Out-Null
           } finally {
-            Remove-Item Env:DSA_CLI -ErrorAction SilentlyContinue
+            Remove-Item Env:PIXEL_CLI -ErrorAction SilentlyContinue
           }
 
       # Task Manager and the taskbar name a program by its version information.
       - name: fr3_every_program_carries_its_name_and_version
         run: |
           $expected = [ordered]@{
-            'dsa-hostd.exe' = 'Desktop Subsystem for Android Service'
-            'dsa-wm.exe' = 'DSA Window Manager'
-            'dsa-gfx.exe' = 'Graphics renderer for Android'
-            'dsa.exe' = 'Desktop Subsystem for Android command line'
-            'dsa-app-window.exe' = 'DSA app window'
+            'pixel-hostd.exe' = '归若的Pixel For Windows 服务'
+            'pixel-wm.exe' = 'Pixel Window Manager'
+            'pixel-gfx.exe' = 'Graphics renderer for Android'
+            'pixel.exe' = '归若的Pixel For Windows command line'
+            'pixel-app-window.exe' = 'Pixel app window'
           }
           foreach ($name in $expected.Keys) {
             $info = (Get-Item "$env:PROGRAM_DIR\$name").VersionInfo
             Write-Host "$name : $($info.FileDescription) | $($info.ProductName) | $($info.CompanyName) | $($info.ProductVersion)"
             if ($info.FileDescription -cne $expected[$name]) { throw "$name calls itself '$($info.FileDescription)', not '$($expected[$name])'" }
-            if ($info.ProductName -cne 'Desktop Subsystem for Android') { throw "$name names its product '$($info.ProductName)'" }
-            if ($info.CompanyName -cne 'ThisIsThePy') { throw "$name names its company '$($info.CompanyName)'" }
+            if ($info.ProductName -cne '归若的Pixel For Windows') { throw "$name names its product '$($info.ProductName)'" }
+            if ($info.CompanyName -cne '归若的Pixel For Windows') { throw "$name names its company '$($info.CompanyName)'" }
             if ($info.ProductVersion -cne '0.0.9') { throw "$name says it is version '$($info.ProductVersion)', not 0.0.9" }
           }
-          $display = (Get-Service DsaHost).DisplayName
-          if ($display -cne 'Desktop Subsystem for Android Service') { throw "the service is called '$display'" }
+          $display = (Get-Service PixelHost).DisplayName
+          if ($display -cne '归若的Pixel For Windows 服务') { throw "the service is called '$display'" }
 
       - name: fr3_window_manager_installed_and_registered
         run: |
-          if (-not (Test-Path "$env:PROGRAM_DIR\dsa-app-window.exe")) {
-            throw "dsa-app-window.exe, which each app's window program is made from, is not installed in $env:PROGRAM_DIR"
+          if (-not (Test-Path "$env:PROGRAM_DIR\pixel-app-window.exe")) {
+            throw "pixel-app-window.exe, which each app's window program is made from, is not installed in $env:PROGRAM_DIR"
           }
-          if (-not (Test-Path "$env:PROGRAM_DIR\dsa-wm.exe")) {
-            throw "dsa-wm.exe is not installed in $env:PROGRAM_DIR"
+          if (-not (Test-Path "$env:PROGRAM_DIR\pixel-wm.exe")) {
+            throw "pixel-wm.exe is not installed in $env:PROGRAM_DIR"
           }
           # The graphics renderer the window manager starts, beside it with gfxstream.
-          if (-not (Test-Path "$env:PROGRAM_DIR\dsa-gfx.exe")) {
-            throw "dsa-gfx.exe is not installed in $env:PROGRAM_DIR"
+          if (-not (Test-Path "$env:PROGRAM_DIR\pixel-gfx.exe")) {
+            throw "pixel-gfx.exe is not installed in $env:PROGRAM_DIR"
           }
-          $runVal = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run').DsaWindowManager
+          $runVal = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run').PixelWindowManager
           Write-Host "Run value: $runVal"
           if (-not $runVal) {
-            throw "DsaWindowManager value missing from HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run"
+            throw "PixelWindowManager value missing from HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run"
           }
-          if ($runVal -notmatch 'dsa-wm\.exe') {
-            throw "DsaWindowManager Run value does not point to dsa-wm.exe: $runVal"
+          if ($runVal -notmatch 'pixel-wm\.exe') {
+            throw "PixelWindowManager Run value does not point to pixel-wm.exe: $runVal"
           }
           $cmdKey = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Virtualization\GuestCommunicationServices\000015be-facb-11e6-bd58-64006a7986d3'
           $pipeKey = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Virtualization\GuestCommunicationServices\000015bf-facb-11e6-bd58-64006a7986d3'
@@ -1357,7 +1357,7 @@ jobs:
           }
           $cmdName = (Get-ItemProperty $cmdKey).ElementName
           Write-Host "Command stream ElementName: $cmdName"
-          if ($cmdName -ne 'Desktop Subsystem for Android Graphics Command Stream') {
+          if ($cmdName -ne '归若的Pixel For Windows Graphics Command Stream') {
             throw "Command stream ElementName mismatch: $cmdName"
           }
           if (-not (Test-Path $pipeKey)) {
@@ -1365,7 +1365,7 @@ jobs:
           }
           $pipeName = (Get-ItemProperty $pipeKey).ElementName
           Write-Host "Process pipe ElementName: $pipeName"
-          if ($pipeName -ne 'Desktop Subsystem for Android Graphics Process Pipe') {
+          if ($pipeName -ne '归若的Pixel For Windows Graphics Process Pipe') {
             throw "Process pipe ElementName mismatch: $pipeName"
           }          $audioKey = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Virtualization\GuestCommunicationServices\000015c0-facb-11e6-bd58-64006a7986d3'
           if (-not (Test-Path $audioKey)) {
@@ -1373,40 +1373,40 @@ jobs:
           }
           $audioName = (Get-ItemProperty $audioKey).ElementName
           Write-Host "Audio ElementName: $audioName"
-          if ($audioName -ne 'Desktop Subsystem for Android Audio') {
+          if ($audioName -ne '归若的Pixel For Windows Audio') {
             throw "Audio ElementName mismatch: $audioName"
           }
 
       - name: nfr5_service_recovery_and_start_type
         run: |
-          $qc = sc.exe qc DsaHost | Out-String
+          $qc = sc.exe qc PixelHost | Out-String
           Write-Host $qc
-          if ($qc -notmatch 'START_TYPE\s+:\s+2\s+AUTO_START') { throw "DsaHost is not automatic start" }
-          $qf = sc.exe qfailure DsaHost | Out-String
+          if ($qc -notmatch 'START_TYPE\s+:\s+2\s+AUTO_START') { throw "PixelHost is not automatic start" }
+          $qf = sc.exe qfailure PixelHost | Out-String
           Write-Host $qf
-          if ($qf -notmatch 'RESTART') { throw "DsaHost has no restart failure actions" }
-          $p = Get-Process dsa-hostd -ErrorAction Stop
+          if ($qf -notmatch 'RESTART') { throw "PixelHost has no restart failure actions" }
+          $p = Get-Process pixel-hostd -ErrorAction Stop
           Stop-Process -Id $p.Id -Force
           $deadline = (Get-Date).AddSeconds(30)
           $restarted = $false
           while ((Get-Date) -lt $deadline) {
             Start-Sleep -Seconds 2
-            $svc = Get-Service DsaHost -ErrorAction SilentlyContinue
+            $svc = Get-Service PixelHost -ErrorAction SilentlyContinue
             if ($svc -and $svc.Status -eq 'Running') {
-              $newProc = Get-Process dsa-hostd -ErrorAction SilentlyContinue
+              $newProc = Get-Process pixel-hostd -ErrorAction SilentlyContinue
               if ($newProc -and $newProc.Id -ne $p.Id) {
                 $restarted = $true
                 break
               }
             }
           }
-          if (-not $restarted) { throw "DsaHost was not restarted after process termination" }
-          Write-Host "DsaHost restarted successfully with new process ID $($newProc.Id)"
+          if (-not $restarted) { throw "PixelHost was not restarted after process termination" }
+          Write-Host "PixelHost restarted successfully with new process ID $($newProc.Id)"
 
       - name: nfr5_standard_user_can_start_service_but_cannot_stop_it
         run: |
-          $sd = sc.exe sdshow DsaHost | Out-String
-          Write-Host "DsaHost SDDL: $sd"
+          $sd = sc.exe sdshow PixelHost | Out-String
+          Write-Host "PixelHost SDDL: $sd"
 
           $tempInf = "$env:TEMP\sec.inf"
           $tempSdb = "$env:TEMP\sec.sdb"
@@ -1423,56 +1423,56 @@ jobs:
           net accounts /minpwlen:0
           net user StdTestUser "Z9#kL$2mQ!vP8*wX" /add
 
-          $startLog = "C:\Users\Public\dsa_test_start.log"
-          $stopLog = "C:\Users\Public\dsa_test_stop.log"
+          $startLog = "C:\Users\Public\pixel_test_start.log"
+          $stopLog = "C:\Users\Public\pixel_test_stop.log"
           Remove-Item $startLog, $stopLog -ErrorAction SilentlyContinue
 
           try {
             # Stop the service as administrator first
-            Stop-Service DsaHost
-            (Get-Service DsaHost).WaitForStatus('Stopped', '00:00:30')
-            if ((Get-Service DsaHost).Status -ne 'Stopped') { throw "DsaHost did not stop" }
+            Stop-Service PixelHost
+            (Get-Service PixelHost).WaitForStatus('Stopped', '00:00:30')
+            if ((Get-Service PixelHost).Status -ne 'Stopped') { throw "PixelHost did not stop" }
 
             # Standard user can start the stopped service
-            $startAction = New-ScheduledTaskAction -Execute "cmd.exe" -Argument "/c C:\Windows\System32\sc.exe start DsaHost > $startLog 2>&1"
+            $startAction = New-ScheduledTaskAction -Execute "cmd.exe" -Argument "/c C:\Windows\System32\sc.exe start PixelHost > $startLog 2>&1"
             $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
-            $startTask = Register-ScheduledTask -TaskName "DsaTestStartTask" -Action $startAction -User "StdTestUser" -Password "Z9#kL$2mQ!vP8*wX" -Settings $settings -Force
-            Start-ScheduledTask -TaskName "DsaTestStartTask"
+            $startTask = Register-ScheduledTask -TaskName "PixelTestStartTask" -Action $startAction -User "StdTestUser" -Password "Z9#kL$2mQ!vP8*wX" -Settings $settings -Force
+            Start-ScheduledTask -TaskName "PixelTestStartTask"
             $deadline = (Get-Date).AddSeconds(30)
-            while ((Get-ScheduledTask -TaskName "DsaTestStartTask").State -eq 'Running' -and (Get-Date) -lt $deadline) {
+            while ((Get-ScheduledTask -TaskName "PixelTestStartTask").State -eq 'Running' -and (Get-Date) -lt $deadline) {
               Start-Sleep -Milliseconds 500
             }
-            while ((Get-Service DsaHost).Status -ne 'Running' -and (Get-Date) -lt $deadline) {
+            while ((Get-Service PixelHost).Status -ne 'Running' -and (Get-Date) -lt $deadline) {
               Start-Sleep -Milliseconds 500
             }
             $out = Get-Content $startLog -Raw -ErrorAction SilentlyContinue
             Write-Host "Start log: $out"
-            if ((Get-Service DsaHost).Status -ne 'Running') {
-              throw "Standard user failed to start DsaHost: $out"
+            if ((Get-Service PixelHost).Status -ne 'Running') {
+              throw "Standard user failed to start PixelHost: $out"
             }
-            Write-Host "Standard user successfully started DsaHost"
+            Write-Host "Standard user successfully started PixelHost"
 
             # Standard user cannot stop the running service
-            $stopAction = New-ScheduledTaskAction -Execute "cmd.exe" -Argument "/c C:\Windows\System32\sc.exe stop DsaHost > $stopLog 2>&1"
-            $stopTask = Register-ScheduledTask -TaskName "DsaTestStopTask" -Action $stopAction -User "StdTestUser" -Password "Z9#kL$2mQ!vP8*wX" -Settings $settings -Force
-            Start-ScheduledTask -TaskName "DsaTestStopTask"
+            $stopAction = New-ScheduledTaskAction -Execute "cmd.exe" -Argument "/c C:\Windows\System32\sc.exe stop PixelHost > $stopLog 2>&1"
+            $stopTask = Register-ScheduledTask -TaskName "PixelTestStopTask" -Action $stopAction -User "StdTestUser" -Password "Z9#kL$2mQ!vP8*wX" -Settings $settings -Force
+            Start-ScheduledTask -TaskName "PixelTestStopTask"
             $deadline = (Get-Date).AddSeconds(30)
-            while ((Get-ScheduledTask -TaskName "DsaTestStopTask").State -eq 'Running' -and (Get-Date) -lt $deadline) {
+            while ((Get-ScheduledTask -TaskName "PixelTestStopTask").State -eq 'Running' -and (Get-Date) -lt $deadline) {
               Start-Sleep -Milliseconds 500
             }
             Start-Sleep -Seconds 2
             $stopOut = Get-Content $stopLog -Raw -ErrorAction SilentlyContinue
             Write-Host "Stop log: $stopOut"
             if ($stopOut -notmatch 'Access is denied|5:') {
-              throw "Standard user was able to stop DsaHost or did not get Access Denied: $stopOut"
+              throw "Standard user was able to stop PixelHost or did not get Access Denied: $stopOut"
             }
-            if ((Get-Service DsaHost).Status -ne 'Running') {
-              throw "DsaHost was stopped by standard user, but stopping must be denied"
+            if ((Get-Service PixelHost).Status -ne 'Running') {
+              throw "PixelHost was stopped by standard user, but stopping must be denied"
             }
-            Write-Host "Stopping DsaHost was correctly denied to standard user"
+            Write-Host "Stopping PixelHost was correctly denied to standard user"
           } finally {
-            Unregister-ScheduledTask -TaskName "DsaTestStartTask" -Confirm:$false -ErrorAction SilentlyContinue
-            Unregister-ScheduledTask -TaskName "DsaTestStopTask" -Confirm:$false -ErrorAction SilentlyContinue
+            Unregister-ScheduledTask -TaskName "PixelTestStartTask" -Confirm:$false -ErrorAction SilentlyContinue
+            Unregister-ScheduledTask -TaskName "PixelTestStopTask" -Confirm:$false -ErrorAction SilentlyContinue
             Remove-LocalUser -Name "StdTestUser" -ErrorAction SilentlyContinue
             Remove-Item $startLog, $stopLog, $tempInf, $tempSdb -ErrorAction SilentlyContinue
           }
@@ -1506,7 +1506,7 @@ jobs:
           foreach ($name in 'image.json', 'disk.vhdx', 'initrd.img', $env:KERNEL_NAME, 'NOTICE.txt') {
             if (-not (Test-Path "$image\$name")) { throw "the first image has no $name" }
           }
-          $config = Get-Content -Raw "$env:DATA_DIR\dsa-hostd.json" | ConvertFrom-Json
+          $config = Get-Content -Raw "$env:DATA_DIR\pixel-hostd.json" | ConvertFrom-Json
           Write-Host ($config | ConvertTo-Json -Depth 5)
           if ($config.first_image.version -ne '17.0.0-1' -or $config.first_image.android_major -ne 17) {
             throw "the configuration does not name the first image"
@@ -1518,9 +1518,9 @@ jobs:
             throw "the configuration does not name the folder for setup files"
           }
 
-      # The same package as a newer version, offered by a signed program list. dsa update
+      # The same package as a newer version, offered by a signed program list. pixel update
       # makes the installed service download it, run its setup.exe and restart as it. The
-      # list is staged beside the mirror and put in place just before dsa update, so the
+      # list is staged beside the mirror and put in place just before pixel update, so the
       # service's own first check (a minute after it started) cannot find it first.
       # 0.0.10 bundles a newer stand-in image, 17.0.0-2, whose disk has a disk's signature, so
       # the service takes its files as complete and must boot it in place of 17.0.0-1.
@@ -1532,13 +1532,13 @@ jobs:
       # Uninstall step below.
       - name: fr1_repair_reinstall_and_same_version_rebuild_keep_the_service_and_user_data
         run: |
-          $userRoot = "$env:LOCALAPPDATA\DSA"
+          $userRoot = "$env:LOCALAPPDATA\Pixel"
           $userMark = "$userRoot\repair-test.txt"
           $machineMark = "$env:DATA_DIR\settings\repair-test.txt"
           New-Item -ItemType Directory -Force $userRoot, "$env:DATA_DIR\settings" | Out-Null
           Set-Content $userMark 'kept'
           Set-Content $machineMark 'kept'
-          $displayName = 'Desktop Subsystem for Android (test package)'
+          $displayName = '归若的Pixel For Windows（测试包）'
           function Get-Entries {
             @(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' |
               Where-Object { $_.DisplayName -eq $displayName })
@@ -1555,30 +1555,30 @@ jobs:
               throw "$what ran an action that only uninstalling may run"
             }
             $deadline = (Get-Date).AddSeconds(60)
-            while ((Get-Service DsaHost -ErrorAction SilentlyContinue).Status -ne 'Running') {
-              if ((Get-Date) -gt $deadline) { throw "after $what the service is $((Get-Service DsaHost -ErrorAction SilentlyContinue).Status)" }
+            while ((Get-Service PixelHost -ErrorAction SilentlyContinue).Status -ne 'Running') {
+              if ((Get-Date) -gt $deadline) { throw "after $what the service is $((Get-Service PixelHost -ErrorAction SilentlyContinue).Status)" }
               Start-Sleep -Seconds 2
             }
-            foreach ($name in 'dsa.exe', 'dsa-hostd.exe', 'dsa-wm.exe') {
+            foreach ($name in 'pixel.exe', 'pixel-hostd.exe', 'pixel-wm.exe') {
               if (-not (Test-Path "$env:PROGRAM_DIR\$name")) { throw "after $what $name is missing" }
             }
             if (-not (Test-Path $userMark)) { throw "$what removed the user's files" }
             if (-not (Test-Path $machineMark)) { throw "$what removed the service's settings" }
             $entries = Get-Entries
             if ($entries.Count -ne 1) { throw "after $what $($entries.Count) entries are in the list of installed programs" }
-            & "$env:PROGRAM_DIR\dsa.exe" status
-            if ($LASTEXITCODE -ne 0) { throw "after $what dsa status failed" }
+            & "$env:PROGRAM_DIR\pixel.exe" status
+            if ($LASTEXITCODE -ne 0) { throw "after $what pixel status failed" }
             Write-Host "$what kept the service and the data"
           }
           function Build-Again {
-            dsa/host/platform/windows/installer/build.ps1 -Version 0.0.9 -PlaceholderKernel -Arch $env:DSA_ARCH `
+            dsa/host/platform/windows/installer/build.ps1 -Version 0.0.9 -PlaceholderKernel -Arch $env:PIXEL_ARCH `
               -ImageDir .scratch\stand-in-image -AndroidMajor 17 `
               -PipeSddl "D:P(A;;GA;;;SY)(A;;GRGW;;;IU)(A;;GRGW;;;AU)" `
               -ListUrl "$env:MIRROR\images.json" -TrustedKey $env:TEST_PUBLIC_KEY `
               -ProgramListUrl "$env:MIRROR\program.json"
             if (-not $?) { throw "building 0.0.9 again failed" }
           }
-          $msi = (Resolve-Path 'dsa\target\installer\dsa-test-0.0.9.msi').Path
+          $msi = (Resolve-Path 'dsa\target\installer\pixel-test-0.0.9.msi').Path
           Invoke-Step 'a repair (msiexec /fa)' 'repair-fa.log' @('/fa', "`"$msi`"")
           Invoke-Step 'a reinstall (REINSTALL=ALL REINSTALLMODE=vamus)' 'repair-vamus.log' @('/i', "`"$msi`"", 'REINSTALL=ALL', 'REINSTALLMODE=vamus')
           # A rebuild of the same version is a new product to Windows Installer, which takes
@@ -1602,14 +1602,14 @@ jobs:
           $manifest.version = "17.0.0-2"
           $manifest.build = 2
           $manifest | ConvertTo-Json -Depth 4 | Set-Content -Path "$newer\image.json"
-          dsa/host/platform/windows/installer/build.ps1 -Version 0.0.10 -PlaceholderKernel -Arch $env:DSA_ARCH `
+          dsa/host/platform/windows/installer/build.ps1 -Version 0.0.10 -PlaceholderKernel -Arch $env:PIXEL_ARCH `
             -ImageDir .scratch\stand-in-image-2 -AndroidMajor 17 `
             -PipeSddl "D:P(A;;GA;;;SY)(A;;GRGW;;;IU)(A;;GRGW;;;AU)" `
             -ListUrl "$env:MIRROR\images.json" -TrustedKey $env:TEST_PUBLIC_KEY `
             -ProgramListUrl "$env:MIRROR\program.json"
           $setup = "$env:MIRROR\setup-0.0.10.exe"
           Copy-Item dsa\target\installer\setup-test-0.0.10.exe $setup
-          $tool = "dsa\target\release\dsa-release.exe"
+          $tool = "dsa\target\release\pixel-release.exe"
           $staged = (New-Item -ItemType Directory -Force .scratch\update-staged).FullName
           $list = & $tool program 0.0.10 $setup $setup
           if ($LASTEXITCODE -ne 0) { throw "writing the program list failed" }
@@ -1620,52 +1620,52 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "the program list does not verify" }
           Get-Content "$staged\program.json"
 
-      - name: Update DSA to 0.0.10 with dsa update
+      - name: Update Pixel to 0.0.10 with pixel update
         run: |
           # fr19: an upgrade removes the trace switch files earlier releases used, and keeps
-          # the rest of the user's DSA folder.
-          $userRoot = "$env:LOCALAPPDATA\DSA"
+          # the rest of the user's Pixel folder.
+          $userRoot = "$env:LOCALAPPDATA\Pixel"
           New-Item -ItemType Directory -Force "$userRoot\apps\org.example", "$userRoot\logs" | Out-Null
           Set-Content "$userRoot\apps\org.example\Example.exe" 'app'
-          Set-Content "$userRoot\logs\dsa-wm.log" 'log'
+          Set-Content "$userRoot\logs\pixel-wm.log" 'log'
           Set-Content "$userRoot\monitors.txt" '1920x1080'
           Set-Content "$userRoot\start-menu.json" '{"shortcuts": {}}'
           foreach ($marker in 'input-trace', 'resize-trace') { Set-Content "$userRoot\$marker" '' -NoNewline }
           # An edited configuration must survive the upgrade.
-          $configPath = "$env:DATA_DIR\dsa-hostd.json"
+          $configPath = "$env:DATA_DIR\pixel-hostd.json"
           $edited = Get-Content -Raw $configPath | ConvertFrom-Json
           $edited.update | Add-Member -NotePropertyName check_interval_hours -NotePropertyValue 48
           $edited | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8NoBOM $configPath
           Copy-Item .scratch\update-staged\program.json, .scratch\update-staged\program.json.sig $env:MIRROR
-          $out = & "$env:PROGRAM_DIR\dsa.exe" update --wait --timeout 600 2>&1
+          $out = & "$env:PROGRAM_DIR\pixel.exe" update --wait --timeout 600 2>&1
           $code = $LASTEXITCODE
           $out
-          Get-Content "$env:DATA_DIR\logs\dsa-hostd.log" -Tail 40
+          Get-Content "$env:DATA_DIR\logs\pixel-hostd.log" -Tail 40
           if ($code -ne 0) {
-            Get-Service DsaHost | Format-List Name, Status
+            Get-Service PixelHost | Format-List Name, Status
             Get-ChildItem "$env:DATA_DIR\logs" | Format-Table Name, Length, LastWriteTime
             Get-ChildItem "$env:DATA_DIR\logs\setup-*.msi.log" | ForEach-Object {
               "== $($_.Name)"
-              Select-String -Path $_ -Pattern 'AppSearch|RegistrySearch|INSTALLFOLDER|DATAFOLDER|FindRelatedProducts|RemoveExistingProducts|StartServices|StopServices|DsaHost|Return value 3|Error 1' |
+              Select-String -Path $_ -Pattern 'AppSearch|RegistrySearch|INSTALLFOLDER|DATAFOLDER|FindRelatedProducts|RemoveExistingProducts|StartServices|StopServices|PixelHost|Return value 3|Error 1' |
                 Select-Object -First 80 | ForEach-Object { $_.Line }
             }
-            sc.exe qc DsaHost
-            Get-ItemProperty HKLM:\SOFTWARE\thisisthepy\DSA -ErrorAction SilentlyContinue
-            Get-ChildItem "C:\ProgramData\DSA", "C:\Program Files\DSA", "$env:PROGRAM_DIR", "$env:DATA_DIR" -ErrorAction SilentlyContinue | Format-Table FullName, Length
-            Get-Content "C:\ProgramData\DSA\logs\dsa-hostd.log" -ErrorAction SilentlyContinue
+            sc.exe qc PixelHost
+            Get-ItemProperty HKLM:\SOFTWARE\Guiruo\PixelForWindows -ErrorAction SilentlyContinue
+            Get-ChildItem "C:\ProgramData\Pixel", "C:\Program Files\Pixel", "$env:PROGRAM_DIR", "$env:DATA_DIR" -ErrorAction SilentlyContinue | Format-Table FullName, Length
+            Get-Content "C:\ProgramData\Pixel\logs\pixel-hostd.log" -ErrorAction SilentlyContinue
             Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Service Control Manager' } -MaxEvents 15 -ErrorAction SilentlyContinue |
               Format-List TimeCreated, Id, Message
             Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'MsiInstaller' } -MaxEvents 10 -ErrorAction SilentlyContinue |
               Format-List TimeCreated, Id, Message
-            throw "dsa update failed ($code)"
+            throw "pixel update failed ($code)"
           }
-          if (-not ($out -match 'Update: DSA was updated to 0\.0\.10')) { throw "the user was not told about the update" }
-          $service = Get-Service DsaHost
-          if ($service.Status -ne 'Running') { throw "DsaHost is $($service.Status) after the update" }
-          $log = Get-Content "$env:DATA_DIR\logs\dsa-hostd.log"
-          if (-not ($log -match '^dsa-hostd 0\.0\.10:')) { throw "the service did not restart as 0.0.10" }
+          if (-not ($out -match 'Update: Pixel was updated to 0\.0\.10')) { throw "the user was not told about the update" }
+          $service = Get-Service PixelHost
+          if ($service.Status -ne 'Running') { throw "PixelHost is $($service.Status) after the update" }
+          $log = Get-Content "$env:DATA_DIR\logs\pixel-hostd.log"
+          if (-not ($log -match '^pixel-hostd 0\.0\.10:')) { throw "the service did not restart as 0.0.10" }
           # The upgrade stayed in the folders chosen at installation.
-          $path = (Get-CimInstance Win32_Service -Filter "Name='DsaHost'").PathName
+          $path = (Get-CimInstance Win32_Service -Filter "Name='PixelHost'").PathName
           Write-Host $path
           if (-not $path.StartsWith("`"$env:PROGRAM_DIR\")) { throw "the service moved to $path" }
           if (-not (Test-Path "$env:DATA_DIR\logs\setup-0.0.10.log")) { throw "setup left no log where the service said" }
@@ -1687,58 +1687,58 @@ jobs:
           if ($state.current.version -ne '17.0.0-2' -or -not $state.on_trial) {
             throw "the service did not switch to the image the upgrade bundled"
           }
-          if (-not ((Get-Content "$env:DATA_DIR\logs\dsa-hostd.log") -match 'this installation brought the image 17\.0\.0-2')) {
+          if (-not ((Get-Content "$env:DATA_DIR\logs\pixel-hostd.log") -match 'this installation brought the image 17\.0\.0-2')) {
             throw "the service did not say it switched to the bundled image"
           }
-          $status = & "$env:PROGRAM_DIR\dsa.exe" status 2>&1
+          $status = & "$env:PROGRAM_DIR\pixel.exe" status 2>&1
           $status
-          if (-not ($status -match 'Update: DSA was updated to 0\.0\.10')) { throw "dsa status does not tell about the update" }
+          if (-not ($status -match 'Update: Pixel was updated to 0\.0\.10')) { throw "pixel status does not tell about the update" }
           foreach ($marker in 'input-trace', 'resize-trace') {
             if (Test-Path "$userRoot\$marker") { throw "the upgrade left the old trace switch file $marker" }
           }
-          foreach ($kept in 'apps\org.example\Example.exe', 'logs\dsa-wm.log', 'monitors.txt', 'start-menu.json') {
+          foreach ($kept in 'apps\org.example\Example.exe', 'logs\pixel-wm.log', 'monitors.txt', 'start-menu.json') {
             if (-not (Test-Path "$userRoot\$kept")) { throw "the upgrade removed $kept from the user's folder" }
           }
           # The switch files turned the traces on; the rest of the run does not need them.
-          & "$env:PROGRAM_DIR\dsa.exe" settings set input-trace off | Out-Null
-          & "$env:PROGRAM_DIR\dsa.exe" settings set resize-trace off | Out-Null
+          & "$env:PROGRAM_DIR\pixel.exe" settings set input-trace off | Out-Null
+          & "$env:PROGRAM_DIR\pixel.exe" settings set resize-trace off | Out-Null
 
       - name: Uninstall
         run: |
-          $userRoot = "$env:LOCALAPPDATA\DSA"
+          $userRoot = "$env:LOCALAPPDATA\Pixel"
           $hadDisk = Test-Path "$userRoot\android.vhdx"
           # Files the window manager and the app windows make in the user's folder, which
           # uninstalling must remove along with the rest.
           New-Item -ItemType Directory -Force "$userRoot\logs", "$userRoot\apps\org.example", "$userRoot\notifications" | Out-Null
-          Set-Content "$userRoot\logs\dsa-wm.log" 'log'
+          Set-Content "$userRoot\logs\pixel-wm.log" 'log'
           Set-Content "$userRoot\monitors.txt" '1920x1080'
           Set-Content "$userRoot\compositor.json" '{}'
           # fr23: an Android app's entry in Windows' list of installed apps, as the window
           # manager makes it, and another program's entry, which must stay.
           $installedApps = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall'
-          $ours = "$installedApps\Thisisthepy.DSA.org.example"
-          $theirs = "$installedApps\Dsa-Test-Another-Program"
+          $ours = "$installedApps\Guiruo.PixelForWindows.org.example"
+          $theirs = "$installedApps\Pixel-Test-Another-Program"
           New-Item -Force $ours | Out-Null
           New-ItemProperty -Path $ours -Name DisplayName -Value 'Example' -Force | Out-Null
           New-Item -Force $theirs | Out-Null
-          # fr29: the upgrade to this version left no "DSA Files" shortcut, and nor does uninstalling.
-          $filesShortcut = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\DSA Files.lnk"
-          if (Test-Path $filesShortcut) { throw "the upgrade left the DSA Files Start menu shortcut" }
+          # fr29: the upgrade to this version left no "Pixel Files" shortcut, and nor does uninstalling.
+          $filesShortcut = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Pixel Files.lnk"
+          if (Test-Path $filesShortcut) { throw "the upgrade left the Pixel Files Start menu shortcut" }
           Set-Content $filesShortcut 'left by an earlier version'
           $p = Start-Process 'dsa\target\installer\setup-test-0.0.10.exe' -Wait -PassThru -ArgumentList '/uninstall', '/quiet', '/log', 'uninstall.log'
           if ($p.ExitCode -ne 0) { Get-ChildItem uninstall*.log | ForEach-Object { Get-Content $_ -Tail 80 }; throw "uninstall failed ($($p.ExitCode))" }
-          if (Test-Path $filesShortcut) { throw "uninstalling left the DSA Files Start menu shortcut" }
-          if (Get-Service DsaHost -ErrorAction SilentlyContinue) { throw "the service is still there" }
-          if (Test-Path "$env:PROGRAM_DIR\dsa.exe") { throw "the program is still there" }
-          if (Test-Path "$env:PROGRAM_DIR\dsa-wm.exe") { throw "dsa-wm.exe is still there" }
-          if (Test-Path "$env:PROGRAM_DIR\dsa-app-window.exe") { throw "dsa-app-window.exe is still there" }
+          if (Test-Path $filesShortcut) { throw "uninstalling left the Pixel Files Start menu shortcut" }
+          if (Get-Service PixelHost -ErrorAction SilentlyContinue) { throw "the service is still there" }
+          if (Test-Path "$env:PROGRAM_DIR\pixel.exe") { throw "the program is still there" }
+          if (Test-Path "$env:PROGRAM_DIR\pixel-wm.exe") { throw "pixel-wm.exe is still there" }
+          if (Test-Path "$env:PROGRAM_DIR\pixel-app-window.exe") { throw "pixel-app-window.exe is still there" }
           if (Test-Path "$env:PROGRAM_DIR\licenses") { throw "the licence folder is still there" }
           if (Test-Path "$env:DATA_DIR\images") { throw "the downloaded images are still there" }
           if (Test-Path "$env:DATA_DIR\updates") { throw "the downloaded setup files are still there" }
           foreach ($made in 'settings', 'logs', 'tmp') {
             if (Test-Path "$env:DATA_DIR\$made") { throw "the service's $made folder is still there" }
           }
-          # fr19: everything DSA made in the user's folder goes but the Android disk.
+          # fr19: everything Pixel made in the user's folder goes but the Android disk.
           if ($hadDisk -and -not (Test-Path "$userRoot\android.vhdx")) { throw "the user's Android disk was removed" }
           $left = Get-ChildItem $userRoot -Force -ErrorAction SilentlyContinue |
             Where-Object { $_.Name -notin 'android.vhdx', 'android.image-version' }
@@ -1752,15 +1752,15 @@ jobs:
 
       - name: fr3_window_manager_and_registry_removed_after_uninstall
         run: |
-          if (Test-Path "$env:PROGRAM_DIR\dsa-wm.exe") {
-            throw "dsa-wm.exe is still present after uninstall"
+          if (Test-Path "$env:PROGRAM_DIR\pixel-wm.exe") {
+            throw "pixel-wm.exe is still present after uninstall"
           }
-          if (Test-Path "$env:PROGRAM_DIR\dsa-gfx.exe") {
-            throw "dsa-gfx.exe is still present after uninstall"
+          if (Test-Path "$env:PROGRAM_DIR\pixel-gfx.exe") {
+            throw "pixel-gfx.exe is still present after uninstall"
           }
-          $runVal = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run' -ErrorAction SilentlyContinue).DsaWindowManager
+          $runVal = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run' -ErrorAction SilentlyContinue).PixelWindowManager
           if ($runVal) {
-            throw "DsaWindowManager Run value is still present after uninstall: $runVal"
+            throw "PixelWindowManager Run value is still present after uninstall: $runVal"
           }
           $cmdKey = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Virtualization\GuestCommunicationServices\000015be-facb-11e6-bd58-64006a7986d3'
           $pipeKey = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Virtualization\GuestCommunicationServices\000015bf-facb-11e6-bd58-64006a7986d3'
@@ -1780,28 +1780,28 @@ jobs:
       # left running from it is ended first, and the new one started for the signed-in user.
       - name: fr1_installing_replaces_every_program_file_and_restarts_the_window_manager
         env:
-          REPLACE_PROGRAM_DIR: 'C:\DSA Replace\Program'
-          REPLACE_DATA_DIR: 'C:\DSA Replace\Data'
+          REPLACE_PROGRAM_DIR: 'C:\Pixel Replace\Program'
+          REPLACE_DATA_DIR: 'C:\Pixel Replace\Data'
         run: |
-          $msi = (Resolve-Path 'dsa\target\installer\dsa-test-0.0.9.msi').Path
+          $msi = (Resolve-Path 'dsa\target\installer\pixel-test-0.0.9.msi').Path
           $p = Start-Process msiexec -Wait -PassThru -ArgumentList '/a', "`"$msi`"", '/qn', "TARGETDIR=`"$PWD\admin-0.0.9`""
           if ($p.ExitCode -ne 0) { throw "taking the files out of the package failed ($($p.ExitCode))" }
-          $packaged = (Get-ChildItem -Recurse -File admin-0.0.9 -Filter dsa-hostd.exe | Select-Object -First 1).DirectoryName
+          $packaged = (Get-ChildItem -Recurse -File admin-0.0.9 -Filter pixel-hostd.exe | Select-Object -First 1).DirectoryName
           Write-Host "the package's program folder: $packaged"
           # Stale copies: the newer 0.0.10 programs built since, and other files changed by
           # hand, all dated after they were made.
           $program = $env:REPLACE_PROGRAM_DIR
           New-Item -ItemType Directory -Force "$program\settings", "$program\licenses", "$program\vm" | Out-Null
-          foreach ($name in 'dsa-hostd.exe', 'dsa-wm.exe', 'dsa-gfx.exe', 'dsa-app-window.exe', 'dsa.exe') {
+          foreach ($name in 'pixel-hostd.exe', 'pixel-wm.exe', 'pixel-gfx.exe', 'pixel-app-window.exe', 'pixel.exe') {
             Copy-Item "dsa\target\$env:RUST_TARGET\release\$name" "$program\$name"
           }
-          Copy-Item dsa\target\installer\settings-app\DsaSettings.exe "$program\settings\DsaSettings.exe"
-          Copy-Item dsa\target\installer\settings-app\DsaApkInstaller.exe "$program\settings\DsaApkInstaller.exe"
+          Copy-Item dsa\target\installer\settings-app\PixelSettings.exe "$program\settings\PixelSettings.exe"
+          Copy-Item dsa\target\installer\settings-app\PixelApkInstaller.exe "$program\settings\PixelApkInstaller.exe"
           foreach ($name in 'gfxstream_backend.dll', 'NOTICE.txt', 'licenses\NOTICE.txt', 'licenses\gfxstream.txt', "vm\$env:KERNEL_NAME") {
             Set-Content "$program\$name" 'a stale copy' -NoNewline
           }
           Get-ChildItem -Recurse -File $program | ForEach-Object { $_.LastWriteTime = (Get-Date).AddDays(1) }
-          $stale = Start-Process "$program\dsa-wm.exe" -PassThru
+          $stale = Start-Process "$program\pixel-wm.exe" -PassThru
           Start-Sleep -Seconds 3
           $began = Get-Date
           $p = Start-Process msiexec -Wait -PassThru -ArgumentList '/i', "`"$msi`"", '/qn', '/l*v', 'replace.log', "INSTALLFOLDER=`"$program`"", "DATAFOLDER=`"$env:REPLACE_DATA_DIR`""
@@ -1819,44 +1819,44 @@ jobs:
           }
           Write-Host "every file of the package is in place"
           if (-not $stale.HasExited) { throw "the window manager left running from the old files is still running" }
-          $old = Get-Process dsa-wm -ErrorAction SilentlyContinue | Where-Object { $_.StartTime -lt $began }
+          $old = Get-Process pixel-wm -ErrorAction SilentlyContinue | Where-Object { $_.StartTime -lt $began }
           if ($old) { throw "a window manager started before the installation is still running" }
-          $new = Get-Process dsa-wm -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$program\*" }
+          $new = Get-Process pixel-wm -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$program\*" }
           Write-Host "window managers from the new files: $(@($new).Count)"
           $p = Start-Process msiexec -Wait -PassThru -ArgumentList '/x', "`"$msi`"", '/qn', '/l*v', 'replace-uninstall.log'
           if ($p.ExitCode -ne 0) { Get-Content replace-uninstall.log -Tail 80; throw "uninstall failed ($($p.ExitCode))" }
-          if (Get-Process dsa-wm -ErrorAction SilentlyContinue) { throw "uninstalling left the window manager running" }
+          if (Get-Process pixel-wm -ErrorAction SilentlyContinue) { throw "uninstalling left the window manager running" }
 
       # setup.exe without its screens, into folders named on the command line; then the
       # package copied out of it.
       - name: Install and uninstall quietly with setup.exe, and copy out the package
         env:
-          BUNDLE_PROGRAM_DIR: 'C:\DSA Bundle\Program'
-          BUNDLE_DATA_DIR: 'C:\DSA Bundle\Data'
+          BUNDLE_PROGRAM_DIR: 'C:\Pixel Bundle\Program'
+          BUNDLE_DATA_DIR: 'C:\Pixel Bundle\Data'
         run: |
           $p = Start-Process 'dsa\target\installer\setup-test-0.0.9.exe' -Wait -PassThru -ArgumentList '/quiet', '/norestart', '/log', "$PWD\bundle-install.log", "InstallFolder=`"$env:BUNDLE_PROGRAM_DIR`"", "DataFolder=`"$env:BUNDLE_DATA_DIR`""
           if ($p.ExitCode -ne 0) { Get-Content bundle-install.log -Tail 80; throw "setup.exe /quiet failed ($($p.ExitCode))" }
           # A release installed over a development build of the same version replaces every
           # file: setup.exe runs the package with the "a" of REINSTALLMODE, not Burn's "muso",
           # whose "o" keeps files of an equal version.
-          $applied = Select-String -Path bundle-install.log -Pattern 'Applying execute package: DsaPackage' | Select-Object -First 1
+          $applied = Select-String -Path bundle-install.log -Pattern 'Applying execute package: PixelPackage' | Select-Object -First 1
           if (-not $applied) { throw "bundle-install.log does not say how the package was run" }
           if ($applied.Line -notmatch 'REINSTALLMODE="[b-z]*a[b-z]*"') { throw "setup.exe ran the package without the a of REINSTALLMODE: $($applied.Line)" }
-          $service = Get-Service DsaHost
-          if ($service.Status -ne 'Running') { throw "DsaHost is $($service.Status)" }
-          if (-not (Test-Path "$env:BUNDLE_PROGRAM_DIR\dsa.exe")) { throw "the program is not in the folder named on the command line" }
-          if (-not (Test-Path "$env:BUNDLE_PROGRAM_DIR\dsa-wm.exe")) { throw "dsa-wm.exe is not in the folder named on the command line" }
-          if (-not (Test-Path "$env:BUNDLE_DATA_DIR\dsa-hostd.json")) { throw "the configuration is not in the folder named on the command line" }
+          $service = Get-Service PixelHost
+          if ($service.Status -ne 'Running') { throw "PixelHost is $($service.Status)" }
+          if (-not (Test-Path "$env:BUNDLE_PROGRAM_DIR\pixel.exe")) { throw "the program is not in the folder named on the command line" }
+          if (-not (Test-Path "$env:BUNDLE_PROGRAM_DIR\pixel-wm.exe")) { throw "pixel-wm.exe is not in the folder named on the command line" }
+          if (-not (Test-Path "$env:BUNDLE_DATA_DIR\pixel-hostd.json")) { throw "the configuration is not in the folder named on the command line" }
           if (-not (Test-Path "$env:BUNDLE_PROGRAM_DIR\licenses\NOTICE.txt")) { throw "no licence bundle in the quiet installation" }
-          $out = & "$env:BUNDLE_PROGRAM_DIR\dsa.exe" status 2>&1
+          $out = & "$env:BUNDLE_PROGRAM_DIR\pixel.exe" status 2>&1
           Write-Host $out
-          if ($LASTEXITCODE -ne 0) { throw "dsa status: $out" }
+          if ($LASTEXITCODE -ne 0) { throw "pixel status: $out" }
 
           $p = Start-Process 'dsa\target\installer\setup-test-0.0.9.exe' -Wait -PassThru -ArgumentList '/quiet', '/uninstall', '/norestart', '/log', "$PWD\bundle-uninstall.log"
           if ($p.ExitCode -ne 0) { Get-Content bundle-uninstall.log -Tail 80; throw "setup.exe /quiet /uninstall failed ($($p.ExitCode))" }
-          if (Get-Service DsaHost -ErrorAction SilentlyContinue) { throw "the service is still there" }
-          if (Test-Path "$env:BUNDLE_PROGRAM_DIR\dsa.exe") { throw "the program is still there" }
-          if (Test-Path "$env:BUNDLE_PROGRAM_DIR\dsa-wm.exe") { throw "dsa-wm.exe is still there after quiet uninstall" }
+          if (Get-Service PixelHost -ErrorAction SilentlyContinue) { throw "the service is still there" }
+          if (Test-Path "$env:BUNDLE_PROGRAM_DIR\pixel.exe") { throw "the program is still there" }
+          if (Test-Path "$env:BUNDLE_PROGRAM_DIR\pixel-wm.exe") { throw "pixel-wm.exe is still there after quiet uninstall" }
           $wslconfig = "$env:USERPROFILE\.wslconfig"
           $currentHash = (Get-FileHash -Path $wslconfig -Algorithm SHA256).Hash
           if ($currentHash -ne $env:INITIAL_WSLCONFIG_HASH) { throw ".wslconfig was modified by setup.exe" }
@@ -1899,7 +1899,7 @@ jobs:
           Invoke-SetupButton DoneButton
           $code = Wait-SetupExit $setup
           if ($code -ne 0) { Get-Content ui-install.log -Tail 80; throw "setup.exe returned $code" }
-          if ((Get-Service DsaHost).Status -ne 'Running') { throw "DsaHost is not running" }
+          if ((Get-Service PixelHost).Status -ne 'Running') { throw "PixelHost is not running" }
 
           Set-AppTheme -Dark
           $setup = Start-Process 'dsa\target\installer\setup-test-0.0.9.exe' -ArgumentList '/log', "$PWD\ui-uninstall.log" -PassThru
@@ -1915,7 +1915,7 @@ jobs:
           $code = Wait-SetupExit $setup
           Set-AppTheme
           if ($code -ne 0) { Get-Content ui-uninstall.log -Tail 80; throw "setup.exe returned $code" }
-          if (Get-Service DsaHost -ErrorAction SilentlyContinue) { throw "the service is still there" }
+          if (Get-Service PixelHost -ErrorAction SilentlyContinue) { throw "the service is still there" }
           $wslconfig = "$env:USERPROFILE\.wslconfig"
           $currentHash = (Get-FileHash -Path $wslconfig -Algorithm SHA256).Hash
           if ($currentHash -ne $env:INITIAL_WSLCONFIG_HASH) { throw ".wslconfig was modified by setup.exe UI" }
@@ -1968,7 +1968,7 @@ jobs:
       - name: Keep the Rust build between runs
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: dsa -> target
+          workspaces: pixel -> target
           key: arm64-on-x64
           save-if: ${{ github.ref == 'refs/heads/develop' }}
 
@@ -1983,12 +1983,12 @@ jobs:
       - name: Check that the package and its programs are arm64
         run: |
           $installer = New-Object -ComObject WindowsInstaller.Installer
-          $info = $installer.GetType().InvokeMember('SummaryInformation', 'GetProperty', $null, $installer, @((Resolve-Path dsa\target\installer\dsa-test-0.0.9.msi).Path, 0))
+          $info = $installer.GetType().InvokeMember('SummaryInformation', 'GetProperty', $null, $installer, @((Resolve-Path dsa\target\installer\pixel-test-0.0.9.msi).Path, 0))
           $template = $info.GetType().InvokeMember('Property', 'GetProperty', $null, $info, 7)
           Write-Host "the package's platform: $template"
           if ($template -notlike 'Arm64;*') { throw "the arm64 package's platform is '$template'" }
           # IMAGE_FILE_MACHINE_ARM64 is 0xAA64, at the PE header's machine field.
-          foreach ($program in Get-ChildItem dsa\target\installer\stage\*.exe, dsa\target\installer\settings-app\DsaSettings.exe, dsa\target\installer\settings-app\DsaApkInstaller.exe) {
+          foreach ($program in Get-ChildItem dsa\target\installer\stage\*.exe, dsa\target\installer\settings-app\PixelSettings.exe, dsa\target\installer\settings-app\PixelApkInstaller.exe) {
             $bytes = [System.IO.File]::ReadAllBytes($program.FullName)
             $pe = [BitConverter]::ToInt32($bytes, 0x3c)
             $machine = [BitConverter]::ToUInt16($bytes, $pe + 4)
@@ -1997,7 +1997,7 @@ jobs:
 
       - name: Check that neither installs on x64 Windows
         run: |
-          $p = Start-Process msiexec -Wait -PassThru -ArgumentList '/i', 'dsa\target\installer\dsa-test-0.0.9.msi', '/qn', '/l*v', 'arm64-msi.log'
+          $p = Start-Process msiexec -Wait -PassThru -ArgumentList '/i', 'dsa\target\installer\pixel-test-0.0.9.msi', '/qn', '/l*v', 'arm64-msi.log'
           Write-Host "msiexec exit code: $($p.ExitCode)"
           if ($p.ExitCode -eq 0 -or $p.ExitCode -eq 3010) { throw "the arm64 package installed on x64 Windows" }
           # An arm64 setup.exe is an ARM64 program, which x64 Windows refuses to start at all;
@@ -2010,8 +2010,8 @@ jobs:
             if ($_.FullyQualifiedErrorId -notlike 'InvalidOperationException*') { throw }
             Write-Host "x64 Windows did not start the arm64 setup.exe: $($_.Exception.Message)"
           }
-          if (Get-Service DsaHost -ErrorAction SilentlyContinue) { throw "the DsaHost service was installed" }
-          if (Test-Path "$env:ProgramFiles\DSA") { throw "the program folder was made" }
+          if (Get-Service PixelHost -ErrorAction SilentlyContinue) { throw "the PixelHost service was installed" }
+          if (Test-Path "$env:ProgramFiles\Pixel") { throw "the program folder was made" }
 
       - name: Keep the logs
         if: always()
@@ -2055,8 +2055,8 @@ jobs:
       # published images, releases and update lists are the official repository's, which
       # every real installer reads, in a fork too.
       REPO: ${{ github.repository }}
-      PUBLISHED_REPO: thisisthepy/desktop-subsystem-for-android
-      DSA_ARCH: ${{ matrix.arch }}
+      PUBLISHED_REPO: Guiruo/desktop-subsystem-for-android
+      PIXEL_ARCH: ${{ matrix.arch }}
       KERNEL_NAME: ${{ matrix.kernel }}
       GFXSTREAM_ARTIFACT: ${{ matrix.gfxstream }}
       LISTS: ${{ matrix.lists }}
@@ -2086,7 +2086,7 @@ jobs:
       - name: Keep the Rust build between runs
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: dsa -> target
+          workspaces: pixel -> target
           key: real-installer-${{ matrix.arch }}
           save-if: ${{ github.ref == 'refs/heads/develop' }}
 
@@ -2108,17 +2108,17 @@ jobs:
 
       - name: Take the kernel and the trust key from the published images
         env:
-          SIGNING_KEY: ${{ secrets.DSA_RELEASE_SIGNING_KEY }}
+          SIGNING_KEY: ${{ secrets.PIXEL_RELEASE_SIGNING_KEY }}
         run: |
-          if (-not $env:SIGNING_KEY) { throw "The DSA_RELEASE_SIGNING_KEY secret is not available to this run, so the published list cannot be trusted." }
+          if (-not $env:SIGNING_KEY) { throw "The PIXEL_RELEASE_SIGNING_KEY secret is not available to this run, so the published list cannot be trusted." }
           $published = (New-Item -ItemType Directory -Force .scratch\published).FullName
           gh release download images --repo $env:PUBLISHED_REPO --pattern 'images.json*' --dir $published
           if ($LASTEXITCODE -ne 0) { throw "downloading the published image list failed" }
-          Push-Location dsa
-          cargo build -q --release -p dsa-host-core --bin dsa-release
-          if ($LASTEXITCODE -ne 0) { throw "building dsa-release failed" }
+          Push-Location pixel
+          cargo build -q --release -p pixel-host-core --bin pixel-release
+          if ($LASTEXITCODE -ne 0) { throw "building pixel-release failed" }
           Pop-Location
-          $tool = "dsa\target\release\dsa-release.exe"
+          $tool = "dsa\target\release\pixel-release.exe"
           $key = Join-Path $env:RUNNER_TEMP 'release.key'
           Set-Content -Path $key -Value $env:SIGNING_KEY
           $public = & $tool public-key $key
@@ -2127,7 +2127,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "the published image list does not verify" }
           $list = Get-Content -Raw "$published\images.json" | ConvertFrom-Json
           $newest = $list.images | Sort-Object android_major, build | Select-Object -Last 1
-          if ($env:DSA_ARCH -eq 'x64') {
+          if ($env:PIXEL_ARCH -eq 'x64') {
             $kernel = $newest.files | Where-Object name -eq 'bzImage'
             if (-not $kernel) { throw "the newest published image has no bzImage" }
             Invoke-WebRequest -Uri $kernel.url -OutFile "$published\bzImage"
@@ -2152,12 +2152,12 @@ jobs:
             $kernelFrom = "kernel build $run"
           }
           $major = ($list.supported_majors | Measure-Object -Maximum).Maximum
-          # One patch above the newest published DSA, so it installs over that one; the
+          # One patch above the newest published Pixel, so it installs over that one; the
           # release of the same version later replaces it.
           $tag = gh release list --repo $env:PUBLISHED_REPO --limit 50 --json tagName --jq '[.[].tagName | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))][0]'
           $parts = $tag.TrimStart('v').Split('.')
           $version = "$($parts[0]).$($parts[1]).$([int]$parts[2] + 1)"
-          Write-Host "the real $env:DSA_ARCH installer is version $version (the newest published DSA is $tag), Android $major, kernel of $kernelFrom"
+          Write-Host "the real $env:PIXEL_ARCH installer is version $version (the newest published Pixel is $tag), Android $major, kernel of $kernelFrom"
           "PUBLIC_KEY=$public" >> $env:GITHUB_ENV
           "ANDROID_MAJOR=$major" >> $env:GITHUB_ENV
           "REAL_VERSION=$version" >> $env:GITHUB_ENV
@@ -2165,7 +2165,7 @@ jobs:
 
       - name: Build the real package and setup.exe
         run: >
-          dsa/host/platform/windows/installer/build.ps1 -Version $env:REAL_VERSION -Arch $env:DSA_ARCH
+          dsa/host/platform/windows/installer/build.ps1 -Version $env:REAL_VERSION -Arch $env:PIXEL_ARCH
           -Kernel $env:KERNEL -GfxstreamBackend $env:GFXSTREAM_DLL -AndroidMajor $env:ANDROID_MAJOR
           -ListUrl "https://github.com/$env:PUBLISHED_REPO/releases/download/images/images$env:LISTS.json"
           -TrustedKey $env:PUBLIC_KEY
@@ -2175,7 +2175,7 @@ jobs:
       - name: Check that the package is the real one
         run: |
           $v = $env:REAL_VERSION
-          $msi = (Resolve-Path "dsa\target\installer\dsa-$v.msi").Path
+          $msi = (Resolve-Path "dsa\target\installer\pixel-$v.msi").Path
           if (-not (Test-Path "dsa\target\installer\setup-$v.exe")) { throw "there is no setup-$v.exe" }
           if (Get-ChildItem dsa\target\installer -Filter '*test*') { throw "a test package was built beside the real one" }
           if (Test-Path dsa\target\installer\image.cab) { throw "the real package carries an image" }
@@ -2185,7 +2185,7 @@ jobs:
           $view.GetType().InvokeMember('Execute', 'InvokeMethod', $null, $view, $null) | Out-Null
           $record = $view.GetType().InvokeMember('Fetch', 'InvokeMethod', $null, $view, $null)
           $name = $record.GetType().InvokeMember('StringData', 'GetProperty', $null, $record, 1)
-          if ($name -cne 'Desktop Subsystem for Android') { throw "the real package is named '$name'" }
+          if ($name -cne '归若的Pixel For Windows') { throw "the real package is named '$name'" }
           $p = Start-Process msiexec -Wait -PassThru -ArgumentList '/a', "`"$msi`"", '/qn', "TARGETDIR=`"$PWD\real-admin`""
           if ($p.ExitCode -ne 0) { throw "taking the files out of the package failed ($($p.ExitCode))" }
           $dll = Get-ChildItem -Recurse -File real-admin -Filter gfxstream_backend.dll | Select-Object -First 1
@@ -2193,7 +2193,7 @@ jobs:
           $kernel = Get-ChildItem -Recurse -File real-admin -Filter $env:KERNEL_NAME | Select-Object -First 1
           if ((Get-FileHash $kernel.FullName).Hash -ne (Get-FileHash $env:KERNEL).Hash) { throw "the package's kernel is not the published one" }
           if (Get-ChildItem -Recurse -File real-admin -Filter *.vhdx) { throw "the real package carries a disk" }
-          $config = Get-Content -Raw (Get-ChildItem -Recurse -File real-admin -Filter dsa-hostd.json | Select-Object -First 1).FullName | ConvertFrom-Json
+          $config = Get-Content -Raw (Get-ChildItem -Recurse -File real-admin -Filter pixel-hostd.json | Select-Object -First 1).FullName | ConvertFrom-Json
           Write-Host ($config | ConvertTo-Json -Depth 5)
           if ($config.test_package) { throw "the real package says it is a test package" }
           if ($config.first_image.version -ne 'none') { throw "the real package names a first image" }
@@ -2207,6 +2207,6 @@ jobs:
         with:
           name: installer-real-windows${{ matrix.lists }}
           path: |
-            dsa/target/installer/dsa-*.msi
+            dsa/target/installer/pixel-*.msi
             dsa/target/installer/setup-*.exe
           if-no-files-found: error

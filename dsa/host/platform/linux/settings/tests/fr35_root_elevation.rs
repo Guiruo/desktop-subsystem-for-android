@@ -1,11 +1,11 @@
-//! Root access in DSA Settings for Linux, without a display: the computer's switch on the
+//! Root access in Pixel Settings for Linux, without a display: the computer's switch on the
 //! Advanced page, which only an administrator changes, and each app's level on the Apps page.
 
 use std::sync::{Arc, Mutex};
 
-use dsa_settings_linux::api::{Dsa, Failure, Problem};
-use dsa_settings_linux::model::{App, Client, Settings};
-use dsa_settings_linux::view;
+use pixel_settings_linux::api::{Pixel, Failure, Problem};
+use pixel_settings_linux::model::{App, Client, Settings};
+use pixel_settings_linux::view;
 use serde_json::json;
 
 /// A stand-in for the service: it records each command line and gives the answer the test
@@ -37,7 +37,7 @@ impl Fake {
     }
 }
 
-impl Dsa for Fake {
+impl Pixel for Fake {
     fn run(&self, args: &[String]) -> Result<String, Failure> {
         let line = args.join(" ");
         self.calls.lock().unwrap().push(line.clone());
@@ -73,7 +73,7 @@ fn fr35_root_elevation_is_off_by_default_and_changed_as_an_administrator() {
             .unwrap()
             .root_elevation
     );
-    // The user's own dsa is never asked: pkexec asks for an administrator's permission.
+    // The user's own pixel is never asked: pkexec asks for an administrator's permission.
     assert!(user.calls().is_empty());
     assert_eq!(
         elevated.calls(),
@@ -88,9 +88,9 @@ fn fr35_the_page_says_a_change_applies_from_the_next_start_and_where_requests_ar
     assert!(view::root_restart_needed(Some(false), true));
     assert!(view::root_restart_needed(Some(true), false));
 
-    let at = view::root_log_text(Some("/var/lib/dsa/logs"));
+    let at = view::root_log_text(Some("/var/lib/pixel/logs"));
     assert!(at.contains("service log"), "{at}");
-    assert!(at.ends_with("/var/lib/dsa/logs"), "{at}");
+    assert!(at.ends_with("/var/lib/pixel/logs"), "{at}");
     let unknown = view::root_log_text(None);
     assert!(unknown.contains("service log"), "{unknown}");
     assert_eq!(view::root_log_text(Some("")), unknown);
@@ -117,7 +117,7 @@ fn fr35_no_app_level_can_be_chosen_while_root_elevation_is_off_for_the_computer(
     assert!(off.subtitle.contains("Advanced"), "{}", off.subtitle);
     assert!(view::root_unavailable(&[app("unavailable")]));
 
-    // A dsa from before root levels says nothing; the level cannot be chosen either.
+    // A pixel from before root levels says nothing; the level cannot be chosen either.
     let older = view::root_view(&App::read(&json!({ "package": "com.example.notes" })));
     assert_eq!(older.index, None);
     assert!(!older.sensitive);
@@ -161,7 +161,7 @@ fn fr35_apps_sharing_a_user_id_are_approved_as_one_group() {
 }
 
 #[test]
-fn fr35_choosing_a_level_goes_through_dsa_apps_root_as_the_user() {
+fn fr35_choosing_a_level_goes_through_pixel_apps_root_as_the_user() {
     let user = Fake::new(&[(
         "apps root com.example.backup ask --json",
         Ok(json!({ "package": "com.example.backup", "level": "ask" })),
@@ -184,7 +184,7 @@ fn fr35_choosing_a_level_goes_through_dsa_apps_root_as_the_user() {
 fn fr35_remember_without_an_administrators_approval_is_refused_with_the_services_words() {
     let user = Fake::new(&[(
         "apps root com.example.backup remember --json",
-        Err("dsa: not changed: com.example.backup: letting an app keep root without asking needs an administrator"),
+        Err("pixel: not changed: com.example.backup: letting an app keep root without asking needs an administrator"),
     )]);
     let c = Client::new(user.clone(), user, true);
     let outcome = c.set_app_root("com.example.backup", "remember").unwrap();
@@ -198,7 +198,7 @@ fn fr35_remember_without_an_administrators_approval_is_refused_with_the_services
     // Any other failure stays a failure, which the page shows as one.
     let unreachable = Fake::new(&[(
         "apps root com.example.backup ask --json",
-        Err("dsa: cannot reach the DSA service"),
+        Err("pixel: cannot reach the Pixel service"),
     )]);
     let c = Client::new(unreachable.clone(), unreachable, true);
     let failure = c.set_app_root("com.example.backup", "ask").unwrap_err();

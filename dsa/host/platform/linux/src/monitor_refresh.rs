@@ -9,12 +9,12 @@
 //! record the guest keeps the rate it boots with.
 //!
 //! An X11 session without Wayland has no Wayland outputs to hear. There the user's device
-//! lender (`dsa-devices`), which runs in every session, reads the current mode of each output
+//! lender (`pixel-devices`), which runs in every session, reads the current mode of each output
 //! the X screen shows through RandR and records the fastest the same way ([`follow_x11`]).
 
 use std::path::{Path, PathBuf};
 
-use dsa_host_core::guest_refresh;
+use pixel_host_core::guest_refresh;
 
 /// The record's name in the user's `tmp` folder.
 const RECORD_NAME: &str = "monitor-refresh.txt";
@@ -36,7 +36,7 @@ pub fn read_record(tmp: &Path) -> Option<u32> {
 
 /// Writes the record whole, so the service never reads half of one.
 pub fn write_record(tmp: &Path, hz: u32) -> std::io::Result<()> {
-    dsa_host_core::file_write::replace_in_new_folder(
+    pixel_host_core::file_write::replace_in_new_folder(
         &record_path(tmp),
         guest_refresh::record_text(hz).as_bytes(),
         "txt.new",
@@ -226,7 +226,7 @@ pub fn follow_x11(
     };
 
     let mut recorder = RefreshRecorder::new(
-        dsa_host_unix::paths::current_user_tmp(dsa_host_unix::paths::Layout::Linux).ok(),
+        pixel_host_unix::paths::current_user_tmp(pixel_host_unix::paths::Layout::Linux).ok(),
     );
     let mut changed = true;
     let mut read_at = Instant::now();
@@ -255,7 +255,7 @@ mod tests {
     use super::*;
 
     fn empty_dir(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("dsa-refresh-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-refresh-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         dir
     }
@@ -271,7 +271,7 @@ mod tests {
 
     #[test]
     fn fr10_battery_saver_caps_the_guest_refresh_rate_the_window_manager_recorded() {
-        use dsa_host_core::guest_refresh::refresh_rate;
+        use pixel_host_core::guest_refresh::refresh_rate;
         let dir = empty_dir("record");
         assert_eq!(read_record(&dir), None);
         let mut recorder = RefreshRecorder::new(Some(dir.clone()));
@@ -319,7 +319,7 @@ mod tests {
 
     #[test]
     fn fr10_only_the_x11_outputs_shown_count_and_the_fastest_is_recorded() {
-        use dsa_host_core::guest_refresh::refresh_rate;
+        use pixel_host_core::guest_refresh::refresh_rate;
         let modes = [(10, 60_000), (11, 119_880), (12, 144_000)];
         // A 60 Hz and a 120 Hz monitor shown; a CRTC off (mode 0) and one without an output
         // show nothing, whatever their mode.

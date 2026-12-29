@@ -1,14 +1,14 @@
-//! The alternative stores item of DSA Settings for Linux, without a display: the requests it
-//! makes through `dsa stores`, what it reads from the answers, what each row says, and that its
+//! The alternative stores item of Pixel Settings for Linux, without a display: the requests it
+//! makes through `pixel stores`, what it reads from the answers, what each row says, and that its
 //! texts are in every installed language.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use dsa_settings_linux::api::{Dsa, Failure, Problem};
-use dsa_settings_linux::model::{AltStore, Client};
-use dsa_settings_linux::view;
+use pixel_settings_linux::api::{Pixel, Failure, Problem};
+use pixel_settings_linux::model::{AltStore, Client};
+use pixel_settings_linux::view;
 use serde_json::json;
 
 struct Fake {
@@ -16,7 +16,7 @@ struct Fake {
     answer: String,
 }
 
-impl Dsa for Fake {
+impl Pixel for Fake {
     fn run(&self, args: &[String]) -> Result<String, Failure> {
         self.calls.lock().unwrap().push(args.to_vec());
         Ok(self.answer.clone())
@@ -44,7 +44,7 @@ fn client(answer: serde_json::Value) -> (Arc<Fake>, Client) {
 }
 
 #[test]
-fn fr43_the_item_reads_each_store_and_installs_through_dsa_stores() {
+fn fr43_the_item_reads_each_store_and_installs_through_pixel_stores() {
     let (fake, client) = client(answer(true));
     let stores = client.stores().unwrap();
     assert_eq!(
@@ -82,7 +82,7 @@ fn fr43_each_row_says_where_its_store_stands() {
     let text = view::alt_store_status(&stores[2], false, Some(&refused));
     assert!(text.starts_with("Not installed: "), "{text}");
     assert!(text.contains("signed by another certificate"), "{text}");
-    // A service from before `dsa stores` still leaves all three offered.
+    // A service from before `pixel stores` still leaves all three offered.
     assert_eq!(AltStore::read_all(&json!({})), AltStore::defaults());
     assert_eq!(AltStore::defaults().len(), 3);
 }
@@ -112,7 +112,7 @@ fn catalogue(path: &Path) -> BTreeMap<String, String> {
 fn fr43_alternative_store_strings_exist_in_every_language() {
     let texts = [
         "Alternative stores",
-        "DSA downloads a store from its official site, checks who signed it, and installs it like any other app. DSA does not ship these stores, and each name is a trademark of its owner. Installed stores appear in the app list like any other app, and you uninstall them there.",
+        "Pixel downloads a store from its official site, checks who signed it, and installs it like any other app. Pixel does not ship these stores, and each name is a trademark of its owner. Installed stores appear in the app list like any other app, and you uninstall them there.",
         "Installed, version {0}",
         "Downloading and installing\u{2026}",
         "Not installed: {0}",

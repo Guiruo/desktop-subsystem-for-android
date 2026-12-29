@@ -3,7 +3,7 @@
 //!
 //! The service runs in session 0, where no controller is read, so the window manager, which
 //! runs in the user's session, reads them and gives them to the service
-//! ([`dsa_host_core::gamepads::follow`]). XInput sees every controller Windows treats as an
+//! ([`pixel_host_core::gamepads::follow`]). XInput sees every controller Windows treats as an
 //! Xbox controller, which covers the Xbox controllers and the many that present themselves as
 //! one, wired or wireless. Every other controller Windows sees (a DualShock 4 or DualSense, a
 //! Switch Pro controller, any HID gamepad) is read through Windows.Gaming.Input's
@@ -17,14 +17,14 @@ use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::gamepads::{self, buttons, GamepadInfo, GamepadSource, GamepadState};
-use dsa_transport::Connector;
+use pixel_host_core::gamepads::{self, buttons, GamepadInfo, GamepadSource, GamepadState};
+use pixel_transport::Connector;
 
 use super::hosts::any_window_focused;
 use super::log::{note, CompositorLogger};
 
 /// The build the window manager names itself by when it carries the controllers.
-const BUILD: &str = "dsa-wm gamepads";
+const BUILD: &str = "pixel-wm gamepads";
 
 /// XInput's controller slots.
 const SLOTS: u32 = 4;

@@ -371,7 +371,7 @@ impl Canvas<'_> {
 
 /// `color` at `coverage` of its alpha, as premultiplied BGRA bytes.
 pub fn premultiplied(color: Argb, coverage: f32) -> [u8; 4] {
-    dsa_host_core::color::premultiplied(color, f64::from(coverage)).map(|value| value.round() as u8)
+    pixel_host_core::color::premultiplied(color, f64::from(coverage)).map(|value| value.round() as u8)
 }
 
 /// Reads the user's theme now.

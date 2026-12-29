@@ -493,51 +493,51 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "75b325c5dbd37f80359721ad39aca5a29fb04c89279657cffdda8736d0c0b9d2"
 
 [[package]]
-name = "dsa-cli"
+name = "pixel-cli"
 version = "0.1.0"
 dependencies = [
- "dsa-exe-resources",
- "dsa-host-core",
- "dsa-host-linux",
- "dsa-host-macos",
- "dsa-host-unix",
- "dsa-host-windows",
- "dsa-transport",
+ "pixel-exe-resources",
+ "pixel-host-core",
+ "pixel-host-linux",
+ "pixel-host-macos",
+ "pixel-host-unix",
+ "pixel-host-windows",
+ "pixel-transport",
  "serde_json",
 ]
 
 [[package]]
-name = "dsa-exe-resources"
+name = "pixel-exe-resources"
 version = "0.1.0"
 
 [[package]]
-name = "dsa-guest-channeld"
+name = "pixel-guest-channeld"
 version = "0.1.0"
 dependencies = [
- "dsa-guest-transport",
- "dsa-host-core",
- "dsa-protocol",
- "dsa-protocol-schema",
- "dsa-transport",
+ "pixel-guest-transport",
+ "pixel-host-core",
+ "pixel-protocol",
+ "pixel-protocol-schema",
+ "pixel-transport",
  "libc",
 ]
 
 [[package]]
-name = "dsa-guest-transport"
+name = "pixel-guest-transport"
 version = "0.1.0"
 dependencies = [
- "dsa-transport",
+ "pixel-transport",
  "libc",
 ]
 
 [[package]]
-name = "dsa-host-core"
+name = "pixel-host-core"
 version = "0.1.0"
 dependencies = [
  "chacha20poly1305",
- "dsa-host-core",
- "dsa-protocol",
- "dsa-transport",
+ "pixel-host-core",
+ "pixel-protocol",
+ "pixel-transport",
  "ed25519-dalek",
  "getrandom 0.2.17",
  "png",
@@ -547,13 +547,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "dsa-host-linux"
+name = "pixel-host-linux"
 version = "0.1.0"
 dependencies = [
- "dsa-host-core",
- "dsa-host-unix",
- "dsa-protocol",
- "dsa-transport",
+ "pixel-host-core",
+ "pixel-host-unix",
+ "pixel-protocol",
+ "pixel-transport",
  "image",
  "libc",
  "libloading",
@@ -569,15 +569,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "dsa-host-macos"
+name = "pixel-host-macos"
 version = "0.1.0"
 dependencies = [
  "block2",
  "dispatch2",
- "dsa-host-core",
- "dsa-host-unix",
- "dsa-protocol",
- "dsa-transport",
+ "pixel-host-core",
+ "pixel-host-unix",
+ "pixel-protocol",
+ "pixel-transport",
  "libc",
  "objc2",
  "objc2-foundation",
@@ -587,22 +587,22 @@ dependencies = [
 ]
 
 [[package]]
-name = "dsa-host-unix"
+name = "pixel-host-unix"
 version = "0.1.0"
 dependencies = [
- "dsa-host-core",
- "dsa-transport",
+ "pixel-host-core",
+ "pixel-transport",
  "libc",
 ]
 
 [[package]]
-name = "dsa-host-windows"
+name = "pixel-host-windows"
 version = "0.1.0"
 dependencies = [
- "dsa-exe-resources",
- "dsa-host-core",
- "dsa-protocol",
- "dsa-transport",
+ "pixel-exe-resources",
+ "pixel-host-core",
+ "pixel-protocol",
+ "pixel-transport",
  "ed25519-dalek",
  "serde",
  "serde_json",
@@ -616,37 +616,37 @@ dependencies = [
 ]
 
 [[package]]
-name = "dsa-protocol"
+name = "pixel-protocol"
 version = "0.1.0"
 dependencies = [
- "dsa-protocol-schema",
- "dsa-transport",
+ "pixel-protocol-schema",
+ "pixel-transport",
  "getrandom 0.2.17",
  "prost",
  "sha2 0.11.1",
 ]
 
 [[package]]
-name = "dsa-protocol-codegen"
+name = "pixel-protocol-codegen"
 version = "0.1.0"
 dependencies = [
- "dsa-protocol-schema",
+ "pixel-protocol-schema",
  "prost-build",
 ]
 
 [[package]]
-name = "dsa-protocol-schema"
+name = "pixel-protocol-schema"
 version = "0.1.0"
 dependencies = [
  "sha2 0.11.1",
 ]
 
 [[package]]
-name = "dsa-settings-linux"
+name = "pixel-settings-linux"
 version = "0.1.0"
 dependencies = [
- "dsa-cli",
- "dsa-host-core",
+ "pixel-cli",
+ "pixel-host-core",
  "gtk4",
  "libadwaita",
  "libc",
@@ -654,10 +654,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "dsa-transport"
+name = "pixel-transport"
 version = "0.1.0"
 dependencies = [
- "dsa-transport",
+ "pixel-transport",
 ]
 
 [[package]]

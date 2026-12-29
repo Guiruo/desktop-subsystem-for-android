@@ -15,7 +15,7 @@ pass() { echo "ok   - $1"; }
 fail() { echo "FAIL - $1"; failures=$((failures + 1)); }
 check() { if [[ "$2" == "$3" ]]; then pass "$1"; else fail "$1: expected [$3], got [$2]"; fi; }
 
-export DSA_PROTOCOL_CODEGEN='for p in protocol/*.proto; do sha256sum "$p" | cut -c1-64 > "${p%.proto}.sha256"; done'
+export PIXEL_PROTOCOL_CODEGEN='for p in protocol/*.proto; do sha256sum "$p" | cut -c1-64 > "${p%.proto}.sha256"; done'
 
 mkdir -p "$script_dir/../../.scratch"
 tmp="$(mktemp -d "$script_dir/../../.scratch/protocol-sync-test.XXXXXX")"
@@ -127,7 +127,7 @@ in_work() {
 }
 before="$(head_of "$d" feat/a)"
 check "a branch whose generator fails fails (status)" \
-    "$(DSA_PROTOCOL_CODEGEN="echo broken > protocol/control.sha256; touch protocol/stray; exit 1" in_work feat/a | cut -d' ' -f1)" "1"
+    "$(PIXEL_PROTOCOL_CODEGEN="echo broken > protocol/control.sha256; touch protocol/stray; exit 1" in_work feat/a | cut -d' ' -f1)" "1"
 check "a branch whose generator fails is not pushed" "$(head_of "$d" feat/a)" "$before"
 check "the branch after a failed one is checked out and judged" "$(in_work feat/b)" "0 left"
 check "the branch after one left for a person is regenerated" "$(in_work feat/c)" "0 pushed"

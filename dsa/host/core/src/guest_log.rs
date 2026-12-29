@@ -18,9 +18,9 @@ use std::fmt;
 use std::sync::mpsc::{self, Receiver, Sender, SyncSender, TrySendError};
 use std::time::Duration;
 
-use dsa_protocol::control::{self, envelope::Body};
-use dsa_protocol::host_api::types as wire;
-use dsa_transport::{Connection, TransportError};
+use pixel_protocol::control::{self, envelope::Body};
+use pixel_protocol::host_api::types as wire;
+use pixel_transport::{Connection, TransportError};
 
 /// The most bytes of records the host keeps for readers that join later. Records past it are
 /// dropped oldest first; a reader that wants more asks Android for a dump.
@@ -867,7 +867,7 @@ pub enum LogPortMessage {
 /// Reads one frame of the log port. An error says what is wrong with it; the connection it
 /// came on is then closed.
 pub fn read_log_frame(frame: &[u8]) -> Result<LogPortMessage, String> {
-    let envelope = dsa_protocol::decode(frame).map_err(|e| format!("an unreadable frame ({e})"))?;
+    let envelope = pixel_protocol::decode(frame).map_err(|e| format!("an unreadable frame ({e})"))?;
     match envelope.body {
         Some(Body::LogRecords(records)) => {
             if records.records.len() > MAX_RECORDS_PER_FRAME {

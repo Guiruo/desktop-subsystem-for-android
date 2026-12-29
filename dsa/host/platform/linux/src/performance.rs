@@ -14,8 +14,8 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::sync::Weak;
 use std::time::Instant;
 
-use dsa_host_core::power_hints::{Performance, PowerHints};
-use dsa_host_core::session::{GuestPower, Session};
+use pixel_host_core::power_hints::{Performance, PowerHints};
+use pixel_host_core::session::{GuestPower, Session};
 
 /// The nice value of a performance.
 pub fn nice_of(performance: Performance) -> i32 {

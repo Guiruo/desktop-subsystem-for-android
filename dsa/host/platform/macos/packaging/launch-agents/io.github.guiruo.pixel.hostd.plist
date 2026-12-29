@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Pixel @VERSION@ -->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>io.github.guiruo.pixel.hostd</string>
+	<key>AssociatedBundleIdentifiers</key>
+	<array>
+		<string>org.guiruo.pixel</string>
+	</array>
+	<key>BundleProgram</key>
+	<string>Contents/MacOS/pixel-hostd</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>pixel-hostd</string>
+		<string>serve</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<dict>
+		<key>SuccessfulExit</key>
+		<false/>
+	</dict>
+	<key>LimitLoadToSessionType</key>
+	<string>Aqua</string>
+	<key>ProcessType</key>
+	<string>Interactive</string>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PIXEL_AGENT_LOG</key>
+		<string>pixel-hostd.log</string>
+	</dict>
+</dict>
+</plist>

@@ -12,7 +12,7 @@
 //!
 //! Each stream has its own threaded main loop, which runs the callbacks, and the stream's own
 //! thread renders and writes the sound under the loop's lock. The library is loaded when the
-//! first stream opens (`libpulse.so.0`), so a computer without it still runs DSA, without
+//! first stream opens (`libpulse.so.0`), so a computer without it still runs Pixel, without
 //! sound.
 
 use std::ffi::{c_char, c_int, c_void, CStr, CString};
@@ -22,8 +22,8 @@ use std::sync::{mpsc, Arc, OnceLock};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
-use dsa_host_core::app_audio::{AppStream, AppVolumes};
-use dsa_host_core::audio::{Playback, Renderer};
+use pixel_host_core::app_audio::{AppStream, AppVolumes};
+use pixel_host_core::audio::{Playback, Renderer};
 
 use super::audio::{BufferAttr, SampleSpec, CHANNELS, CHUNK_FRAMES, FRAME_BYTES, RATE};
 
@@ -184,7 +184,7 @@ unsafe fn symbol<T: Copy>(handle: *mut c_void, name: &CStr) -> Result<T, String>
     let address = unsafe { libc::dlsym(handle, name.as_ptr()) };
     if address.is_null() {
         return Err(format!(
-            "libpulse.so.0 lacks {}, which DSA uses",
+            "libpulse.so.0 lacks {}, which Pixel uses",
             name.to_string_lossy()
         ));
     }
@@ -720,7 +720,7 @@ pub(super) fn play(
     let thread = {
         let (stop, delay, name) = (Arc::clone(&stop), Arc::clone(&delay), name.to_string());
         thread::Builder::new()
-            .name(format!("dsa-audio-{name}"))
+            .name(format!("pixel-audio-{name}"))
             .spawn(move || {
                 let mut opened = Some(opened_tx);
                 let mut chunk = vec![0u8; CHUNK_FRAMES * FRAME_BYTES * 4];
@@ -827,7 +827,7 @@ mod tests {
     }
 
     #[test]
-    fn fr26_a_stream_shows_its_apps_name_and_dsa_shows_the_shared_one() {
+    fn fr26_a_stream_shows_its_apps_name_and_pixel_shows_the_shared_one() {
         let music = AppStream {
             stream: "app 0".into(),
             package_name: "com.example.music".into(),
@@ -840,7 +840,7 @@ mod tests {
         let shared = properties_of_shared();
         assert!(shared.contains(&(
             "application.name",
-            dsa_host_core::app_audio::SHARED_LABEL.to_string()
+            pixel_host_core::app_audio::SHARED_LABEL.to_string()
         )));
     }
 

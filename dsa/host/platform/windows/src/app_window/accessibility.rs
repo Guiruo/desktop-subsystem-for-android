@@ -65,8 +65,8 @@
 //! A tree that breaks the rules is dropped and logged, and the watch starts over; nothing a
 //! tree holds can end the window host.
 //!
-//! [`PRESENCE_GRACE`]: dsa_host_core::accessibility::PRESENCE_GRACE
-//! [`SNAPSHOT_INTERVAL`]: dsa_host_core::accessibility::SNAPSHOT_INTERVAL
+//! [`PRESENCE_GRACE`]: pixel_host_core::accessibility::PRESENCE_GRACE
+//! [`SNAPSHOT_INTERVAL`]: pixel_host_core::accessibility::SNAPSHOT_INTERVAL
 
 // UI Automation's constants keep their Windows names, which are matched on below.
 #![allow(non_upper_case_globals)]
@@ -82,21 +82,21 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
-use dsa_host_core::accessibility::{
+use pixel_host_core::accessibility::{
     focus_trace_line, from_screen, to_screen, wall_millis, AccessibilityTarget, ActionRequest,
     Announcement, Changes, ClientDemand, Demand, DemandReason, GuestAccessibility, Node,
     NodeAction, PresenceChange, Tree, TreeError,
 };
 #[cfg(test)]
-use dsa_host_core::compositor::caption::{CaptionButton, CaptionLayout};
-pub use dsa_host_core::compositor::caption::{CaptionCells, CaptionKind, ClientRect};
-use dsa_host_core::compositor::window_sizing::{frame_placement, FramePlacement};
-use dsa_host_core::compositor::window_tasks::WindowTasks;
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_core::input::{InputEvent, WindowGeometry};
-use dsa_host_core::ui_language::UiLanguage;
-use dsa_host_core::ui_text::caption::{caption_name, loading_name, loading_status};
-use dsa_transport::Connector;
+use pixel_host_core::compositor::caption::{CaptionButton, CaptionLayout};
+pub use pixel_host_core::compositor::caption::{CaptionCells, CaptionKind, ClientRect};
+use pixel_host_core::compositor::window_sizing::{frame_placement, FramePlacement};
+use pixel_host_core::compositor::window_tasks::WindowTasks;
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_core::input::{InputEvent, WindowGeometry};
+use pixel_host_core::ui_language::UiLanguage;
+use pixel_host_core::ui_text::caption::{caption_name, loading_name, loading_status};
+use pixel_transport::Connector;
 use windows::core::{
     implement, Error, IUnknown, IUnknownImpl, Interface, BOOL, BSTR, HRESULT, PCWSTR,
 };
@@ -288,7 +288,7 @@ fn caption_changes(
 pub type ApiConnect = Arc<dyn Fn() -> Box<dyn Connector> + Send + Sync>;
 
 /// The build the window host names itself by when it watches a tree.
-const BUILD: &str = "dsa-app-window accessibility";
+const BUILD: &str = "pixel-app-window accessibility";
 
 /// How long the watch waits for the service, and between two tries after it failed.
 const CONNECT: Duration = Duration::from_secs(5);
@@ -721,7 +721,7 @@ impl IRawElementProviderSimple_Impl for RootProvider_Impl {
     fn GetPropertyValue(&self, property: UIA_PROPERTY_ID) -> windows::core::Result<VARIANT> {
         Ok(match property {
             UIA_FrameworkIdPropertyId => variant_str("Android"),
-            UIA_ProviderDescriptionPropertyId => variant_str("Desktop Subsystem for Android"),
+            UIA_ProviderDescriptionPropertyId => variant_str("归若的Pixel For Windows"),
             UIA_ItemStatusPropertyId => {
                 match loading_status(display_language(), self.shared.loading()) {
                     Some(status) => variant_str(status),
@@ -916,9 +916,9 @@ impl IRawElementProviderSimple_Impl for NodeProvider_Impl {
                 }
                 UIA_HeadingLevelPropertyId => variant_i4(heading_level(node)),
                 UIA_LiveSettingPropertyId => variant_i4(match node.live_region {
-                    dsa_host_core::accessibility::LiveRegion::Off => Off.0,
-                    dsa_host_core::accessibility::LiveRegion::Polite => Polite.0,
-                    dsa_host_core::accessibility::LiveRegion::Assertive => Assertive.0,
+                    pixel_host_core::accessibility::LiveRegion::Off => Off.0,
+                    pixel_host_core::accessibility::LiveRegion::Polite => Polite.0,
+                    pixel_host_core::accessibility::LiveRegion::Assertive => Assertive.0,
                 }),
                 UIA_PositionInSetPropertyId | UIA_SizeOfSetPropertyId => {
                     match patterns::place_in_set(tree, node) {
@@ -1578,7 +1578,7 @@ impl AccessibilityWindow {
             ),
         );
         let spawned = thread::Builder::new()
-            .name("dsa-app-window-accessibility".into())
+            .name("pixel-app-window-accessibility".into())
             .spawn(move || {
                 watch(
                     window,
@@ -2338,7 +2338,7 @@ mod tests {
     /// (164 dpi) left of and above the main one.
     #[test]
     fn fr18_on_a_monitor_of_another_scale_ui_automation_sees_a_node_where_the_window_shows_it() {
-        use dsa_host_core::compositor::window_sizing::{
+        use pixel_host_core::compositor::window_sizing::{
             density_for_dpi, scale_between, to_window_size,
         };
         let (input, _) = mpsc::channel();
@@ -2357,7 +2357,7 @@ mod tests {
         for shared in [before, after] {
             let geometry = shared.lock().geometry(client);
             assert_eq!(geometry.scale, (82, 65));
-            let button = dsa_host_core::tasks::Bounds {
+            let button = pixel_host_core::tasks::Bounds {
                 left: 650,
                 top: 1300,
                 right: 780,
@@ -2377,7 +2377,7 @@ mod tests {
     #[test]
     fn fr22_the_back_arrow_is_a_button_named_back_for_ui_automation() {
         use crate::ui_language::from_langid;
-        use dsa_host_core::ui_text::caption::back_name;
+        use pixel_host_core::ui_text::caption::back_name;
         assert_eq!(back_name(UiLanguage::Korean), "뒤로");
         assert_eq!(back_name(UiLanguage::English), "Back");
         // The language IDs Windows gives Korean and US English.
@@ -2770,14 +2770,14 @@ mod tests {
     }
 
     /// Connects to the in-memory local API as one user.
-    struct AsUser(dsa_transport::local::MemoryLocalConnector);
+    struct AsUser(pixel_transport::local::MemoryLocalConnector);
 
     impl Connector for AsUser {
         fn connect(
             &mut self,
             _: Duration,
-        ) -> Result<Box<dyn dsa_transport::Connection>, dsa_transport::TransportError> {
-            self.0.connect_as(dsa_transport::local::Peer {
+        ) -> Result<Box<dyn pixel_transport::Connection>, pixel_transport::TransportError> {
+            self.0.connect_as(pixel_transport::local::Peer {
                 user: "test-user".into(),
                 administrator: false,
             })
@@ -2794,10 +2794,10 @@ mod tests {
 
     #[test]
     fn nfr5_a_window_taken_over_after_a_gpu_reset_watches_and_acts_on_the_new_tasks_tree() {
-        use dsa_host_core::compositor::window_hosts::ToHost;
-        use dsa_host_core::host_api::{UserAndroid, UserAndroids};
-        use dsa_host_core::host_api_conformance::{FakeAndroids, RunningService};
-        let (listener, connector) = dsa_transport::local::pair();
+        use pixel_host_core::compositor::window_hosts::ToHost;
+        use pixel_host_core::host_api::{UserAndroid, UserAndroids};
+        use pixel_host_core::host_api_conformance::{FakeAndroids, RunningService};
+        let (listener, connector) = pixel_transport::local::pair();
         let androids = Arc::new(FakeAndroids::default());
         let android = {
             let _ = androids.android("test-user");
@@ -2862,13 +2862,13 @@ mod tests {
 
     /// The in-memory local API with one user's running Android, and a way to dial it.
     fn service() -> (
-        Arc<dsa_host_core::host_api_conformance::FakeAndroid>,
+        Arc<pixel_host_core::host_api_conformance::FakeAndroid>,
         ApiConnect,
-        dsa_host_core::host_api_conformance::RunningService,
+        pixel_host_core::host_api_conformance::RunningService,
     ) {
-        use dsa_host_core::host_api::{UserAndroid, UserAndroids};
-        use dsa_host_core::host_api_conformance::{FakeAndroids, RunningService};
-        let (listener, connector) = dsa_transport::local::pair();
+        use pixel_host_core::host_api::{UserAndroid, UserAndroids};
+        use pixel_host_core::host_api_conformance::{FakeAndroids, RunningService};
+        let (listener, connector) = pixel_transport::local::pair();
         let androids = Arc::new(FakeAndroids::default());
         let android = {
             let _ = androids.android("test-user");
@@ -2907,7 +2907,7 @@ mod tests {
         // The tree comes; the watch ends by itself and Android stops reading the task.
         android.publish_accessibility(
             9,
-            GuestAccessibility::Tree(dsa_host_core::accessibility::TreeUpdate {
+            GuestAccessibility::Tree(pixel_host_core::accessibility::TreeUpdate {
                 task_id: 9,
                 epoch: 1,
                 full: true,
@@ -3019,7 +3019,7 @@ mod tests {
 
     #[test]
     fn fr18_a_client_finds_and_realizes_the_items_a_virtualized_list_keeps_off_the_screen() {
-        use dsa_host_core::accessibility::{Collection, CollectionItem, TreeUpdate};
+        use pixel_host_core::accessibility::{Collection, CollectionItem, TreeUpdate};
         let (input, _) = mpsc::channel();
         let mut window =
             AccessibilityWindow::new(9, (400, 300), input, WindowTasks::new(), None, None);

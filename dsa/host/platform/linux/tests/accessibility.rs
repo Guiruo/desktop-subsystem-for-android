@@ -7,23 +7,23 @@ use std::sync::mpsc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::accessibility::{
+use pixel_host_core::accessibility::{
     ActionRequest, Collection, CollectionItem, Node, NodeAction, NodeRange, NodeStates, TreeUpdate,
 };
-use dsa_host_core::tasks::Bounds;
-use dsa_host_core::ui_language::UiLanguage;
-use dsa_host_core::ui_text::caption::back_name;
-use dsa_host_linux::accessibility::atspi::{coord, role, role_name, state};
-use dsa_host_linux::accessibility::objects::{
+use pixel_host_core::tasks::Bounds;
+use pixel_host_core::ui_language::UiLanguage;
+use pixel_host_core::ui_text::caption::back_name;
+use pixel_host_linux::accessibility::atspi::{coord, role, role_name, state};
+use pixel_host_linux::accessibility::objects::{
     action_names, button_name, interface, window_facts, Access, Event, Object, TitleAction,
     TitleButton, TitleCommand, WindowEvent, WindowFacts, NODE_ACTIONS,
 };
-use dsa_host_linux::accessibility::text::{self, Unit};
-use dsa_host_linux::accessibility::watch::{ApiConnect, Shared};
-use dsa_host_linux::compositor::title_bar::TitleBar;
-use dsa_host_linux::compositor::toplevel::Toplevel;
-use dsa_host_linux::interface_language::{posix_locale, ui_language_in};
-use dsa_transport::{Connection, Connector, TransportError};
+use pixel_host_linux::accessibility::text::{self, Unit};
+use pixel_host_linux::accessibility::watch::{ApiConnect, Shared};
+use pixel_host_linux::compositor::title_bar::TitleBar;
+use pixel_host_linux::compositor::toplevel::Toplevel;
+use pixel_host_linux::interface_language::{posix_locale, ui_language_in};
+use pixel_transport::{Connection, Connector, TransportError};
 
 const TASK: i32 = 7;
 
@@ -235,7 +235,7 @@ fn fr18_roles_map_to_atspi_roles() {
             ..Node::default()
         };
         assert_eq!(
-            dsa_host_linux::accessibility::atspi::role_of(&node),
+            pixel_host_linux::accessibility::atspi::role_of(&node),
             expected,
             "{class_name}"
         );
@@ -279,11 +279,11 @@ fn fr18_object_paths_name_their_window_and_epoch() {
         "/org/a11y/atspi/accessible/root"
     );
     assert_eq!(
-        Object::from_path("/org/a11y/atspi/accessible/dsa/t7/e1"),
+        Object::from_path("/org/a11y/atspi/accessible/pixel/t7/e1"),
         None
     );
     assert_eq!(
-        Object::from_path("/org/a11y/atspi/accessible/dsa/t7/nothing"),
+        Object::from_path("/org/a11y/atspi/accessible/pixel/t7/nothing"),
         None
     );
     assert_eq!(Object::from_path("/elsewhere"), None);
@@ -470,7 +470,7 @@ fn fr18_places_are_in_the_windows_logical_pixels() {
 /// Settings kept at the density of a monitor at 100% (130 dpi) and shown on one at 125%
 /// (164 dpi): its window shows each of the task's 400 by 600 pixels at 164 per 130.
 fn settings_at_125_percent_kept_at_100() -> (Toplevel, Access) {
-    use dsa_host_core::compositor::window_sizing::{
+    use pixel_host_core::compositor::window_sizing::{
         density_for_dpi, scale_between, to_window_size,
     };
     let mut model = model(1);
@@ -865,7 +865,7 @@ fn fr18_title_bar_buttons_are_named_push_buttons_that_click() {
     // Each sits where the title bar draws it.
     let layout = window.caption_layout();
     let (left, top, width, height) =
-        layout.button_rect(dsa_host_core::compositor::caption::CaptionButton::Close);
+        layout.button_rect(pixel_host_core::compositor::caption::CaptionButton::Close);
     assert_eq!(
         access.extents(close, coord::WINDOW),
         Some((left, top, width as i32, height as i32))
@@ -950,7 +950,7 @@ fn fr22_the_buttons_are_named_in_the_first_preferred_language() {
                 .map(|(_, value)| value.to_string())
         }
     };
-    // LANGUAGE lists the languages by preference; the first DSA has words for decides.
+    // LANGUAGE lists the languages by preference; the first Pixel has words for decides.
     assert_eq!(
         ui_language_in(env(&[("LANGUAGE", "ko:en"), ("LANG", "en_US.UTF-8")])),
         UiLanguage::Korean

@@ -20,7 +20,7 @@
 use std::io::Write as _;
 use std::sync::{Arc, OnceLock};
 
-use dsa_host_core::compositor::window_hosts::FromHost;
+use pixel_host_core::compositor::window_hosts::FromHost;
 use wayland_client::protocol::wl_data_source::{self, WlDataSource};
 use wayland_client::protocol::wl_shm::Format;
 use wayland_client::protocol::wl_surface::{self, WlSurface};
@@ -126,7 +126,7 @@ impl State {
         let words = menu_text(self.language);
         let maximized = window.model.states.maximized && window.pip.is_none();
         let entries = items(maximized, window.model.resizable, window.multiple_windows);
-        let px = f64::from(dsa_host_core::compositor::caption::scaled(TEXT_AT_100, dpi));
+        let px = f64::from(pixel_host_core::compositor::caption::scaled(TEXT_AT_100, dpi));
         let labels: Vec<Option<Coverage>> = entries
             .iter()
             .map(|item| label(&words, *item).and_then(|label| text.line(label, px, None)))
@@ -227,7 +227,7 @@ impl State {
         let Some(origin) = self.x11.as_ref().and_then(|x11| x11.window_origin(task_id)) else {
             return;
         };
-        let dpi = dsa_host_core::compositor::window_sizing::BASE_DPI;
+        let dpi = pixel_host_core::compositor::window_sizing::BASE_DPI;
         let Some((layout, labels)) = self.menu_entries(task_id, dpi) else {
             if let Some(Err(why)) = self
                 .x11
@@ -322,7 +322,7 @@ impl State {
         let Some(menu) = self.menu.as_mut() else {
             return;
         };
-        let dpi = dsa_host_core::compositor::window_sizing::BASE_DPI * menu.scale;
+        let dpi = pixel_host_core::compositor::window_sizing::BASE_DPI * menu.scale;
         let size = (menu.layout.width, menu.layout.height);
         match &mut menu.shell {
             Shell::X11 { .. } => {
@@ -610,9 +610,9 @@ impl State {
             png: OnceLock::new(),
         });
         self.set_clipboard_shot(Arc::clone(&shot), serial);
-        let prefix = menu_text(self.language).dsa.screenshot_file;
+        let prefix = menu_text(self.language).pixel.screenshot_file;
         let spawned = std::thread::Builder::new()
-            .name("dsa-screenshot".into())
+            .name("pixel-screenshot".into())
             .spawn(move || match screenshot::save(shot.png(), prefix) {
                 Ok(path) => log(&format!(
                     "task {task_id}: screenshot saved as {}",

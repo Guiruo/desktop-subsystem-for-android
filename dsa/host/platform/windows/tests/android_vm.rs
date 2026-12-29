@@ -7,10 +7,10 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use dsa_host_core::session::GuestLauncher;
-use dsa_host_windows::android_vm::{prepare_boot, AndroidVmLauncher};
-use dsa_host_windows::vm::{AndroidVmConfig, GuestArch};
-use dsa_protocol::auth::BootSecret;
+use pixel_host_core::session::GuestLauncher;
+use pixel_host_windows::android_vm::{prepare_boot, AndroidVmLauncher};
+use pixel_host_windows::vm::{AndroidVmConfig, GuestArch};
+use pixel_protocol::auth::BootSecret;
 
 fn secret() -> BootSecret {
     BootSecret::from_bytes([0x5e; 32])
@@ -27,7 +27,7 @@ fn missing_files() -> AndroidVmConfig {
     static WRITTEN: std::sync::Once = std::sync::Once::new();
     WRITTEN.call_once(|| std::fs::write(&initrd, b"ramdisk").unwrap());
     AndroidVmConfig {
-        owner: "DSA test".into(),
+        owner: "Pixel test".into(),
         kernel: dir.join("kernel"),
         initrd: Some(initrd),
         kernel_cmdline: String::new(),
@@ -55,7 +55,7 @@ fn missing_files() -> AndroidVmConfig {
 
 #[test]
 fn fr2_a_vm_that_cannot_start_is_reported_and_nothing_is_left_running() {
-    let mut launcher = AndroidVmLauncher::new("dsa-test-missing-files", missing_files());
+    let mut launcher = AndroidVmLauncher::new("pixel-test-missing-files", missing_files());
     let error = launcher
         .start(&secret())
         .expect_err("there is nothing to boot");
@@ -68,7 +68,7 @@ fn fr2_a_vm_that_cannot_start_is_reported_and_nothing_is_left_running() {
 
 #[test]
 fn fr17_the_boot_initrd_carries_a_changed_device_identity_before_the_bootconfig() {
-    use dsa_host_windows::android_vm::write_boot_initrd;
+    use pixel_host_windows::android_vm::write_boot_initrd;
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("boot-identity");
     std::fs::create_dir_all(&dir).unwrap();
     let initrd = dir.join("initrd.img");
@@ -107,7 +107,7 @@ fn fr17_the_boot_initrd_carries_a_changed_device_identity_before_the_bootconfig(
 fn fr2_an_invalid_configuration_is_refused_before_hcs_is_called() {
     let mut config = missing_files();
     config.processors = 0;
-    let mut launcher = AndroidVmLauncher::new("dsa-test-invalid", config);
+    let mut launcher = AndroidVmLauncher::new("pixel-test-invalid", config);
     let error = launcher.start(&secret()).unwrap_err();
     assert!(error.contains("at least one processor"), "{error}");
 }
@@ -119,12 +119,12 @@ fn fr2_a_failed_start_keeps_a_console_log_and_frees_the_pipe_for_the_next_start(
     let log = dir.join("android-test.log");
     let mut config = missing_files();
     config.console_pipe = Some(format!(
-        r"\\.\pipe\dsa-console-test-launcher-{}",
+        r"\\.\pipe\pixel-console-test-launcher-{}",
         std::process::id()
     ));
     config.image_version = Some("17.0.0-1".into());
     let mut launcher =
-        AndroidVmLauncher::new("dsa-test-console", config).with_console_log(log.clone());
+        AndroidVmLauncher::new("pixel-test-console", config).with_console_log(log.clone());
 
     for attempt in 1..=2 {
         launcher
@@ -143,7 +143,7 @@ fn fr2_a_failed_start_keeps_a_console_log_and_frees_the_pipe_for_the_next_start(
     }
     let text = std::fs::read_to_string(&log).unwrap();
     assert_eq!(
-        text.matches("==== DSA ").count(),
+        text.matches("==== Pixel ").count(),
         2,
         "a header per boot: {text}"
     );
@@ -173,10 +173,10 @@ fn fr27_an_arm64_boot_gets_a_folder_of_its_own_with_the_kernel_and_the_initrd() 
         &secret(),
         "",
         &boot_dir,
-        "dsa-7-0",
+        "pixel-7-0",
     )
     .expect("the boot folder is written");
-    let folder = boot_dir.join("dsa-7-0");
+    let folder = boot_dir.join("pixel-7-0");
     assert_eq!(config.kernel, folder.join("Image"));
     assert_eq!(config.initrd, Some(folder.join("initrd.img")));
     assert_eq!(boot.initrd(), folder.join("initrd.img"));
@@ -223,12 +223,12 @@ fn fr27_an_x86_64_boot_keeps_its_initrd_beside_the_others() {
         &secret(),
         "",
         &boot_dir,
-        "dsa-7-1",
+        "pixel-7-1",
     )
     .expect("the initrd is written");
     assert_eq!(config.kernel, kernel, "booted from where it is");
-    assert_eq!(boot.initrd(), boot_dir.join("dsa-7-1.initrd"));
-    assert_eq!(boot.vm_access(), [boot_dir.join("dsa-7-1.initrd")]);
+    assert_eq!(boot.initrd(), boot_dir.join("pixel-7-1.initrd"));
+    assert_eq!(boot.vm_access(), [boot_dir.join("pixel-7-1.initrd")]);
     drop(boot);
     assert_eq!(std::fs::read_dir(&boot_dir).unwrap().count(), 0);
 }
@@ -238,7 +238,7 @@ fn pr6_the_initrd_with_the_boots_secret_is_gone_once_the_start_is_over() {
     let boot_dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("android-vm-boot");
     let _ = std::fs::remove_dir_all(&boot_dir);
     std::fs::create_dir_all(&boot_dir).unwrap();
-    let mut launcher = AndroidVmLauncher::new("dsa-test-boot-initrd", missing_files())
+    let mut launcher = AndroidVmLauncher::new("pixel-test-boot-initrd", missing_files())
         .with_boot_dir(boot_dir.clone());
     launcher
         .start(&secret())
@@ -251,15 +251,15 @@ fn pr6_the_initrd_with_the_boots_secret_is_gone_once_the_start_is_over() {
 fn pr6_a_vm_without_an_initrd_is_refused_because_the_secret_cannot_reach_it() {
     let mut config = missing_files();
     config.initrd = None;
-    let mut launcher = AndroidVmLauncher::new("dsa-test-no-initrd", config);
+    let mut launcher = AndroidVmLauncher::new("pixel-test-no-initrd", config);
     let error = launcher.start(&secret()).unwrap_err();
     assert!(error.contains("initrd"), "{error}");
 }
 
 #[test]
 fn nfr1_a_boot_falls_back_to_the_image_disk_while_the_direct_mapped_disk_is_made() {
-    use dsa_host_core::direct_mapped_disk::{DirectMappedImages, Store, FORMAT};
-    use dsa_host_windows::android_vm::direct_mapped_disks;
+    use pixel_host_core::direct_mapped_disk::{DirectMappedImages, Store, FORMAT};
+    use pixel_host_windows::android_vm::direct_mapped_disks;
     let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("direct-mapped-fallback");
     let _ = std::fs::remove_dir_all(&root);
     let image = root.join("images").join("17.0.0-1-1");

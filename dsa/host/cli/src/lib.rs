@@ -1,46 +1,46 @@
-//! `dsa`, the command line client of the local API.
+//! `pixel`, the command line client of the local API.
 //!
 //! ```text
-//! dsa status [--no-start]
-//! dsa start [--wait]
-//! dsa stop [--wait]
-//! dsa freeze
-//! dsa update [--wait]
-//! dsa launch <package> [--wait-first-frame]
-//! dsa tap <package> <x> <y>
-//! dsa stop-app <package>
-//! dsa install <file.apk> [--progress]
-//! dsa apk-info <file.apk>
-//! dsa open <file>
-//! dsa share <file>
-//! dsa tasks
-//! dsa settings [set <name> <value>]
-//! dsa settings device | set device.<field> <value> | reset device[.<field>]
-//! dsa memory [snapshot -o <file.zip>]
-//! dsa gpus
-//! dsa widgets [list [--by-app] | previews <provider>... | add <provider> | remove <id> | watch]
-//! dsa apps [list | info <package> | uninstall <package> | settings [<package>] |
+//! pixel status [--no-start]
+//! pixel start [--wait]
+//! pixel stop [--wait]
+//! pixel freeze
+//! pixel update [--wait]
+//! pixel launch <package> [--wait-first-frame]
+//! pixel tap <package> <x> <y>
+//! pixel stop-app <package>
+//! pixel install <file.apk> [--progress]
+//! pixel apk-info <file.apk>
+//! pixel open <file>
+//! pixel share <file>
+//! pixel tasks
+//! pixel settings [set <name> <value>]
+//! pixel settings device | set device.<field> <value> | reset device[.<field>]
+//! pixel memory [snapshot -o <file.zip>]
+//! pixel gpus
+//! pixel widgets [list [--by-app] | previews <provider>... | add <provider> | remove <id> | watch]
+//! pixel apps [list | info <package> | uninstall <package> | settings [<package>] |
 //!     run-as-arm <package> on|off [--erase-data] | root <package> off|ask|remember]
-//! dsa background [list | open <package> | stop <package>]
-//! dsa app-window [<package> [--fixed-size on|off] [--start-size <width>x<height>|auto]
+//! pixel background [list | open <package> | stop <package>]
+//! pixel app-window [<package> [--fixed-size on|off] [--start-size <width>x<height>|auto]
 //!     [--dpi-scaling app|system|system-forced|auto] [--below-title-bar on|off]
 //!     [--keep-focus on|off] | <package> reset]
-//! dsa games [list | keep-focus on|off <package>... | select-all]
-//! dsa logcat [-d] [-b <buffers>] [<tag>[:<priority>] ...]
-//! dsa logs collect -o <file.zip>
-//! dsa arm-translation [status | install <folder> | fetch google [--yes] | remove | use-default]
-//! dsa gapps [status | install [--progress] | remove]
-//! dsa drm widevine [status | install [--yes] | remove]
-//! dsa reset-data --yes
-//! dsa backup [status | on | off [--delete-backups] | now | restore | key show |
+//! pixel games [list | keep-focus on|off <package>... | select-all]
+//! pixel logcat [-d] [-b <buffers>] [<tag>[:<priority>] ...]
+//! pixel logs collect -o <file.zip>
+//! pixel arm-translation [status | install <folder> | fetch google [--yes] | remove | use-default]
+//! pixel gapps [status | install [--progress] | remove]
+//! pixel drm widevine [status | install [--yes] | remove]
+//! pixel reset-data --yes
+//! pixel backup [status | on | off [--delete-backups] | now | restore | key show |
 //!             key import <recovery key>]
-//! dsa virtualization [plan <cause>... [--lang <tag>] | fix <cause>...|all]
+//! pixel virtualization [plan <cause>... [--lang <tag>] | fix <cause>...|all]
 //! ```
 //!
-//! `dsa virtualization plan` says what [Fix and restart] in the settings apps changes for the
-//! causes named, as `virtualization_fixes` in `dsa status --json` names them
+//! `pixel virtualization plan` says what [Fix and restart] in the settings apps changes for the
+//! causes named, as `virtualization_fixes` in `pixel status --json` names them
 //! (`vm_platform_feature_off`, `hypervisor_launch_off`), and with `--json` prints every text it
-//! shows in the language `--lang` names. `dsa virtualization fix`, run as an administrator,
+//! shows in the language `--lang` names. `pixel virtualization fix`, run as an administrator,
 //! turns on the causes named that it reads as off now, and only those: Windows' feature
 //! Virtual Machine Platform, and the running boot entry's `hypervisorlaunchtype` set to Auto.
 //! Neither takes effect before the computer restarts, and neither command restarts it. The
@@ -48,30 +48,30 @@
 //! failed, 23 not run as an administrator, 24 nothing to change on this system. The causes the
 //! service could not read, and the firmware's virtualization, are never changed.
 //!
-//! Backup is off until the user turns it on with `dsa backup on` (or in the settings app): it
+//! Backup is off until the user turns it on with `pixel backup on` (or in the settings app): it
 //! keeps a second copy of the apps' user data on this computer, which is the user's to choose.
 //! Until then no backup runs, and neither the backup folder nor its key is made.
-//! `dsa backup off` stops it: Android stops backing up to the host, and the backups made so
-//! far stay for a later restore; `dsa backup off --delete-backups` removes them and their key
+//! `pixel backup off` stops it: Android stops backing up to the host, and the backups made so
+//! far stay for a later restore; `pixel backup off --delete-backups` removes them and their key
 //! as well.
 //!
-//! `dsa backup status` (or `dsa backup`) says whether backup is on and where it stands: its
-//! folder (`DSA Backup` in the user's home folder), when an app was last backed up, how many
-//! apps it holds, and what went wrong last. `dsa backup now` has Android back up every app at
-//! once. `dsa backup restore` installs the apps of the backup that Android does not have and
-//! restores every app's data, as after `dsa reset-data` or on another computer; both start
+//! `pixel backup status` (or `pixel backup`) says whether backup is on and where it stands: its
+//! folder (`Pixel Backup` in the user's home folder), when an app was last backed up, how many
+//! apps it holds, and what went wrong last. `pixel backup now` has Android back up every app at
+//! once. `pixel backup restore` installs the apps of the backup that Android does not have and
+//! restores every app's data, as after `pixel reset-data` or on another computer; both start
 //! Android when it is not running. The folder is encrypted with a key the computer's credential
-//! store keeps. `dsa backup key show` prints its recovery key, to write down; on another
-//! computer, or for another user, `dsa backup key import <recovery key>` lets that folder be
+//! store keeps. `pixel backup key show` prints its recovery key, to write down; on another
+//! computer, or for another user, `pixel backup key import <recovery key>` lets that folder be
 //! read there. With `--json` they print the report's fields (`recovery_key` for `key show`).
-//! `dsa backup status` also says how the root key of Android's KeyMint is sealed on this
+//! `pixel backup status` also says how the root key of Android's KeyMint is sealed on this
 //! computer (the TPM, the Secure Enclave, or the credential store where there is none), as
-//! `dsa status` does.
-//! `dsa backup status` also says how the root key of Android's KeyMint is sealed on this
+//! `pixel status` does.
+//! `pixel backup status` also says how the root key of Android's KeyMint is sealed on this
 //! computer (the TPM, the Secure Enclave, or the credential store where there is none), as
-//! `dsa status` does.
+//! `pixel status` does.
 //!
-//! `dsa app-window` lists the user's window settings for each app that has any; with a package
+//! `pixel app-window` lists the user's window settings for each app that has any; with a package
 //! it shows that app's, and with `--fixed-size` or `--start-size` changes them: a fixed-size
 //! app's windows cannot be resized or maximized, and an app with a start size opens its windows
 //! at that size, in Android's desktop dp (1/117.23 inch, 0.819 of a pixel at a scale of 100%).
@@ -82,7 +82,7 @@
 //! density and scales the window to the same physical size, and `system-forced` gives a
 //! new density to any app without a restart (on an image whose Android cannot, it works as
 //! `system`). `auto`, the default, is `system` for the apps on
-//! DSA's built-in list of apps that break when their density changes while they run
+//! Pixel's built-in list of apps that break when their density changes while they run
 //! (YouTube); for any other app it is `app` for an app that says it handles a change of
 //! density and `system` for any other. Neither restarts the app.
 //! `--fullscreen screen|window|default` says where the app's clear full screen request shows (a
@@ -107,10 +107,10 @@
 //! says otherwise (none for now), and `defaults`,
 //! the `fullscreen` and `immersive` choices every app without its own follows.
 //!
-//! `dsa games` lists the installed apps as the settings app's Games page does, games first (the
+//! `pixel games` lists the installed apps as the settings app's Games page does, games first (the
 //! apps whose Android category is game), each with whether it keeps its focus (`--keep-focus`
-//! above). `dsa games keep-focus on|off <package>...` turns it on or off for each app named,
-//! and `dsa games select-all` turns it on for every installed app, or off for every app when
+//! above). `pixel games keep-focus on|off <package>...` turns it on or off for each app named,
+//! and `pixel games select-all` turns it on for every installed app, or off for every app when
 //! every one is on already, as the page's Select all does. None of them starts Android: the
 //! list is the one the service keeps. With `--json` they print `apps`, each with `package`,
 //! `label`, `game`, `keep_focus` and `icon_png` (base64).
@@ -118,10 +118,10 @@
 //! It acts on the Android of the user who runs it: the service learns that user from the
 //! operating system, so there is no option to name another one.
 //!
-//! `dsa launch` starts an app in a window of its own, named by its package (such as
-//! `com.android.settings`). `dsa tasks` lists the app tasks Android shows as windows.
+//! `pixel launch` starts an app in a window of its own, named by its package (such as
+//! `com.android.settings`). `pixel tasks` lists the app tasks Android shows as windows.
 //!
-//! `dsa launch --wait-first-frame` (Windows) waits until the app's new window has presented
+//! `pixel launch --wait-first-frame` (Windows) waits until the app's new window has presented
 //! its first frame and that frame has reached the screen, and prints how long each took from
 //! the launch request, in milliseconds on the host clock. With `--json` it prints
 //! `package`, `task_id`, `request_ms` (the launch request's answer), `first_frame_ms`
@@ -129,14 +129,14 @@
 //! shown). It counts only a window opened after the command started, so close the app's
 //! window first.
 //!
-//! `dsa tap <package> <x> <y>` presses and releases the primary button at a point of the
+//! `pixel tap <package> <x> <y>` presses and releases the primary button at a point of the
 //! app's task (its focused task, else its newest), in Android display pixels from the task's
 //! top left corner. The press goes to Android through the local API, so it never moves the
 //! mouse or reaches another window. While the input trace is on, the app's window is told of
 //! the press first (Windows), so the trace has it and the window watches for its first
 //! visible change. With `--json` it prints `task_id`, `x`, `y` and `traced`.
 //!
-//! `dsa install` installs an APK from this computer in Android, starting Android first when it
+//! `pixel install` installs an APK from this computer in Android, starting Android first when it
 //! is not running, and says how it went: the app's package once it is installed, or the reason
 //! Android gave for refusing it, with exit code 1. The installed app then appears in the Start
 //! menu like any other. APKs up to 2 GiB can be installed, one at a time; a second install waits
@@ -157,7 +157,7 @@
 //! `stage sending` and then `progress <percent>` as the APK goes to Android, and
 //! `stage installing` once Android has all of it.
 //!
-//! `dsa apk-info` reads an APK on this computer and says what it is: its package, its name and
+//! `pixel apk-info` reads an APK on this computer and says what it is: its package, its name and
 //! icon, its version, the Android versions it is made for, the permissions it asks for and the
 //! certificate it is signed with. Of a split-APK bundle it says the same from the base APK, and
 //! which of its files would be installed. When Android is running it also says what Android has of the
@@ -179,18 +179,18 @@
 //! running, whether it starts with a translator), or null when the service cannot say. An app
 //! whose native code is all for other processors may not run; one with `arm64-v8a` code runs
 //! where `runs_arm64` is true, and one with only 32-bit ARM code does not, since no
-//! translator runs it. A file it cannot read fails as `dsa install` does.
+//! translator runs it. A file it cannot read fails as `pixel install` does.
 //!
-//! `dsa open` sends a file from this computer to Android, which asks which app opens it; that
-//! app shows in a window of its own. `dsa share` does the same for sharing the file with an
+//! `pixel open` sends a file from this computer to Android, which asks which app opens it; that
+//! app shows in a window of its own. `pixel share` does the same for sharing the file with an
 //! app. Android is started first when it is not running. Files up to 64 MiB can be sent.
 //!
-//! `dsa widgets list` (or `dsa widgets`) lists the widgets the apps in Android offer, each by
+//! `pixel widgets list` (or `pixel widgets`) lists the widgets the apps in Android offer, each by
 //! its provider (`package/class`), and the widgets placed on the desktop, each by its ID.
-//! `dsa widgets add <provider>` places one; when its app asks the user to set it up first, its
-//! setup shows in a window and the command waits for the user. `dsa widgets settings <id>`
+//! `pixel widgets add <provider>` places one; when its app asks the user to set it up first, its
+//! setup shows in a window and the command waits for the user. `pixel widgets settings <id>`
 //! opens the setup of a placed widget again, for a widget whose app offers one, and waits for
-//! the user in the same way. `dsa widgets remove <id>` removes one, with its window. Android
+//! the user in the same way. `pixel widgets remove <id>` removes one, with its window. Android
 //! is started first when it is not running. With `--json`, `list` prints `providers` (each
 //! with `provider`, `package`, `label`, `preview_png` in base64, its sizes in dp,
 //! `resize_mode`, `needs_configuration`, `reconfigurable` and `app`, the name of the app that
@@ -198,31 +198,31 @@
 //! `placement`), `add` and `settings` print the widget, and `remove` prints `removed` with
 //! the widget's ID.
 //!
-//! `dsa widgets list --by-app` lists the widgets grouped by the app that offers them, one
+//! `pixel widgets list --by-app` lists the widgets grouped by the app that offers them, one
 //! entry per app in name order, without the widgets' previews, so an app with hundreds of
 //! widgets sends no hundreds of images. With `--json` it prints `apps` (each with `package`,
 //! `app`, `icon_png` in base64 and `widgets`, each widget as above with an empty
-//! `preview_png`) and `widgets`. `dsa widgets previews <provider>...` draws the previews of
+//! `preview_png`) and `widgets`. `pixel widgets previews <provider>...` draws the previews of
 //! up to 64 widgets, each the best its app gives: the layout it gives for a preview, drawn at
 //! the widget's default size, else its preview image, else its icon. With `--json` it prints
 //! `previews`, each with `provider`, `source` (`layout`, `image`, `icon` or `none`) and
 //! `preview_png` in base64, in the order asked.
 //!
-//! `dsa widgets watch` prints the placed widgets, then a line each time one is placed or
+//! `pixel widgets watch` prints the placed widgets, then a line each time one is placed or
 //! removed, until it is stopped or Android stops. With `--json` each line is one JSON
 //! object: `{"event":"widgets","widgets":[...]}` first, then
 //! `{"event":"placed","widget":{...}}` or `{"event":"removed","id":N}`.
 //!
-//! `dsa apps list` (or `dsa apps`) lists the apps installed in Android that a launcher lists,
+//! `pixel apps list` (or `pixel apps`) lists the apps installed in Android that a launcher lists,
 //! each with its package, name, version and size; `(system)` marks the apps that are part of
-//! Android. `dsa apps info <package>` describes one: its version, its size (app, data and
+//! Android. `pixel apps info <package>` describes one: its version, its size (app, data and
 //! cache), when it was installed and updated, and whether it can be uninstalled. Both have
-//! Android read the sizes again first. `dsa apps uninstall <package>` uninstalls an app you
+//! Android read the sizes again first. `pixel apps uninstall <package>` uninstalls an app you
 //! installed; an app that is part of Android stays, and the line on standard error starts with
 //! `not uninstalled (<reason>):` (`not-installed`, `system-app`, `blocked` or `other`), with
 //! exit code 1. Windows' list of installed apps runs it to uninstall an app from there.
-//! `dsa apps settings <package>` opens Android's own settings of the app (its permissions,
-//! storage and notifications) in a window, and `dsa apps settings` Android's list of every app.
+//! `pixel apps settings <package>` opens Android's own settings of the app (its permissions,
+//! storage and notifications) in a window, and `pixel apps settings` Android's list of every app.
 //! Android is started first when it is not running. With `--json`, `list` prints `apps`, each
 //! with `package`, `label`, `version_name`, `version_code`, `first_install_time_ms`,
 //! `last_update_time_ms`, `system_app`, `app_bytes`, `data_bytes`, `cache_bytes`,
@@ -234,7 +234,7 @@
 //! `arm64-v8a`, or empty for none), `native_abis` (the ABIs its APKs on the device hold
 //! libraries for) and `run_as_arm`, the settings apps' "Run as ARM" switch: `on`, `available`,
 //! and `reason`, why it cannot be changed (`system-app`, `no-arm-libraries`,
-//! `translation-off` or `arm-only`; empty when it can). `dsa apps run-as-arm <package> on`
+//! `translation-off` or `arm-only`; empty when it can). `pixel apps run-as-arm <package> on`
 //! installs the app again from its APKs in Android with its ARM code, run through the
 //! translator; `off` goes back to its x86_64 code. The app keeps its data. When Android cannot
 //! change the ABI and keep the data, nothing changes and the line on standard error starts with
@@ -243,10 +243,10 @@
 //! `system-app`, `no-libraries`, `translation-off` or `other`. With `--json` it prints
 //! `package`, `status`, `on` and `message`.
 //!
-//! `dsa apps root <package> off|ask|remember` sets how far an app may elevate to root: `off`
+//! `pixel apps root <package> off|ask|remember` sets how far an app may elevate to root: `off`
 //! (su does not exist for it), `ask` (each su call waits for the computer's administrator
 //! approval) or `remember` (approved without asking, within a 15 minute grace). It needs
-//! `dsa settings set root-elevation on` first, and moving an app to `remember` needs an
+//! `pixel settings set root-elevation on` first, and moving an app to `remember` needs an
 //! administrator. With `--json` it prints `package` and `level`. The running Android follows
 //! the new level at once. Apps that share an Android user ID (`android:sharedUserId`) are one
 //! group: the level is set for all of them, and one of them set to `off` keeps the whole group
@@ -256,29 +256,29 @@
 //!
 //! Each app of `list` and `info` also lists its launcher `shortcuts`, each with `id`, `label`,
 //! `long_label`, `in_jump_list` (a static or dynamic shortcut, which the app's jump list shows)
-//! and `pinned`, with `icon_png` in base64 under `--json`. `dsa apps shortcut <package> <id>`
+//! and `pinned`, with `icon_png` in base64 under `--json`. `pixel apps shortcut <package> <id>`
 //! starts one in a window of its own, starting Android first, as its jump list task does.
-//! `dsa apps desktop-shortcut <package>` puts a shortcut to the app on the desktop, the
+//! `pixel apps desktop-shortcut <package>` puts a shortcut to the app on the desktop, the
 //! settings apps' "Create desktop shortcut": a `.lnk` on Windows, a launcher entry in the
 //! desktop folder on Linux, an alias on macOS. It starts the app as its Start menu entry does
 //! and goes when the app is uninstalled. With `--json` it prints `package`, `created` and
 //! `path`.
 //!
-//! `dsa background list` (or `dsa background`) lists the apps that keep running in Android
+//! `pixel background list` (or `pixel background`) lists the apps that keep running in Android
 //! with no window because they run a foreground service (music playback, a download, a VPN),
 //! each with the notification the service keeps shown, and the active media sessions. It does
-//! not start Android; one that is not running has none. `dsa background open <package>`
-//! opens the app's window, and `dsa background stop <package>` stops the app (Android
+//! not start Android; one that is not running has none. `pixel background open <package>`
+//! opens the app's window, and `pixel background stop <package>` stops the app (Android
 //! force-stops it, which ends its services and frees its memory). With `--json`, `list`
 //! prints `apps` (each with `package`, `label`, `title`, `text`, `actions` and `icon_png` in
 //! base64) and `media` (each with `package`, `label`, `title`, `artist`, `album` and
 //! `playback`: `playing`, `paused` or `stopped`), and `open` and `stop` print `opened` or
 //! `stopped` with the package.
 //!
-//! `dsa freeze` stops every process of the Android until one of its windows is shown
+//! `pixel freeze` stops every process of the Android until one of its windows is shown
 //! again. Its notifications, alarms and widgets stop with it.
 //!
-//! `dsa logcat` prints Android's log as logcat's `threadtime` format does, with the year and in
+//! `pixel logcat` prints Android's log as logcat's `threadtime` format does, with the year and in
 //! UTC: the recent records the service holds, then each new one, until it is stopped (Ctrl+C).
 //! Android sends its log only while something reads it, and nothing writes it to a file.
 //! `-b` names the buffers, comma separated (`main`, `radio`, `events`, `system`, `crash`,
@@ -289,12 +289,12 @@
 //! line (`time`, `time_ns`, `buffer`, `priority`, `pid`, `tid`, `uid`, `tag`, `message`, or
 //! `dropped` for records that were lost because they came faster than they were read).
 //!
-//! `dsa logs collect -o <file.zip>` saves what a problem report needs as one zip archive:
+//! `pixel logs collect -o <file.zip>` saves what a problem report needs as one zip archive:
 //! Android's whole log, its tombstones, ANR traces and dropbox, pstore, a summary of the
-//! system services' state, and the DSA logs of this computer that concern the user who runs
+//! system services' state, and the Pixel logs of this computer that concern the user who runs
 //! it. It takes a minute or more; `summary.txt` in the archive says what could not be gathered.
 //!
-//! The archive also holds one moment's memory: `host/memory.json` (what `dsa memory --json`
+//! The archive also holds one moment's memory: `host/memory.json` (what `pixel memory --json`
 //! prints), taken as the request comes in, `host/memory.txt`, the latest memory lines of the
 //! window manager, the graphics renderer and the service (`host/memory-lines.txt`), the guest
 //! control daemon's kernel log lines (`host/channeld-kernel-log.txt`), Android's
@@ -305,94 +305,94 @@
 //! buffers (`android/dumpsys.txt`), `dumpsys meminfo -a` of the system server, Google Play
 //! services and the shown apps (`android/meminfo-detail.txt`), `dumpsys gfxinfo` of the shown
 //! apps (`android/gfxinfo.txt`) and the system properties (`android/getprop.txt`).
-//! `dsa memory snapshot -o <file.zip>` saves the same archive, for a memory report.
+//! `pixel memory snapshot -o <file.zip>` saves the same archive, for a memory report.
 //!
-//! `dsa settings` shows the settings the service keeps: the GPU the window manager renders on
+//! `pixel settings` shows the settings the service keeps: the GPU the window manager renders on
 //! (`render-gpu`: `display`, `integrated`, `discrete` or part of a GPU's name), whether
 //! Android may be frozen when idle (`freeze`), whether text copied on the host can be pasted in
 //! Android and the reverse (`clipboard`, on by default), whether web links apps in Android open
 //! go to apps in Android instead of the default browser (`links-in-android`, off by default),
-//! whether DSA (`program-updates`) and the Android image (`image-updates`) are updated,
-//! whether DSA takes pre-releases as well as stable releases (`prerelease-updates`, the
-//! pre-release channel, which starts from the installer that was used), and whether every DSA
+//! whether Pixel (`program-updates`) and the Android image (`image-updates`) are updated,
+//! whether Pixel takes pre-releases as well as stable releases (`prerelease-updates`, the
+//! pre-release channel, which starts from the installer that was used), and whether every Pixel
 //! process writes the input trace (`input-trace`) and each stage of each resize
 //! (`resize-trace`) to its log, off by default. Those last five are the computer's, so only an
 //! administrator changes them. Moving from the pre-release channel to the stable one never
-//! installs a lower version: DSA waits until a stable release passes the one it has. On Linux
-//! the channel chooses which of DSA's package repositories the system's package manager
+//! installs a lower version: Pixel waits until a stable release passes the one it has. On Linux
+//! the channel chooses which of Pixel's package repositories the system's package manager
 //! reads. `developer-mode` (off by default) lets adb reach the
 //! user's Android: while it is on, `adb connect 127.0.0.1:58526` connects, with no prompt to
 //! accept in Android. `adb-port` picks another loopback port than 58526. `adb-auto-connect`
 //! (on by default) attaches that port to this computer's adb server by itself while developer
-//! mode is on, so `adb devices` and Android Studio list DSA without `adb connect`; `dsa
+//! mode is on, so `adb devices` and Android Studio list Pixel without `adb connect`; `pixel
 //! settings` says whether the adb server lists it. `stop-without-asking` (off by default)
 //! is whether stopping an app that runs in the background skips the question that confirms it.
 //! `advanced-networking` (off by default) puts the user's Android on this computer's network as
 //! a device of its own, so other devices there reach it, instead of behind a NAT network of its
 //! own; it applies the next time Android starts. `touch-gestures-off` (on by default) turns
-//! Windows 11's three- and four-finger touch gestures off while a DSA app window is in front,
+//! Windows 11's three- and four-finger touch gestures off while a Pixel app window is in front,
 //! so apps get every finger, and puts the user's own value back when another window comes to
-//! the front; `dsa settings` says whether the window manager can do it on this computer.
+//! the front; `pixel settings` says whether the window manager can do it on this computer.
 //! `app-fullscreen` (`screen` by default) and `app-immersive` (`window` by default) say where
 //! every app's full screen shows, `screen` or `window`: a clear request, and an app hiding both
-//! its bars alone. An app's own choice (`dsa app-window --fullscreen`) wins over them.
+//! its bars alone. An app's own choice (`pixel app-window --fullscreen`) wins over them.
 //! `image-auto-restart` (on by default) restarts the user's running Android by itself into an
 //! Android image the service downloaded: at once while no app window is open, and otherwise
 //! after the desktop asks ([Restart now] or [Later], which waits until every window is closed);
-//! off, the image is used the next time the user starts Android. `dsa android restart`
-//! restarts Android into the waiting image now, whatever the setting, and `dsa android
-//! version` says when one waits (`restart_pending` in its JSON; `dsa android restart --json`
-//! prints `restarting`, the image or null, and `detail`). `dsa android restart --wait`
+//! off, the image is used the next time the user starts Android. `pixel android restart`
+//! restarts Android into the waiting image now, whatever the setting, and `pixel android
+//! version` says when one waits (`restart_pending` in its JSON; `pixel android restart --json`
+//! prints `restarting`, the image or null, and `detail`). `pixel android restart --wait`
 //! restarts a running Android even when no image waits, by stopping and starting it, and
-//! returns once it runs again; the settings apps' Restart button runs it. `dsa status --json`
+//! returns once it runs again; the settings apps' Restart button runs it. `pixel status --json`
 //! prints `start_button`, the status card's first button for the state: `start`, `restart`,
 //! `starting`, `restarting` or `stopping`.
-//! `dsa android install-image <folder>` installs the Android image in a folder on this
+//! `pixel android install-image <folder>` installs the Android image in a folder on this
 //! computer, such as a development build's: its signed `images.json` and the files it names.
 //! It runs as administrator, and the image passes the same signature, rule and hash checks as
 //! a downloaded one, then boots on trial the same way.
 //! `host-certificates` (on by default) lets the user's Android trust, as system certificates,
 //! the root certificates a user or an administrator added to this computer, such as those an
 //! internet filter or a company proxy installs; the operating system's own are never given.
-//! It applies at once. `dsa settings` lists the ones found and where (`imported_certificates`
+//! It applies at once. `pixel settings` lists the ones found and where (`imported_certificates`
 //! in its JSON: `subject`, `issuer`, `source`, `location`, `sha256`, `not_after`).
 //! `root-elevation` (off by default, the computer's, so an administrator changes it) lets apps
 //! elevate to root through the computer's administrator approval, from the next start of
-//! Android; `dsa apps root <package>` then sets each app's level.
-//! `dsa settings set <name> <value>` changes one;
-//! the switches take `on` or `off`. `dsa memory` shows how much memory the user's Android
-//! takes, on the host and inside Android. `dsa network` shows how the user's Android reaches
+//! Android; `pixel apps root <package>` then sets each app's level.
+//! `pixel settings set <name> <value>` changes one;
+//! the switches take `on` or `off`. `pixel memory` shows how much memory the user's Android
+//! takes, on the host and inside Android. `pixel network` shows how the user's Android reaches
 //! the network: NAT, advanced or none while it is not running, its addresses (a program on this
 //! computer reaches a server in Android at any of them), who answers its DNS queries (this
 //! computer's resolver, or the DNS servers it shows when that does not answer) and its
 //! gateway. With `--json` it prints `mode`, `addresses`, `dns_servers`, `gateway`, `problem`
-//! and `dns_resolver` (`host`, `network`, or empty while nobody can say). `dsa gpus` lists the
+//! and `dns_resolver` (`host`, `network`, or empty while nobody can say). `pixel gpus` lists the
 //! GPUs of this machine, for choosing the render GPU.
 //!
-//! `dsa arm-translation status` (or `dsa arm-translation`) says whether apps built only for
+//! `pixel arm-translation status` (or `pixel arm-translation`) says whether apps built only for
 //! 64-bit ARM (`arm64-v8a`) can be installed and run: which translator Android uses (the
 //! image's default one, a package the user installed, or Google's), whether the
 //! `arm-translation` setting is on, and which ABIs the running Android installs apps for. An
 //! x86_64 image carries a default translator, which Android uses from its first start; an arm64
-//! image runs ARM apps itself and has none. `dsa arm-translation install <folder>` installs a
+//! image runs ARM apps itself and has none. `pixel arm-translation install <folder>` installs a
 //! translation package, which is used in place of the default one: a folder holding
 //! `arm-translation.json` and `system.img`, as `dsa/guest/arm-translation/make-package.py`
 //! makes one. Its image goes on the user's add-on disk, a disk the service builds and attaches
 //! to the VM read only, so Android reads it once rather than through its encrypted data disk.
-//! Android is started first when it is not running. `dsa arm-translation remove`
+//! Android is started first when it is not running. `pixel arm-translation remove`
 //! removes it, and the default translator, if the image has one, is used again;
-//! `dsa arm-translation use-default` does the same, and refuses where there is no default
+//! `pixel arm-translation use-default` does the same, and refuses where there is no default
 //! translator. Each applies from the next start of Android, and says so. With `--json` each
 //! prints `package` (the installed one: `name`, `version`, `library`, `abis`, `license`, or
 //! null), `default` (the image's default package, the same fields, or null), `translator`
 //! (what Android uses from its next start: `source`, which is `default`, `user` or `google`,
 //! with `name`, `version` and `license`, or null), `enabled`, `supported` (a translator is
 //! used), `android` (`installed`, `active` and `abilist`, or null while Android is not running)
-//! and `restart_needed`. `dsa settings set arm-translation off` keeps the package but boots
+//! and `restart_needed`. `pixel settings set arm-translation off` keeps the package but boots
 //! Android without any translator. The JSON also says `google_fetch_available`: whether
 //! `fetch google` is offered here.
 //!
-//! `dsa arm-translation fetch google` gets Google's own ARM translator, which DSA does not ship:
+//! `pixel arm-translation fetch google` gets Google's own ARM translator, which Pixel does not ship:
 //! it reads Google's list of emulator system images, downloads the Google APIs x86_64 image of
 //! the Android version this computer's Android runs, checks it against the list's SHA-1 and
 //! size, takes out only the translator's files, and installs them as a translation package. The
@@ -400,30 +400,30 @@
 //! Google's Android SDK License (https://developer.android.com/studio/terms) covers it, and asks
 //! before downloading; `--yes` agrees without asking, as the settings app does after its own
 //! confirmation. A package from another translator, such as Digitalis, does the same job through
-//! `dsa arm-translation install`. On an ARM64 computer Android runs ARM apps itself, so there is
-//! nothing to fetch. The `DSA_GOOGLE_REPOSITORY` environment variable points at a mirror of
+//! `pixel arm-translation install`. On an ARM64 computer Android runs ARM apps itself, so there is
+//! nothing to fetch. The `PIXEL_GOOGLE_REPOSITORY` environment variable points at a mirror of
 //! Google's repository (a URL or a folder) instead.
 //!
-//! `dsa stores status` (or `dsa stores`) says whether each alternative store DSA can install
-//! (ONE store, Aurora Store, F-Droid) is installed, and which version. `dsa stores install
+//! `pixel stores status` (or `pixel stores`) says whether each alternative store Pixel can install
+//! (ONE store, Aurora Store, F-Droid) is installed, and which version. `pixel stores install
 //! onestore|aurora|fdroid` downloads the store's newest APK from the project's official address,
-//! checks that it is the store's package signed by the certificate DSA records for it, and
-//! installs it as `dsa install` does. DSA ships none of them. A store is removed like any other
-//! app, with `dsa apps uninstall`.
+//! checks that it is the store's package signed by the certificate Pixel records for it, and
+//! installs it as `pixel install` does. Pixel ships none of them. A store is removed like any other
+//! app, with `pixel apps uninstall`.
 //!
-//! `dsa gapps status` (or `dsa gapps`) says whether Google Play is installed: which LiteGapps
+//! `pixel gapps status` (or `pixel gapps`) says whether Google Play is installed: which LiteGapps
 //! build, for which Android, where it came from, whether the running Android has it, and the
-//! Android ID Google's page for uncertified devices asks for. DSA ships no Google app.
-//! `dsa gapps install` has the service download the newest LiteGapps Core build for the Android
+//! Android ID Google's page for uncertified devices asks for. Pixel ships no Google app.
+//! `pixel gapps install` has the service download the newest LiteGapps Core build for the Android
 //! version and processor the running Android reports, check it, make a system image of its
 //! apps and permission files, and put it on the user's add-on disk; with `--progress` it
 //! prints a `stage` line as each step starts and as bytes arrive (`sending` is the image going
-//! onto the disk); Android is started first when it is not running. `dsa gapps remove` removes
+//! onto the disk); Android is started first when it is not running. `pixel gapps remove` removes
 //! it without starting Android, so it also works while Google's apps keep Android from
 //! starting: the image leaves the add-on disk, so the next start goes without them. An image
-//! an older DSA kept on Android's own disk moves to the add-on disk at the first start after
+//! an older Pixel kept on Android's own disk moves to the add-on disk at the first start after
 //! the update, and leaves Android's disk then, or once Google Play is removed. Both apply from
-//! Android's next start, and say so. An image an older DSA made is never laid over: the
+//! Android's next start, and say so. An image an older Pixel made is never laid over: the
 //! service makes it again from the package it kept, or the status says to install Google Play
 //! again. Google's apps follow Google's terms. With `--json` each prints `package` (`variant`,
 //! `version`, `android_version`, `sdk`, `arch`, `file`, `source`, `md5`, `image_format`, or
@@ -431,10 +431,10 @@
 //! `abilist` and `device_id`, or null while Android is not running), `restart_needed`,
 //! `terms_url` and `registration_url`.
 //!
-//! `dsa drm widevine status` (or `dsa drm widevine`) says whether Widevine, the DRM module
+//! `pixel drm widevine status` (or `pixel drm widevine`) says whether Widevine, the DRM module
 //! streaming apps play protected video with, is installed: from which Google image, whether the
-//! next start of Android has it, and whether the running Android was started with it. DSA ships
-//! no Google software. `dsa drm widevine install` reads Google's list of emulator system images,
+//! next start of Android has it, and whether the running Android was started with it. Pixel ships
+//! no Google software. `pixel drm widevine install` reads Google's list of emulator system images,
 //! downloads the Google APIs image of the Android version and the processor this computer's
 //! Android runs, checks it against the list's SHA-1 and size, takes Google's Widevine APEX out
 //! of its vendor partition unchanged, and puts it on the user's add-on disk; the download is
@@ -442,8 +442,8 @@
 //! refused, and so is an image without Widevine, and nothing is changed then. It first says
 //! where the download comes from and that Google's Android SDK License covers it, and asks
 //! before downloading; `--yes` agrees without asking, as the settings app does after its own
-//! confirmation. `DSA_GOOGLE_REPOSITORY` points at a mirror of Google's repository, as for the
-//! ARM translator. `dsa drm widevine remove` removes it, and with it the device certificates
+//! confirmation. `PIXEL_GOOGLE_REPOSITORY` points at a mirror of Google's repository, as for the
+//! ARM translator. `pixel drm widevine remove` removes it, and with it the device certificates
 //! Widevine kept. Neither needs Android running; both apply from Android's next start, and say
 //! so. Widevine here is L3: streaming services send it standard definition at most, so for high
 //! definition watch in this computer's own browser or app. With `--json` each prints `package`
@@ -451,77 +451,77 @@
 //! `installed`, `on_disk`, `running`, `active`, `restart_needed`, `security_level` and
 //! `terms_url`.
 //!
-//! `dsa settings device` shows the device identity Android reports to its apps: what the user
+//! `pixel settings device` shows the device identity Android reports to its apps: what the user
 //! chose, and each value as Android reports it from its next start.
-//! `dsa settings set device.<field> <value>` changes one value: `manufacturer`, `brand`,
+//! `pixel settings set device.<field> <value>` changes one value: `manufacturer`, `brand`,
 //! `model`, `device`, `name` (the product name), `characteristics` (the form factor, such as
 //! `tablet`), `fingerprint` (the whole string), or one part of the fingerprint
 //! (`fingerprint.release`, `fingerprint.id`, `fingerprint.incremental`, `fingerprint.type`,
-//! `fingerprint.tags`). `dsa settings reset device` puts every value back to the image's own,
-//! and `dsa settings reset device.<field>` one. Android reads them when it starts, so a change
+//! `fingerprint.tags`). `pixel settings reset device` puts every value back to the image's own,
+//! and `pixel settings reset device.<field>` one. Android reads them when it starts, so a change
 //! applies from its next start. With `--json` it prints `chosen` and `effective`, each with the
 //! fields above (`fingerprint_release` and so on for the parts).
 //!
-//! `dsa reset-data --yes` erases the user's Android data: the apps they installed, their
+//! `pixel reset-data --yes` erases the user's Android data: the apps they installed, their
 //! accounts and every app's data. It stops Android, puts a fresh data disk in place of theirs,
-//! and the next start boots Android as it was first installed. The Android image and DSA's
+//! and the next start boots Android as it was first installed. The Android image and Pixel's
 //! settings stay. Without `--yes` it only says what would be lost. With `--json` it prints
 //! `reset`.
 //!
-//! `dsa status` says `Active` only once Android has finished booting and its agent is connected.
+//! `pixel status` says `Active` only once Android has finished booting and its agent is connected.
 //! An Android that runs but has taken too long is `Stalled`, and a line after the state says why
-//! and what to do; so does `problem` in the JSON. `dsa start --wait` fails on it.
+//! and what to do; so does `problem` in the JSON. `pixel start --wait` fails on it.
 //!
 //! `--json` prints what `status`, `start`, `stop`, `settings`, `memory` and `gpus` report as
 //! one JSON object, for programs such as the settings app. Errors still go to standard error,
 //! with exit code 1.
 //!
-//! `dsa update` installs the newest version of DSA now instead of when no Android is
+//! `pixel update` installs the newest version of Pixel now instead of when no Android is
 //! running. It stops every user's Android, since the service restarts. With `--wait` it
 //! waits for the service to come back and shows what it says about the update.
 //!
-//! The service is found at the platform's usual place: the named pipe `\\.\pipe\dsa-host`
-//! on Windows, `/run/dsa/host.sock` on Linux, and
-//! `~/Library/Application Support/DSA/host.sock` on macOS. `--pipe <name>` (Windows) and
-//! `--socket <path>` (Linux, macOS) point elsewhere, as do the `DSA_PIPE` and `DSA_SOCKET`
+//! The service is found at the platform's usual place: the named pipe `\\.\pipe\pixel-host`
+//! on Windows, `/run/pixel/host.sock` on Linux, and
+//! `~/Library/Application Support/Pixel/host.sock` on macOS. `--pipe <name>` (Windows) and
+//! `--socket <path>` (Linux, macOS) point elsewhere, as do the `PIXEL_PIPE` and `PIXEL_SOCKET`
 //! environment variables.
 
 use std::fmt::Write as _;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::alt_stores;
-use dsa_host_core::apk::{InstallKind, InstallOutcome, InstalledPackage};
-use dsa_host_core::apk_bundle::{Bundle, Device, InstallFile, Refusal, Selection};
-use dsa_host_core::apk_info::{signing, ApkInfo, Icon, Layer, Vector};
-use dsa_host_core::app_windows::{
+use pixel_host_core::alt_stores;
+use pixel_host_core::apk::{InstallKind, InstallOutcome, InstalledPackage};
+use pixel_host_core::apk_bundle::{Bundle, Device, InstallFile, Refusal, Selection};
+use pixel_host_core::apk_info::{signing, ApkInfo, Icon, Layer, Vector};
+use pixel_host_core::app_windows::{
     starts_below_title_bar, AppWindowSettings, DpiScaling, FullScreenDefaults, FullScreenPlace,
     BELOW_TITLE_BAR_BY_DEFAULT, SYSTEM_SCALED_BY_DEFAULT,
 };
-use dsa_host_core::arm_translation::{self, google};
-use dsa_host_core::background::{BackgroundApp, BackgroundCommand, MediaSession, Playback};
-use dsa_host_core::files::{FileAction, FileTransfer};
-use dsa_host_core::gapps;
-use dsa_host_core::graphics_state::GraphicsState;
-use dsa_host_core::host_api::{
+use pixel_host_core::arm_translation::{self, google};
+use pixel_host_core::background::{BackgroundApp, BackgroundCommand, MediaSession, Playback};
+use pixel_host_core::files::{FileAction, FileTransfer};
+use pixel_host_core::gapps;
+use pixel_host_core::graphics_state::GraphicsState;
+use pixel_host_core::host_api::{
     ArmTranslationStatus, ClientError, GappsStatus, HostApiClient, NetworkStatus, SettingsReport,
     Status, TaskList,
 };
-use dsa_host_core::memory::MemorySnapshot;
-use dsa_host_core::native_abi;
-use dsa_host_core::session::{KeyMintKeyState, SessionState};
-use dsa_host_core::tasks::{AppInfo, Task};
-use dsa_host_core::touch_gestures::TouchGesturesState;
-use dsa_host_core::update::store::Fetch;
-use dsa_host_core::update::versions::{Channel, VersionReport};
-use dsa_host_core::widevine::{self, WidevineStatus};
-use dsa_host_core::widgets::{
+use pixel_host_core::memory::MemorySnapshot;
+use pixel_host_core::native_abi;
+use pixel_host_core::session::{KeyMintKeyState, SessionState};
+use pixel_host_core::tasks::{AppInfo, Task};
+use pixel_host_core::touch_gestures::TouchGesturesState;
+use pixel_host_core::update::store::Fetch;
+use pixel_host_core::update::versions::{Channel, VersionReport};
+use pixel_host_core::widevine::{self, WidevineStatus};
+use pixel_host_core::widgets::{
     group_by_app, Widget, WidgetApp, WidgetEvent, WidgetPreview, WidgetProvider,
 };
-use dsa_transport::Connector;
+use pixel_transport::Connector;
 use serde_json::{json, Value};
 
-pub const USAGE: &str = "usage: dsa <status [--no-start] | start | stop | freeze | update | \
+pub const USAGE: &str = "usage: pixel <status [--no-start] | start | stop | freeze | update | \
      launch <package> [--wait-first-frame] | tap <package> <x> <y> | stop-app <package> | \
      install <file.apk> [--progress] | apk-info <file.apk> | open <file> | share <file> | \
      tasks | settings [set <name> <value> | device | reset device[.<field>]] | \
@@ -667,7 +667,7 @@ pub enum Command {
     VirtualizationFix,
 }
 
-/// What `dsa app-window` does.
+/// What `pixel app-window` does.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AppWindowAction {
     /// List every app's settings.
@@ -693,7 +693,7 @@ pub enum AppWindowAction {
     Reset(String),
 }
 
-/// What `dsa games` does.
+/// What `pixel games` does.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum GamesAction {
     /// List the installed apps, games first, with whether each keeps its focus.
@@ -704,7 +704,7 @@ pub enum GamesAction {
     SelectAll,
 }
 
-/// A start size as `dsa app-window --start-size` takes it: `auto`, or `<width>x<height>` in
+/// A start size as `pixel app-window --start-size` takes it: `auto`, or `<width>x<height>` in
 /// density-independent pixels.
 pub fn parse_start_size(value: &str) -> Result<Option<(u32, u32)>, String> {
     let lower = value.trim().to_ascii_lowercase();
@@ -722,7 +722,7 @@ pub fn parse_start_size(value: &str) -> Result<Option<(u32, u32)>, String> {
     }
 }
 
-/// How an app follows its window to a monitor of another scale, as `dsa app-window
+/// How an app follows its window to a monitor of another scale, as `pixel app-window
 /// --dpi-scaling` takes it: `app`, `system`, `system-forced` or `auto`.
 pub fn parse_dpi_scaling(value: &str) -> Result<DpiScaling, String> {
     DpiScaling::from_name(&value.trim().to_ascii_lowercase()).ok_or_else(|| {
@@ -730,14 +730,14 @@ pub fn parse_dpi_scaling(value: &str) -> Result<DpiScaling, String> {
     })
 }
 
-/// Where an app's full screen shows, as `dsa app-window --fullscreen` and `--immersive`
+/// Where an app's full screen shows, as `pixel app-window --fullscreen` and `--immersive`
 /// take it (`flag`): `screen`, `window` or `default`.
 pub fn parse_full_screen_place(flag: &str, value: &str) -> Result<FullScreenPlace, String> {
     FullScreenPlace::from_name(&value.trim().to_ascii_lowercase())
         .ok_or_else(|| format!("{flag} is screen, window or default, not {value:?}"))
 }
 
-/// What `dsa apps` does.
+/// What `pixel apps` does.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AppsAction {
     /// List every app.
@@ -758,7 +758,7 @@ pub enum AppsAction {
     DesktopShortcut(String),
 }
 
-/// What `dsa widgets` does.
+/// What `pixel widgets` does.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum WidgetAction {
     /// List the widgets on offer and the ones placed.
@@ -777,7 +777,7 @@ pub enum WidgetAction {
     Watch,
 }
 
-/// What `dsa background` does.
+/// What `pixel background` does.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BackgroundAction {
     /// List the apps that run in the background and the media sessions.
@@ -788,7 +788,7 @@ pub enum BackgroundAction {
     Stop(String),
 }
 
-/// A setting `dsa settings set` changes.
+/// A setting `pixel settings set` changes.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Change {
     RenderGpu(String),
@@ -812,9 +812,9 @@ pub enum Change {
     /// Show the device identity.
     ShowDevice,
     /// Change one value of the device identity.
-    Device(dsa_host_core::device_identity::Field, String),
+    Device(pixel_host_core::device_identity::Field, String),
     /// Put one value of the device identity, or all of them, back to the image's own.
-    ResetDevice(Option<dsa_host_core::device_identity::Field>),
+    ResetDevice(Option<pixel_host_core::device_identity::Field>),
     StopWithoutAsking(bool),
     FileSharing(bool),
     /// The folders to share, in the order the service keeps them.
@@ -842,7 +842,7 @@ impl Change {
         }
         match name {
             "render-gpu" => Ok(Change::RenderGpu(value.to_string())),
-            "vulkan-driver" => dsa_host_core::settings::normalise_vulkan_driver(value)
+            "vulkan-driver" => pixel_host_core::settings::normalise_vulkan_driver(value)
                 .map(Change::VulkanDriver),
             "freeze" => switch().map(Change::Freeze),
             "clipboard" => switch().map(Change::Clipboard),
@@ -885,11 +885,11 @@ impl Change {
     }
 }
 
-/// The folders `dsa settings set shared-folders` takes: `all`, `none`, or names separated by
+/// The folders `pixel settings set shared-folders` takes: `all`, `none`, or names separated by
 /// commas, such as `Documents,Pictures`.
 fn parse_shared_folders(value: &str) -> Result<Vec<String>, String> {
     let names: Vec<String> = match value.trim().to_ascii_lowercase().as_str() {
-        "all" => return Ok(dsa_host_core::file_share::all_folders()),
+        "all" => return Ok(pixel_host_core::file_share::all_folders()),
         "none" | "" => return Ok(Vec::new()),
         _ => value
             .split(',')
@@ -897,12 +897,12 @@ fn parse_shared_folders(value: &str) -> Result<Vec<String>, String> {
             .filter(|name| !name.is_empty())
             .collect(),
     };
-    dsa_host_core::file_share::normalise_folders(&names).map_err(|why| {
+    pixel_host_core::file_share::normalise_folders(&names).map_err(|why| {
         format!("shared-folders is all, none or a list such as Documents,Pictures: {why}")
     })
 }
 
-/// A memory limit as `dsa settings set memory-limit` takes it: `auto` (no fixed
+/// A memory limit as `pixel settings set memory-limit` takes it: `auto` (no fixed
 /// limit), or a size in MiB, with `G` or `GB` for GiB.
 fn parse_memory_limit(value: &str) -> Result<u32, String> {
     let lower = value.trim().to_ascii_lowercase();
@@ -935,7 +935,7 @@ pub trait ServiceStarter: Send + Sync {
 }
 
 #[cfg(windows)]
-impl ServiceStarter for dsa_host_windows::scm::WindowsServiceStarter {
+impl ServiceStarter for pixel_host_windows::scm::WindowsServiceStarter {
     fn start_service(&self) -> Result<(), String> {
         self.start()
     }
@@ -948,8 +948,8 @@ pub fn default_starter(endpoint: Option<&str>) -> Option<Box<dyn ServiceStarter>
     }
     #[cfg(windows)]
     {
-        Some(Box::new(dsa_host_windows::scm::WindowsServiceStarter::new(
-            "DsaHost",
+        Some(Box::new(pixel_host_windows::scm::WindowsServiceStarter::new(
+            pixel_host_windows::paths::SERVICE_NAME,
             Duration::from_secs(30),
         )))
     }
@@ -979,11 +979,11 @@ impl ServiceStarter for LaunchAgentStarter {
         if std::os::unix::net::UnixStream::connect(&socket).is_ok() {
             return Ok(());
         }
-        let uid = dsa_host_unix::socket::current_uid();
-        dsa_host_macos::launchd::launchctl(&dsa_host_macos::launchd::start_command(uid)).map_err(
+        let uid = pixel_host_unix::socket::current_uid();
+        pixel_host_macos::launchd::launchctl(&pixel_host_macos::launchd::start_command(uid)).map_err(
             |why| {
                 format!(
-                    "{why}; install the agent with `dsa-hostd install-agent` if it is not \
+                    "{why}; install the agent with `pixel-hostd install-agent` if it is not \
                      installed"
                 )
             },
@@ -996,18 +996,18 @@ impl ServiceStarter for LaunchAgentStarter {
             thread::sleep(Duration::from_millis(200));
         }
         Err(format!(
-            "the DSA agent did not open {} within {} seconds",
+            "the Pixel agent did not open {} within {} seconds",
             socket.display(),
             self.wait.as_secs()
         ))
     }
 }
 
-/// How long the service may take to answer `dsa update`: it may download the setup file
+/// How long the service may take to answer `pixel update`: it may download the setup file
 /// first.
 const UPDATE_ANSWER_TIMEOUT: Duration = Duration::from_secs(15 * 60);
 
-/// How long `dsa start --wait` waits unless told otherwise: longer than Android may take to
+/// How long `pixel start --wait` waits unless told otherwise: longer than Android may take to
 /// finish booting before it is reported as stalled, so that report is what ends the wait.
 const START_TIMEOUT: Duration = Duration::from_secs(360);
 
@@ -1023,60 +1023,60 @@ pub struct Invocation {
     pub timeout: Duration,
     /// Where the service is, when not at the usual place.
     pub endpoint: Option<String>,
-    /// The app to launch, for `dsa launch`.
+    /// The app to launch, for `pixel launch`.
     pub package: Option<String>,
-    /// The file to install, open or share, for `dsa install`, `dsa open` and `dsa share`.
+    /// The file to install, open or share, for `pixel install`, `pixel open` and `pixel share`.
     pub file: Option<std::path::PathBuf>,
-    /// The setting to change, for `dsa settings set`.
+    /// The setting to change, for `pixel settings set`.
     pub change: Option<Change>,
-    /// What to do with widgets, for `dsa widgets`.
+    /// What to do with widgets, for `pixel widgets`.
     pub widgets: Option<WidgetAction>,
-    /// What to do with the installed apps, for `dsa apps`.
+    /// What to do with the installed apps, for `pixel apps`.
     pub apps: Option<AppsAction>,
-    /// What to do with the apps that run in the background, for `dsa background`.
+    /// What to do with the apps that run in the background, for `pixel background`.
     pub background: Option<BackgroundAction>,
-    /// What to do with the window settings of apps, for `dsa app-window`.
+    /// What to do with the window settings of apps, for `pixel app-window`.
     pub app_window: Option<AppWindowAction>,
-    /// What to do with the Games page's apps, for `dsa games`.
+    /// What to do with the Games page's apps, for `pixel games`.
     pub games: Option<GamesAction>,
     /// Print the answer as JSON.
     pub json: bool,
-    /// Print each step of `dsa install` as it happens.
+    /// Print each step of `pixel install` as it happens.
     pub progress: bool,
-    /// Which records `dsa logcat` prints.
-    pub log_filter: Option<dsa_host_core::guest_log::LogFilter>,
-    /// `dsa logcat -d`: print what Android's log holds now and end.
+    /// Which records `pixel logcat` prints.
+    pub log_filter: Option<pixel_host_core::guest_log::LogFilter>,
+    /// `pixel logcat -d`: print what Android's log holds now and end.
     pub dump: bool,
-    /// Where `dsa logs collect` saves the archive.
+    /// Where `pixel logs collect` saves the archive.
     pub output: Option<std::path::PathBuf>,
-    /// `dsa launch --wait-first-frame`: wait for the new window's first frame and say when it
+    /// `pixel launch --wait-first-frame`: wait for the new window's first frame and say when it
     /// came.
     pub wait_first_frame: bool,
-    /// Where `dsa tap` presses, in Android display pixels from the task's top left corner.
+    /// Where `pixel tap` presses, in Android display pixels from the task's top left corner.
     pub point: Option<(u32, u32)>,
-    /// `dsa reset-data --yes`: the user confirmed that their Android data goes. `dsa
+    /// `pixel reset-data --yes`: the user confirmed that their Android data goes. `pixel
     /// arm-translation fetch google --yes`: the user agreed to download from Google.
     pub yes: bool,
-    /// `dsa android use <major>`: the version to follow.
+    /// `pixel android use <major>`: the version to follow.
     pub android: Option<Channel>,
-    /// `dsa android use <major> --erase-data`: the user agreed that moving to an older Android
+    /// `pixel android use <major> --erase-data`: the user agreed that moving to an older Android
     /// erases its data.
     pub erase_data: bool,
-    /// `dsa status --no-start`: ask a running service only, and never start one. A settings
+    /// `pixel status --no-start`: ask a running service only, and never start one. A settings
     /// app follows an update this way while setup has stopped the service, so it does not
     /// start the old service again under setup.
     pub no_start: bool,
-    /// `dsa backup key import <key>`: the recovery key to keep.
+    /// `pixel backup key import <key>`: the recovery key to keep.
     pub backup_key: Option<String>,
-    /// `dsa backup off --delete-backups`: remove the backups made so far and their key.
+    /// `pixel backup off --delete-backups`: remove the backups made so far and their key.
     pub delete_backups: bool,
-    /// `dsa virtualization plan|fix <cause>...`: the causes of virtualization being off, by
-    /// their names in `dsa status --json`.
+    /// `pixel virtualization plan|fix <cause>...`: the causes of virtualization being off, by
+    /// their names in `pixel status --json`.
     pub virtualization: Vec<String>,
-    /// `dsa virtualization plan --lang <tag>`: the language of the texts.
+    /// `pixel virtualization plan --lang <tag>`: the language of the texts.
     pub lang: Option<String>,
-    /// `dsa virtualization fix --from-setup`: setup runs it, as the system, after the user
-    /// agreed (or an unattended installation set `DSA_ENABLE_VIRTUALIZATION`).
+    /// `pixel virtualization fix --from-setup`: setup runs it, as the system, after the user
+    /// agreed (or an unattended installation set `PIXEL_ENABLE_VIRTUALIZATION`).
     pub from_setup: bool,
 }
 
@@ -1143,11 +1143,11 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
             "keep-focus" if command == Some(Command::Games) && games.is_none() => {
                 let value = args
                     .next()
-                    .ok_or("dsa games keep-focus needs on or off, then the apps' packages")?;
+                    .ok_or("pixel games keep-focus needs on or off, then the apps' packages")?;
                 let on = match value.to_ascii_lowercase().as_str() {
                     "on" | "true" | "yes" | "1" => true,
                     "off" | "false" | "no" | "0" => false,
-                    _ => return Err(format!("dsa games keep-focus is on or off, not {value:?}")),
+                    _ => return Err(format!("pixel games keep-focus is on or off, not {value:?}")),
                 };
                 games = Some(GamesAction::KeepFocus(on, Vec::new()));
             }
@@ -1157,7 +1157,7 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
             {
                 if !is_package_name(name) {
                     return Err(format!(
-                        "{name:?} is not a package name; dsa games lists them, such as \
+                        "{name:?} is not a package name; pixel games lists them, such as \
                          com.example.chess"
                     ));
                 }
@@ -1171,7 +1171,7 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
             {
                 if !is_package_name(name) {
                     return Err(format!(
-                        "{name:?} is not a package name; dsa apps list shows them, such as \
+                        "{name:?} is not a package name; pixel apps list shows them, such as \
                          com.example.notes"
                     ));
                 }
@@ -1181,7 +1181,7 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
                 Some(AppWindowAction::Show(package)) => {
                     app_window = Some(AppWindowAction::Reset(package));
                 }
-                _ => return Err("dsa app-window reset follows the app's package".into()),
+                _ => return Err("pixel app-window reset follows the app's package".into()),
             },
             flag @ ("--fixed-size" | "--start-size" | "--dpi-scaling" | "--fullscreen"
             | "--immersive" | "--below-title-bar" | "--keep-focus")
@@ -1220,7 +1220,7 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
                         below_title_bar,
                         keep_focus,
                     ),
-                    _ => return Err(format!("dsa app-window {flag} follows the app's package")),
+                    _ => return Err(format!("pixel app-window {flag} follows the app's package")),
                 };
                 let on_or_off = |value: &str| match value.to_ascii_lowercase().as_str() {
                     "on" | "true" | "yes" | "1" => Ok(true),
@@ -1256,13 +1256,13 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
             action @ ("info" | "uninstall") if command == Some(Command::Apps) && apps.is_none() => {
                 let package = args.next().ok_or_else(|| {
                     format!(
-                        "dsa apps {action} needs the app's package, such as com.example.notes; \
-                         dsa apps list shows them"
+                        "pixel apps {action} needs the app's package, such as com.example.notes; \
+                         pixel apps list shows them"
                     )
                 })?;
                 if !is_package_name(package) {
                     return Err(format!(
-                        "{package:?} is not a package name; dsa apps list shows them, such as \
+                        "{package:?} is not a package name; pixel apps list shows them, such as \
                          com.example.notes"
                     ));
                 }
@@ -1277,42 +1277,42 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
             }
             "desktop-shortcut" if command == Some(Command::Apps) && apps.is_none() => {
                 let package = args.next().ok_or_else(|| {
-                    "dsa apps desktop-shortcut needs the app's package, such as \
-                     com.example.notes; dsa apps list shows them"
+                    "pixel apps desktop-shortcut needs the app's package, such as \
+                     com.example.notes; pixel apps list shows them"
                         .to_string()
                 })?;
                 if !is_package_name(package) {
                     return Err(format!(
-                        "{package:?} is not a package name; dsa apps list shows them, such as \
+                        "{package:?} is not a package name; pixel apps list shows them, such as \
                          com.example.notes"
                     ));
                 }
                 apps = Some(AppsAction::DesktopShortcut(package.clone()));
             }
             "shortcut" if command == Some(Command::Apps) && apps.is_none() => {
-                let usage = "dsa apps shortcut needs the app's package and the shortcut's ID, \
-                             such as dsa apps shortcut com.example.chat new-chat; dsa apps info \
+                let usage = "pixel apps shortcut needs the app's package and the shortcut's ID, \
+                             such as pixel apps shortcut com.example.chat new-chat; pixel apps info \
                              <package> --json lists them";
                 let package = args.next().ok_or_else(|| usage.to_string())?;
                 if !is_package_name(package) {
                     return Err(format!(
-                        "{package:?} is not a package name; dsa apps list shows them, such as \
+                        "{package:?} is not a package name; pixel apps list shows them, such as \
                          com.example.notes"
                     ));
                 }
                 let id = args.next().ok_or_else(|| usage.to_string())?;
-                if !dsa_host_core::tasks::is_valid_shortcut_id(id) {
+                if !pixel_host_core::tasks::is_valid_shortcut_id(id) {
                     return Err(format!("{id:?} is not a shortcut ID; {usage}"));
                 }
                 apps = Some(AppsAction::Shortcut(package.clone(), id.clone()));
             }
             "run-as-arm" if command == Some(Command::Apps) && apps.is_none() => {
-                let usage = "dsa apps run-as-arm needs the app's package and on or off, such as \
-                             dsa apps run-as-arm com.example.game on";
+                let usage = "pixel apps run-as-arm needs the app's package and on or off, such as \
+                             pixel apps run-as-arm com.example.game on";
                 let package = args.next().ok_or_else(|| usage.to_string())?;
                 if !is_package_name(package) {
                     return Err(format!(
-                        "{package:?} is not a package name; dsa apps list shows them, such as \
+                        "{package:?} is not a package name; pixel apps list shows them, such as \
                          com.example.notes"
                     ));
                 }
@@ -1328,13 +1328,13 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
                 apps = Some(AppsAction::RunAsArm(package.clone(), on));
             }
             "root" if command == Some(Command::Apps) && apps.is_none() => {
-                let usage = "dsa apps root needs the app's package and off, ask or remember, \
-                             such as dsa apps root com.example.backup ask";
+                let usage = "pixel apps root needs the app's package and off, ask or remember, \
+                             such as pixel apps root com.example.backup ask";
                 let package = args.next().ok_or_else(|| usage.to_string())?;
-                let package = dsa_host_core::root_elevation::package_for_name(package);
+                let package = pixel_host_core::root_elevation::package_for_name(package);
                 if !is_package_name(package) {
                     return Err(format!(
-                        "{package:?} is not a package name; dsa apps list shows them, such as \
+                        "{package:?} is not a package name; pixel apps list shows them, such as \
                          com.example.notes"
                     ));
                 }
@@ -1356,7 +1356,7 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
             {
                 if !is_package_name(name) {
                     return Err(format!(
-                        "{name:?} is not a package name; dsa apps list shows them, such as \
+                        "{name:?} is not a package name; pixel apps list shows them, such as \
                          com.example.notes"
                     ));
                 }
@@ -1364,7 +1364,7 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
             }
             "logs" if command.is_none() => match args.next().map(String::as_str) {
                 Some("collect") => command = Some(Command::LogsCollect),
-                _ => return Err(format!("dsa logs takes collect -o <file.zip>\n{USAGE}")),
+                _ => return Err(format!("pixel logs takes collect -o <file.zip>\n{USAGE}")),
             },
             "arm-translation" if command.is_none() => {
                 // A bare option such as --json belongs to the default action, status.
@@ -1376,7 +1376,7 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
                     None | Some("status") => Command::ArmTranslationStatus,
                     Some("install") => {
                         let folder = args.next().ok_or(
-                            "dsa arm-translation install needs the folder of the translation \
+                            "pixel arm-translation install needs the folder of the translation \
                              package",
                         )?;
                         file = Some(std::path::PathBuf::from(folder));
@@ -1388,14 +1388,14 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
                         Some("google") => Command::ArmTranslationFetchGoogle,
                         _ => {
                             return Err(format!(
-                                "dsa arm-translation fetch takes google, the translator Google's \
+                                "pixel arm-translation fetch takes google, the translator Google's \
                                  emulator images carry\n{USAGE}"
                             ))
                         }
                     },
                     Some(other) => {
                         return Err(format!(
-                            "dsa arm-translation takes status, install <folder>, fetch google, \
+                            "pixel arm-translation takes status, install <folder>, fetch google, \
                              remove or use-default, not {other:?}\n{USAGE}"
                         ))
                     }
@@ -1406,7 +1406,7 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
                     Some("widevine") => {}
                     other => {
                         return Err(format!(
-                            "dsa drm takes widevine, the one DRM module DSA installs, not \
+                            "pixel drm takes widevine, the one DRM module Pixel installs, not \
                              {other:?}\n{USAGE}"
                         ))
                     }
@@ -1422,7 +1422,7 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
                     Some("remove") => Command::WidevineRemove,
                     Some(other) => {
                         return Err(format!(
-                            "dsa drm widevine takes status, install or remove, not \
+                            "pixel drm widevine takes status, install or remove, not \
                              {other:?}\n{USAGE}"
                         ))
                     }
@@ -1440,7 +1440,7 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
                     Some("remove") => Command::GappsRemove,
                     Some(other) => {
                         return Err(format!(
-                            "dsa gapps takes status, install or remove, not {other:?}\n{USAGE}"
+                            "pixel gapps takes status, install or remove, not {other:?}\n{USAGE}"
                         ))
                     }
                 });
@@ -1456,7 +1456,7 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
                     Some("install") => {
                         let name = args.next().ok_or_else(|| {
                             format!(
-                                "dsa stores install needs the store: onestore, aurora or \
+                                "pixel stores install needs the store: onestore, aurora or \
                                  fdroid\n{USAGE}"
                             )
                         })?;
@@ -1466,7 +1466,7 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
                     }
                     Some(other) => {
                         return Err(format!(
-                            "dsa stores takes status or install, not {other:?}\n{USAGE}"
+                            "pixel stores takes status or install, not {other:?}\n{USAGE}"
                         ))
                     }
                 });
@@ -1495,7 +1495,7 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
                             }
                             if words.is_empty() {
                                 return Err(format!(
-                                    "dsa backup key import takes the recovery key\n{USAGE}"
+                                    "pixel backup key import takes the recovery key\n{USAGE}"
                                 ));
                             }
                             backup_key = Some(words.join(" "));
@@ -1503,13 +1503,13 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
                         }
                         other => {
                             return Err(format!(
-                                "dsa backup key takes show or import, not {other:?}\n{USAGE}"
+                                "pixel backup key takes show or import, not {other:?}\n{USAGE}"
                             ))
                         }
                     },
                     Some(other) => {
                         return Err(format!(
-                            "dsa backup takes status, on, off, now, restore or key, not \
+                            "pixel backup takes status, on, off, now, restore or key, not \
                              {other:?}\n{USAGE}"
                         ))
                     }
@@ -1520,7 +1520,7 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
                 let names = args
                     .next()
                     .ok_or("-b needs the log buffers, such as main,system,crash")?;
-                buffers |= dsa_host_core::guest_log::LogFilter::parse_buffers(names)?;
+                buffers |= pixel_host_core::guest_log::LogFilter::parse_buffers(names)?;
             }
             "snapshot" if command == Some(Command::Memory) => {
                 command = Some(Command::MemorySnapshot)
@@ -1537,7 +1537,7 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
                 output = Some(std::path::PathBuf::from(path));
             }
             spec if command == Some(Command::Logcat) && !spec.starts_with('-') => {
-                tags.push(dsa_host_core::guest_log::LogFilter::parse_spec(spec)?);
+                tags.push(pixel_host_core::guest_log::LogFilter::parse_spec(spec)?);
             }
             "status" | "start" | "stop" | "freeze" | "update" | "launch" | "tap" | "stop-app"
             | "install" | "apk-info" | "open" | "share" | "tasks" | "settings" | "memory"
@@ -1569,16 +1569,16 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
             "set" if command == Some(Command::Settings) && change.is_none() => {
                 let name = args
                     .next()
-                    .ok_or("dsa settings set needs a setting and a value")?;
+                    .ok_or("pixel settings set needs a setting and a value")?;
                 let value = args
                     .next()
-                    .ok_or_else(|| format!("dsa settings set {name} needs a value"))?;
+                    .ok_or_else(|| format!("pixel settings set {name} needs a value"))?;
                 change = Some(Change::parse(name, value)?);
             }
             "reset" if command == Some(Command::Settings) && change.is_none() => {
                 let name = args
                     .next()
-                    .ok_or("dsa settings reset needs device or device.<field>")?;
+                    .ok_or("pixel settings reset needs device or device.<field>")?;
                 change = Some(device::parse_reset(name)?);
             }
             "device" if command == Some(Command::Settings) && change.is_none() => {
@@ -1591,14 +1591,14 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
                 None | Some(WidgetAction::List) | Some(WidgetAction::ListByApp) => {
                     widgets = Some(WidgetAction::ListByApp);
                 }
-                _ => return Err("--by-app goes with dsa widgets list".into()),
+                _ => return Err("--by-app goes with pixel widgets list".into()),
             },
             "previews" if command == Some(Command::Widgets) && widgets.is_none() => {
                 let mut providers = Vec::new();
                 while let Some(provider) = args.next_if(|arg| !arg.starts_with('-')) {
-                    if !dsa_host_core::widgets::valid_provider_name(provider) {
+                    if !pixel_host_core::widgets::valid_provider_name(provider) {
                         return Err(format!(
-                            "{provider:?} is not a widget's provider; dsa widgets list shows \
+                            "{provider:?} is not a widget's provider; pixel widgets list shows \
                              them, such as com.example.clock/.ClockWidget"
                         ));
                     }
@@ -1606,15 +1606,15 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
                 }
                 if providers.is_empty() {
                     return Err(
-                        "dsa widgets previews needs the widgets' providers; dsa widgets list \
+                        "pixel widgets previews needs the widgets' providers; pixel widgets list \
                          shows them"
                             .into(),
                     );
                 }
-                if providers.len() > dsa_host_core::widgets::MAX_PREVIEWS_ASKED {
+                if providers.len() > pixel_host_core::widgets::MAX_PREVIEWS_ASKED {
                     return Err(format!(
-                        "dsa widgets previews draws at most {} previews at once",
-                        dsa_host_core::widgets::MAX_PREVIEWS_ASKED
+                        "pixel widgets previews draws at most {} previews at once",
+                        pixel_host_core::widgets::MAX_PREVIEWS_ASKED
                     ));
                 }
                 widgets = Some(WidgetAction::Previews(providers));
@@ -1624,11 +1624,11 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
             }
             "add" if command == Some(Command::Widgets) && widgets.is_none() => {
                 let provider = args.next().ok_or(
-                    "dsa widgets add needs the widget's provider; dsa widgets list shows them",
+                    "pixel widgets add needs the widget's provider; pixel widgets list shows them",
                 )?;
-                if !dsa_host_core::widgets::valid_provider_name(provider) {
+                if !pixel_host_core::widgets::valid_provider_name(provider) {
                     return Err(format!(
-                        "{provider:?} is not a widget's provider; dsa widgets list shows them, \
+                        "{provider:?} is not a widget's provider; pixel widgets list shows them, \
                          such as com.example.clock/.ClockWidget"
                     ));
                 }
@@ -1638,7 +1638,7 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
                 if command == Some(Command::Widgets) && widgets.is_none() =>
             {
                 let id = args.next().ok_or_else(|| {
-                    format!("dsa widgets {verb} needs the widget's ID; dsa widgets list shows them")
+                    format!("pixel widgets {verb} needs the widget's ID; pixel widgets list shows them")
                 })?;
                 let id: i32 = id
                     .parse()
@@ -1659,11 +1659,11 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
             {
                 let name = args.next().ok_or_else(|| {
                     format!(
-                        "dsa background {verb} needs the app's package; dsa background lists \
+                        "pixel background {verb} needs the app's package; pixel background lists \
                          them"
                     )
                 })?;
-                if !dsa_host_core::background::valid_package(name) || !is_package_name(name) {
+                if !pixel_host_core::background::valid_package(name) || !is_package_name(name) {
                     return Err(format!(
                         "{name:?} is not a package name; name the app by its package, such as \
                          com.example.music"
@@ -1686,8 +1686,8 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
                     None | Some("version") => Command::AndroidVersion,
                     Some("use") => {
                         let chosen = args.next().ok_or(
-                            "dsa android use needs the Android major version, such as 17, or \
-                             latest; dsa android version lists the supported ones",
+                            "pixel android use needs the Android major version, such as 17, or \
+                             latest; pixel android version lists the supported ones",
                         )?;
                         android = Some(Channel::parse(chosen).ok_or_else(|| {
                             format!(
@@ -1700,7 +1700,7 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
                     Some("restart") => Command::AndroidRestart,
                     Some("install-image") => {
                         let folder = args.next().filter(|f| !f.starts_with("--")).ok_or(
-                            "dsa android install-image needs the folder that holds the image: \
+                            "pixel android install-image needs the folder that holds the image: \
                              its signed images.json and the files it names",
                         )?;
                         file = Some(std::path::PathBuf::from(folder));
@@ -1708,7 +1708,7 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
                     }
                     Some(other) => {
                         return Err(format!(
-                            "dsa android takes version, use <major>, restart or install-image \
+                            "pixel android takes version, use <major>, restart or install-image \
                              <folder>, not {other:?}\n{USAGE}"
                         ))
                     }
@@ -1775,7 +1775,7 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
                     Some("fix") => Command::VirtualizationFix,
                     other => {
                         return Err(format!(
-                            "dsa virtualization takes plan or fix, not {other:?}\n{USAGE}"
+                            "pixel virtualization takes plan or fix, not {other:?}\n{USAGE}"
                         ))
                     }
                 });
@@ -1817,7 +1817,7 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
     if let Some(GamesAction::KeepFocus(_, packages)) = &games {
         if packages.is_empty() {
             return Err(
-                "dsa games keep-focus on|off needs the apps' packages; dsa games lists \
+                "pixel games keep-focus on|off needs the apps' packages; pixel games lists \
                         them"
                     .into(),
             );
@@ -1828,15 +1828,15 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
         (command == Command::Background).then(|| background.unwrap_or(BackgroundAction::List));
     if command == Command::Install && file.is_none() {
         return Err(format!(
-            "dsa install needs the APK file to install\n{USAGE}"
+            "pixel install needs the APK file to install\n{USAGE}"
         ));
     }
     if command == Command::ApkInfo && file.is_none() {
-        return Err(format!("dsa apk-info needs the APK file to read\n{USAGE}"));
+        return Err(format!("pixel apk-info needs the APK file to read\n{USAGE}"));
     }
     if matches!(command, Command::Open | Command::Share) && file.is_none() {
         return Err(format!(
-            "dsa {} needs the file to send to Android\n{USAGE}",
+            "pixel {} needs the file to send to Android\n{USAGE}",
             if command == Command::Open {
                 "open"
             } else {
@@ -1846,17 +1846,17 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
     }
     if command == Command::MemorySnapshot && output.is_none() {
         return Err(format!(
-            "dsa memory snapshot needs the file to save it to, such as -o memory.zip\n{USAGE}"
+            "pixel memory snapshot needs the file to save it to, such as -o memory.zip\n{USAGE}"
         ));
     }
     if command == Command::LogsCollect && output.is_none() {
         return Err(format!(
-            "dsa logs collect needs the file to save the archive to, such as -o diag.zip\n{USAGE}"
+            "pixel logs collect needs the file to save the archive to, such as -o diag.zip\n{USAGE}"
         ));
     }
-    let filter = dsa_host_core::guest_log::LogFilter {
+    let filter = pixel_host_core::guest_log::LogFilter {
         buffers: if buffers == 0 {
-            dsa_host_core::guest_log::DEFAULT_BUFFERS
+            pixel_host_core::guest_log::DEFAULT_BUFFERS
         } else {
             buffers
         },
@@ -1865,20 +1865,20 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
     let log_filter = (command == Command::Logcat).then_some(filter);
     if command == Command::StopApp && package.is_none() {
         return Err(format!(
-            "dsa stop-app needs the package of the app to stop, such as com.example.music\n\
+            "pixel stop-app needs the package of the app to stop, such as com.example.music\n\
              {USAGE}"
         ));
     }
     if command == Command::Launch && package.is_none() {
         return Err(format!(
-            "dsa launch needs the package of the app to start, such as com.android.settings\n\
+            "pixel launch needs the package of the app to start, such as com.android.settings\n\
              {USAGE}"
         ));
     }
     if command == Command::Tap && (package.is_none() || coordinates.len() != 2) {
         return Err(format!(
-            "dsa tap needs the app's package and the point to press, such as \
-             dsa tap com.android.settings 200 300\n{USAGE}"
+            "pixel tap needs the app's package and the point to press, such as \
+             pixel tap com.android.settings 200 300\n{USAGE}"
         ));
     }
     let point = match coordinates[..] {
@@ -1887,8 +1887,8 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
     };
     if command == Command::VirtualizationFix {
         let words: Vec<&str> = virtualization.iter().map(String::as_str).collect();
-        dsa_host_core::virtualization_fix::parse_requested(&words)
-            .map_err(|why| format!("dsa virtualization fix: {why}\n{USAGE}"))?;
+        pixel_host_core::virtualization_fix::parse_requested(&words)
+            .map_err(|why| format!("pixel virtualization fix: {why}\n{USAGE}"))?;
     }
     Ok(Invocation {
         command,
@@ -1931,7 +1931,7 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
     })
 }
 
-/// Encodes `data` in standard base64, for the previews `dsa widgets list --json` prints.
+/// Encodes `data` in standard base64, for the previews `pixel widgets list --json` prints.
 pub fn base64(data: &[u8]) -> String {
     const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
@@ -1992,13 +1992,13 @@ pub fn preview_json(preview: &WidgetPreview) -> Value {
     })
 }
 
-/// What `dsa widgets list --by-app` prints: each app with its widgets, then the ones placed.
+/// What `pixel widgets list --by-app` prints: each app with its widgets, then the ones placed.
 pub fn describe_widget_apps(apps: &[WidgetApp], placed: &[Widget]) -> String {
     let mut out = String::new();
     if apps.is_empty() {
         out.push_str("No app in Android offers a widget.\n");
     } else {
-        out.push_str("Widgets on offer, by app (dsa widgets add <provider>):\n");
+        out.push_str("Widgets on offer, by app (pixel widgets add <provider>):\n");
         for app in apps {
             let _ = writeln!(
                 out,
@@ -2025,7 +2025,7 @@ pub fn describe_widget_apps(apps: &[WidgetApp], placed: &[Widget]) -> String {
         }
     }
     let placed_part = describe_widgets(&[], placed);
-    // The placed widgets, as `dsa widgets list` prints them.
+    // The placed widgets, as `pixel widgets list` prints them.
     out.push_str(
         placed_part
             .strip_prefix("No app in Android offers a widget.\n")
@@ -2034,7 +2034,7 @@ pub fn describe_widget_apps(apps: &[WidgetApp], placed: &[Widget]) -> String {
     out
 }
 
-/// What `dsa widgets previews` prints: each widget's preview, where it came from and its size.
+/// What `pixel widgets previews` prints: each widget's preview, where it came from and its size.
 pub fn describe_previews(previews: &[WidgetPreview]) -> String {
     if previews.is_empty() {
         return "No preview: no such widget is on offer.".into();
@@ -2074,13 +2074,13 @@ pub fn widget_json(widget: &Widget) -> Value {
     })
 }
 
-/// What `dsa widgets list` prints: the widgets on offer, then the ones placed.
+/// What `pixel widgets list` prints: the widgets on offer, then the ones placed.
 pub fn describe_widgets(providers: &[WidgetProvider], placed: &[Widget]) -> String {
     let mut out = String::new();
     if providers.is_empty() {
         out.push_str("No app in Android offers a widget.\n");
     } else {
-        out.push_str("Widgets on offer (dsa widgets add <provider>):\n");
+        out.push_str("Widgets on offer (pixel widgets add <provider>):\n");
         for provider in providers {
             let _ = writeln!(
                 out,
@@ -2101,7 +2101,7 @@ pub fn describe_widgets(providers: &[WidgetProvider], placed: &[Widget]) -> Stri
     if placed.is_empty() {
         out.push_str("No widget is placed.");
     } else {
-        out.push_str("Placed widgets (dsa widgets remove <id>):");
+        out.push_str("Placed widgets (pixel widgets remove <id>):");
         for widget in placed {
             let _ = write!(
                 out,
@@ -2119,7 +2119,7 @@ pub fn describe_widgets(providers: &[WidgetProvider], placed: &[Widget]) -> Stri
     out
 }
 
-/// `dsa widgets`: makes sure Android runs (and, on Windows, the window manager that shows the
+/// `pixel widgets`: makes sure Android runs (and, on Windows, the window manager that shows the
 /// widgets), then lists, places or removes widgets.
 fn widgets(
     invocation: &Invocation,
@@ -2186,7 +2186,7 @@ fn widgets(
             let widget = client
                 .add_widget(
                     &provider,
-                    dsa_host_core::host_api::WIDGET_ADD_WAIT + Duration::from_secs(10),
+                    pixel_host_core::host_api::WIDGET_ADD_WAIT + Duration::from_secs(10),
                 )
                 .map_err(|e| format!("the widget was not placed: {e}"))?;
             Ok(if invocation.json {
@@ -2207,7 +2207,7 @@ fn widgets(
             let widget = client
                 .reconfigure_widget(
                     id,
-                    dsa_host_core::host_api::WIDGET_ADD_WAIT + Duration::from_secs(10),
+                    pixel_host_core::host_api::WIDGET_ADD_WAIT + Duration::from_secs(10),
                 )
                 .map_err(|e| format!("the widget's settings did not change it: {e}"))?;
             Ok(if invocation.json {
@@ -2263,7 +2263,7 @@ fn print_line(out: &mut dyn std::io::Write, line: &str) -> bool {
     writeln!(out, "{line}").is_ok() && out.flush().is_ok()
 }
 
-/// The first line `dsa widgets watch` prints: the widgets placed now.
+/// The first line `pixel widgets watch` prints: the widgets placed now.
 pub fn widgets_now_line(placed: &[Widget], json: bool) -> String {
     if json {
         json!({
@@ -2279,7 +2279,7 @@ pub fn widgets_now_line(placed: &[Widget], json: bool) -> String {
     }
 }
 
-/// The line `dsa widgets watch` prints for a change, or None for one it does not report
+/// The line `pixel widgets watch` prints for a change, or None for one it does not report
 /// (a widget's new picture).
 pub fn widget_event_line(event: &WidgetEvent, json: bool) -> Option<String> {
     match event {
@@ -2351,10 +2351,10 @@ pub fn app_json(app: &AppInfo, icon: bool) -> Value {
     value
 }
 
-/// One of an app's shortcuts as `dsa apps list` and `info` print it: `id`, `label` (what to
+/// One of an app's shortcuts as `pixel apps list` and `info` print it: `id`, `label` (what to
 /// show), `long_label`, `in_jump_list` (a static or dynamic one, which the jump list shows),
 /// `pinned`, and with icons `icon_png` in base64 (empty for none).
-pub fn shortcut_json(shortcut: &dsa_host_core::tasks::AppShortcut, icon: bool) -> Value {
+pub fn shortcut_json(shortcut: &pixel_host_core::tasks::AppShortcut, icon: bool) -> Value {
     let mut value = json!({
         "id": shortcut.id,
         "label": shortcut.label(),
@@ -2384,12 +2384,12 @@ pub fn human_size(bytes: u64) -> String {
     }
 }
 
-/// What `dsa apps list` prints: one app a line.
+/// What `pixel apps list` prints: one app a line.
 pub fn describe_apps(apps: &[AppInfo]) -> String {
     if apps.is_empty() {
         return "No app is installed in Android.".into();
     }
-    let mut out = String::from("Installed apps (dsa apps info <package>):");
+    let mut out = String::from("Installed apps (pixel apps info <package>):");
     for app in apps {
         let _ = write!(
             out,
@@ -2411,13 +2411,13 @@ pub fn describe_apps(apps: &[AppInfo]) -> String {
     out
 }
 
-/// What `dsa apps info` prints.
+/// What `pixel apps info` prints.
 pub fn describe_app(app: &AppInfo) -> String {
     let date = |ms: u64| {
         if ms == 0 {
             "unknown".to_string()
         } else {
-            dsa_host_core::guest_log::utc_time(ms.saturating_mul(1_000_000))
+            pixel_host_core::guest_log::utc_time(ms.saturating_mul(1_000_000))
                 .chars()
                 .take(10)
                 .collect()
@@ -2446,7 +2446,7 @@ pub fn describe_app(app: &AppInfo) -> String {
         if app.system_app {
             "Part of Android: it cannot be uninstalled".to_string()
         } else {
-            "Installed by you: dsa apps uninstall removes it".to_string()
+            "Installed by you: pixel apps uninstall removes it".to_string()
         },
         format!(
             "Native code: {}",
@@ -2461,10 +2461,10 @@ pub fn describe_app(app: &AppInfo) -> String {
     .join("\n")
 }
 
-/// An app's root elevation level as `dsa apps info` says it.
+/// An app's root elevation level as `pixel apps info` says it.
 fn describe_root_level(level: &str) -> &'static str {
     match level {
-        "off" => "off (su does not exist for it; dsa apps root changes it)",
+        "off" => "off (su does not exist for it; pixel apps root changes it)",
         "ask" => "ask (each su call waits for an administrator's approval)",
         "remember" => "remember (approved without asking)",
         "unavailable" => "unavailable (root elevation is off for this computer)",
@@ -2482,7 +2482,7 @@ fn translates_arm64(client: &mut HostApiClient) -> bool {
         .is_some_and(|guest| native_abi::translates_arm64(&guest.abilist))
 }
 
-/// `dsa apps`: makes sure Android runs, then lists or describes its apps with their sizes read
+/// `pixel apps`: makes sure Android runs, then lists or describes its apps with their sizes read
 /// again, uninstalls one, or opens Android's settings of one (and, on Windows, the window
 /// manager that shows them).
 fn apps(
@@ -2502,7 +2502,7 @@ fn apps(
             .find(|app| &app.package_name == package)
             .ok_or_else(|| {
                 format!(
-                        "no app of {package} with a launcher entry is installed in Android; dsa                          apps list shows them (apps only Settings opens, such as System Tracing,                          have no launcher entry and are not listed)"
+                        "no app of {package} with a launcher entry is installed in Android; pixel                          apps list shows them (apps only Settings opens, such as System Tracing,                          have no launcher entry and are not listed)"
                     )
             })?;
         let path = desktop::place_on_desktop(app)?;
@@ -2559,7 +2559,7 @@ fn apps(
                 .find(|app| app.package_name == package)
                 .ok_or_else(|| {
                     format!(
-                        "no app of {package} with a launcher entry is installed in Android; dsa                          apps list shows them (apps only Settings opens, such as System Tracing,                          have no launcher entry and are not listed)"
+                        "no app of {package} with a launcher entry is installed in Android; pixel                          apps list shows them (apps only Settings opens, such as System Tracing,                          have no launcher entry and are not listed)"
                     )
                 })?;
             Ok(if invocation.json {
@@ -2632,7 +2632,7 @@ fn apps(
             let result = client
                 .set_app_root(&package, &level)
                 .map_err(|e| e.to_string())?;
-            let ok = result.status() == dsa_host_core::host_api::AppRootStatus::Success;
+            let ok = result.status() == pixel_host_core::host_api::AppRootStatus::Success;
             if !ok {
                 return Err(format!(
                     "not changed: {package}: {}",
@@ -2668,9 +2668,9 @@ fn apps(
     }
 }
 
-/// `dsa background`: lists the apps that run in the background, or opens or stops one. It
+/// `pixel background`: lists the apps that run in the background, or opens or stops one. It
 /// never starts Android: an app runs in the background only in an Android that runs.
-/// What `dsa app-window` prints of one app's window settings.
+/// What `pixel app-window` prints of one app's window settings.
 fn app_window_json(app: &AppWindowSettings) -> Value {
     json!({
         "package": app.package_name,
@@ -2685,31 +2685,31 @@ fn app_window_json(app: &AppWindowSettings) -> Value {
     })
 }
 
-/// How `dsa app-window` says the app `package` follows its window to a monitor of another
+/// How `pixel app-window` says the app `package` follows its window to a monitor of another
 /// scale.
 fn describe_dpi_scaling(scaling: DpiScaling, package: &str) -> String {
     match scaling {
         DpiScaling::Auto if DpiScaling::default_for(package) == DpiScaling::System => {
-            "is scaled by DSA on another monitor (the default for this app, which breaks when \
+            "is scaled by Pixel on another monitor (the default for this app, which breaks when \
              its density changes while it runs)"
                 .to_string()
         }
         DpiScaling::Auto => "scales its own way on another monitor".to_string(),
         DpiScaling::App => "redraws at another monitor's scale".to_string(),
-        DpiScaling::System => "is scaled by DSA on another monitor".to_string(),
+        DpiScaling::System => "is scaled by Pixel on another monitor".to_string(),
         DpiScaling::SystemForced if DpiScaling::FORCED_AVAILABLE => {
-            "is given another monitor's scale without a restart (scaled by DSA instead on an \
+            "is given another monitor's scale without a restart (scaled by Pixel instead on an \
              Android image that cannot)"
                 .to_string()
         }
         DpiScaling::SystemForced => "is set to system (forced), not available yet: it needs a \
                                      change to Android's framework, and until then it is \
-                                     scaled by DSA"
+                                     scaled by Pixel"
             .to_string(),
     }
 }
 
-/// How `dsa app-window` and `dsa settings` say where a full screen shows.
+/// How `pixel app-window` and `pixel settings` say where a full screen shows.
 fn describe_full_screen_place(place: FullScreenPlace) -> &'static str {
     match place {
         FullScreenPlace::Default => "as the default for every app",
@@ -2839,11 +2839,11 @@ fn app_window(invocation: &Invocation, mut client: HostApiClient) -> Result<Stri
     })
 }
 
-/// `dsa games`: the installed apps as the Games page lists them, games first, with whether each
+/// `pixel games`: the installed apps as the Games page lists them, games first, with whether each
 /// keeps its focus; or turns that on or off for the apps named, or for every app (Select all).
 /// It never starts Android: the list is the one the service keeps.
 fn games(invocation: &Invocation, mut client: HostApiClient) -> Result<String, String> {
-    use dsa_host_core::games::{game_apps, select_all_turns_on, with_keep_focus};
+    use pixel_host_core::games::{game_apps, select_all_turns_on, with_keep_focus};
     let action = invocation.games.clone().unwrap_or(GamesAction::List);
     let installed = client
         .installed_apps()
@@ -3015,7 +3015,7 @@ pub fn status_json(status: &Status) -> Value {
     json!({
         "state": status.state.to_string(),
         // The settings apps' first status card button, decided once in core.
-        "start_button": dsa_host_core::start_button::start_button(status.state, None).as_str(),
+        "start_button": pixel_host_core::start_button::start_button(status.state, None).as_str(),
         "last_reason": status.last_reason,
         // When the last reason is that virtualization is off: the causes to name, decided
         // once in core (only those the host found, or all three when it could not tell), so
@@ -3023,7 +3023,7 @@ pub fn status_json(status: &Status) -> Value {
         "virtualization_causes": status
             .last_reason
             .as_deref()
-            .and_then(dsa_host_core::host_virtualization::causes_in_reason)
+            .and_then(pixel_host_core::host_virtualization::causes_in_reason)
             .map(|causes| causes.iter().map(|cause| cause.as_str()).collect::<Vec<_>>()),
         // Of those, the ones [Fix and restart] may change, decided once in core: only causes
         // the host read as off that software can change, never a guess. Empty when there is
@@ -3031,9 +3031,9 @@ pub fn status_json(status: &Status) -> Value {
         "virtualization_fixes": status
             .last_reason
             .as_deref()
-            .filter(|reason| dsa_host_core::start_failure::virtualization_off(reason))
+            .filter(|reason| pixel_host_core::start_failure::virtualization_off(reason))
             .map(|reason| {
-                dsa_host_core::virtualization_fix::fixes_in_reason(reason)
+                pixel_host_core::virtualization_fix::fixes_in_reason(reason)
                     .iter()
                     .map(|cause| cause.as_str())
                     .collect::<Vec<_>>()
@@ -3103,7 +3103,7 @@ pub fn settings_json(report: &SettingsReport) -> Value {
 
 /// Where a root certificate the service found was, in words.
 pub fn describe_certificate_source(source: &str, location: &str) -> String {
-    use dsa_host_core::host_certificates::source;
+    use pixel_host_core::host_certificates::source;
     let store = match source {
         source::MACHINE => "this computer's trusted root store",
         source::MACHINE_GROUP_POLICY => "this computer's group policy",
@@ -3188,16 +3188,16 @@ pub fn describe_network(report: &SettingsReport) -> String {
 
 /// Where adb auto-connect stands, in words.
 pub fn describe_auto_connect(
-    state: dsa_host_core::adb_discovery::AutoConnectState,
+    state: pixel_host_core::adb_discovery::AutoConnectState,
 ) -> &'static str {
-    use dsa_host_core::adb_discovery::AutoConnectState;
+    use pixel_host_core::adb_discovery::AutoConnectState;
     match state {
         AutoConnectState::Off => "not watching the adb server",
         AutoConnectState::WaitingForServer => "waiting for an adb server on this computer",
         AutoConnectState::WaitingForAndroid => "waiting for Android to answer adb",
-        AutoConnectState::Attached => "adb lists DSA",
+        AutoConnectState::Attached => "adb lists Pixel",
         AutoConnectState::Detached => {
-            "you ran adb disconnect; DSA is attached again when the adb server restarts"
+            "you ran adb disconnect; Pixel is attached again when the adb server restarts"
         }
     }
 }
@@ -3208,7 +3208,7 @@ pub fn describe_touch_gestures(state: &TouchGesturesState) -> String {
         TouchGesturesState::Unknown => "the window manager has not said yet".to_string(),
         TouchGesturesState::Unsupported => "this computer has no such gestures".to_string(),
         TouchGesturesState::Available => {
-            "the window manager turns them off while a DSA app window is in front".to_string()
+            "the window manager turns them off while a Pixel app window is in front".to_string()
         }
         TouchGesturesState::Failed(problem) => format!(
             "cannot be used: Windows refused ({problem}); change them in Windows Settings, \
@@ -3218,7 +3218,7 @@ pub fn describe_touch_gestures(state: &TouchGesturesState) -> String {
 }
 
 /// The address `adb connect` takes in developer mode.
-pub fn adb_address(settings: &dsa_host_core::settings::Settings) -> String {
+pub fn adb_address(settings: &pixel_host_core::settings::Settings) -> String {
     format!("127.0.0.1:{}", settings.adb_port)
 }
 
@@ -3234,14 +3234,14 @@ fn on_off(value: bool) -> &'static str {
 /// What a data reset erases, as the command line and the settings app say it.
 pub const RESET_DATA_WARNING: &str = "Resetting erases every app you installed in Android, \
      the accounts you signed in to and the data of every app. Android stops, and its next \
-     start is as it was first installed. The Android image and DSA's settings stay. This \
+     start is as it was first installed. The Android image and Pixel's settings stay. This \
      cannot be undone.";
 
-/// `dsa reset-data`.
+/// `pixel reset-data`.
 fn reset_data(invocation: &Invocation, client: &mut HostApiClient) -> Result<String, String> {
     if !invocation.yes {
         return Err(format!(
-            "{RESET_DATA_WARNING}\nRun dsa reset-data --yes to reset."
+            "{RESET_DATA_WARNING}\nRun pixel reset-data --yes to reset."
         ));
     }
     client.reset_data().map_err(|e| e.to_string())?;
@@ -3253,7 +3253,7 @@ fn reset_data(invocation: &Invocation, client: &mut HostApiClient) -> Result<Str
     })
 }
 
-/// `dsa backup`: where the backup stands, backing up and restoring, and its recovery key.
+/// `pixel backup`: where the backup stands, backing up and restoring, and its recovery key.
 fn backup(invocation: &Invocation, client: &mut HostApiClient) -> Result<String, String> {
     let report = match invocation.command {
         Command::BackupKeyShow => {
@@ -3263,7 +3263,7 @@ fn backup(invocation: &Invocation, client: &mut HostApiClient) -> Result<String,
             } else {
                 format!(
                     "Recovery key: {key}\nWrite it down and keep it safe. With it, the backup \
-                     folder can be restored on another computer (dsa backup key import)."
+                     folder can be restored on another computer (pixel backup key import)."
                 )
             });
         }
@@ -3306,10 +3306,10 @@ fn backup(invocation: &Invocation, client: &mut HostApiClient) -> Result<String,
     })
 }
 
-/// The JSON `dsa backup --json` prints, with how KeyMint's root key is sealed when the service
+/// The JSON `pixel backup --json` prints, with how KeyMint's root key is sealed when the service
 /// said.
 pub fn backup_json(
-    report: &dsa_host_core::backup::BackupReport,
+    report: &pixel_host_core::backup::BackupReport,
     keymint: Option<&KeyMintKeyState>,
 ) -> Value {
     json!({
@@ -3329,7 +3329,7 @@ pub fn backup_json(
     })
 }
 
-/// How KeyMint's root key is sealed, as `dsa status --json` and `dsa backup --json` print it.
+/// How KeyMint's root key is sealed, as `pixel status --json` and `pixel backup --json` print it.
 pub fn keymint_key_json(state: &KeyMintKeyState) -> Value {
     let protection = state.protection.clone().unwrap_or_default();
     json!({
@@ -3392,8 +3392,8 @@ fn when(unix_ms: i64) -> String {
     )
 }
 
-/// `dsa backup` in words.
-pub fn describe_backup(command: Command, report: &dsa_host_core::backup::BackupReport) -> String {
+/// `pixel backup` in words.
+pub fn describe_backup(command: Command, report: &pixel_host_core::backup::BackupReport) -> String {
     let mut lines = Vec::new();
     match command {
         Command::BackupNow => lines.push(format!(
@@ -3425,7 +3425,7 @@ pub fn describe_backup(command: Command, report: &dsa_host_core::backup::BackupR
         ),
         Command::BackupOff if report.packages > 0 => lines.push(format!(
             "Backup is off. The backups of {} apps ({} MiB) are still kept in {}; delete them \
-             with dsa backup off --delete-backups",
+             with pixel backup off --delete-backups",
             report.packages,
             report.size / (1024 * 1024),
             report.folder.display()
@@ -3436,7 +3436,7 @@ pub fn describe_backup(command: Command, report: &dsa_host_core::backup::BackupR
     if !report.enabled {
         if command != Command::BackupOff {
             lines.push(
-                "Backup: off (turn it on with dsa backup on; it keeps a second copy of the \
+                "Backup: off (turn it on with pixel backup on; it keeps a second copy of the \
                  apps' user data on this computer)"
                     .into(),
             );
@@ -3467,10 +3467,10 @@ pub fn describe_backup(command: Command, report: &dsa_host_core::backup::BackupR
 pub const OLDER_ANDROID_WARNING: &str = "Android cannot read data a newer version wrote, so \
      moving to an older Android version erases the Android data of every user of this \
      computer: every app they installed, the accounts they signed in to and the data of every \
-     app. Each user's Android starts as it was first installed. DSA's settings stay. This \
+     app. Each user's Android starts as it was first installed. Pixel's settings stay. This \
      cannot be undone.";
 
-/// The version report as JSON, for `dsa android version --json` and the settings app.
+/// The version report as JSON, for `pixel android version --json` and the settings app.
 pub fn android_versions_json(report: &VersionReport) -> Value {
     json!({
         "version": report.version,
@@ -3530,19 +3530,19 @@ pub fn android_versions_text(report: &VersionReport) -> String {
     }
     if let Some(version) = &report.restart_pending {
         lines.push(format!(
-            "Android {version} is downloaded and waits for Android to restart; dsa android \
+            "Android {version} is downloaded and waits for Android to restart; pixel android \
              restart applies it now"
         ));
     }
     lines.join("\n")
 }
 
-/// `dsa android restart`: restarts Android now into the downloaded image that waits for it.
+/// `pixel android restart`: restarts Android now into the downloaded image that waits for it.
 ///
 /// With `--wait` it restarts Android whether or not an image waits, as the settings apps'
 /// Restart button does: into the waiting image if there is one, and otherwise by stopping it
 /// and starting it again (a start boots the newest image anyway). It returns once Android runs
-/// again, and its JSON is the status, as `dsa start --wait --json` prints, with `restarting`
+/// again, and its JSON is the status, as `pixel start --wait --json` prints, with `restarting`
 /// and `detail` added. A stopped Android is started.
 fn android_restart(invocation: &Invocation, client: &mut HostApiClient) -> Result<String, String> {
     let (version, detail) = client.restart_for_update().map_err(|e| e.to_string())?;
@@ -3620,7 +3620,7 @@ fn android_restart(invocation: &Invocation, client: &mut HostApiClient) -> Resul
     })
 }
 
-/// `dsa android install-image <folder>`: installs the Android image in the folder (a signed
+/// `pixel android install-image <folder>`: installs the Android image in the folder (a signed
 /// `images.json` and the files it names, as a development build leaves them) into the image
 /// store the service boots from. The service program beside this one does it, reading the
 /// installed configuration: the list's signature is checked against the keys the service
@@ -3630,7 +3630,7 @@ fn android_install_image(invocation: &Invocation) -> Result<String, String> {
     let folder = invocation
         .file
         .as_deref()
-        .ok_or("dsa android install-image needs the folder that holds the image")?;
+        .ok_or("pixel android install-image needs the folder that holds the image")?;
     let folder = std::path::absolute(folder).map_err(|e| format!("{}: {e}", folder.display()))?;
     if !folder.join("images.json").is_file() {
         return Err(format!(
@@ -3642,11 +3642,11 @@ fn android_install_image(invocation: &Invocation) -> Result<String, String> {
     #[cfg(windows)]
     {
         let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-        let service = exe.with_file_name("dsa-hostd.exe");
+        let service = exe.with_file_name("pixel-hostd.exe");
         if !service.is_file() {
             return Err(format!(
-                "{} is missing; dsa android install-image runs the service program installed \
-                 beside dsa",
+                "{} is missing; pixel android install-image runs the service program installed \
+                 beside pixel",
                 service.display()
             ));
         }
@@ -3659,7 +3659,7 @@ fn android_install_image(invocation: &Invocation) -> Result<String, String> {
             Ok(String::new())
         } else {
             Err(format!(
-                "the image in {} was not installed (the reason is above); run dsa from a \
+                "the image in {} was not installed (the reason is above); run pixel from a \
                  prompt started as administrator, as the image is shared by every user",
                 folder.display()
             ))
@@ -3668,20 +3668,20 @@ fn android_install_image(invocation: &Invocation) -> Result<String, String> {
     #[cfg(not(windows))]
     {
         Err(format!(
-            "the image in {} was not installed: dsa android install-image installs the image \
+            "the image in {} was not installed: pixel android install-image installs the image \
              of a Windows development build, and this host's service has no such command",
             folder.display()
         ))
     }
 }
 
-/// `dsa virtualization plan <cause>... [--lang <tag>]`: what [Fix and restart] changes for
-/// the causes named (as `virtualization_fixes` in `dsa status --json` names them), and every text
+/// `pixel virtualization plan <cause>... [--lang <tag>]`: what [Fix and restart] changes for
+/// the causes named (as `virtualization_fixes` in `pixel status --json` names them), and every text
 /// it shows, in the language `--lang` names (English without it). Causes software cannot change
 /// and names this build does not know are left out. It changes nothing and asks no service.
 fn virtualization_plan(invocation: &Invocation) -> String {
-    use dsa_host_core::host_virtualization::VirtualizationCause;
-    use dsa_host_core::ui_language::UiLanguage;
+    use pixel_host_core::host_virtualization::VirtualizationCause;
+    use pixel_host_core::ui_language::UiLanguage;
     let lang = invocation
         .lang
         .as_deref()
@@ -3693,16 +3693,16 @@ fn virtualization_plan(invocation: &Invocation) -> String {
         .flat_map(|word| word.split(','))
         .filter_map(|name| VirtualizationCause::from_name(name.trim()))
         .collect();
-    let plan = dsa_host_core::virtualization_fix::plan(lang, &causes);
+    let plan = pixel_host_core::virtualization_fix::plan(lang, &causes);
     if invocation.json {
         return virtualization_plan_json(&plan).to_string();
     }
     match &plan.arguments {
         None => {
-            "Nothing here can be changed by software: follow the steps dsa status gives".to_string()
+            "Nothing here can be changed by software: follow the steps pixel status gives".to_string()
         }
         Some(arguments) => format!(
-            "{}\nTo change it, run as an administrator: dsa {}",
+            "{}\nTo change it, run as an administrator: pixel {}",
             plan.confirm_text,
             arguments.join(" ")
         ),
@@ -3713,7 +3713,7 @@ fn virtualization_plan(invocation: &Invocation) -> String {
 /// be changed), `button`, `confirm` (`title`, `text`, `action`), `restart` (`title`,
 /// `question`, `now`, `later`), `outcomes` (each with `name`, `exit_code`, `text` and
 /// `ask_restart`) and `declined`.
-pub fn virtualization_plan_json(plan: &dsa_host_core::virtualization_fix::FixPlan) -> Value {
+pub fn virtualization_plan_json(plan: &pixel_host_core::virtualization_fix::FixPlan) -> Value {
     json!({
         "causes": plan.causes.iter().map(|cause| cause.as_str()).collect::<Vec<_>>(),
         "arguments": plan.arguments,
@@ -3739,13 +3739,13 @@ pub fn virtualization_plan_json(plan: &dsa_host_core::virtualization_fix::FixPla
     })
 }
 
-/// `dsa virtualization fix <cause>...|all [--from-setup]`: turns on the causes named that read
+/// `pixel virtualization fix <cause>...|all [--from-setup]`: turns on the causes named that read
 /// as off now, and only those, as an administrator (a settings app runs it through the
 /// operating system's administrator prompt after the user approved what changes; setup runs it
 /// as the system). Returns what it says and its exit code
-/// ([`dsa_host_core::virtualization_fix::FixOutcome::exit_code`]).
+/// ([`pixel_host_core::virtualization_fix::FixOutcome::exit_code`]).
 pub fn virtualization_fix(invocation: &Invocation) -> (String, u8) {
-    use dsa_host_core::virtualization_fix::{log_line, parse_requested, FixOutcome};
+    use pixel_host_core::virtualization_fix::{log_line, parse_requested, FixOutcome};
     let words: Vec<&str> = invocation
         .virtualization
         .iter()
@@ -3764,7 +3764,7 @@ pub fn virtualization_fix(invocation: &Invocation) -> (String, u8) {
     #[cfg(windows)]
     {
         let (outcome, lines) =
-            dsa_host_windows::virtualization_fix::run(&asked, invocation.from_setup);
+            pixel_host_windows::virtualization_fix::run(&asked, invocation.from_setup);
         (lines.join("\n"), outcome.exit_code())
     }
     #[cfg(not(windows))]
@@ -3781,14 +3781,14 @@ pub fn virtualization_fix(invocation: &Invocation) -> (String, u8) {
     }
 }
 
-/// `dsa android version` and `dsa android use`.
+/// `pixel android version` and `pixel android use`.
 fn android_version(invocation: &Invocation, client: &mut HostApiClient) -> Result<String, String> {
     let report = match (invocation.command, invocation.android) {
         (Command::AndroidUse, Some(channel)) => {
             match client.use_android_version(channel, invocation.erase_data) {
                 Err(why) if why.data_would_be_lost() => {
                     return Err(format!(
-                        "{OLDER_ANDROID_WARNING}\nRun dsa android use {} --erase-data to move.",
+                        "{OLDER_ANDROID_WARNING}\nRun pixel android use {} --erase-data to move.",
                         channel.to_wire()
                     ))
                 }
@@ -3804,11 +3804,11 @@ fn android_version(invocation: &Invocation, client: &mut HostApiClient) -> Resul
     })
 }
 
-/// Where DSA's own updates come from on Linux, where it has no updater of its own.
+/// Where Pixel's own updates come from on Linux, where it has no updater of its own.
 const LINUX_PROGRAM_UPDATES: &str =
     "Program updates: from the system's package manager (software center, apt, dnf or zypper)";
 
-/// The release channel line of `dsa settings`: which releases DSA takes, and on Linux what
+/// The release channel line of `pixel settings`: which releases Pixel takes, and on Linux what
 /// the channel changes.
 fn describe_channel(prereleases: bool, available: bool) -> String {
     let channel = if prereleases {
@@ -3817,9 +3817,9 @@ fn describe_channel(prereleases: bool, available: bool) -> String {
         "stable (stable releases only; prerelease-updates off)"
     };
     if !available {
-        format!("Update channel: {channel} (this installation does not update DSA)")
+        format!("Update channel: {channel} (this installation does not update Pixel)")
     } else if cfg!(target_os = "linux") {
-        format!("Update channel: {channel}; DSA's package repository entries follow it")
+        format!("Update channel: {channel}; Pixel's package repository entries follow it")
     } else {
         format!("Update channel: {channel}")
     }
@@ -3874,7 +3874,7 @@ pub fn describe_settings(report: &SettingsReport) -> String {
         ),
         format!("Clipboard sharing: {}", on_off(settings.clipboard)),
         if cfg!(target_os = "linux") {
-            // The .deb and the .rpm add DSA's package repository, so DSA comes with the
+            // The .deb and the .rpm add Pixel's package repository, so Pixel comes with the
             // system's other updates and the program has no updater of its own there.
             LINUX_PROGRAM_UPDATES.to_string()
         } else {
@@ -3916,7 +3916,7 @@ pub fn describe_settings(report: &SettingsReport) -> String {
             describe_auto_connect(report.adb_auto_connect_state)
         ),
         format!(
-            "ARM translation: {} (dsa arm-translation status says whether a package is installed)",
+            "ARM translation: {} (pixel arm-translation status says whether a package is installed)",
             on_off(settings.arm_translation)
         ),
         format!(
@@ -3933,7 +3933,7 @@ pub fn describe_settings(report: &SettingsReport) -> String {
             }
         ),
         format!(
-            "Advanced networking: {} (dsa network shows the addresses)",
+            "Advanced networking: {} (pixel network shows the addresses)",
             on_off(settings.advanced_networking)
         ),
         format!(
@@ -3960,7 +3960,7 @@ pub fn describe_settings(report: &SettingsReport) -> String {
     };
     if has_gestures {
         lines.push(format!(
-            "Touch gestures off in DSA app windows: {} ({})",
+            "Touch gestures off in Pixel app windows: {} ({})",
             on_off(settings.touch_gestures_off),
             describe_touch_gestures(&report.touch_gestures)
         ));
@@ -4004,14 +4004,14 @@ pub fn describe_settings(report: &SettingsReport) -> String {
 /// out, so nothing is counted twice. `ballooned_kb` is memory added while Android ran that
 /// the host has taken back.
 pub fn memory_json(memory: &MemorySnapshot) -> Value {
-    dsa_host_core::memory::snapshot_json(memory)
+    pixel_host_core::memory::snapshot_json(memory)
 }
 
 /// This machine's GPUs, and which one drives the primary monitor.
 pub fn gpus_json() -> Value {
     #[cfg(windows)]
     {
-        use dsa_host_windows::compositor::display_gpu::{adapter_names, display_sources};
+        use pixel_host_windows::compositor::display_gpu::{adapter_names, display_sources};
         let adapters = adapter_names();
         let primary = display_sources().ok().and_then(|sources| {
             sources
@@ -4033,8 +4033,8 @@ pub fn gpus_json() -> Value {
     }
 }
 
-/// The render GPU `dsa settings set render-gpu <value>` asks the service for: a keyword, or
-/// part of the name of a GPU `gpus` (what `dsa gpus --json` prints) lists. Anything else is
+/// The render GPU `pixel settings set render-gpu <value>` asks the service for: a keyword, or
+/// part of the name of a GPU `gpus` (what `pixel gpus --json` prints) lists. Anything else is
 /// refused before it reaches the service, with the names to choose from.
 pub fn render_gpu_choice(value: &str, gpus: &Value) -> Result<String, String> {
     let names: Vec<String> = gpus["gpus"]
@@ -4047,7 +4047,7 @@ pub fn render_gpu_choice(value: &str, gpus: &Value) -> Result<String, String> {
                 .collect()
         })
         .unwrap_or_default();
-    dsa_host_core::settings::check_render_gpu_choice(value, &names)
+    pixel_host_core::settings::check_render_gpu_choice(value, &names)
 }
 
 /// The Vulkan devices this computer's Vulkan loader lists, whether each is a native driver or
@@ -4057,8 +4057,8 @@ pub fn render_gpu_choice(value: &str, gpus: &Value) -> Result<String, String> {
 pub fn vulkan_json() -> Value {
     #[cfg(windows)]
     {
-        use dsa_host_windows::render_gpu::GpuRequest;
-        use dsa_host_windows::vulkan_driver::{self, VulkanDriverSetting};
+        use pixel_host_windows::render_gpu::GpuRequest;
+        use pixel_host_windows::vulkan_driver::{self, VulkanDriverSetting};
         let pack = vulkan_driver::find_compatibility_pack();
         let found = vulkan_driver::look_with(pack.clone());
         let device = |d: &vulkan_driver::VulkanDevice| {
@@ -4125,7 +4125,7 @@ pub fn describe_vulkan(vulkan: &Value) -> String {
             (Some("dozen"), Some(true)) => "Dozen on the CPU",
             (Some("dozen"), _) => "Dozen (Vulkan on Direct3D 12)",
             (Some("native"), _) => "native driver",
-            _ => "not used by DSA",
+            _ => "not used by Pixel",
         };
         lines.push(format!(
             "  {} ({kind})",
@@ -4143,7 +4143,7 @@ pub fn describe_vulkan(vulkan: &Value) -> String {
             "This command runs elevated (as an administrator): the Vulkan loader ignores \
              VK_DRIVER_FILES, VK_ICD_FILENAMES and VK_ADD_DRIVER_FILES here, so the lines \
              below are what an elevated process would get; run it without administrator rights \
-             to see what DSA's renderer gets"
+             to see what Pixel's renderer gets"
                 .to_string(),
         );
     }
@@ -4179,7 +4179,7 @@ fn describe_gpus(gpus: &Value) -> String {
 pub fn files_path(url: &str) -> String {
     #[cfg(windows)]
     {
-        dsa_host_windows::android_files::unc_path(url).unwrap_or_else(|| url.to_string())
+        pixel_host_windows::android_files::unc_path(url).unwrap_or_else(|| url.to_string())
     }
     #[cfg(target_os = "linux")]
     {
@@ -4218,16 +4218,16 @@ pub fn dav_location(url: &str) -> String {
     }
 }
 
-/// `dsa files`, and `dsa files open`.
+/// `pixel files`, and `pixel files open`.
 fn android_files(invocation: &Invocation, client: &mut HostApiClient) -> Result<String, String> {
     let url = client.android_files().map_err(|e| e.to_string())?;
     let path = files_path(&url);
     if invocation.command == Command::FilesOpen {
         // Explorer given a path that does not answer opens the user's Documents instead.
         #[cfg(windows)]
-        dsa_host_windows::android_files::reachable(&path, std::time::Duration::from_secs(90))?;
+        pixel_host_windows::android_files::reachable(&path, std::time::Duration::from_secs(90))?;
         #[cfg(windows)]
-        dsa_host_windows::android_files::open_in_explorer(&path)?;
+        pixel_host_windows::android_files::open_in_explorer(&path)?;
         #[cfg(target_os = "macos")]
         open_in_finder(&url)?;
         // The desktop's own file manager, through its URL opener.
@@ -4253,7 +4253,7 @@ fn android_files(invocation: &Invocation, client: &mut HostApiClient) -> Result<
     })
 }
 
-/// `dsa settings`, and `dsa settings set`.
+/// `pixel settings`, and `pixel settings set`.
 fn settings(invocation: &Invocation, client: &mut HostApiClient) -> Result<String, String> {
     if let Some(change @ (Change::ShowDevice | Change::Device(..) | Change::ResetDevice(_))) =
         &invocation.change
@@ -4340,13 +4340,13 @@ pub fn describe_tasks(list: &TaskList) -> String {
 /// What a start failure's first line means for the user, when it holds an error code or says
 /// that the host cannot run VMs. Other reasons are already plain and stay as they are. The codes
 /// arrive as text, so this names no host API. Virtualization being off is read by core
-/// ([`dsa_host_core::start_failure::virtualization_off`]), as every other surface reads it, and
+/// ([`pixel_host_core::start_failure::virtualization_off`]), as every other surface reads it, and
 /// names only the causes the host found when the line carries its reading.
 fn plain_start_failure(first_line: &str) -> Option<String> {
-    use dsa_host_core::start_failure::{virtualization_off, virtualization_text};
+    use pixel_host_core::start_failure::{virtualization_off, virtualization_text};
     if virtualization_off(first_line) {
         return Some(virtualization_text(
-            dsa_host_core::ui_language::UiLanguage::English,
+            pixel_host_core::ui_language::UiLanguage::English,
             first_line,
         ));
     }
@@ -4356,7 +4356,7 @@ fn plain_start_failure(first_line: &str) -> Option<String> {
 /// [`plain_start_failure`] for the error codes other than virtualization's.
 fn plain_error_code(first_line: &str) -> Option<&'static str> {
     const CONFIGURATION: &str = "the host refused the settings for Android's virtual machine; \
-        update or reinstall DSA";
+        update or reinstall Pixel";
     const MEMORY: &str = "there is not enough memory to start Android; \
         close other apps and try again";
     const DISK: &str = "a disk problem kept Android from starting; \
@@ -4394,19 +4394,19 @@ pub fn describe(status: &Status) -> String {
         let first = lines.next().unwrap_or_default();
         // Virtualization being off says on its own that the computer cannot run Android, and
         // what to turn on.
-        let host = if dsa_host_core::start_failure::virtualization_off(first) {
+        let host = if pixel_host_core::start_failure::virtualization_off(first) {
             plain_start_failure(first)
         } else {
-            dsa_host_core::start_failure::host_problem_reason(first).map(|why| {
-                dsa_host_core::start_failure::host_problem_text(
-                    dsa_host_core::ui_language::UiLanguage::English,
+            pixel_host_core::start_failure::host_problem_reason(first).map(|why| {
+                pixel_host_core::start_failure::host_problem_text(
+                    pixel_host_core::ui_language::UiLanguage::English,
                     plain_start_failure(why).as_deref().unwrap_or(why),
                 )
             })
         };
         // A crash reads as the sentence the user's notice says, with the account below it.
-        let crash = dsa_host_core::guest_crash::localized_crash(
-            dsa_host_core::ui_language::UiLanguage::English,
+        let crash = pixel_host_core::guest_crash::localized_crash(
+            pixel_host_core::ui_language::UiLanguage::English,
             first,
         );
         let sentence = host.or(crash).or_else(|| plain_start_failure(first));
@@ -4438,15 +4438,15 @@ pub fn describe(status: &Status) -> String {
         .as_ref()
         .filter(|progress| progress.phase.in_progress())
     {
-        let _ = write!(line, "\nUpdating DSA: {progress}");
+        let _ = write!(line, "\nUpdating Pixel: {progress}");
     }
     line
 }
 
 fn build() -> String {
-    // The installer build sets DSA_VERSION to the release's version.
-    let version = option_env!("DSA_VERSION").unwrap_or(env!("CARGO_PKG_VERSION"));
-    format!("dsa {version}")
+    // The installer build sets PIXEL_VERSION to the release's version.
+    let version = option_env!("PIXEL_VERSION").unwrap_or(env!("CARGO_PKG_VERSION"));
+    format!("pixel {version}")
 }
 
 fn connect(
@@ -4472,22 +4472,22 @@ fn connect(
                         }
                     }
                     Err(format!(
-                        "cannot reach the DSA service ({why}): the service started, but its transport did not become ready"
+                        "cannot reach the Pixel service ({why}): the service started, but its transport did not become ready"
                     ))
                 }
                 Err(start_err) => Err(format!(
-                    "cannot reach the DSA service ({why}): starting the service failed: {start_err}"
+                    "cannot reach the Pixel service ({why}): starting the service failed: {start_err}"
                 )),
             }
         }
         Err(ClientError::Connect(error)) => Err(format!(
-            "cannot reach the DSA service ({error}); check that it is installed and running"
+            "cannot reach the Pixel service ({error}); check that it is installed and running"
         )),
         Err(other) => Err(other.to_string()),
     }
 }
 
-/// `dsa update`: asks the service to install the newest version now and, with `--wait`,
+/// `pixel update`: asks the service to install the newest version now and, with `--wait`,
 /// waits for the service to go away and come back.
 fn update(
     invocation: &Invocation,
@@ -4554,7 +4554,7 @@ pub fn install_json(outcome: &InstallOutcome) -> Value {
     })
 }
 
-/// The line `dsa install` prints when Android refused the APK. It starts with the reason's
+/// The line `pixel install` prints when Android refused the APK. It starts with the reason's
 /// stable code, which the settings app reads to say the reason in the user's language.
 pub fn describe_refusal(name: &str, outcome: &InstallOutcome) -> String {
     format!(
@@ -4563,7 +4563,7 @@ pub fn describe_refusal(name: &str, outcome: &InstallOutcome) -> String {
     )
 }
 
-/// The line `dsa install` and `dsa apk-info` print for a file refused before Android sees it:
+/// The line `pixel install` and `pixel apk-info` print for a file refused before Android sees it:
 /// a bundle's reason after its stable code, as for a refusal by Android, and a file that is no
 /// APK or bundle with its reason alone.
 pub fn describe_file_refusal(path: &std::path::Path, refusal: &Refusal) -> String {
@@ -4592,18 +4592,18 @@ fn bundle_device(client: Option<&mut HostApiClient>) -> Device {
 
 #[cfg(windows)]
 fn host_density() -> u32 {
-    dsa_host_windows::monitors::system_density()
+    pixel_host_windows::monitors::system_density()
 }
 
 /// Apps draw at a 100% monitor's density (130) where the screen's is not known here.
 #[cfg(not(windows))]
 fn host_density() -> u32 {
-    dsa_host_core::compositor::window_sizing::DENSITY_AT_BASE_DPI
+    pixel_host_core::compositor::window_sizing::DENSITY_AT_BASE_DPI
 }
 
 #[cfg(windows)]
 fn host_locales() -> Vec<String> {
-    dsa_host_windows::compositor::system_settings::read().locales
+    pixel_host_windows::compositor::system_settings::read().locales
 }
 
 /// The languages of the environment: `LANGUAGE`'s list, then `LC_ALL`, `LC_MESSAGES` and
@@ -4624,7 +4624,7 @@ fn host_locales() -> Vec<String> {
     locales
 }
 
-/// `dsa install`: opens the APK, makes sure Android runs (and, on Windows, the window manager
+/// `pixel install`: opens the APK, makes sure Android runs (and, on Windows, the window manager
 /// that shows the app once it is opened), then streams the APK to the service.
 fn install(
     invocation: &Invocation,
@@ -4721,7 +4721,7 @@ fn install(
     })
 }
 
-/// `dsa arm-translation install`: checks the package before anything starts, starts Android
+/// `pixel arm-translation install`: checks the package before anything starts, starts Android
 /// when it is not running, and sends the package's image for the add-on disk.
 fn install_arm_translation(
     invocation: &Invocation,
@@ -4768,14 +4768,14 @@ fn install_package(
 /// Android runs ARM apps without a translator.
 pub const GOOGLE_FETCH_AVAILABLE: bool = cfg!(not(target_arch = "aarch64"));
 
-/// What `dsa arm-translation fetch google` says before it downloads, and asks to agree to.
+/// What `pixel arm-translation fetch google` says before it downloads, and asks to agree to.
 pub fn google_notice(image: &google::SdkImage) -> String {
     format!(
-        "DSA downloads Google's ARM translator from Google's SDK repository:\n  {} ({} MiB, \
+        "Pixel downloads Google's ARM translator from Google's SDK repository:\n  {} ({} MiB, \
          {})\nIt is Google's software, offered under the Android SDK License: {}\nDSA takes \
          only the translator's files from it, installs them as a translation package, and \
-         deletes the rest. DSA does not ship or pass on Google's translator.\nA package made \
-         from another translator, such as Digitalis, works the same way: dsa arm-translation \
+         deletes the rest. Pixel does not ship or pass on Google's translator.\nA package made \
+         from another translator, such as Digitalis, works the same way: pixel arm-translation \
          install <folder>.",
         image.url,
         image.size >> 20,
@@ -4784,13 +4784,13 @@ pub fn google_notice(image: &google::SdkImage) -> String {
     )
 }
 
-/// What `dsa drm widevine install` says before it downloads, and asks to agree to.
+/// What `pixel drm widevine install` says before it downloads, and asks to agree to.
 pub fn widevine_notice(image: &google::SdkImage) -> String {
     format!(
-        "DSA downloads Google's emulator system image from Google's SDK repository:\n  {} ({} \
+        "Pixel downloads Google's emulator system image from Google's SDK repository:\n  {} ({} \
          MiB, {})\nIt is Google's software, offered under the Android SDK License: {}\nDSA takes \
          only the Widevine module from it, unchanged, installs it for Android, and deletes the \
-         rest. DSA does not ship or pass on Google's Widevine.",
+         rest. Pixel does not ship or pass on Google's Widevine.",
         image.url,
         image.size >> 20,
         image.path,
@@ -4802,7 +4802,7 @@ pub fn widevine_notice(image: &google::SdkImage) -> String {
 pub const WIDEVINE_HD_NOTICE: &str = "Widevine here is L3: streaming services send it standard \
      definition (SD) at most. For high definition, watch in this computer's own browser or app";
 
-/// `dsa drm widevine install`: finds the image for this computer's Android in Google's list,
+/// `pixel drm widevine install`: finds the image for this computer's Android in Google's list,
 /// asks (unless `--yes`), takes Widevine's APEX out of it in a folder of its own and installs
 /// it. The folder, with the download, is removed whatever happens. Android need not run.
 fn install_widevine(
@@ -4818,14 +4818,14 @@ fn install_widevine(
     let image = widevine::find_image(&*fetch, &repository, major, abi)?;
     if !invocation.yes && !agree(&widevine_notice(&image)) {
         return Err(
-            "Google's image was not downloaded, and nothing was changed. dsa drm widevine \
+            "Google's image was not downloaded, and nothing was changed. pixel drm widevine \
              install --yes agrees to Google's terms without asking"
                 .into(),
         );
     }
     let id = std::process::id();
     // The process ID between dashes keeps the folder while this run uses it.
-    let base = user_tmp()?.join(format!("dsa-widevine-{id}-0"));
+    let base = user_tmp()?.join(format!("pixel-widevine-{id}-0"));
     let _ = std::fs::remove_dir_all(&base);
     let apex = base.join("module.apex");
     let quiet = invocation.json;
@@ -4893,7 +4893,7 @@ pub fn widevine_json(status: &WidevineStatus) -> Value {
 pub fn describe_widevine(status: &WidevineStatus, done: Option<&str>) -> String {
     let mut lines: Vec<String> = done.map(str::to_string).into_iter().collect();
     lines.push(match &status.package {
-        None => "Widevine: not installed (dsa drm widevine install takes it from Google's \
+        None => "Widevine: not installed (pixel drm widevine install takes it from Google's \
                  emulator image)"
             .to_string(),
         Some(package) => format!(
@@ -4903,7 +4903,7 @@ pub fn describe_widevine(status: &WidevineStatus, done: Option<&str>) -> String 
     });
     if status.package.is_some() && !status.on_disk {
         lines.push(
-            "The module is not on this user's add-on disk; install it again (dsa drm widevine \
+            "The module is not on this user's add-on disk; install it again (pixel drm widevine \
              install)"
                 .to_string(),
         );
@@ -4916,12 +4916,12 @@ pub fn describe_widevine(status: &WidevineStatus, done: Option<&str>) -> String 
         "Android: runs without Widevine in this boot".to_string()
     });
     if status.restart_needed {
-        lines.push("Restart Android to apply this (dsa stop --wait, then dsa start)".to_string());
+        lines.push("Restart Android to apply this (pixel stop --wait, then pixel start)".to_string());
     }
     lines.push(format!("{WIDEVINE_HD_NOTICE}."));
     if status.package.is_some() {
         lines.push(format!(
-            "Widevine is Google's software under Google's terms ({}); DSA does not distribute it",
+            "Widevine is Google's software under Google's terms ({}); Pixel does not distribute it",
             widevine::TERMS
         ));
     }
@@ -4936,7 +4936,7 @@ fn show_widevine(invocation: &Invocation, status: &WidevineStatus, done: Option<
     }
 }
 
-/// Starts Android when it is not running, as `dsa gapps install` needs it.
+/// Starts Android when it is not running, as `pixel gapps install` needs it.
 fn start_for_gapps(invocation: &Invocation, client: &mut HostApiClient) -> Result<(), String> {
     #[cfg(windows)]
     if invocation.endpoint.is_none() {
@@ -4947,7 +4947,7 @@ fn start_for_gapps(invocation: &Invocation, client: &mut HostApiClient) -> Resul
         .map_err(|e| format!("Android did not start: {e}"))
 }
 
-/// `dsa gapps install`: starts Android when it is not running, then has the service download,
+/// `pixel gapps install`: starts Android when it is not running, then has the service download,
 /// check and put Google Play on the add-on disk, printing each step with `--progress`.
 fn install_gapps(
     invocation: &Invocation,
@@ -4997,7 +4997,7 @@ fn install_gapps(
     Ok(show_gapps(invocation, &status, Some(&done)))
 }
 
-/// `dsa gapps remove`: never starts Android, since an Android that Google's apps keep from
+/// `pixel gapps remove`: never starts Android, since an Android that Google's apps keep from
 /// starting is exactly when the user needs to remove them. The service forgets them at once, so
 /// the next start goes without them; a running Android loses the image now, any other at its
 /// next start.
@@ -5045,7 +5045,7 @@ pub fn gapps_json(status: &GappsStatus) -> Value {
 pub fn describe_gapps(status: &GappsStatus, done: Option<&str>) -> String {
     let mut lines: Vec<String> = done.map(str::to_string).into_iter().collect();
     lines.push(match &status.package {
-        None => "Google Play: not installed (dsa gapps install downloads it)".to_string(),
+        None => "Google Play: not installed (pixel gapps install downloads it)".to_string(),
         Some(package) => format!(
             "Google Play: LiteGapps {} {} for Android {} ({}), from {}",
             package.variant, package.version, package.android_version, package.arch, package.source
@@ -5069,17 +5069,17 @@ pub fn describe_gapps(status: &GappsStatus, done: Option<&str>) -> String {
     }
     if status.reinstall_needed {
         lines.push(
-            "Install Google Play again (dsa gapps install): its image was made by an older DSA, \
+            "Install Google Play again (pixel gapps install): its image was made by an older Pixel, \
              so Android starts without Google's apps until then"
                 .to_string(),
         );
     }
     if status.restart_needed {
-        lines.push("Restart Android to apply this (dsa stop --wait, then dsa start)".to_string());
+        lines.push("Restart Android to apply this (pixel stop --wait, then pixel start)".to_string());
     }
     if status.package.is_some() {
         lines.push(format!(
-            "Google's apps follow Google's terms ({}); DSA does not distribute them. Google lets \
+            "Google's apps follow Google's terms ({}); Pixel does not distribute them. Google lets \
              an uncertified device sign in once it is registered at {}",
             gapps::TERMS_URL,
             gapps::REGISTRATION_URL
@@ -5122,7 +5122,7 @@ pub fn stores_json(states: &[(alt_stores::Store, alt_stores::State)]) -> Value {
 
 /// Where each alternative store stands, one line each.
 pub fn describe_stores(states: &[(alt_stores::Store, alt_stores::State)]) -> String {
-    let mut lines = vec!["Alternative stores (dsa stores install <store>):".to_string()];
+    let mut lines = vec!["Alternative stores (pixel stores install <store>):".to_string()];
     for (store, state) in states {
         let what = match state {
             alt_stores::State::Installed { version } if !version.is_empty() => {
@@ -5133,7 +5133,7 @@ pub fn describe_stores(states: &[(alt_stores::Store, alt_stores::State)]) -> Str
         };
         lines.push(format!("  {} ({}): {what}", store.name, store.id.code()));
     }
-    lines.push("A store is removed like any other app: dsa apps uninstall <package>".into());
+    lines.push("A store is removed like any other app: pixel apps uninstall <package>".into());
     lines.join("\n")
 }
 
@@ -5152,9 +5152,9 @@ fn show_stores(
     }
 }
 
-/// `dsa stores install <store>`: downloads the store's newest APK from its official address
+/// `pixel stores install <store>`: downloads the store's newest APK from its official address
 /// into a folder of its own, checks its package and signing certificate, and installs it as
-/// `dsa install` does. The folder, with the download, is removed whatever happens.
+/// `pixel install` does. The folder, with the download, is removed whatever happens.
 fn install_store(
     invocation: &Invocation,
     client: HostApiClient,
@@ -5165,7 +5165,7 @@ fn install_store(
     if invocation.progress {
         println!("stage downloading");
     }
-    let dir = user_tmp()?.join(format!("dsa-store-{}-{}", id.code(), std::process::id()));
+    let dir = user_tmp()?.join(format!("pixel-store-{}-{}", id.code(), std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let fetch = web_fetch();
     let result = alt_stores::download(&store, &*fetch, &dir).and_then(|path| {
@@ -5187,7 +5187,7 @@ fn install_store(
         .any(|app| app.package_name == store.package)
     {
         // The service's list may not have heard of the new app yet; it is installed.
-        installed.push(dsa_host_core::tasks::AppInfo {
+        installed.push(pixel_host_core::tasks::AppInfo {
             package_name: store.package.to_string(),
             ..Default::default()
         });
@@ -5254,14 +5254,14 @@ pub fn describe_arm_translation(status: &ArmTranslationStatus, done: Option<&str
             }
         ),
         (None, Some(package)) if !status.enabled => format!(
-            "ARM apps: not supported ({} {} is turned off; dsa settings set arm-translation on)",
+            "ARM apps: not supported ({} {} is turned off; pixel settings set arm-translation on)",
             package.name, package.version
         ),
         (None, _) => "ARM apps: not supported (no translation package is installed)".to_string(),
     });
     if let (Some(default), Some(_)) = (&status.default, &status.package) {
         lines.push(format!(
-            "Default translator: {} {} (dsa arm-translation use-default goes back to it)",
+            "Default translator: {} {} (pixel arm-translation use-default goes back to it)",
             default.name, default.version
         ));
     }
@@ -5282,7 +5282,7 @@ pub fn describe_arm_translation(status: &ArmTranslationStatus, done: Option<&str
         None => lines.push("Android is not running".to_string()),
     }
     if status.restart_needed {
-        lines.push("Restart Android to apply this (dsa stop --wait, then dsa start)".to_string());
+        lines.push("Restart Android to apply this (pixel stop --wait, then pixel start)".to_string());
     }
     lines.join("\n")
 }
@@ -5299,8 +5299,8 @@ fn android_major(client: &mut HostApiClient) -> u32 {
     let named = settings.and_then(|report| report.facts.android_version);
     named
         .as_deref()
-        .and_then(dsa_host_core::update::versions::major_of_version)
-        .unwrap_or_else(dsa_host_core::update::versions::newest_major)
+        .and_then(pixel_host_core::update::versions::major_of_version)
+        .unwrap_or_else(pixel_host_core::update::versions::newest_major)
 }
 
 /// Downloads through curl, which every Linux distribution has, so the command line needs no
@@ -5323,7 +5323,7 @@ impl Fetch for CurlFetch {
         use std::io::Read;
         use std::process::Stdio;
         if !url.starts_with("https://") {
-            return dsa_host_core::update::store::FileFetch.fetch(url, out);
+            return pixel_host_core::update::store::FileFetch.fetch(url, out);
         }
         let mut command = std::process::Command::new("curl");
         if let Some(agent) = user_agent {
@@ -5357,11 +5357,11 @@ impl Fetch for CurlFetch {
 fn web_fetch() -> Box<dyn Fetch> {
     #[cfg(windows)]
     {
-        Box::new(dsa_host_windows::https::UrlFetch::default())
+        Box::new(pixel_host_windows::https::UrlFetch::default())
     }
     #[cfg(target_os = "macos")]
     {
-        Box::new(dsa_host_macos::fetch::CurlFetch)
+        Box::new(pixel_host_macos::fetch::CurlFetch)
     }
     #[cfg(all(unix, not(target_os = "macos")))]
     {
@@ -5369,7 +5369,7 @@ fn web_fetch() -> Box<dyn Fetch> {
     }
     #[cfg(not(any(windows, unix)))]
     {
-        Box::new(dsa_host_core::update::store::FileFetch)
+        Box::new(pixel_host_core::update::store::FileFetch)
     }
 }
 
@@ -5384,7 +5384,7 @@ fn agree(notice: &str) -> bool {
     matches!(answer.trim().to_ascii_lowercase().as_str(), "y" | "yes")
 }
 
-/// `dsa arm-translation fetch google`: finds the image for this computer's Android in Google's
+/// `pixel arm-translation fetch google`: finds the image for this computer's Android in Google's
 /// list, asks (unless `--yes`), makes the package in a folder of its own and installs it. The
 /// folder, with the download, is removed whatever happens.
 fn fetch_google(
@@ -5401,19 +5401,19 @@ fn fetch_google(
     }
     let major = android_major(&mut client);
     let fetch = web_fetch();
-    let repository = std::env::var("DSA_GOOGLE_REPOSITORY");
+    let repository = std::env::var("PIXEL_GOOGLE_REPOSITORY");
     let repository = repository.unwrap_or_else(|_| google::REPOSITORY.to_string());
     let image = google::find_image(&*fetch, &repository, major)?;
     if !invocation.yes && !agree(&google_notice(&image)) {
         return Err(
-            "Google's ARM translator was not downloaded, and nothing was changed. dsa \
+            "Google's ARM translator was not downloaded, and nothing was changed. pixel \
              arm-translation fetch google --yes agrees to Google's terms without asking"
                 .into(),
         );
     }
     let id = std::process::id();
     // The process ID between dashes keeps the folder while this run uses it.
-    let base = user_tmp()?.join(format!("dsa-google-arm-translator-{id}-0"));
+    let base = user_tmp()?.join(format!("pixel-google-arm-translator-{id}-0"));
     let _ = std::fs::remove_dir_all(&base);
     let package = base.join("package");
     let quiet = invocation.json;
@@ -5446,7 +5446,7 @@ fn fetch_google(
     installed
 }
 
-/// `dsa arm-translation use-default`: removes the package installed in place of the image's
+/// `pixel arm-translation use-default`: removes the package installed in place of the image's
 /// default translator, so Android uses the default one from its next start. Refused where
 /// there is no default translator, and changes nothing where it is already the one chosen.
 fn use_default_translator(
@@ -5456,7 +5456,7 @@ fn use_default_translator(
     let status = client.arm_translation().map_err(|e| e.to_string())?;
     let Some(default) = status.default.clone() else {
         return Err(if GOOGLE_FETCH_AVAILABLE {
-            "this Android's image has no default ARM translator; dsa arm-translation install \
+            "this Android's image has no default ARM translator; pixel arm-translation install \
              <folder> or fetch google installs one"
                 .into()
         } else {
@@ -5521,7 +5521,7 @@ impl<F: Fn(&str)> std::io::Read for Progress<'_, F> {
     }
 }
 
-/// What `dsa apk-info` says of an APK, as one JSON object.
+/// What `pixel apk-info` says of an APK, as one JSON object.
 pub fn apk_info_json(
     info: &ApkInfo,
     android: &str,
@@ -5570,9 +5570,9 @@ pub fn apk_info_json(
         "version_code": info.version_code,
         "version_name": info.version_name,
         "min_sdk": info.min_sdk,
-        "min_android": dsa_host_core::apk_info::permissions::android_version(info.min_sdk),
+        "min_android": pixel_host_core::apk_info::permissions::android_version(info.min_sdk),
         "target_sdk": info.target_sdk,
-        "target_android": dsa_host_core::apk_info::permissions::android_version(info.target_sdk),
+        "target_android": pixel_host_core::apk_info::permissions::android_version(info.target_sdk),
         "size": info.size,
         "permissions": info.permissions.iter().map(|p| json!({
             "name": p.name,
@@ -5599,14 +5599,14 @@ pub fn apk_info_json(
     })
 }
 
-/// What `dsa apk-info` prints of an APK for a person.
+/// What `pixel apk-info` prints of an APK for a person.
 pub fn describe_apk(
     info: &ApkInfo,
     installed: Option<&InstalledPackage>,
     kind: Option<InstallKind>,
 ) -> String {
     let android = |sdk: u32| {
-        dsa_host_core::apk_info::permissions::android_version(sdk)
+        pixel_host_core::apk_info::permissions::android_version(sdk)
             .map(|version| format!("Android {version} (API {sdk})"))
             .unwrap_or_else(|| format!("API {sdk}"))
     };
@@ -5687,7 +5687,7 @@ pub fn runs_arm64(status: &ArmTranslationStatus) -> bool {
     }
 }
 
-/// `dsa apk-info`: reads the APK, and when Android runs, asks what it has of the package.
+/// `pixel apk-info`: reads the APK, and when Android runs, asks what it has of the package.
 /// Never starts Android or the service.
 fn apk_info(invocation: &Invocation, connector: &mut dyn Connector) -> Result<String, String> {
     let path = invocation
@@ -5747,18 +5747,18 @@ fn apk_info(invocation: &Invocation, connector: &mut dyn Connector) -> Result<St
     })
 }
 
-/// What `dsa apk-info` reads of the file at `path`: what the APK, or a bundle's base APK, says
+/// What `pixel apk-info` reads of the file at `path`: what the APK, or a bundle's base APK, says
 /// of the app, and the bundle. A file named `.apk` is read as an APK; any other as what its
 /// content says.
 fn read_install_file(path: &std::path::Path) -> Result<(ApkInfo, Option<Bundle>), String> {
     let named_apk = path
         .file_name()
         .and_then(|name| name.to_str())
-        .is_some_and(|name| dsa_host_core::apk::check_name(name).is_ok());
+        .is_some_and(|name| pixel_host_core::apk::check_name(name).is_ok());
     if named_apk {
         let info = ApkInfo::read(path)?;
-        // An app whose native code the guest cannot run is refused as `dsa install` refuses it.
-        dsa_host_core::apk_bundle::check_native_code(path)
+        // An app whose native code the guest cannot run is refused as `pixel install` refuses it.
+        pixel_host_core::apk_bundle::check_native_code(path)
             .map_err(|refusal| describe_file_refusal(path, &refusal))?;
         return Ok((info, None));
     }
@@ -5769,7 +5769,7 @@ fn read_install_file(path: &std::path::Path) -> Result<(ApkInfo, Option<Bundle>)
     }
 }
 
-/// Adds to `dsa apk-info`'s JSON what installing the file sends: the APKs, the expansion files
+/// Adds to `pixel apk-info`'s JSON what installing the file sends: the APKs, the expansion files
 /// and their size, of the bundle and the files `selection` takes, or of the one APK.
 pub fn add_install_files(json: &mut Value, info: &ApkInfo, chosen: Option<(&Bundle, &Selection)>) {
     let fields = match chosen {
@@ -5808,7 +5808,7 @@ pub fn add_install_files(json: &mut Value, info: &ApkInfo, chosen: Option<(&Bund
     }
 }
 
-/// What `dsa apk-info` says for a person of the files of a bundle an install sends.
+/// What `pixel apk-info` says for a person of the files of a bundle an install sends.
 pub fn describe_bundle(bundle: &Bundle, selection: &Selection) -> String {
     let parts = bundle.parts(selection);
     let apks = parts.iter().filter(|part| !part.obb).count();
@@ -5829,11 +5829,11 @@ pub fn describe_bundle(bundle: &Bundle, selection: &Selection) -> String {
     text
 }
 
-/// How long `dsa open` and `dsa share` wait for Android to start when it is not running:
-/// as long as `dsa start --wait`.
+/// How long `pixel open` and `pixel share` wait for Android to start when it is not running:
+/// as long as `pixel start --wait`.
 const OPEN_START_TIMEOUT: Duration = START_TIMEOUT;
 
-/// `dsa open` and `dsa share`: reads the file, makes sure Android runs (and, on Windows, the
+/// `pixel open` and `pixel share`: reads the file, makes sure Android runs (and, on Windows, the
 /// window manager that shows the app Android opens it in), then sends the file.
 fn open_file(
     invocation: &Invocation,
@@ -5873,7 +5873,7 @@ fn open_file(
     ))
 }
 
-/// The task of `package` that `dsa tap` presses in: its focused task, else its newest.
+/// The task of `package` that `pixel tap` presses in: its focused task, else its newest.
 pub fn tap_task<'a>(list: &'a TaskList, package: &str) -> Option<&'a Task> {
     let mut tasks = list
         .tasks
@@ -5883,19 +5883,19 @@ pub fn tap_task<'a>(list: &'a TaskList, package: &str) -> Option<&'a Task> {
     tasks.find(|task| task.focused).or(newest)
 }
 
-/// How long `dsa tap` holds the button down: about as long as a quick click.
+/// How long `pixel tap` holds the button down: about as long as a quick click.
 const TAP_HOLD: Duration = Duration::from_millis(60);
 
 /// Presses and releases at the invocation's point in a task of its package, through the local
 /// API. The window is told first, so the input trace has the press.
 fn tap(invocation: &Invocation, mut client: HostApiClient) -> Result<String, String> {
-    use dsa_host_core::input::{buttons, PointerAction, PointerEvent, PointerTool};
+    use pixel_host_core::input::{buttons, PointerAction, PointerEvent, PointerTool};
     let package = invocation.package.as_deref().unwrap_or_default();
     let (x, y) = invocation.point.unwrap_or_default();
     let list = client.tasks().map_err(|e| e.to_string())?;
     let Some(task) = tap_task(&list, package) else {
         return Err(format!(
-            "{package} has no task in Android; dsa launch {package} opens one"
+            "{package} has no task in Android; pixel launch {package} opens one"
         ));
     };
     let (width, height) = (task.bounds.width(), task.bounds.height());
@@ -5929,7 +5929,7 @@ fn tap(invocation: &Invocation, mut client: HostApiClient) -> Result<String, Str
 /// Tells the task's window that a press is coming, for the input trace. Whether it took it.
 #[cfg(windows)]
 fn trace_press(task_id: i32, point: (u32, u32)) -> bool {
-    dsa_host_windows::compositor::window_marks::trace_press(task_id, point)
+    pixel_host_windows::compositor::window_marks::trace_press(task_id, point)
 }
 
 #[cfg(not(windows))]
@@ -5972,7 +5972,7 @@ fn tenths_ms(time: Duration) -> f64 {
     (time.as_secs_f64() * 10_000.0).round() / 10.0
 }
 
-/// What `dsa launch --wait-first-frame` prints.
+/// What `pixel launch --wait-first-frame` prints.
 pub fn describe_first_frame(package: &str, frame: &FirstFrame) -> String {
     let shown = match frame.shown {
         Some(shown) => format!("shown after {:.1} ms", tenths_ms(shown)),
@@ -5987,7 +5987,7 @@ pub fn describe_first_frame(package: &str, frame: &FirstFrame) -> String {
     )
 }
 
-/// What `dsa launch --wait-first-frame --json` prints.
+/// What `pixel launch --wait-first-frame --json` prints.
 pub fn first_frame_json(package: &str, frame: &FirstFrame) -> Value {
     json!({
         "package": package,
@@ -5998,11 +5998,11 @@ pub fn first_frame_json(package: &str, frame: &FirstFrame) -> Value {
     })
 }
 
-/// How often `dsa launch --wait-first-frame` asks the service for the tasks.
+/// How often `pixel launch --wait-first-frame` asks the service for the tasks.
 #[cfg(windows)]
 const TASK_POLL: Duration = Duration::from_millis(100);
 
-/// How long `dsa launch --wait-first-frame` waits for a presented frame to be said to be shown.
+/// How long `pixel launch --wait-first-frame` waits for a presented frame to be said to be shown.
 #[cfg(windows)]
 const SHOWN_WAIT: Duration = Duration::from_secs(2);
 
@@ -6014,8 +6014,8 @@ fn launch_and_wait_first_frame(
     mut client: HostApiClient,
     package: &str,
 ) -> Result<String, String> {
-    use dsa_host_windows::compositor::log::host_clock;
-    use dsa_host_windows::compositor::window_marks::{
+    use pixel_host_windows::compositor::log::host_clock;
+    use pixel_host_windows::compositor::window_marks::{
         read_time, task_windows, FIRST_FRAME_PROPERTY, FIRST_SHOWN_PROPERTY,
     };
     let before: Vec<isize> = task_windows().into_iter().map(|(hwnd, _)| hwnd).collect();
@@ -6076,7 +6076,7 @@ fn launch_and_wait_first_frame(
     package: &str,
 ) -> Result<String, String> {
     Err(format!(
-        "dsa launch {package} --wait-first-frame needs the Windows host, whose windows say \
+        "pixel launch {package} --wait-first-frame needs the Windows host, whose windows say \
          when their first frame came"
     ))
 }
@@ -6084,18 +6084,18 @@ fn launch_and_wait_first_frame(
 /// Starts this session's window manager when it is not running, as opening an app does.
 #[cfg(windows)]
 fn ensure_window_manager() -> Result<(), String> {
-    use dsa_host_windows::app_window::launch::{
+    use pixel_host_windows::app_window::launch::{
         ensure_window_manager, pipe_exists, run_program, window_manager_path, POLL,
         START_WINDOW_MANAGER,
     };
-    use dsa_host_windows::compositor::{current_session, hosts::pipe_name};
+    use pixel_host_windows::compositor::{current_session, hosts::pipe_name};
     let pipe = pipe_name(current_session());
     let program = std::env::current_exe().ok();
     ensure_window_manager(
         || pipe_exists(&pipe),
         || match window_manager_path(program.as_deref()) {
             Some(window_manager) => run_program(&window_manager, ""),
-            None => Err("the DSA Window Manager is not installed".into()),
+            None => Err("the Pixel Window Manager is not installed".into()),
         },
         START_WINDOW_MANAGER,
         POLL,
@@ -6349,9 +6349,9 @@ pub fn connector(endpoint: Option<&str>) -> Result<Box<dyn Connector>, String> {
     {
         let name = endpoint
             .map(str::to_string)
-            .or_else(|| std::env::var("DSA_PIPE").ok())
-            .unwrap_or_else(|| "dsa-host".into());
-        Ok(Box::new(dsa_host_windows::pipe::NamedPipeConnector {
+            .or_else(|| std::env::var("PIXEL_PIPE").ok())
+            .unwrap_or_else(|| "pixel-host".into());
+        Ok(Box::new(pixel_host_windows::pipe::NamedPipeConnector {
             name,
         }))
     }
@@ -6359,34 +6359,34 @@ pub fn connector(endpoint: Option<&str>) -> Result<Box<dyn Connector>, String> {
     {
         let path = match endpoint
             .map(str::to_string)
-            .or_else(|| std::env::var("DSA_SOCKET").ok())
+            .or_else(|| std::env::var("PIXEL_SOCKET").ok())
         {
             Some(path) => std::path::PathBuf::from(path),
             None => default_socket()?,
         };
-        Ok(Box::new(dsa_host_unix::socket::UnixLocalConnector { path }))
+        Ok(Box::new(pixel_host_unix::socket::UnixLocalConnector { path }))
     }
     #[cfg(not(any(windows, unix)))]
     {
         let _ = endpoint;
-        Err("this platform has no DSA service".into())
+        Err("this platform has no Pixel service".into())
     }
 }
 
-/// The `tmp` folder in the DSA folder of the user `dsa` runs as, where the files it cannot
+/// The `tmp` folder in the Pixel folder of the user `pixel` runs as, where the files it cannot
 /// avoid making go: unpacked APKs of a bundle, a download being taken apart.
 fn user_tmp() -> Result<std::path::PathBuf, String> {
     #[cfg(windows)]
     {
-        dsa_host_windows::paths::UserRoot::current()
+        pixel_host_windows::paths::UserRoot::current()
             .map(|root| root.tmp())
             .ok_or_else(|| {
-                "neither LOCALAPPDATA nor USERPROFILE is set, so DSA has no folder of yours".into()
+                "neither LOCALAPPDATA nor USERPROFILE is set, so Pixel has no folder of yours".into()
             })
     }
     #[cfg(unix)]
     {
-        use dsa_host_unix::paths::{current_user_tmp, Layout};
+        use pixel_host_unix::paths::{current_user_tmp, Layout};
         let layout = if cfg!(target_os = "macos") {
             Layout::MacOs
         } else {
@@ -6396,7 +6396,7 @@ fn user_tmp() -> Result<std::path::PathBuf, String> {
     }
     #[cfg(not(any(windows, unix)))]
     {
-        Err("this platform has no DSA folders".into())
+        Err("this platform has no Pixel folders".into())
     }
 }
 
@@ -6404,8 +6404,8 @@ fn user_tmp() -> Result<std::path::PathBuf, String> {
 fn default_socket() -> Result<std::path::PathBuf, String> {
     if cfg!(target_os = "macos") {
         let home = std::env::var_os("HOME").ok_or("HOME is not set")?;
-        Ok(std::path::PathBuf::from(home).join("Library/Application Support/DSA/host.sock"))
+        Ok(std::path::PathBuf::from(home).join("Library/Application Support/Pixel/host.sock"))
     } else {
-        Ok("/run/dsa/host.sock".into())
+        Ok("/run/pixel/host.sock".into())
     }
 }

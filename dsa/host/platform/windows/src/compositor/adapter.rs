@@ -3,7 +3,7 @@
 //! The gfxstream host renderer (`gfxstream_backend.dll`) remotes guest Vulkan and
 //! OpenGL ES calls onto the host Vulkan driver. This adapter implements [`GraphicsRenderer`]
 //! and serves as the integration point between accepted Hyper-V socket streams and the native
-//! graphics backend. It is loaded only in the renderer process, `dsa-gfx.exe` (see
+//! graphics backend. It is loaded only in the renderer process, `pixel-gfx.exe` (see
 //! `crate::renderer`), so a crash in it leaves the window manager and the app windows running.
 //!
 //! It also hands each display's frames to a [`DisplaySink`]: the renderer asks the sink for
@@ -18,13 +18,13 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use dsa_host_core::compositor::{GraphicsRenderer, GraphicsStreamKind};
-use dsa_host_core::memory::RendererMemory;
-use dsa_host_core::renderer::{
+use pixel_host_core::compositor::{GraphicsRenderer, GraphicsStreamKind};
+use pixel_host_core::memory::RendererMemory;
+use pixel_host_core::renderer::{
     device_resets, Allocations, GuestDevice, RendererOwners, RendererProcessMemory,
 };
-use dsa_protocol::renderer::types::DeviceState;
-use dsa_transport::{Connection, FrameSender};
+use pixel_protocol::renderer::types::DeviceState;
+use pixel_transport::{Connection, FrameSender};
 
 use crate::render_gpu::{GpuRequest, Luid, RendererGpu};
 use windows_sys::Win32::Foundation::HMODULE;
@@ -46,7 +46,7 @@ pub type StreamReadFn =
 pub type StreamWriteFn =
     unsafe extern "C" fn(user_data: *mut c_void, buf: *const c_void, count: usize) -> c_int;
 
-/// What the renderer reports about its GPU, as `dsa_gfx_gpu_info` lays it out.
+/// What the renderer reports about its GPU, as `pixel_gfx_gpu_info` lays it out.
 #[repr(C)]
 struct GpuInfo {
     name: [u8; 256],
@@ -56,7 +56,7 @@ struct GpuInfo {
     preference_matched: i32,
 }
 
-/// The backend's rules for choosing a GPU (`DSA_GFX_GPU_*`).
+/// The backend's rules for choosing a GPU (`PIXEL_GFX_GPU_*`).
 const GPU_LUID: u32 = 1;
 const GPU_INTEGRATED: u32 = 2;
 const GPU_DISCRETE: u32 = 3;
@@ -65,7 +65,7 @@ const GPU_NAME: u32 = 4;
 type SelectGpuFn = unsafe extern "C" fn(u32, *const u8, *const c_char) -> c_int;
 type GetGpuInfoFn = unsafe extern "C" fn(*mut GpuInfo) -> c_int;
 
-/// What the renderer counts of its memory, as `dsa_gfx_memory_stats` lays it out.
+/// What the renderer counts of its memory, as `pixel_gfx_memory_stats` lays it out.
 #[repr(C)]
 #[derive(Default)]
 struct MemoryStats {
@@ -81,7 +81,7 @@ struct MemoryStats {
 
 type GetMemoryStatsFn = unsafe extern "C" fn(*mut MemoryStats) -> c_int;
 
-/// The renderer's allocations by owner, as `dsa_gfx_memory_owners` lays it out: by kind
+/// The renderer's allocations by owner, as `pixel_gfx_memory_owners` lays it out: by kind
 /// (GPU-only, CPU-mapped, imported), on its own device and on the guests' devices.
 #[repr(C)]
 #[derive(Default)]
@@ -98,7 +98,7 @@ struct MemoryOwners {
 
 type GetMemoryOwnersFn = unsafe extern "C" fn(*mut MemoryOwners) -> c_int;
 
-/// One guest device's allocations, as `dsa_gfx_guest_device` lays it out.
+/// One guest device's allocations, as `pixel_gfx_guest_device` lays it out.
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct GuestDeviceRaw {
@@ -132,10 +132,10 @@ impl Default for GuestDeviceRaw {
 
 type GetGuestDevicesFn = unsafe extern "C" fn(*mut GuestDeviceRaw, u32, *mut u32) -> c_int;
 type DescribeColorBuffersFn = unsafe extern "C" fn(*mut c_char, usize) -> usize;
-/// `dsa_gfx_give_back_spare`.
+/// `pixel_gfx_give_back_spare`.
 type GiveBackSpareFn = unsafe extern "C" fn(*mut u64, *mut u64) -> c_int;
 
-/// The text one of the backend's `dsa_gfx_describe_*` calls writes, or `None` when the
+/// The text one of the backend's `pixel_gfx_describe_*` calls writes, or `None` when the
 /// renderer is not running.
 fn describe_text(describe: DescribeColorBuffersFn) -> Option<String> {
     // SAFETY: a null buffer of no bytes only asks for the size.
@@ -425,7 +425,7 @@ pub trait GfxBackend: Send + Sync {
     }
 
     /// What each guest process's Vulkan device cost the renderer beside its allocations, as
-    /// tab-separated text (`dsa_host_core::renderer::parse_device_costs`). `None` from a backend
+    /// tab-separated text (`pixel_host_core::renderer::parse_device_costs`). `None` from a backend
     /// that cannot say.
     fn device_costs(&self) -> Option<String> {
         None
@@ -455,7 +455,7 @@ pub trait GfxBackend: Send + Sync {
     }
 }
 
-/// The renderer's log callback: `dsa_gfx_log_fn`.
+/// The renderer's log callback: `pixel_gfx_log_fn`.
 type LogFn = unsafe extern "C" fn(*mut c_void, c_char, *const c_char);
 
 /// Writes one of the renderer's lines to the window manager's log. Runs on any renderer
@@ -522,7 +522,7 @@ pub struct NativeBackend {
     shared_graphics: Mutex<SharedGraphics>,
 }
 
-/// `dsa_gfx_set_shared_graphics_memory`.
+/// `pixel_gfx_set_shared_graphics_memory`.
 type SetSharedGraphicsMemoryFn = unsafe extern "C" fn(*mut u8, u64, *mut u8, u64) -> c_int;
 
 /// What the renderer holds of the graphics memory the VM shares.
@@ -576,45 +576,45 @@ impl NativeBackend {
 
         unsafe {
             let fn_init: unsafe extern "C" fn(u32, u32) -> c_int =
-                Self::get_symbol(handle, b"dsa_gfx_init\0")?;
-            let fn_teardown = Self::get_symbol(handle, b"dsa_gfx_teardown\0")?;
-            let fn_serve_stream = Self::get_symbol(handle, b"dsa_gfx_serve_stream\0")?;
-            let fn_process_pipe = Self::get_symbol(handle, b"dsa_gfx_process_pipe\0")?;
-            let fn_on_process_create = Self::get_symbol(handle, b"dsa_gfx_on_process_create\0")?;
-            let fn_on_process_destroy = Self::get_symbol(handle, b"dsa_gfx_on_process_destroy\0")?;
+                Self::get_symbol(handle, b"pixel_gfx_init\0")?;
+            let fn_teardown = Self::get_symbol(handle, b"pixel_gfx_teardown\0")?;
+            let fn_serve_stream = Self::get_symbol(handle, b"pixel_gfx_serve_stream\0")?;
+            let fn_process_pipe = Self::get_symbol(handle, b"pixel_gfx_process_pipe\0")?;
+            let fn_on_process_create = Self::get_symbol(handle, b"pixel_gfx_on_process_create\0")?;
+            let fn_on_process_destroy = Self::get_symbol(handle, b"pixel_gfx_on_process_destroy\0")?;
             let fn_set_display_callbacks =
-                Self::get_symbol(handle, b"dsa_gfx_set_display_callbacks2\0").ok();
-            let fn_get_adapter_luid = Self::get_symbol(handle, b"dsa_gfx_get_adapter_luid\0").ok();
+                Self::get_symbol(handle, b"pixel_gfx_set_display_callbacks2\0").ok();
+            let fn_get_adapter_luid = Self::get_symbol(handle, b"pixel_gfx_get_adapter_luid\0").ok();
             let fn_select_gpu: Option<SelectGpuFn> =
-                Self::get_symbol(handle, b"dsa_gfx_select_gpu\0").ok();
+                Self::get_symbol(handle, b"pixel_gfx_select_gpu\0").ok();
             let fn_get_gpu_info: Option<GetGpuInfoFn> =
-                Self::get_symbol(handle, b"dsa_gfx_get_gpu_info\0").ok();
-            let fn_forget_display = Self::get_symbol(handle, b"dsa_gfx_forget_display\0").ok();
+                Self::get_symbol(handle, b"pixel_gfx_get_gpu_info\0").ok();
+            let fn_forget_display = Self::get_symbol(handle, b"pixel_gfx_forget_display\0").ok();
             let fn_get_memory_stats: Option<GetMemoryStatsFn> =
-                Self::get_symbol(handle, b"dsa_gfx_get_memory_stats\0").ok();
+                Self::get_symbol(handle, b"pixel_gfx_get_memory_stats\0").ok();
             let fn_get_memory_owners: Option<GetMemoryOwnersFn> =
-                Self::get_symbol(handle, b"dsa_gfx_get_memory_owners\0").ok();
+                Self::get_symbol(handle, b"pixel_gfx_get_memory_owners\0").ok();
             let fn_get_guest_devices: Option<GetGuestDevicesFn> =
-                Self::get_symbol(handle, b"dsa_gfx_get_guest_devices\0").ok();
+                Self::get_symbol(handle, b"pixel_gfx_get_guest_devices\0").ok();
             let fn_describe_color_buffers: Option<DescribeColorBuffersFn> =
-                Self::get_symbol(handle, b"dsa_gfx_describe_color_buffers\0").ok();
+                Self::get_symbol(handle, b"pixel_gfx_describe_color_buffers\0").ok();
             let fn_describe_guest_allocations: Option<DescribeColorBuffersFn> =
-                Self::get_symbol(handle, b"dsa_gfx_describe_guest_allocations\0").ok();
+                Self::get_symbol(handle, b"pixel_gfx_describe_guest_allocations\0").ok();
             let fn_describe_device_costs: Option<DescribeColorBuffersFn> =
-                Self::get_symbol(handle, b"dsa_gfx_describe_device_costs\0").ok();
+                Self::get_symbol(handle, b"pixel_gfx_describe_device_costs\0").ok();
             let fn_give_back_spare: Option<GiveBackSpareFn> =
-                Self::get_symbol(handle, b"dsa_gfx_give_back_spare\0").ok();
+                Self::get_symbol(handle, b"pixel_gfx_give_back_spare\0").ok();
             let fn_simulate_device_loss =
-                Self::get_symbol(handle, b"dsa_gfx_simulate_device_loss\0").ok();
+                Self::get_symbol(handle, b"pixel_gfx_simulate_device_loss\0").ok();
             let fn_device_generation =
-                Self::get_symbol(handle, b"dsa_gfx_device_generation\0").ok();
-            let fn_device_losses = Self::get_symbol(handle, b"dsa_gfx_device_losses\0").ok();
+                Self::get_symbol(handle, b"pixel_gfx_device_generation\0").ok();
+            let fn_device_losses = Self::get_symbol(handle, b"pixel_gfx_device_losses\0").ok();
             let fn_set_shared_graphics_memory: Option<SetSharedGraphicsMemoryFn> =
-                Self::get_symbol(handle, b"dsa_gfx_set_shared_graphics_memory\0").ok();
+                Self::get_symbol(handle, b"pixel_gfx_set_shared_graphics_memory\0").ok();
 
             // Before the start, so what the start says reaches the log too.
             let set_log: Option<unsafe extern "C" fn(Option<LogFn>, *mut c_void)> =
-                Self::get_symbol(handle, b"dsa_gfx_set_log_callback\0").ok();
+                Self::get_symbol(handle, b"pixel_gfx_set_log_callback\0").ok();
             if let Some(set_log) = set_log {
                 set_log(Some(renderer_log_trampoline), std::ptr::null_mut());
             }
@@ -622,7 +622,7 @@ impl NativeBackend {
             let mut note = select_gpu(fn_select_gpu, request);
             if !features.is_empty() {
                 let set_features: Option<unsafe extern "C" fn(*const c_char) -> c_int> =
-                    Self::get_symbol(handle, b"dsa_gfx_set_renderer_features\0").ok();
+                    Self::get_symbol(handle, b"pixel_gfx_set_renderer_features\0").ok();
                 let joined = features.join(",");
                 match (set_features, CString::new(joined.as_str())) {
                     (Some(set), Ok(text)) if set(text.as_ptr()) == 0 => {}
@@ -641,7 +641,7 @@ impl NativeBackend {
             let ret = (fn_init)(1280, 720);
             if ret != 0 {
                 FreeLibrary(handle);
-                return Err(format!("dsa_gfx_init failed with code {ret}"));
+                return Err(format!("pixel_gfx_init failed with code {ret}"));
             }
 
             let backend = NativeBackend {
@@ -711,7 +711,7 @@ impl NativeBackend {
                 return;
             }
         };
-        use dsa_host_core::video_slots::SharedRegion;
+        use pixel_host_core::video_slots::SharedRegion;
         let region_id = views.region_id();
         // SAFETY: both views stay mapped while `shared` holds them, and they are handed over
         // again (or taken back) before they go.
@@ -765,7 +765,7 @@ impl NativeBackend {
 /// not; the renderer then ranks the GPUs itself.
 ///
 /// # Safety
-/// `select` must be the backend's `dsa_gfx_select_gpu`, called before `dsa_gfx_init`.
+/// `select` must be the backend's `pixel_gfx_select_gpu`, called before `pixel_gfx_init`.
 unsafe fn select_gpu(select: Option<SelectGpuFn>, request: &GpuRequest) -> Option<String> {
     let (no_luid, no_name) = (std::ptr::null(), std::ptr::null());
     let name;
@@ -784,7 +784,7 @@ unsafe fn select_gpu(select: Option<SelectGpuFn>, request: &GpuRequest) -> Optio
     };
     let Some(select) = select else {
         return Some(
-            "this graphics backend cannot be asked for a GPU (no dsa_gfx_select_gpu); the \
+            "this graphics backend cannot be asked for a GPU (no pixel_gfx_select_gpu); the \
              renderer ranks the GPUs itself"
                 .into(),
         );
@@ -792,7 +792,7 @@ unsafe fn select_gpu(select: Option<SelectGpuFn>, request: &GpuRequest) -> Optio
     match select(rule, luid, name_ptr) {
         0 => None,
         code => Some(format!(
-            "the graphics backend refused the GPU request (dsa_gfx_select_gpu returned \
+            "the graphics backend refused the GPU request (pixel_gfx_select_gpu returned \
              {code}); the renderer ranks the GPUs itself"
         )),
     }
@@ -818,7 +818,7 @@ impl GfxBackend for NativeBackend {
         if ret == 0 {
             Ok(())
         } else {
-            Err(format!("dsa_gfx_serve_stream returned code {ret}"))
+            Err(format!("pixel_gfx_serve_stream returned code {ret}"))
         }
     }
 
@@ -835,7 +835,7 @@ impl GfxBackend for NativeBackend {
         if ret == 0 {
             Ok(())
         } else {
-            Err(format!("dsa_gfx_process_pipe returned code {ret}"))
+            Err(format!("pixel_gfx_process_pipe returned code {ret}"))
         }
     }
 
@@ -859,14 +859,14 @@ impl GfxBackend for NativeBackend {
         let Some(set_display_callbacks) = self.fn_set_display_callbacks else {
             return Err(
                 "this graphics backend predates the current task window frames (no \
-                 dsa_gfx_set_display_callbacks2); task windows stay empty"
+                 pixel_gfx_set_display_callbacks2); task windows stay empty"
                     .into(),
             );
         };
         match set_display_callbacks(target, frame, context) {
             0 => Ok(()),
             code => Err(format!(
-                "the graphics backend cannot present displays (dsa_gfx_set_display_callbacks2 \
+                "the graphics backend cannot present displays (pixel_gfx_set_display_callbacks2 \
                  returned {code}); task windows stay empty"
             )),
         }
@@ -1046,7 +1046,7 @@ unsafe extern "C" fn stream_read_trampoline(
             }
             n as c_int
         }
-        Err(dsa_transport::TransportError::Timeout) => 0,
+        Err(pixel_transport::TransportError::Timeout) => 0,
         Err(_) => -1,
     }
 }
@@ -1398,11 +1398,11 @@ impl GraphicsRenderer for GfxstreamAdapter {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_transport::memory;
-    use dsa_transport::{Connector, Listener};
+    use pixel_transport::memory;
+    use pixel_transport::{Connector, Listener};
     use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 
-    /// A backend's `dsa_gfx_describe_*` that writes one allocation line, as the C side does:
+    /// A backend's `pixel_gfx_describe_*` that writes one allocation line, as the C side does:
     /// at most `capacity` bytes ended with a 0, and the bytes the whole text needs.
     unsafe extern "C" fn fake_describe_allocations(out: *mut c_char, capacity: usize) -> usize {
         let text = b"device\tprocess\tkind\tbytes\n0x1\tcom.android.settings (pid 981)\t\
@@ -1789,7 +1789,7 @@ mod tests {
         assert_eq!(fake.serve_stream_calls.load(Ordering::Relaxed), 1);
     }
 
-    /// What the fake `dsa_gfx_select_gpu` was last called with.
+    /// What the fake `pixel_gfx_select_gpu` was last called with.
     type Selected = (u32, Option<[u8; 8]>, Option<String>);
     static SELECTED: Mutex<Option<Selected>> = Mutex::new(None);
 
@@ -1887,7 +1887,7 @@ mod tests {
             (9, 2, 1)
         );
         assert_eq!(memory.guest_processes, 5);
-        // The layout matches the backend's `dsa_gfx_memory_stats`: four 64-bit sizes, then
+        // The layout matches the backend's `pixel_gfx_memory_stats`: four 64-bit sizes, then
         // three counts and the process count.
         assert_eq!(std::mem::size_of::<MemoryStats>(), 48);
     }
@@ -1909,7 +1909,7 @@ mod tests {
         assert_eq!(read.guests[1].kb, 116 * 1024);
         assert_eq!(read.guest_devices, 10);
         assert_eq!(read.largest_guest_devices_kb, [60 * 1024, 40 * 1024, 0, 0]);
-        // The layout matches the backend's `dsa_gfx_memory_owners`: ten 64-bit sizes, then
+        // The layout matches the backend's `pixel_gfx_memory_owners`: ten 64-bit sizes, then
         // six counts, the device count and a spare.
         assert_eq!(std::mem::size_of::<MemoryOwners>(), 112);
     }
@@ -1932,7 +1932,7 @@ mod tests {
         assert_eq!(device.kb, 60 * 1024);
         assert_eq!(device.color_buffers.count, 3);
         assert_eq!(device.grants.kb, 18 * 1024);
-        // The layout matches the backend's `dsa_gfx_guest_device`: six 64-bit values, six
+        // The layout matches the backend's `pixel_gfx_guest_device`: six 64-bit values, six
         // 32-bit values and a 56-byte name.
         assert_eq!(std::mem::size_of::<GuestDeviceRaw>(), 128);
     }

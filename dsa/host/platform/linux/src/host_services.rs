@@ -1,8 +1,8 @@
 //! The system services each user's session serves their Android on Linux: app data backups in
-//! `~/DSA Backup`, the passkey check, and the root key of the guest's KeyMint.
+//! `~/Pixel Backup`, the passkey check, and the root key of the guest's KeyMint.
 //!
 //! - Backup is off until the user turns it on; the choice is kept in the service's settings
-//!   folder (`users/<user>.backup.json`), and until then neither `~/DSA Backup` nor the backup
+//!   folder (`users/<user>.backup.json`), and until then neither `~/Pixel Backup` nor the backup
 //!   key is made.
 //! - The backup key is kept in the user's Secret Service ([`crate::secret_service`]).
 //! - The KeyMint root key is sealed by the computer's TPM 2.0 ([`crate::tpm2`]) in a file of
@@ -18,23 +18,23 @@
 //!   Asset Links) and then answered as unavailable, with that reason.
 //! - The KeyMint root key is given once per boot on its own vsock port.
 //! - The guest's DNS queries come on a vsock port of their own and are answered by the
-//!   system's resolver ([`dsa_host_unix::dns_resolver`]).
+//!   system's resolver ([`pixel_host_unix::dns_resolver`]).
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use dsa_host_core::backup::{
+use pixel_host_core::backup::{
     folder_in, BackupService, BackupSwitch, FileAccess, FileSwitch, MemorySwitch,
 };
-use dsa_host_core::dns::DNS_PORT;
-use dsa_host_core::file_share::ShareHost;
-use dsa_host_core::host_keys::{HardwareOrStore, HostKeyStore, SealedKeys, StoredSealer};
-use dsa_host_core::keymint_root::KEYMINT_PORT;
-use dsa_host_core::passkeys::PasskeyService;
-use dsa_host_core::session::Session;
-use dsa_host_unix::backup_folder::keep_private;
-use dsa_host_unix::dns_resolver::SystemResolver;
-use dsa_host_unix::https_get::CurlHttpsGet;
+use pixel_host_core::dns::DNS_PORT;
+use pixel_host_core::file_share::ShareHost;
+use pixel_host_core::host_keys::{HardwareOrStore, HostKeyStore, SealedKeys, StoredSealer};
+use pixel_host_core::keymint_root::KEYMINT_PORT;
+use pixel_host_core::passkeys::PasskeyService;
+use pixel_host_core::session::Session;
+use pixel_host_unix::backup_folder::keep_private;
+use pixel_host_unix::dns_resolver::SystemResolver;
+use pixel_host_unix::https_get::CurlHttpsGet;
 
 use crate::devices::file_share::UserFolders;
 use crate::secret_service::SecretServiceKeys;
@@ -42,7 +42,7 @@ use crate::users::Account;
 use crate::vsock::VsockHub;
 
 /// What an app that asks for a passkey is told on Linux.
-pub const NO_PASSKEYS: &str = "Linux has no passkey store DSA can use, so apps cannot make or \
+pub const NO_PASSKEYS: &str = "Linux has no passkey store Pixel can use, so apps cannot make or \
      use passkeys on this computer; sign in another way, such as with a password";
 
 /// Uses `folder` with the file identity of `folders`' user, and keeps it theirs alone.
@@ -58,7 +58,7 @@ fn file_access(folders: UserFolders, folder: std::path::PathBuf) -> FileAccess {
 /// The folder the service keeps the sealed keys of the user with `uid` in, beside its
 /// settings folder `settings_dir`.
 pub fn keys_dir(settings_dir: &Path, uid: u32) -> PathBuf {
-    dsa_host_core::host_paths::keys_dir_beside(settings_dir).join(uid.to_string())
+    pixel_host_core::host_paths::keys_dir_beside(settings_dir).join(uid.to_string())
 }
 
 /// What a person reads of the user's keyring as a sealer.
@@ -166,8 +166,8 @@ mod tests {
     #[test]
     fn fr36_each_users_sealed_keys_are_kept_beside_the_services_settings() {
         assert_eq!(
-            keys_dir(Path::new("/var/lib/dsa/settings"), 1000),
-            PathBuf::from("/var/lib/dsa/keys/1000")
+            keys_dir(Path::new("/var/lib/pixel/settings"), 1000),
+            PathBuf::from("/var/lib/pixel/keys/1000")
         );
     }
 

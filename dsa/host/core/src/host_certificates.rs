@@ -287,7 +287,7 @@ pub fn watch<T: Send + Sync + 'static>(
     changed: impl Fn(&T, Vec<FoundCertificate>) + Send + 'static,
 ) {
     let spawned = thread::Builder::new()
-        .name("dsa-host-certificates".into())
+        .name("pixel-host-certificates".into())
         .spawn(move || {
             let mut last: Option<Vec<FoundCertificate>> = None;
             let mut reported = false;

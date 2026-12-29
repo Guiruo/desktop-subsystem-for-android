@@ -1,7 +1,7 @@
-//! The DSA service on Linux: the local API on a Unix socket, and one Android VM per user
+//! The Pixel service on Linux: the local API on a Unix socket, and one Android VM per user
 //! behind it.
 //!
-//! `dsa-hostd` runs this as a systemd system service (`dsa-hostd.service`). Each caller's
+//! `pixel-hostd` runs this as a systemd system service (`pixel-hostd.service`). Each caller's
 //! user ID, as the kernel reports it for the socket connection, picks the VM: the first
 //! request of a user creates their disk and their session, and every later one reaches the
 //! same session. The service runs as root so it can serve the vsock ports every guest shares
@@ -10,7 +10,7 @@
 //! With `images_dir`, every VM boots the image the update store calls current, and with
 //! `update` a background thread checks the signed release list and downloads new images. The
 //! next start of a user's Android boots a new image on trial and goes back to the previous
-//! one when it does not finish booting. DSA itself is updated by the system's package manager.
+//! one when it does not finish booting. Pixel itself is updated by the system's package manager.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -18,35 +18,35 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::boot::{BootPlanner, MemoryInputs};
-use dsa_host_core::boot_signs::{watch_boot_signs, BootSigns};
-use dsa_host_core::clock_trace::{ClockTrace, HostClock};
-use dsa_host_core::data_reset::TemplateDataDisk;
-use dsa_host_core::device_identity::{BootIdentity, FileDeviceIdentities, ImageBuild};
-use dsa_host_core::diagnostics::HostFile;
-use dsa_host_core::direct_mapped_disk::{DirectMappedImages, Store};
-use dsa_host_core::handshake::ControlHandshake;
-use dsa_host_core::host_api::{
+use pixel_host_core::boot::{BootPlanner, MemoryInputs};
+use pixel_host_core::boot_signs::{watch_boot_signs, BootSigns};
+use pixel_host_core::clock_trace::{ClockTrace, HostClock};
+use pixel_host_core::data_reset::TemplateDataDisk;
+use pixel_host_core::device_identity::{BootIdentity, FileDeviceIdentities, ImageBuild};
+use pixel_host_core::diagnostics::HostFile;
+use pixel_host_core::direct_mapped_disk::{DirectMappedImages, Store};
+use pixel_host_core::handshake::ControlHandshake;
+use pixel_host_core::host_api::{
     HostApiService, NetworkStatus, PerUser, ServiceFacts, UserAndroid, UserAndroids,
 };
-use dsa_host_core::host_config::{service_file_settings, updates_config, HostConfigFile};
-use dsa_host_core::host_facts::HostFacts;
-use dsa_host_core::host_paths::HostPaths;
-use dsa_host_core::input_trace::guest_traces_input;
-use dsa_host_core::memory::GrowthCeiling;
-use dsa_host_core::memory::{log_memory, HostMemory};
-use dsa_host_core::power::PowerHub;
-use dsa_host_core::root_approval::RootApproval;
-use dsa_host_core::session::Session;
-use dsa_host_core::settings::SettingsStore;
-use dsa_host_core::update::current::{current_image, CurrentImage};
-use dsa_host_core::update::service::{
+use pixel_host_core::host_config::{service_file_settings, updates_config, HostConfigFile};
+use pixel_host_core::host_facts::HostFacts;
+use pixel_host_core::host_paths::HostPaths;
+use pixel_host_core::input_trace::guest_traces_input;
+use pixel_host_core::memory::GrowthCeiling;
+use pixel_host_core::memory::{log_memory, HostMemory};
+use pixel_host_core::power::PowerHub;
+use pixel_host_core::root_approval::RootApproval;
+use pixel_host_core::session::Session;
+use pixel_host_core::settings::SettingsStore;
+use pixel_host_core::update::current::{current_image, CurrentImage};
+use pixel_host_core::update::service::{
     follow_waiting_image, open_updates_or_disable, run_update_checks, StoreVersions, UpdateCheck,
     Updates, UpdatingAndroid, WAITING_IMAGE_CHECK,
 };
-use dsa_host_core::window_manager::WindowManagerKeeper;
-use dsa_host_unix::paths::{Layout, UnixHostPaths};
-use dsa_host_unix::socket::UnixLocalListener;
+use pixel_host_core::window_manager::WindowManagerKeeper;
+use pixel_host_unix::paths::{Layout, UnixHostPaths};
+use pixel_host_unix::socket::UnixLocalListener;
 
 use crate::config::HostConfig;
 use crate::crosvm::guest_cid;
@@ -88,8 +88,8 @@ pub fn host_paths() -> UnixHostPaths {
     )
 }
 
-/// The user's Android disk in their data folder `root`: the qcow2 disk an earlier DSA made, when
-/// they have one, else the raw disk DSA makes now.
+/// The user's Android disk in their data folder `root`: the qcow2 disk an earlier Pixel made, when
+/// they have one, else the raw disk Pixel makes now.
 pub fn user_disk(root: &Path) -> PathBuf {
     let earlier = root.join("data.qcow2");
     if earlier.exists() {
@@ -126,7 +126,7 @@ impl UserFiles {
 }
 
 fn settings_store(config: &HostConfig) -> Arc<dyn SettingsStore> {
-    dsa_host_core::host_config::settings_store(config.settings_dir(), None, None)
+    pixel_host_core::host_config::settings_store(config.settings_dir(), None, None)
 }
 
 /// The service's settings: a computer whose settings record no release channel yet starts on
@@ -135,7 +135,7 @@ fn settings_store(config: &HostConfig) -> Arc<dyn SettingsStore> {
 /// the setting.
 fn service_settings_store(config: &HostConfig, build: &str) -> Arc<dyn SettingsStore> {
     use crate::package_updates::{ChannelFollowingSettings, RepositoryEntries};
-    use dsa_host_core::update::program::ReleaseChannel;
+    use pixel_host_core::update::program::ReleaseChannel;
     let entries = RepositoryEntries::system();
     let first = entries
         .channel()
@@ -190,7 +190,7 @@ fn start_direct_mapped(
             )
             .ok()?;
             let version = version
-                .or_else(|| dsa_host_core::direct_mapped_disk::worker::image_version(&dir))?;
+                .or_else(|| pixel_host_core::direct_mapped_disk::worker::image_version(&dir))?;
             Some((version, dir))
         }),
         Box::new(lower_this_thread),
@@ -205,7 +205,7 @@ fn check_raw_system_disk(config: &HostConfig, updates: Option<&Updates>, build: 
     let label = build.to_string();
     let (config, updates, build) = (config.clone(), updates.cloned(), build.to_string());
     let spawned = thread::Builder::new()
-        .name("dsa-check-system-disk".into())
+        .name("pixel-check-system-disk".into())
         .spawn(move || {
             if let Err(why) = lower_this_thread() {
                 eprintln!("{build}: checking the raw system disk at normal priority: {why}");
@@ -216,7 +216,7 @@ fn check_raw_system_disk(config: &HostConfig, updates: Option<&Updates>, build: 
             ) else {
                 return;
             };
-            dsa_host_core::disk::raw_copy::verify_raw_copy_logged(
+            pixel_host_core::disk::raw_copy::verify_raw_copy_logged(
                 &dir.join("system.img"),
                 &dir.join("system.vhdx"),
                 &dir,
@@ -270,7 +270,7 @@ pub fn create_user_android(
     let crosvm = match &config.crosvm {
         Some(crosvm) => crosvm.clone(),
         None => crate::network::find_program("crosvm")
-            .unwrap_or_else(|| PathBuf::from("/usr/lib/dsa/bin/crosvm")),
+            .unwrap_or_else(|| PathBuf::from("/usr/lib/pixel/bin/crosvm")),
     };
     let store = settings_store(config);
     let trace_on = Arc::new(AtomicBool::new(false));
@@ -364,12 +364,12 @@ pub fn create_user_android(
         let addons = files.addon_disk.clone();
         let apps_memory = Arc::clone(&apps_memory_mb);
         Box::new(move |image: &ImageFiles| {
-            use dsa_host_core::addon_disk::{AddonDisk, Format};
+            use pixel_host_core::addon_disk::{AddonDisk, Format};
             let dir = image.initrd.as_deref().and_then(Path::parent);
             let attached = AddonDisk::new(&addons, Format::Raw).attached();
             // The memory the VM may grow to, which apps see as the device's memory; set by
             // this start's plan.
-            dsa_host_core::bootconfig::for_boot(
+            pixel_host_core::bootconfig::for_boot(
                 &*store,
                 &user,
                 dir,
@@ -412,7 +412,7 @@ pub fn create_user_android(
     let hub = |port: u32| VsockHub::shared(port).map_err(|e| format!("vsock port {port}: {e}"));
     let listener = hub(config.control_port)?.listener(cid, false);
     let log_listener = hub(config.log_port)?.listener(cid, false);
-    let share_listener = hub(dsa_host_core::file_share::SHARE_PORT)?.listener(cid, true);
+    let share_listener = hub(pixel_host_core::file_share::SHARE_PORT)?.listener(cid, true);
 
     let session_config = config.session_config();
     let handshake = ControlHandshake::new(build, session_config.connect_timeout);
@@ -423,7 +423,7 @@ pub fn create_user_android(
     session.set_adb_connect(Arc::new(|vm_id: &str| {
         connect_stream(
             vm_cid(vm_id)?,
-            dsa_host_core::adb_bridge::GUEST_ADB_PORT,
+            pixel_host_core::adb_bridge::GUEST_ADB_PORT,
             Duration::from_secs(5),
         )
     }));
@@ -450,7 +450,7 @@ pub fn create_user_android(
     session.set_android_files_connect(Arc::new(|vm_id: &str| {
         connect_stream(
             vm_cid(vm_id)?,
-            dsa_host_core::file_share::ANDROID_FILES_PORT,
+            pixel_host_core::file_share::ANDROID_FILES_PORT,
             Duration::from_secs(5),
         )
     }));
@@ -466,8 +466,8 @@ pub fn create_user_android(
     // Polkit's dialog has longer to be answered while a screen reader runs in the user's
     // session, as hearing it read out takes longer than reading it; that is asked as each
     // prompt opens.
-    let mut screen_reader: Option<dsa_host_core::root_approval::ScreenReader> = None;
-    let prompt: Option<Arc<dyn dsa_host_core::root_approval::ApprovalPrompt>> = match config
+    let mut screen_reader: Option<pixel_host_core::root_approval::ScreenReader> = None;
+    let prompt: Option<Arc<dyn pixel_host_core::root_approval::ApprovalPrompt>> = match config
         .test_root_approver()
         .map_err(|e| e.to_string())?
     {
@@ -506,7 +506,7 @@ pub fn create_user_android(
     {
         let watched = Arc::downgrade(&session);
         if let Err(error) = thread::Builder::new()
-            .name("dsa-boot-signs".into())
+            .name("pixel-boot-signs".into())
             .spawn(move || watch_boot_signs(watched, boot_signs))
         {
             eprintln!("{user}: guest log: cannot read Android's boot for its problems: {error}");
@@ -519,16 +519,16 @@ pub fn create_user_android(
     // manager records; the power saver profile, which comes with the power, caps it at 60 Hz.
     let (watched, refresh_user) = (Arc::downgrade(&session), user.to_string());
     if let Err(error) = thread::Builder::new()
-        .name("dsa-monitor-refresh".into())
+        .name("pixel-monitor-refresh".into())
         .spawn(move || {
-            dsa_host_core::guest_refresh::follow_monitors(
+            pixel_host_core::guest_refresh::follow_monitors(
                 watched,
                 || {
                     UserFiles::of(&host_paths(), &refresh_user)
                         .ok()
                         .and_then(|files| crate::monitor_refresh::read_record(&files.run_dir))
                 },
-                dsa_host_core::guest_refresh::MONITOR_POLL,
+                pixel_host_core::guest_refresh::MONITOR_POLL,
             )
         })
     {
@@ -538,7 +538,7 @@ pub fn create_user_android(
     let hints = session.watch_power_hints();
     let (watched, hint_user) = (Arc::downgrade(&session), user.to_string());
     if let Err(error) = thread::Builder::new()
-        .name("dsa-guest-power".into())
+        .name("pixel-guest-power".into())
         .spawn(move || crate::performance::follow(hints, watched, hint_user))
     {
         eprintln!("{user}: power: cannot follow Android's power hints: {error}");
@@ -567,7 +567,7 @@ pub fn host_logs_of(user: &str) -> Vec<HostFile> {
     let Ok(files) = UserFiles::of(&host_paths(), user) else {
         return Vec::new();
     };
-    dsa_host_core::console_log::diagnostic_files(&files.console_log)
+    pixel_host_core::console_log::diagnostic_files(&files.console_log)
         .into_iter()
         .map(|(name, path)| HostFile {
             name: name.into(),
@@ -615,7 +615,7 @@ pub fn serve(config: HostConfig, build: &str, stop: Arc<AtomicBool>) -> Result<(
     // image it has, and the reason is shown with the Android version.
     let preset_dir = installer_preset_dir();
     let (updates, updates_disabled) = match open_updates_or_disable(
-        dsa_host_core::update::service::UpdatesConfig {
+        pixel_host_core::update::service::UpdatesConfig {
             preset_dir: preset_dir.as_deref(),
             ..updates_config(&config)
         },
@@ -627,7 +627,7 @@ pub fn serve(config: HostConfig, build: &str, stop: Arc<AtomicBool>) -> Result<(
     // Images an older build blamed for this computer's fault are tried again: a start that
     // fails for the computer's sake now is not blamed on them.
     if let Some(line) = updates.as_ref().and_then(|updates| {
-        dsa_host_core::update::service::retry_host_failures(&updates.store, true)
+        pixel_host_core::update::service::retry_host_failures(&updates.store, true)
     }) {
         eprintln!("{build}: {line}");
     }
@@ -647,7 +647,7 @@ pub fn serve(config: HostConfig, build: &str, stop: Arc<AtomicBool>) -> Result<(
         };
         let stop = Arc::clone(&stop);
         if let Err(error) = thread::Builder::new()
-            .name("dsa-updates".into())
+            .name("pixel-updates".into())
             .spawn(move || run_update_checks(check, &crate::fetch::CurlFetch, stop))
         {
             eprintln!("{build}: starting the update check failed: {error}");
@@ -656,25 +656,25 @@ pub fn serve(config: HostConfig, build: &str, stop: Arc<AtomicBool>) -> Result<(
     let facts = ServiceFacts {
         version: crate::VERSION.into(),
         log_dir: None,
-        // The system's package manager updates DSA itself; `dsa update` says so.
+        // The system's package manager updates Pixel itself; `pixel update` says so.
         program_updates_available: false,
-        // The release channel chooses which of DSA's package repositories the entries point at.
+        // The release channel chooses which of Pixel's package repositories the entries point at.
         update_channel_available: true,
         image_updates_available: updates.is_some() && config.update.is_some(),
         android_version: config.first_image.as_ref().map(|i| i.version.clone()),
     };
-    let android_version: Option<dsa_host_core::host_api::AndroidVersionSource> =
+    let android_version: Option<pixel_host_core::host_api::AndroidVersionSource> =
         updates.as_ref().map(|updates| {
             let store = Arc::clone(&updates.store);
             Arc::new(move || store.installed_version())
-                as dsa_host_core::host_api::AndroidVersionSource
+                as pixel_host_core::host_api::AndroidVersionSource
         });
     // Every user's Android follows the computer's power and sleep.
     let power = Arc::new(PowerHub::new());
     {
         let (power, stop) = (Arc::clone(&power), Arc::clone(&stop));
         if let Err(error) = thread::Builder::new()
-            .name("dsa-power".into())
+            .name("pixel-power".into())
             .spawn(move || crate::devices::power::follow(power, stop))
         {
             eprintln!("{build}: following the computer's power failed: {error}");
@@ -725,7 +725,7 @@ pub fn serve(config: HostConfig, build: &str, stop: Arc<AtomicBool>) -> Result<(
                     settings.as_ref().is_none_or(|s| s.file_sharing),
                     settings
                         .as_ref()
-                        .map_or_else(dsa_host_core::file_share::all_folders, |s| {
+                        .map_or_else(pixel_host_core::file_share::all_folders, |s| {
                             s.shared_folders.clone()
                         }),
                 );
@@ -736,7 +736,7 @@ pub fn serve(config: HostConfig, build: &str, stop: Arc<AtomicBool>) -> Result<(
                     }
                 }
                 // Root elevation: the computer's switch, and the level of each of their apps.
-                dsa_host_core::root_elevation::apply(
+                pixel_host_core::root_elevation::apply(
                     android.as_ref(),
                     factory_store.as_ref(),
                     user,
@@ -760,7 +760,7 @@ pub fn serve(config: HostConfig, build: &str, stop: Arc<AtomicBool>) -> Result<(
                 .map_err(|e| format!("reading {}: {e}", folder.display()))?
                 .uid();
             let account = Account::of_uid(owner)?;
-            dsa_host_core::boot::make_fresh_disk(
+            pixel_host_core::boot::make_fresh_disk(
                 &UserDisks(account),
                 &crate::image::image_rules(reset_config.kernel.as_deref(), ""),
                 (
@@ -784,7 +784,7 @@ pub fn serve(config: HostConfig, build: &str, stop: Arc<AtomicBool>) -> Result<(
         .with_host_memory(Arc::clone(&host_memory))
         .with_network({
             let networks = Arc::clone(&networks);
-            Arc::new(move |user: &str, _: &dsa_host_core::settings::Settings| {
+            Arc::new(move |user: &str, _: &pixel_host_core::settings::Settings| {
                 Some(
                     network_of(&networks, user)
                         .lock()
@@ -794,7 +794,7 @@ pub fn serve(config: HostConfig, build: &str, stop: Arc<AtomicBool>) -> Result<(
                 )
             })
         })
-        .with_widget_placements(Arc::new(dsa_host_core::widgets::FileWidgetPlacements::new(
+        .with_widget_placements(Arc::new(pixel_host_core::widgets::FileWidgetPlacements::new(
             config.settings_dir(),
         )))
         .with_host_logs(Arc::new(host_logs_of))
@@ -819,14 +819,14 @@ pub fn serve(config: HostConfig, build: &str, stop: Arc<AtomicBool>) -> Result<(
                 translator_config.image_dir.as_deref(),
             )
             .ok()?;
-            dsa_host_core::arm_translation::default_package(&dir)
+            pixel_host_core::arm_translation::default_package(&dir)
         }));
     if let Some(source) = android_version {
         service = service.with_android_version(source);
     }
     // Google Play, for a user who asks: downloaded from LiteGapps, or the mirror the
     // configuration names, and made ready in the service's own folder.
-    let mut gapps = dsa_host_core::gapps::Source::new(
+    let mut gapps = pixel_host_core::gapps::Source::new(
         Arc::new(crate::fetch::CurlFetch),
         config.settings_dir().with_file_name("gapps"),
     );
@@ -838,9 +838,9 @@ pub fn serve(config: HostConfig, build: &str, stop: Arc<AtomicBool>) -> Result<(
     // read only.
     service = service.with_addon_disks(Arc::new(|user: &str| {
         let files = UserFiles::of(&host_paths(), user)?;
-        Ok(dsa_host_core::addon_disk::AddonDisk::new(
+        Ok(pixel_host_core::addon_disk::AddonDisk::new(
             files.addon_disk,
-            dsa_host_core::addon_disk::Format::Raw,
+            pixel_host_core::addon_disk::Format::Raw,
         ))
     }));
     if let Some(updates) = &updates {
@@ -857,7 +857,7 @@ pub fn serve(config: HostConfig, build: &str, stop: Arc<AtomicBool>) -> Result<(
         let androids = androids.clone();
         let (worker_build, stop) = (build.to_string(), Arc::clone(&stop));
         if let Err(error) = thread::Builder::new()
-            .name("dsa-memory-log".into())
+            .name("pixel-memory-log".into())
             .spawn(move || log_memory(&*androids, &*host_memory, &worker_build, &stop))
         {
             eprintln!("{build}: starting the memory log failed: {error}");
@@ -868,10 +868,10 @@ pub fn serve(config: HostConfig, build: &str, stop: Arc<AtomicBool>) -> Result<(
         let androids = androids.clone();
         let (worker_build, stop) = (build.to_string(), Arc::clone(&stop));
         if let Err(error) = thread::Builder::new()
-            .name("dsa-idle-vm-trim".into())
+            .name("pixel-idle-vm-trim".into())
             .spawn(move || {
                 let vm = crate::vm_working_set::LinuxVmWorkingSet;
-                dsa_host_core::idle_vm_trim::run(&*androids, &vm, &worker_build, &stop)
+                pixel_host_core::idle_vm_trim::run(&*androids, &vm, &worker_build, &stop)
             })
         {
             eprintln!("{build}: starting the idle VM trim failed: {error}");
@@ -903,16 +903,16 @@ mod tests {
     fn fr19_each_users_android_files_are_in_their_own_data_folder() {
         let paths = UnixHostPaths::new(
             Layout::Linux,
-            "/var/lib/dsa",
+            "/var/lib/pixel",
             Box::new(|_: &str| Ok(PathBuf::from("/home/ana"))),
         );
         let files = UserFiles::of(&paths, "uid:1000").unwrap();
         assert_eq!(
             files.data_disk,
-            PathBuf::from("/home/ana/.local/share/dsa/data.img")
+            PathBuf::from("/home/ana/.local/share/pixel/data.img")
         );
-        // A disk an earlier DSA made as qcow2 stays the user's disk.
-        let root = std::env::temp_dir().join(format!("dsa-user-disk-{}", std::process::id()));
+        // A disk an earlier Pixel made as qcow2 stays the user's disk.
+        let root = std::env::temp_dir().join(format!("pixel-user-disk-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         assert_eq!(user_disk(&root), root.join("data.img"));
         std::fs::write(root.join("data.qcow2"), b"QFI").unwrap();
@@ -920,23 +920,23 @@ mod tests {
         std::fs::remove_dir_all(&root).unwrap();
         assert_eq!(
             files.console_log,
-            PathBuf::from("/home/ana/.local/share/dsa/logs/android-console.log")
+            PathBuf::from("/home/ana/.local/share/pixel/logs/android-console.log")
         );
         assert_eq!(
             files.run_dir,
-            PathBuf::from("/home/ana/.local/share/dsa/tmp")
+            PathBuf::from("/home/ana/.local/share/pixel/tmp")
         );
     }
 
     #[test]
     fn fr35_the_test_approver_uses_real_settings_and_clears_grace_on_a_new_boot() {
-        use dsa_host_core::root_approval::{
+        use pixel_host_core::root_approval::{
             ApprovalPrompt, FolderApprover, RootApproval, ANSWER_FILE, REQUESTS_FILE,
         };
-        use dsa_host_core::settings::MemorySettings;
-        use dsa_protocol::control::SuRequest;
+        use pixel_host_core::settings::MemorySettings;
+        use pixel_protocol::control::SuRequest;
 
-        let dir = std::env::temp_dir().join(format!("dsa-test-approver-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-test-approver-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join(ANSWER_FILE), "allow\n").unwrap();
@@ -989,12 +989,12 @@ mod tests {
     }
 }
 
-/// Where this installation's preset file would be. A preset package (such as a16) installs installer-preset.json in share/dsa beside the
+/// Where this installation's preset file would be. A preset package (such as a16) installs installer-preset.json in share/pixel beside the
 /// program's bin folder.
 fn installer_preset_dir() -> Option<std::path::PathBuf> {
     std::env::current_exe().ok().and_then(|exe| {
         exe.parent()?
             .parent()
-            .map(|prefix| prefix.join("share").join("dsa"))
+            .map(|prefix| prefix.join("share").join("pixel"))
     })
 }

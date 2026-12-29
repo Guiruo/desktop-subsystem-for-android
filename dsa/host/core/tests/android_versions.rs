@@ -8,18 +8,18 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
-use dsa_host_core::host_api::{ClientError, HostApiClient, HostApiService};
-use dsa_host_core::host_api_conformance::{FakeAndroids, RunningService};
-use dsa_host_core::update::manifest::{self, FileEntry, ImageEntry, Manifest};
-use dsa_host_core::update::policy::{decide_for, Decision, InstalledImage};
-use dsa_host_core::update::service::{check, CheckNow, StoreVersions, UpdateNotices};
-use dsa_host_core::update::store::{Fetch, ImageStore};
-use dsa_host_core::update::versions::{
+use pixel_host_core::host_api::{ClientError, HostApiClient, HostApiService};
+use pixel_host_core::host_api_conformance::{FakeAndroids, RunningService};
+use pixel_host_core::update::manifest::{self, FileEntry, ImageEntry, Manifest};
+use pixel_host_core::update::policy::{decide_for, Decision, InstalledImage};
+use pixel_host_core::update::service::{check, CheckNow, StoreVersions, UpdateNotices};
+use pixel_host_core::update::store::{Fetch, ImageStore};
+use pixel_host_core::update::versions::{
     self, major_of_version, target_major, AndroidVersions, Channel, ChooseError,
 };
-use dsa_protocol::host_api::types::ErrorCode;
-use dsa_transport::local::{self, MemoryLocalConnector, Peer};
-use dsa_transport::{Connection, Connector, TransportError};
+use pixel_protocol::host_api::types::ErrorCode;
+use pixel_transport::local::{self, MemoryLocalConnector, Peer};
+use pixel_transport::{Connection, Connector, TransportError};
 use ed25519_dalek::{Signer, SigningKey};
 use sha2::{Digest, Sha256};
 
@@ -221,7 +221,7 @@ fn fr14_a_disk_with_data_of_a_newer_major_is_replaced_before_an_older_one_boots(
     std::fs::write(&disk, b"Android 17 data").unwrap();
     std::fs::write(disk.with_extension("image-version"), "17.0.0-1").unwrap();
     let version = disk.with_extension("image-version");
-    use dsa_host_core::data_reset::erase_if_newer;
+    use pixel_host_core::data_reset::erase_if_newer;
     // Data of the same or an older major is moved up, never erased.
     assert!(!erase_if_newer(&disk, &version, 17).unwrap());
     assert!(disk.exists());

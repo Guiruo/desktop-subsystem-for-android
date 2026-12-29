@@ -4,7 +4,7 @@
 //! A reset stops the user's Android, waits until it has stopped, and has the platform put a
 //! fresh data disk in place of theirs ([`UserDataReset`]). The fresh disk comes from the
 //! Android image, as a new user's does, so the next start boots Android as it was first
-//! installed. The system image is not touched, and neither are DSA's settings, which the
+//! installed. The system image is not touched, and neither are Pixel's settings, which the
 //! service keeps in its own folder, nor the app data backup. The KeyMint root key goes with
 //! the old disk: nothing on the fresh one is wrapped under it, so the next start makes a new
 //! one.

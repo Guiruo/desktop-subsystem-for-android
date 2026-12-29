@@ -1,6 +1,6 @@
 //! The Games page's list: the installed apps with whether each keeps its focus while another
 //! app's window has it ("keep game focus"), games first, and what its "Select all" does.
-//! `dsa games` and, through it, every settings app read them from here.
+//! `pixel games` and, through it, every settings app read them from here.
 //!
 //! The setting itself is an app window setting ([`AppWindowSettings::keep_focus`]), stored and
 //! sent with the others. The guest hears the apps switched on with the other per-app lists

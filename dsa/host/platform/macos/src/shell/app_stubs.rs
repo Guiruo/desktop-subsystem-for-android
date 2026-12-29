@@ -1,15 +1,15 @@
 //! Android apps in Launchpad, Spotlight, the Dock and on the Desktop.
 //!
 //! Launchpad and Spotlight list application bundles, and the Dock shows one icon per running
-//! application, so every Android app gets a bundle of its own in `~/Applications/DSA Apps`:
+//! application, so every Android app gets a bundle of its own in `~/Applications/Pixel Apps`:
 //! its name, its icon (as `.icns`), and as its executable a copy of the window host
-//! (`dsa-app-window`). Opened from Launchpad, Spotlight or the Dock, the copy asks DSA to
+//! (`pixel-app-window`). Opened from Launchpad, Spotlight or the Dock, the copy asks Pixel to
 //! start the app; started by the window manager, it shows the app's windows. Either way the
 //! app's windows belong to a process of the app's own bundle, so the Dock shows the app as
 //! itself, keeps it on request, and Command-Tab switches to it.
 //!
-//! The alternatives fall short: one DSA process owning every window would show every
-//! Android app under a single Dock icon, and a launcher window of DSA's own would leave the
+//! The alternatives fall short: one Pixel process owning every window would show every
+//! Android app under a single Dock icon, and a launcher window of Pixel's own would leave the
 //! apps out of Launchpad and Spotlight. A bundle per app costs one copy of a small program.
 //!
 //! A bundle also lists the app's launcher shortcuts (a messenger's "New chat") under
@@ -21,42 +21,42 @@
 //! each link, so a link follows its bundle when the app is renamed and goes when the app is
 //! uninstalled.
 //!
-//! A bundle is marked as DSA's by its identifier and by the `DSAPackage` key in its
+//! A bundle is marked as Pixel's by its identifier and by the `PixelPackage` key in its
 //! `Info.plist`, so [`sync`] never touches an application it did not make, and a Desktop item
-//! is only ever removed when it is a link the note records into DSA's folder.
+//! is only ever removed when it is a link the note records into Pixel's folder.
 
-use dsa_host_core::apps::shortcut_tag;
+use pixel_host_core::apps::shortcut_tag;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use dsa_host_core::tasks::{is_valid_shortcut_id, AppShortcut};
+use pixel_host_core::tasks::{is_valid_shortcut_id, AppShortcut};
 
 use super::icns;
 
 /// What every stub's bundle identifier starts with.
-pub const BUNDLE_PREFIX: &str = "org.thisisthepy.dsa.app.";
+pub const BUNDLE_PREFIX: &str = "org.guiruo.pixel.app.";
 
 /// The folder, under the user's `~/Applications`, the stubs go in.
-pub const FOLDER: &str = "DSA Apps";
+pub const FOLDER: &str = "Pixel Apps";
 
 /// The folder, in [`FOLDER`], the bundles of pinned shortcuts go in.
 pub const SHORTCUTS_FOLDER: &str = "Shortcuts";
 
 /// The `Info.plist` key that names the Android package a stub launches.
-pub const PACKAGE_KEY: &str = "DSAPackage";
+pub const PACKAGE_KEY: &str = "PixelPackage";
 
 /// The `Info.plist` key that lists an app's launcher shortcuts, for its Dock menu.
-pub const SHORTCUTS_KEY: &str = "DSAShortcuts";
+pub const SHORTCUTS_KEY: &str = "PixelShortcuts";
 
 /// The `Info.plist` key of a pinned shortcut's bundle that names the shortcut it starts.
-pub const SHORTCUT_KEY: &str = "DSAShortcut";
+pub const SHORTCUT_KEY: &str = "PixelShortcut";
 
-/// The note, in [`FOLDER`], of the links DSA put on the Desktop.
-pub const DESKTOP_NOTE: &str = ".dsa-desktop";
+/// The note, in [`FOLDER`], of the links Pixel put on the Desktop.
+pub const DESKTOP_NOTE: &str = ".pixel-desktop";
 
 /// The stub's executable, in `Contents/MacOS`: the window host.
-pub const EXECUTABLE: &str = "dsa-app-window";
+pub const EXECUTABLE: &str = "pixel-app-window";
 
 /// One of an app's launcher shortcuts as its Dock menu shows it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -77,7 +77,7 @@ pub struct AppEntry {
     pub shortcuts: Vec<StubShortcut>,
 }
 
-/// The default folder of the stubs: `~/Applications/DSA Apps`.
+/// The default folder of the stubs: `~/Applications/Pixel Apps`.
 pub fn default_folder(home: &Path) -> PathBuf {
     home.join("Applications").join(FOLDER)
 }
@@ -164,7 +164,7 @@ fn shortcuts_plist(shortcuts: &[StubShortcut]) -> String {
     text
 }
 
-/// The languages a window host's bundle declares (`CFBundleLocalizations`): DSA's fourteen,
+/// The languages a window host's bundle declares (`CFBundleLocalizations`): Pixel's fourteen,
 /// as macOS names them. The host's own menus pick their words themselves; with these listed,
 /// the entries AppKit adds to them (Enter Full Screen, the window tiling commands) are in the
 /// user's language too, rather than in English for every user.
@@ -318,7 +318,7 @@ pub fn shortcuts_in(plist: &str) -> Vec<StubShortcut> {
         .collect()
 }
 
-/// The package a bundle at `bundle` launches, if it is one of DSA's stubs.
+/// The package a bundle at `bundle` launches, if it is one of Pixel's stubs.
 pub fn stub_package(bundle: &Path) -> Option<String> {
     let plist = fs::read_to_string(bundle.join("Contents").join("Info.plist")).ok()?;
     if !plist.contains(BUNDLE_PREFIX) {
@@ -327,7 +327,7 @@ pub fn stub_package(bundle: &Path) -> Option<String> {
     plist_string(&plist, PACKAGE_KEY)
 }
 
-/// The shortcut a bundle at `bundle` starts, if it is one of DSA's pinned shortcut bundles.
+/// The shortcut a bundle at `bundle` starts, if it is one of Pixel's pinned shortcut bundles.
 pub fn stub_shortcut(bundle: &Path) -> Option<String> {
     let plist = fs::read_to_string(bundle.join("Contents").join("Info.plist")).ok()?;
     if !plist.contains(BUNDLE_PREFIX) {
@@ -390,7 +390,7 @@ pub fn write_stub(
         icns::from_png(&app.icon_png).ok()
     };
     match &icon {
-        Some(icon) => dsa_host_core::file_write::replace_if_changed(
+        Some(icon) => pixel_host_core::file_write::replace_if_changed(
             &resources.join("icon.icns"),
             icon,
             "partial",
@@ -399,12 +399,12 @@ pub fn write_stub(
             let _ = fs::remove_file(resources.join("icon.icns"));
         }
     }
-    dsa_host_core::file_write::replace_if_changed(
+    pixel_host_core::file_write::replace_if_changed(
         &contents.join("Info.plist"),
         info_plist(app, icon.is_some()).as_bytes(),
         "partial",
     )?;
-    dsa_host_core::file_write::replace_if_changed(
+    pixel_host_core::file_write::replace_if_changed(
         &contents.join("PkgInfo"),
         b"APPL????",
         "partial",
@@ -441,7 +441,7 @@ pub fn write_pinned_stub(
         icns::from_png(&shortcut.icon_png).ok()
     };
     match &icon {
-        Some(icon) => dsa_host_core::file_write::replace_if_changed(
+        Some(icon) => pixel_host_core::file_write::replace_if_changed(
             &resources.join("icon.icns"),
             icon,
             "partial",
@@ -450,12 +450,12 @@ pub fn write_pinned_stub(
             let _ = fs::remove_file(resources.join("icon.icns"));
         }
     }
-    dsa_host_core::file_write::replace_if_changed(
+    pixel_host_core::file_write::replace_if_changed(
         &contents.join("Info.plist"),
         pinned_plist(package, shortcut, icon.is_some()).as_bytes(),
         "partial",
     )?;
-    dsa_host_core::file_write::replace_if_changed(
+    pixel_host_core::file_write::replace_if_changed(
         &contents.join("PkgInfo"),
         b"APPL????",
         "partial",
@@ -472,8 +472,8 @@ pub struct SyncReport {
 }
 
 /// Makes `folder` hold exactly one stub for each of `apps`: writes them all (an app's label,
-/// icon or shortcuts may have changed) and removes DSA's stubs of apps no longer installed,
-/// their pinned shortcuts' bundles included. Bundles that are not DSA's are left alone.
+/// icon or shortcuts may have changed) and removes Pixel's stubs of apps no longer installed,
+/// their pinned shortcuts' bundles included. Bundles that are not Pixel's are left alone.
 pub fn sync(folder: &Path, apps: &[AppEntry], window_host: &Path) -> io::Result<SyncReport> {
     fs::create_dir_all(folder)?;
     let mut report = SyncReport::default();
@@ -519,7 +519,7 @@ pub fn sync(folder: &Path, apps: &[AppEntry], window_host: &Path) -> io::Result<
     Ok(report)
 }
 
-/// One link DSA put on the Desktop, as the note records it.
+/// One link Pixel put on the Desktop, as the note records it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DesktopLink {
     pub package: String,
@@ -561,14 +561,14 @@ fn write_note(folder: &Path, links: &[DesktopLink]) -> io::Result<()> {
         })
         .collect();
     fs::create_dir_all(folder)?;
-    dsa_host_core::file_write::replace_if_changed(
+    pixel_host_core::file_write::replace_if_changed(
         &folder.join(DESKTOP_NOTE),
         text.as_bytes(),
         "partial",
     )
 }
 
-/// Whether `path` is a link into `folder`, which is all DSA ever removes from the Desktop.
+/// Whether `path` is a link into `folder`, which is all Pixel ever removes from the Desktop.
 fn is_our_link(path: &Path, folder: &Path) -> bool {
     fs::symlink_metadata(path).is_ok_and(|meta| meta.file_type().is_symlink())
         && fs::read_link(path).is_ok_and(|target| target.starts_with(folder))
@@ -638,7 +638,7 @@ pub fn place_on_desktop_in(
 ) -> Result<PathBuf, String> {
     let bundle = app_bundle(folder, package).ok_or_else(|| {
         format!(
-            "{package} has no app bundle in {} yet; the DSA window manager makes it once it runs",
+            "{package} has no app bundle in {} yet; the Pixel window manager makes it once it runs",
             folder.display()
         )
     })?;
@@ -772,11 +772,11 @@ mod tests {
     fn fr7_each_app_has_its_own_bundle_identifier() {
         assert_eq!(
             bundle_identifier("com.example.notes"),
-            "org.thisisthepy.dsa.app.com.example.notes"
+            "org.guiruo.pixel.app.com.example.notes"
         );
         assert_eq!(
             bundle_identifier("com.example_app.x"),
-            "org.thisisthepy.dsa.app.com.example-app.x"
+            "org.guiruo.pixel.app.com.example-app.x"
         );
     }
 
@@ -793,9 +793,9 @@ mod tests {
     fn fr7_the_info_plist_names_the_app_and_escapes_its_text() {
         let plist = info_plist(&app("com.example", "Tom & Jerry <3>"), true);
         assert!(plist.contains("<string>Tom &amp; Jerry &lt;3&gt;</string>"));
-        assert!(plist.contains("<string>org.thisisthepy.dsa.app.com.example</string>"));
+        assert!(plist.contains("<string>org.guiruo.pixel.app.com.example</string>"));
         assert!(plist.contains("<key>CFBundleIconFile</key>"));
-        assert!(plist.contains("<key>DSAPackage</key>\n\t<string>com.example</string>"));
+        assert!(plist.contains("<key>PixelPackage</key>\n\t<string>com.example</string>"));
         assert!(!info_plist(&app("p", "l"), false).contains("CFBundleIconFile"));
         assert!(!plist.contains(SHORTCUTS_KEY), "no shortcuts, no list");
     }
@@ -813,8 +813,8 @@ mod tests {
             .filter_map(|line| line.strip_suffix("</string>"))
             .collect();
         assert_eq!(declared, LOCALIZATIONS);
-        // Each is a language DSA has words in, and every one of DSA's languages is there.
-        use dsa_host_core::ui_language::UiLanguage;
+        // Each is a language Pixel has words in, and every one of Pixel's languages is there.
+        use pixel_host_core::ui_language::UiLanguage;
         let languages: std::collections::BTreeSet<UiLanguage> = declared
             .iter()
             .map(|tag| UiLanguage::from_tag(tag).expect(tag))
@@ -836,7 +836,7 @@ mod tests {
             },
         ];
         let plist = info_plist(&chat, false);
-        assert!(plist.contains("<key>DSAShortcuts</key>"));
+        assert!(plist.contains("<key>PixelShortcuts</key>"));
         assert_eq!(shortcuts_in(&plist), chat.shortcuts);
         assert_eq!(
             plist_string(&plist, PACKAGE_KEY).as_deref(),
@@ -860,7 +860,7 @@ mod tests {
         assert_eq!(plist_string(&plist, SHORTCUT_KEY).as_deref(), Some("ana"));
         assert!(plist.contains("<key>LSUIElement</key>"));
         assert!(plist.contains(&format!(
-            "org.thisisthepy.dsa.app.com.example.chat.shortcut-{}",
+            "org.guiruo.pixel.app.com.example.chat.shortcut-{}",
             shortcut_tag("ana")
         )));
         assert_ne!(shortcut_tag("ana"), shortcut_tag("bob"));
@@ -868,10 +868,10 @@ mod tests {
 
     #[test]
     fn fr23_the_bundles_follow_the_installed_apps_and_leave_others_alone() {
-        let root = std::env::temp_dir().join(format!("dsa-app-stubs-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("pixel-app-stubs-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let folder = root.join(FOLDER);
-        let window_host = root.join("dsa-app-window");
+        let window_host = root.join("pixel-app-window");
         fs::create_dir_all(&root).unwrap();
         fs::write(&window_host, b"window host").unwrap();
         let foreign = folder.join("Other.app/Contents");
@@ -897,7 +897,7 @@ mod tests {
             Some("com.example.mail".into())
         );
 
-        // Mail is uninstalled: its bundle goes, and the bundle DSA did not make stays.
+        // Mail is uninstalled: its bundle goes, and the bundle Pixel did not make stays.
         let report = sync(&folder, &[app("com.example.notes", "Notes")], &window_host).unwrap();
         assert_eq!(report.removed, vec![folder.join("Mail.app")]);
         assert!(!folder.join("Mail.app").exists());
@@ -908,11 +908,11 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn fr7_app_shortcuts_are_jump_list_tasks_and_desktop_shortcuts() {
-        let root = std::env::temp_dir().join(format!("dsa-app-desktop-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("pixel-app-desktop-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let folder = root.join(FOLDER);
         let desktop = root.join("Desktop");
-        let window_host = root.join("dsa-app-window");
+        let window_host = root.join("pixel-app-window");
         fs::create_dir_all(&root).unwrap();
         fs::write(&window_host, b"window host").unwrap();
         let mut chat = app("com.example.chat", "Chat");

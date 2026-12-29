@@ -6,7 +6,7 @@
 //! belong where Android's own do. It listens on the vsock port, takes connections from the
 //! host only, and answers each with the WebDAV server in [`crate::webdav`].
 
-use dsa_protocol::control::AndroidFiles;
+use pixel_protocol::control::AndroidFiles;
 
 /// The property that carries the port and the token: [`property_value`].
 pub const PROPERTY: &str = "vendor.dsa.files";

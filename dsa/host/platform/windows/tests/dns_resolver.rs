@@ -3,9 +3,9 @@
 
 use std::sync::Arc;
 
-use dsa_host_core::dns::wire::{self, Name, Rcode, Rdata, TYPE_A};
-use dsa_host_core::dns::DnsService;
-use dsa_host_windows::dns_resolver::WindowsResolver;
+use pixel_host_core::dns::wire::{self, Name, Rcode, Rdata, TYPE_A};
+use pixel_host_core::dns::DnsService;
+use pixel_host_windows::dns_resolver::WindowsResolver;
 
 #[test]
 fn fr28_windows_answers_a_name_its_own_resolver_knows() {

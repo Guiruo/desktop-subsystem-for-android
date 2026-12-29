@@ -1,11 +1,11 @@
-//! The Google Play item of DSA Settings for Linux, without a display: the requests it makes
+//! The Google Play item of Pixel Settings for Linux, without a display: the requests it makes
 //! through the local API, what it reads from the answers, and what it shows in each state.
 
 use std::sync::{Arc, Mutex};
 
-use dsa_settings_linux::api::{Dsa, Failure};
-use dsa_settings_linux::model::{Client, Gapps, GappsState};
-use dsa_settings_linux::view;
+use pixel_settings_linux::api::{Pixel, Failure};
+use pixel_settings_linux::model::{Client, Gapps, GappsState};
+use pixel_settings_linux::view;
 use serde_json::json;
 
 /// A stand-in for the service: it records each command line and answers with `answer`.
@@ -27,7 +27,7 @@ impl Fake {
     }
 }
 
-impl Dsa for Fake {
+impl Pixel for Fake {
     fn run(&self, args: &[String]) -> Result<String, Failure> {
         self.calls.lock().unwrap().push(args.to_vec());
         Ok(self.answer.clone())
@@ -186,7 +186,7 @@ fn fr32_install_works_only_without_a_package_and_remove_only_with_one() {
 }
 
 #[test]
-fn fr32_an_image_made_by_an_older_dsa_asks_for_google_play_to_be_installed_again() {
+fn fr32_an_image_made_by_an_older_pixel_asks_for_google_play_to_be_installed_again() {
     let mut old = installed_json(false, false);
     old["reinstall_needed"] = json!(true);
     old["package"]["image_format"] = json!(0);
@@ -195,7 +195,7 @@ fn fr32_an_image_made_by_an_older_dsa_asks_for_google_play_to_be_installed_again
     assert_eq!(gapps.state(), GappsState::ReinstallNeeded);
     assert_eq!(
         view::gapps_status(&gapps),
-        "LiteGapps core 20261001 for Android 16.0 (x86_64) was installed by an older DSA and is \
+        "LiteGapps core 20261001 for Android 16.0 (x86_64) was installed by an older Pixel and is \
          no longer used, so Android starts without Google's apps. Install Google Play again."
     );
     // Installing again is the way back; removing still works.

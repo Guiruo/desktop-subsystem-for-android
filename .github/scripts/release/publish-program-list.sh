@@ -100,4 +100,4 @@ else
 fi
 
 gh release upload images "${uploads[@]}" --clobber
-echo "published $named for DSA $version on the $channel channel"
+echo "published $named for Pixel $version on the $channel channel"

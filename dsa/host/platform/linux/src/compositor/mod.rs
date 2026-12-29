@@ -11,7 +11,7 @@
 //! - [`widget_menu`]: a widget window's menu, laid out and drawn as the window menu is.
 //! - [`widget_windows`]: what a widget window is on this desktop, and its units and input.
 //! - [`text`]: text for the title bar and the menu, drawn with Pango (Linux only).
-//! - [`session`]: what ties them to the DSA service (Linux only).
+//! - [`session`]: what ties them to the Pixel service (Linux only).
 
 #[cfg(target_os = "linux")]
 pub mod dmabuf_read;

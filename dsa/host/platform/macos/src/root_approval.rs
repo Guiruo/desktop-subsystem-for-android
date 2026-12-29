@@ -1,14 +1,14 @@
 //! The administrator prompt on macOS: Authorization Services.
 //!
 //! When an Android app asks for root and the host's policy wants the administrator's word, the
-//! agent asks Authorization Services for DSA's right (`io.github.thisisthepy.DSA.root-elevation`)
+//! agent asks Authorization Services for Pixel's right (`io.github.guiruo.Pixel.root-elevation`)
 //! with interaction allowed. macOS then shows its own administrator dialog in the user's login
 //! session, where the agent runs: an administrator's name and password approve. The dialog's
 //! prompt names the app, its package and the command, and its icon is the app's own.
 //!
 //! The right is added to the authorization database the first time, with the system's
 //! `authenticate-admin` rule: an administrator every time, nothing shared or kept, so each
-//! grant is a fresh decision. DSA keeps its own per-app grace. Adding a right that does not
+//! grant is a fresh decision. Pixel keeps its own per-app grace. Adding a right that does not
 //! exist yet needs no prompt; a right that exists is left as the administrator has it.
 //!
 //! macOS has no call that takes the dialog down, so a prompt that times out stays until the
@@ -22,8 +22,8 @@ use std::path::{Path, PathBuf};
 
 use std::time::Duration;
 
-use dsa_host_core::root_approval::{ApprovalPrompt, ApprovalRequest, PromptAnswer, PromptIcon};
-use dsa_host_core::ui_language::UiLanguage;
+use pixel_host_core::root_approval::{ApprovalPrompt, ApprovalRequest, PromptAnswer, PromptIcon};
+use pixel_host_core::ui_language::UiLanguage;
 
 /// The words macOS's dialog shows: the sentence naming who asks in the user's language (an
 /// app by its label with its package beside it, `adb shell` as the developer shell, Android's
@@ -34,14 +34,14 @@ pub fn prompt_text(request: &ApprovalRequest) -> String {
     let message = request.message_in(language);
     match request.requester() {
         // The sentence already names the app's package, or the group's.
-        dsa_host_core::root_requester::Requester::App
-        | dsa_host_core::root_requester::Requester::SharedApps => message,
+        pixel_host_core::root_requester::Requester::App
+        | pixel_host_core::root_requester::Requester::SharedApps => message,
         _ => format!("{message}\n{}", request.detail_in(language)),
     }
 }
 
-/// DSA's right in the authorization database.
-pub const RIGHT: &str = "io.github.thisisthepy.DSA.root-elevation";
+/// Pixel's right in the authorization database.
+pub const RIGHT: &str = "io.github.guiruo.Pixel.root-elevation";
 
 /// The rule the right is added with: authenticate as an administrator, each time.
 pub const RULE: &str = "authenticate-admin";
@@ -74,9 +74,9 @@ pub fn answer_of(status: i32) -> PromptAnswer {
 
 /// Authorization Services, as the prompt uses it.
 pub trait Authorization: Send + Sync {
-    /// Adds DSA's right to the authorization database unless it is there.
+    /// Adds Pixel's right to the authorization database unless it is there.
     fn ensure_right(&self) -> Result<(), String>;
-    /// Asks for DSA's right with the dialog showing `prompt` and the image at `icon`, and
+    /// Asks for Pixel's right with the dialog showing `prompt` and the image at `icon`, and
     /// returns the status.
     fn copy_right(&self, prompt: &str, icon: Option<&Path>) -> i32;
 }
@@ -103,8 +103,8 @@ impl<A: Authorization> AuthorizationPrompt<A> {
     }
 
     /// Words the dialog in the language `language` gives as each prompt opens, such as the one
-    /// the rest of the Mac's DSA reads ([`crate::ui_language`]): the first of the user's
-    /// preferred languages that DSA has, where the request carries only the first of them.
+    /// the rest of the Mac's Pixel reads ([`crate::ui_language`]): the first of the user's
+    /// preferred languages that Pixel has, where the request carries only the first of them.
     pub fn in_language_of(mut self, language: fn() -> UiLanguage) -> AuthorizationPrompt<A> {
         self.language = Some(language);
         self
@@ -451,7 +451,7 @@ mod tests {
     fn request() -> ApprovalRequest {
         ApprovalRequest {
             request_id: 3,
-            app: dsa_host_core::tasks::AppInfo {
+            app: pixel_host_core::tasks::AppInfo {
                 package_name: "com.example.backup".into(),
                 label: "Backup".into(),
                 icon_png: vec![0x89, b'P', b'N', b'G'],
@@ -461,7 +461,7 @@ mod tests {
             uid: 10_200,
             command: vec!["id".into()],
             interactive: false,
-            purpose: dsa_host_core::root_approval::Purpose::Run,
+            purpose: pixel_host_core::root_approval::Purpose::Run,
             language: String::new(),
         }
     }
@@ -480,7 +480,7 @@ mod tests {
 
     #[test]
     fn fr17_the_macos_dialog_is_worded_in_every_language() {
-        use dsa_host_core::ui_language::UiLanguage;
+        use pixel_host_core::ui_language::UiLanguage;
         let mut shell = request();
         shell.app.package_name = "com.android.shell".into();
         shell.app.label = "Shell".into();
@@ -521,7 +521,7 @@ mod tests {
         }
         let dir = icons("language");
         let prompt = AuthorizationPrompt::new(fake(SUCCESS), dir.clone()).in_language_of(german);
-        // The request carries the first preferred language only (Dutch, which DSA has no
+        // The request carries the first preferred language only (Dutch, which Pixel has no
         // words in); the dialog follows the Mac's list to German.
         let asked_for = request().with_language("nl-NL");
         assert_eq!(prompt.ask(&asked_for, WAIT), PromptAnswer::Approved);
@@ -559,10 +559,10 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir);
     }
 
-    const WAIT: Duration = dsa_host_core::root_approval::PROMPT_TIMEOUT;
+    const WAIT: Duration = pixel_host_core::root_approval::PROMPT_TIMEOUT;
 
     fn icons(name: &str) -> PathBuf {
-        std::env::temp_dir().join(format!("dsa-fr35-{name}-{}", std::process::id()))
+        std::env::temp_dir().join(format!("pixel-fr35-{name}-{}", std::process::id()))
     }
 
     #[test]

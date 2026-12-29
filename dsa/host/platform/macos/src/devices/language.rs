@@ -9,7 +9,7 @@
 //!   is said is found from the sound's level, as Android's recognizers do.
 //! - Spell checking: `NSSpellChecker`, whose ranges are already in UTF-16 code units.
 
-use dsa_host_core::language::RecognitionFailure;
+use pixel_host_core::language::RecognitionFailure;
 
 /// `AVSpeechUtterance`'s rate (0 to 1, 0.5 the voice's own) for `rate`, where 1 is the
 /// voice's own.
@@ -83,7 +83,7 @@ pub const SPEECH_LEVEL: f32 = 0.02;
 /// Of the languages `NSSpellChecker` has (such as "en", "en_GB"), the one for `tag`: the very
 /// one, else one of its language.
 pub fn spell_language(available: &[String], tag: &str) -> Option<String> {
-    use dsa_host_core::language::text::{normalize_tag, primary_language};
+    use pixel_host_core::language::text::{normalize_tag, primary_language};
     let wanted = normalize_tag(tag);
     let language = primary_language(&wanted);
     available
@@ -108,7 +108,7 @@ pub fn speech_authorization(status: isize) -> Result<(), String> {
         3 => Ok(()),
         2 => Err("a policy on this Mac does not let programs recognise speech".into()),
         1 => Err(
-            "the user did not allow DSA to recognise speech; it can be allowed in System \
+            "the user did not allow Pixel to recognise speech; it can be allowed in System \
              Settings, Privacy & Security, Speech Recognition"
                 .into(),
         ),
@@ -138,8 +138,8 @@ mod system {
     use std::time::{Duration, Instant};
 
     use block2::RcBlock;
-    use dsa_host_core::language::text::pick_voice;
-    use dsa_host_core::language::{
+    use pixel_host_core::language::text::pick_voice;
+    use pixel_host_core::language::{
         Heard, HeardSink, Listen, Listening, Mistake, Pcm, RecognitionFailure, SpeakError, Speech,
         SpeechRecognizer, SpeechSynthesizer, SpellChecker, Voice, Voices,
     };

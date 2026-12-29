@@ -1,5 +1,5 @@
 //! Android app shortcuts as jump list tasks and desktop shortcuts: the jump lists the window
-//! manager builds from the installed apps, the desktop shortcuts it and `dsa` make, an app's
+//! manager builds from the installed apps, the desktop shortcuts it and `pixel` make, an app's
 //! request to pin a shortcut, and their removal with the app, through fakes of the shell's
 //! jump lists, shortcut files and the user's answer.
 #![cfg(windows)]
@@ -9,15 +9,15 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::Duration;
 
-use dsa_host_core::tasks::{AppInfo, AppShortcut, PinShortcutRequest};
-use dsa_host_windows::compositor::pin_shortcuts::{
+use pixel_host_core::tasks::{AppInfo, AppShortcut, PinShortcutRequest};
+use pixel_host_windows::compositor::pin_shortcuts::{
     accepted, decide, dialog_request, dialog_text, question, Ask, Place, Question,
     Texts as PinTexts, ACCESS_KEYS, ANSWER_WITHIN,
 };
-use dsa_host_windows::desktop_shortcuts::{entry_in, read_note, Desktop};
-use dsa_host_windows::jump_list::{sync_apps, Committed, JumpList, JumpLists, Texts};
-use dsa_host_windows::start_menu::{app_user_model_id, Shortcut, Shortcuts};
-use dsa_host_windows::ui_language::{assert_translation, UiLanguage};
+use pixel_host_windows::desktop_shortcuts::{entry_in, read_note, Desktop};
+use pixel_host_windows::jump_list::{sync_apps, Committed, JumpList, JumpLists, Texts};
+use pixel_host_windows::start_menu::{app_user_model_id, Shortcut, Shortcuts};
+use pixel_host_windows::ui_language::{assert_translation, UiLanguage};
 
 const CHAT: &str = "com.example.chat";
 
@@ -129,7 +129,7 @@ fn chat(shortcuts: Vec<AppShortcut>) -> AppInfo {
 
 /// The app's window program, as the Start menu makes it.
 fn make_program(apps_dir: &Path) -> PathBuf {
-    let program = dsa_host_windows::app_exe::program_path(apps_dir, CHAT, "Chat");
+    let program = pixel_host_windows::app_exe::program_path(apps_dir, CHAT, "Chat");
     std::fs::create_dir_all(program.parent().unwrap()).unwrap();
     std::fs::write(&program, b"").unwrap();
     program
@@ -393,15 +393,15 @@ fn fr7_jump_lists_are_remembered_across_restarts_of_the_window_manager() {
     sync_apps(&apps, &apps_dir, &Texts::english(), &mut damaged, &lists);
     assert_eq!(lists.committed.lock().unwrap().len(), 3);
 
-    // Uninstalling DSA removes the note with the user's other files.
-    let root = dsa_host_windows::paths::UserRoot::from_dir(&dir);
+    // Uninstalling Pixel removes the note with the user's other files.
+    let root = pixel_host_windows::paths::UserRoot::from_dir(&dir);
     assert_eq!(root.jump_lists_note(), note);
-    dsa_host_windows::uninstall::remove_user_files(&root, &dir.join("Programs"));
+    pixel_host_windows::uninstall::remove_user_files(&root, &dir.join("Programs"));
     assert!(!note.exists());
 }
 
 #[test]
-fn fr7_uninstalling_dsa_removes_the_desktop_shortcuts_it_made() {
+fn fr7_uninstalling_pixel_removes_the_desktop_shortcuts_it_made() {
     let dir = fresh_dir("uninstall");
     let desktop = Desktop {
         dir: dir.join("Desktop"),
@@ -414,21 +414,21 @@ fn fr7_uninstalling_dsa_removes_the_desktop_shortcuts_it_made() {
     let made = desktop.place_app(&entry, &links).unwrap();
     std::fs::write(desktop.dir.join("mine.txt"), b"").unwrap();
     assert_eq!(
-        dsa_host_windows::uninstall::remove_desktop_shortcuts(&desktop.note),
+        pixel_host_windows::uninstall::remove_desktop_shortcuts(&desktop.note),
         Ok(1)
     );
     assert!(!made.exists());
     assert!(!desktop.note.exists());
     assert!(desktop.dir.join("mine.txt").exists());
     assert_eq!(
-        dsa_host_windows::uninstall::remove_desktop_shortcuts(&desktop.note),
+        pixel_host_windows::uninstall::remove_desktop_shortcuts(&desktop.note),
         Ok(0)
     );
 }
 
 #[test]
 fn fr7_the_pin_question_is_a_windows_11_dialog_with_add_as_its_accent_button() {
-    use dsa_host_windows::compositor::fluent_dialog::{
+    use pixel_host_windows::compositor::fluent_dialog::{
         layout, Answer, Control, DialogState, Key, Outcome,
     };
     let request = PinShortcutRequest {

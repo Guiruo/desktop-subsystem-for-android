@@ -2,13 +2,13 @@
 
 [English](../memory.md) · [한국어](../ko/memory.md) · [日本語](../ja/memory.md) · [简体中文](../zh-CN/memory.md) · [繁體中文](../zh-TW/memory.md) · [Español](../es/memory.md) · [Français](../fr/memory.md) · [Deutsch](../de/memory.md) · **Português (Brasil)** · [Русский](../ru/memory.md) · [Italiano](../it/memory.md) · [Tiếng Việt](../vi/memory.md) · [Bahasa Indonesia](../id/memory.md) · [Türkçe](../tr/memory.md)
 
-O Desktop Subsystem for Android™ (DSA) devolve memória ao seu PC enquanto o Android roda, e não
+O Pixel for Windows (Pixel) devolve memória ao seu PC enquanto o Android roda, e não
 só quando ele para. Não há nada a configurar para isso. Esta página explica o que acontece e
 como acompanhar.
 
 ## Ver quanta memória o Android usa
 
-Abra a página **Memory** (memória) das DSA Settings, ou execute `dsa memory`. As duas opções
+Abra a página **Memory** (memória) das Pixel Settings, ou execute `pixel memory`. As duas opções
 mostram:
 
 - **On this PC** (neste PC): o que a máquina virtual do Android, o gerenciador de janelas e
@@ -22,7 +22,7 @@ Quando todas as janelas do Android ficam fechadas ou minimizadas por 30 segundos
 Android se apaga e o Android entra em Doze, como um celular faz no bolso.
 
 - Notificações, alarmes e widgets continuam funcionando em Doze. A CPU descansa entre eles.
-- `dsa status` informa `Dozing`. A página **General** (geral) das DSA Settings informa **Dozing
+- `pixel status` informa `Dozing`. A página **General** (geral) das Pixel Settings informa **Dozing
   (idle)**.
 - Mostrar qualquer janela do Android acorda o Android na hora.
 
@@ -32,12 +32,12 @@ suspensão e acerta o relógio quando o PC acorda.
 ## Congelamento (desativado por padrão)
 
 O congelamento para todos os processos do Android. Assim ele não usa CPU, mas notificações,
-alarmes e widgets também param. Por isso o DSA nunca congela o Android a menos que você peça.
+alarmes e widgets também param. Por isso o Pixel nunca congela o Android a menos que você peça.
 
 - Para congelar agora: **Freeze** em **Freeze Android now** na página **General**, ou
-  `dsa freeze`.
+  `pixel freeze`.
 - Para congelar depois de 30 minutos em Doze: ative **Freeze Android when idle** na página
-  **Advanced** (avançado), ou `dsa settings set freeze on`.
+  **Advanced** (avançado), ou `pixel settings set freeze on`.
 - Abrir uma janela do Android, ou interagir com uma delas, retoma o Android.
 
 ## Como a memória volta
@@ -49,7 +49,7 @@ alarmes e widgets também param. Por isso o DSA nunca congela o Android a menos 
   memória deles volta em segundos. Um app com um widget na área de trabalho, ou um que ainda
   trabalha em segundo plano (como um player de música), continua rodando.
 - Um app que mantém um serviço em segundo plano rodando sem janela, sem notificação, sem som e
-  sem widget é parado depois de cinco minutos. Se o Android o iniciar de novo e de novo, o DSA
+  sem widget é parado depois de cinco minutos. Se o Android o iniciar de novo e de novo, o Pixel
   espera mais a cada vez, até uma hora.
 - Enquanto nenhuma janela de app está aberta, o Android descarta os caches de arquivos e move a
   memória ociosa para a memória comprimida, para que mais memória possa voltar.
@@ -64,8 +64,8 @@ reserva (10% da memória ou 2 GB, o que for maior). O Android só ocupa o que us
 Para definir um limite, use **Memory limit** na página **Memory**, ou:
 
 ```
-dsa settings set memory-limit 4g     # 4 GiB
-dsa settings set memory-limit auto   # volta ao automático
+pixel settings set memory-limit 4g     # 4 GiB
+pixel settings set memory-limit auto   # volta ao automático
 ```
 
 Um novo limite passa a valer na próxima inicialização do Android.
@@ -73,5 +73,5 @@ Um novo limite passa a valer na próxima inicialização do Android.
 ---
 
 Android é uma marca registrada da Google LLC. Windows é uma marca registrada do grupo de
-empresas Microsoft. O DSA não é afiliado ao Google nem à Microsoft, nem endossado ou patrocinado
+empresas Microsoft. O Pixel não é afiliado ao Google nem à Microsoft, nem endossado ou patrocinado
 por eles.

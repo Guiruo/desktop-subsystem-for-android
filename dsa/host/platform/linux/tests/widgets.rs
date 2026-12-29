@@ -5,10 +5,10 @@
 //! open as the probe's own focused task window on the desktop, not in a task the host has no
 //! window for, and its answer must decide whether the widget is placed.
 //!
-//! Runs when CI gives it what it needs: `DSA_CROSVM` names the crosvm to run,
-//! `DSA_WIDGET_TEST_IMAGE` the image folder built from the commit under test,
-//! `DSA_WIDGET_TEST_KERNEL` the kernel to boot it with when the folder carries none, and
-//! `DSA_WIDGET_PROBE` the widget probe's APK. It needs `/dev/kvm` and `/dev/vhost-vsock`, and
+//! Runs when CI gives it what it needs: `PIXEL_CROSVM` names the crosvm to run,
+//! `PIXEL_WIDGET_TEST_IMAGE` the image folder built from the commit under test,
+//! `PIXEL_WIDGET_TEST_KERNEL` the kernel to boot it with when the folder carries none, and
+//! `PIXEL_WIDGET_PROBE` the widget probe's APK. It needs `/dev/kvm` and `/dev/vhost-vsock`, and
 //! is skipped without them.
 //!
 //! The agent's unit tests run against fakes of Android's widget host, so they cannot catch a
@@ -27,12 +27,12 @@ use std::time::{Duration, Instant};
 
 use boot_check::{lock, Process as Service, Watchdog};
 
-use dsa_host_core::apk_info::inflate::inflate;
-use dsa_host_core::guest_log::LogFilter;
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_core::tasks::{Task, TaskEvent};
-use dsa_host_core::widgets::{Widget, WidgetEvent, WidgetFrame};
-use dsa_host_unix::socket::UnixLocalConnector;
+use pixel_host_core::apk_info::inflate::inflate;
+use pixel_host_core::guest_log::LogFilter;
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_core::tasks::{Task, TaskEvent};
+use pixel_host_core::widgets::{Widget, WidgetEvent, WidgetFrame};
+use pixel_host_unix::socket::UnixLocalConnector;
 
 /// The widget placed: the digital clock of AOSP's clock app, which needs no setup and redraws
 /// every minute.
@@ -253,7 +253,7 @@ fn drawing_failed(line: &str) -> bool {
 #[test]
 fn fr12_the_log_check_finds_a_failed_drawing_and_a_null_listener() {
     assert!(drawing_failed(
-        "W DsaAgent: drawing widget 12 failed; trying again"
+        "W PixelAgent: drawing widget 12 failed; trying again"
     ));
     assert!(drawing_failed("drawing widget 1 failed"));
     assert!(!drawing_failed(
@@ -389,7 +389,7 @@ fn place_with_setup(socket: &Path, provider: &str) -> (Result<Widget, String>, S
 fn check_setups(socket: &Path, probe: &Path) -> Result<(), String> {
     let apk = std::fs::read(probe).map_err(|e| format!("reading {}: {e}", probe.display()))?;
     let outcome = client(socket, Duration::from_secs(10))
-        .install_apk("dsa-widget-probe.apk", apk.len() as u64, &mut &apk[..])
+        .install_apk("pixel-widget-probe.apk", apk.len() as u64, &mut &apk[..])
         .map_err(|e| format!("installing the widget probe: {e}"))?;
     if !outcome.installed() {
         return Err(format!(
@@ -539,25 +539,25 @@ fn check_setups(socket: &Path, probe: &Path) -> Result<(), String> {
 #[test]
 fn fr12_a_placed_clock_widget_draws_on_the_real_image_and_ticks() {
     let (Some(crosvm), Some(image)) = (
-        std::env::var_os("DSA_CROSVM").map(PathBuf::from),
-        std::env::var_os("DSA_WIDGET_TEST_IMAGE").map(PathBuf::from),
+        std::env::var_os("PIXEL_CROSVM").map(PathBuf::from),
+        std::env::var_os("PIXEL_WIDGET_TEST_IMAGE").map(PathBuf::from),
     ) else {
-        eprintln!("skipped: DSA_CROSVM and DSA_WIDGET_TEST_IMAGE name no crosvm and image");
+        eprintln!("skipped: PIXEL_CROSVM and PIXEL_WIDGET_TEST_IMAGE name no crosvm and image");
         return;
     };
-    let kernel = std::env::var_os("DSA_WIDGET_TEST_KERNEL").map(PathBuf::from);
-    let probe = std::env::var_os("DSA_WIDGET_PROBE")
+    let kernel = std::env::var_os("PIXEL_WIDGET_TEST_KERNEL").map(PathBuf::from);
+    let probe = std::env::var_os("PIXEL_WIDGET_PROBE")
         .map(PathBuf::from)
         .filter(|apk| apk.is_file())
         .expect(
-            "DSA_WIDGET_PROBE names no widget probe APK (dsa/guest/widget-probe/build.sh), so no widget with a setup can be placed",
+            "PIXEL_WIDGET_PROBE names no widget probe APK (dsa/guest/widget-probe/build.sh), so no widget with a setup can be placed",
         );
     let started = Instant::now();
     let deadline = started + BUDGET;
     let _watchdog = Watchdog::start("the widget boot check", BUDGET + OVERRUN);
     let dir = scratch();
     let socket = dir.join("host.sock");
-    let config = dir.join("dsa-hostd.json");
+    let config = dir.join("pixel-hostd.json");
     let settings = serde_json::json!({
         "image_dir": image,
         "kernel": kernel,
@@ -571,22 +571,22 @@ fn fr12_a_placed_clock_widget_draws_on_the_real_image_and_ticks() {
     });
     std::fs::write(&config, settings.to_string()).unwrap();
     let service = Service::spawn(
-        Command::new(env!("CARGO_BIN_EXE_dsa-linux-hostd"))
+        Command::new(env!("CARGO_BIN_EXE_pixel-linux-hostd"))
             .arg("--config")
             .arg(&config),
         dir.join("hostd.log"),
     );
-    // Android's renderer (dsa-gfx) is started by the window manager, which shows Android in
+    // Android's renderer (pixel-gfx) is started by the window manager, which shows Android in
     // the desktop session the job runs (a headless Wayland compositor): without it Android
     // never finishes booting.
     let _compositor = Service::spawn(
-        Command::new(env!("CARGO_BIN_EXE_dsa-compositor")).env("DSA_SOCKET", &socket),
+        Command::new(env!("CARGO_BIN_EXE_pixel-compositor")).env("PIXEL_SOCKET", &socket),
         dir.join("compositor.log"),
     );
     // The user's devices for Android (sound, sensors, location), as the desktop session runs
     // them.
     let _devices = Service::spawn(
-        Command::new(env!("CARGO_BIN_EXE_dsa-devices"))
+        Command::new(env!("CARGO_BIN_EXE_pixel-devices"))
             .arg("--socket")
             .arg(&socket),
         dir.join("devices.log"),

@@ -5,7 +5,7 @@ mod memory_check;
 
 use std::time::Duration;
 
-use dsa_host_core::memory::{
+use pixel_host_core::memory::{
     GooglePlayMemory, GuestMemory, GuestMemoryReport, HostProcessMemory, HostRole, KernelMemory,
     MemorySnapshot,
 };
@@ -237,7 +237,7 @@ fn nfr2_the_report_shows_how_much_more_the_vm_holds_than_the_guest_uses() {
 
 #[test]
 fn nfr2_the_report_shows_how_much_free_memory_the_host_has_back() {
-    use dsa_host_core::memory::PageReporting;
+    use pixel_host_core::memory::PageReporting;
     use memory_check::idle_report;
     let with_reporting = |vm_mib: u64, used_mib: u64, reported_mib: u64| {
         let mut snapshot = snapshot(vm_mib, used_mib);

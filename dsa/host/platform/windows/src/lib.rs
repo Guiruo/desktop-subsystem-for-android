@@ -17,9 +17,9 @@
 //! - [`vm_listener`]: a control channel listener that follows the VM's ID across restarts.
 //! - [`host_certificates`]: the root certificates a user or an administrator added to Windows,
 //!   which the user's Android trusts beside its own.
-//! - [`host_config`]: the configuration file `dsa-hostd` reads.
-//! - [`paths`]: where every file DSA makes at run time goes, in the machine's and each user's
-//!   DSA folder, and moving files from where earlier releases kept them.
+//! - [`host_config`]: the configuration file `pixel-hostd` reads.
+//! - [`paths`]: where every file Pixel makes at run time goes, in the machine's and each user's
+//!   Pixel folder, and moving files from where earlier releases kept them.
 //! - [`monitors`]: the record of the user's monitors the guest display is sized from.
 //! - [`power`]: the computer's power, which each guest's battery state follows.
 //! - [`guest_performance`]: how hard Windows runs the guest's processors, as the guest's power
@@ -30,21 +30,21 @@
 //!   Android cannot start without one (the reading part on Windows only).
 //! - [`vm_working_set`]: emptying the working set of an idle VM's `vmmem` process, and the
 //!   page file writes that cost (Windows only).
-//! - [`service`]: the local API and one VM per user behind it, as `dsa-hostd` serves them
+//! - [`service`]: the local API and one VM per user behind it, as `pixel-hostd` serves them
 //!   (Windows only).
-//! - [`setup`]: running a downloaded setup file apart from the service, to update DSA
+//! - [`setup`]: running a downloaded setup file apart from the service, to update Pixel
 //!   (the process part on Windows only).
 //! - [`profile`]: where a user's local application data is, from their SID (Windows only).
 //! - [`scm`]: running under the Service Control Manager (Windows only).
-//! - [`uninstall`]: what uninstalling needs from `dsa-hostd`.
+//! - [`uninstall`]: what uninstalling needs from `pixel-hostd`.
 //! - [`user_disk`]: each user's Android disk (Windows only).
-//! - [`user_registry`]: removing the keys DSA wrote in each user's classes (Windows only).
+//! - [`user_registry`]: removing the keys Pixel wrote in each user's classes (Windows only).
 //! - [`account`]: the Windows account the host runs as (Windows only).
 //! - [`render_gpu`]: which GPU the host renderer runs on, and the setting that chooses it.
-//! - [`renderer`]: the graphics renderer in a process of its own, `dsa-gfx.exe`, and the
+//! - [`renderer`]: the graphics renderer in a process of its own, `pixel-gfx.exe`, and the
 //!   window manager's side of it (the processes are Windows only).
 //! - [`window_manager`]: starting a user's window manager in their session (Windows only).
-//! - [`compositor`]: the DSA Window Manager, which owns no window and hands each task's
+//! - [`compositor`]: the Pixel Window Manager, which owns no window and hands each task's
 //!   frames to its app's window host (Windows only).
 //! - [`app_window`]: the app window host, the program that owns an app's task windows
 //!   (Windows only), and its UI Automation tree of each task ([`ui_automation`] says what
@@ -62,12 +62,12 @@
 //!   (the reading part on Windows only).
 //! - [`start_menu`]: a Start menu shortcut for each app installed in the user's Android, which
 //!   Windows search finds (Windows only).
-//! - [`ui_language`]: the language DSA's own words are shown in, from the user's Windows
+//! - [`ui_language`]: the language Pixel's own words are shown in, from the user's Windows
 //!   display language.
 
-/// The DSA release this program belongs to. The installer build sets `DSA_VERSION` to the
+/// The Pixel release this program belongs to. The installer build sets `PIXEL_VERSION` to the
 /// release's version; a plain `cargo build` falls back to the crate's version.
-pub const VERSION: &str = match option_env!("DSA_VERSION") {
+pub const VERSION: &str = match option_env!("PIXEL_VERSION") {
     Some(version) => version,
     None => env!("CARGO_PKG_VERSION"),
 };

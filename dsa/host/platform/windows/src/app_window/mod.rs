@@ -46,25 +46,25 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use dsa_host_core::compositor::window_hosts::{
+use pixel_host_core::compositor::window_hosts::{
     connect_window_host, report_to_wire, to_host_from_wire, FromHost, ToHost,
 };
-use dsa_host_core::compositor::window_reconnect::{
+use pixel_host_core::compositor::window_reconnect::{
     reconnect_window_host, ClosedSender, GaveUp, KeptWindows, Outage, REATTACH_SETTLE,
 };
-use dsa_protocol::window_host::types::{envelope::Body, Attach, Frame, FramePresented};
-use dsa_protocol::window_host::{decode, encode_body};
-use dsa_transport::{Connector, FrameSender, TransportError};
+use pixel_protocol::window_host::types::{envelope::Body, Attach, Frame, FramePresented};
+use pixel_protocol::window_host::{decode, encode_body};
+use pixel_transport::{Connector, FrameSender, TransportError};
 
 use self::window::{OpenWindow, Presenters, UiSetup};
 use crate::compositor::log::{input_trace, input_trace_on, note, trace_forget, CompositorLogger};
 use crate::compositor::present::SurfaceLink;
 use crate::compositor::tasks::serve_window_input;
-use dsa_host_core::compositor::window_tasks::WindowTasks;
-use dsa_host_core::resize_trace::millis;
+use pixel_host_core::compositor::window_tasks::WindowTasks;
+use pixel_host_core::resize_trace::millis;
 
 /// The build the window host names itself by to the window manager.
-const BUILD: &str = "dsa-app-window";
+const BUILD: &str = "pixel-app-window";
 
 /// The argument the window manager starts a window host with. Without it, the user started
 /// it (from the Start menu, say), and the app is started in Android if it has no task yet.
@@ -72,20 +72,20 @@ pub const STARTED_BY_WINDOW_MANAGER: &str = "--started-by-window-manager";
 
 /// The argument that names the app, for the installed window host, whose file name is not
 /// a package's.
-pub use dsa_host_core::compositor::window_hosts::PACKAGE_ARGUMENT;
+pub use pixel_host_core::compositor::window_hosts::PACKAGE_ARGUMENT;
 
 /// The argument that names the pipe to dial instead of this session's window manager's, for
 /// tests.
 pub const PIPE_ARGUMENT: &str = "--pipe";
 
-pub use dsa_host_core::compositor::window_hosts::argument;
+pub use pixel_host_core::compositor::window_hosts::argument;
 
 /// Which app a window host shows: the one `--package` names, else the package its folder is
 /// named after (`apps\<package>\<Label>.exe`), else the package its file is named after, as
 /// a program of the earlier layout (`apps\<package>.exe`) is. `None` when none names a valid
 /// package.
 pub fn package_of(program: &std::path::Path, args: &[String]) -> Option<String> {
-    use dsa_host_core::compositor::window_hosts::{is_valid_package, package_argument};
+    use pixel_host_core::compositor::window_hosts::{is_valid_package, package_argument};
     if let Some(named) = package_argument(args) {
         return named;
     }
@@ -176,7 +176,7 @@ pub fn run(mut setup: HostSetup) -> Result<(), String> {
     let mut connection = setup
         .connector
         .connect(CONNECT)
-        .map_err(|e| format!("could not reach the DSA Window Manager: {e}"))?;
+        .map_err(|e| format!("could not reach the Pixel Window Manager: {e}"))?;
     let luid = connect_window_host(
         &mut *connection,
         BUILD,
@@ -220,7 +220,7 @@ pub fn run(mut setup: HostSetup) -> Result<(), String> {
     let input_logger = log.clone();
     let input_tasks = tasks.clone();
     let input = std::thread::Builder::new()
-        .name("dsa-app-window-input".into())
+        .name("pixel-app-window-input".into())
         .spawn(move || serve_window_input(input_connector, input_rx, input_tasks, input_logger))
         .map_err(|e| format!("could not start the window input: {e}"))?;
     let presenters: Presenters = Arc::default();
@@ -250,7 +250,7 @@ pub fn run(mut setup: HostSetup) -> Result<(), String> {
             )
         }),
         package: setup.package.clone(),
-        // Beside the apps' window programs, in the user's own DSA folder.
+        // Beside the apps' window programs, in the user's own Pixel folder.
         overlay_places: crate::paths::UserRoot::current().map(|root| root.apps()),
     })?;
 
@@ -265,7 +265,7 @@ pub fn run(mut setup: HostSetup) -> Result<(), String> {
     let present_log = log.clone();
     let present_epoch = Arc::clone(&epoch);
     let presenting = std::thread::Builder::new()
-        .name("dsa-app-window-present".into())
+        .name("pixel-app-window-present".into())
         .spawn(move || {
             crate::scheduling::raise_this_thread();
             show_frames(
@@ -569,7 +569,7 @@ impl Connector for NoConnector {
     fn connect(
         &mut self,
         _: Duration,
-    ) -> Result<Box<dyn dsa_transport::Connection>, TransportError> {
+    ) -> Result<Box<dyn pixel_transport::Connection>, TransportError> {
         Err(TransportError::Closed)
     }
 }

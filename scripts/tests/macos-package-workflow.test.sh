@@ -4,7 +4,7 @@
 set -euo pipefail
 
 workflow="$(cd "$(dirname "$0")/../.." && pwd)/.github/workflows/test-macos-package.yml"
-grep -Fq 'jq -e .groups DSA.icon/icon.json' "$workflow"
+grep -Fq 'jq -e .groups Pixel.icon/icon.json' "$workflow"
 if grep -Eq 'plutil -lint [^ ]*\.json' "$workflow"; then
   echo "test-macos-package.yml lints a JSON file with plutil, which reads only property lists" >&2
   exit 1

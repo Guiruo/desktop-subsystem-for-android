@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use dsa_host_core::links::web_url;
+use pixel_host_core::links::web_url;
 use objc2::msg_send;
 use objc2::rc::Retained;
 use objc2::runtime::AnyObject;

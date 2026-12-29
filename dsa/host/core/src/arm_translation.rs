@@ -26,12 +26,12 @@
 //! - a package the user installs: the host checks the description and the image's erofs
 //!   signature, puts the image on the user's add-on disk ([`crate::addon_disk`],
 //!   `arm-translation.img`), which it attaches to their VM read only, and keeps the description
-//!   with the user's settings. A DSA from before the add-on disk sent the image to the user's
+//!   with the user's settings. A Pixel from before the add-on disk sent the image to the user's
 //!   Android disk instead (`/data/vendor/dsa/arm-translation/system.img`); the first start
 //!   after the update mounts it from there once more, and the host moves it onto the add-on
 //!   disk and has the guest delete it ([`Upkeep::MoveImage`]);
 //! - Google's translator, which [`google`] makes into such a package on the user's request:
-//!   the user's computer downloads it from Google, and DSA never ships it.
+//!   the user's computer downloads it from Google, and Pixel never ships it.
 //!
 //! The package a user installed (theirs or Google's) is used in place of the default one, and
 //! removing it brings the default one back. While the user's `arm-translation` setting is on,
@@ -233,7 +233,7 @@ pub enum Source {
 }
 
 impl Source {
-    /// The word the local API and `dsa arm-translation --json` use.
+    /// The word the local API and `pixel arm-translation --json` use.
     pub fn as_str(self) -> &'static str {
         match self {
             Source::Default => "default",
@@ -295,7 +295,7 @@ pub fn choose(
 
 /// What a boot's bootconfig carries for ARM translation: [`BOOTCONFIG_ON`] for a package the
 /// user installed, with where its image is (on the add-on disk the boot attaches when
-/// `on_disk`, else where an older DSA kept it in `/data`), [`BOOTCONFIG_DEFAULT`] for the
+/// `on_disk`, else where an older Pixel kept it in `/data`), [`BOOTCONFIG_DEFAULT`] for the
 /// image's own, nothing without a translator.
 pub fn bootconfig(chosen: Option<&Translator>, on_disk: bool) -> String {
     match chosen.map(|translator| translator.source) {
@@ -389,7 +389,7 @@ pub fn bootconfig_for(
     {
         eprintln!(
             "arm translation: {user}'s package is not on their add-on disk; Android mounts the \
-             copy an older DSA kept in /data once more, and the service moves it to the disk"
+             copy an older Pixel kept in /data once more, and the service moves it to the disk"
         );
     }
     bootconfig(chosen.as_ref(), on_disk)
@@ -401,7 +401,7 @@ pub struct GuestArmTranslation {
     /// A package image the user installed is on the user's add-on disk, for the next start of
     /// Android. The host fills this in from the disk; the guest does not know it.
     pub installed: bool,
-    /// A package image a DSA from before the add-on disk sent is still on the user's Android
+    /// A package image a Pixel from before the add-on disk sent is still on the user's Android
     /// disk.
     pub left_on_data: bool,
     /// This boot runs with a package (the user's or the image's default) in place.
@@ -416,10 +416,10 @@ pub struct GuestArmTranslation {
 pub enum Upkeep {
     /// Nothing.
     Nothing,
-    /// An image an older DSA sent is still on the Android disk, and is of no more use: the user
+    /// An image an older Pixel sent is still on the Android disk, and is of no more use: the user
     /// removed the package, or it is on the add-on disk already. It goes now.
     RemoveImage,
-    /// An image an older DSA sent is on the Android disk and not yet on the add-on disk: it is
+    /// An image an older Pixel sent is on the Android disk and not yet on the add-on disk: it is
     /// moved there and then removed from the Android disk.
     MoveImage,
     /// The package is recorded, but its image is neither on the add-on disk nor on the Android
@@ -480,7 +480,7 @@ mod tests {
     }
 
     fn scratch(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("dsa-arm-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-arm-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -691,7 +691,7 @@ mod tests {
             bootconfig_for(&store, user, Some(&dir), &disk),
             format!("{BOOTCONFIG_ON}androidboot.dsa.arm_translation_image = \"disk\"\n")
         );
-        // Until the host has moved it, the image is where an older DSA kept it.
+        // Until the host has moved it, the image is where an older Pixel kept it.
         assert_eq!(
             bootconfig_for(&store, user, Some(&dir), &[]),
             format!("{BOOTCONFIG_ON}androidboot.dsa.arm_translation_image = \"data\"\n")
@@ -722,7 +722,7 @@ mod tests {
     }
 
     #[test]
-    fn fr25_a_package_an_older_dsa_kept_in_data_moves_to_the_addon_disk() {
+    fn fr25_a_package_an_older_pixel_kept_in_data_moves_to_the_addon_disk() {
         let left = GuestArmTranslation {
             left_on_data: true,
             ..GuestArmTranslation::default()

@@ -1,14 +1,14 @@
 # host/platform/windows
 
 The Windows host: the Android VM, its control channel over Hyper-V sockets,
-`dsa-hostd`, which runs both, `dsa-wm`, the DSA Window Manager, and `dsa-app-window`, the
+`pixel-hostd`, which runs both, `pixel-wm`, the Pixel Window Manager, and `pixel-app-window`, the
 program each Android app's windows belong to.
 
-## dsa-hostd
+## pixel-hostd
 
 ```
-cargo build -p dsa-host-windows --bin dsa-hostd --release
-dsa-hostd dsa-hostd.example.json
+cargo build -p pixel-host-windows --bin pixel-hostd --release
+pixel-hostd pixel-hostd.example.json
 ```
 
 It creates the Android VM through the Host Compute System, waits for the guest's channel
@@ -17,30 +17,30 @@ every state change. Type `start`, `stop`, `status` or `quit`; end of input quits
 quitting stops the VM first.
 
 - It needs administrator rights, because only administrators may create VMs through
-  HCS. Run it from an elevated prompt. In the installed product the DSA service does this.
+  HCS. Run it from an elevated prompt. In the installed product the Pixel service does this.
 - It needs the Windows feature "Virtual Machine Platform". Without it, starting reports
   that the Host Compute System is unavailable and names the feature.
 - `kernel` is the guest kernel from `dsa/kernel/` ("Kernel test" uploads it), and
   `system_image` and `data_disk` are the Android images, which are not built yet.
 
 The settings are described in `src/host_config.rs`; unknown keys are an error. When
-`user_sid` is absent, the user running `dsa-hostd` may use the VM's Hyper-V sockets.
+`user_sid` is absent, the user running `pixel-hostd` may use the VM's Hyper-V sockets.
 
 ### Serving users
 
 ```
-dsa-hostd serve dsa-hostd.example.json
-dsa-hostd service C:\ProgramData\DSA\dsa-hostd.json
+pixel-hostd serve pixel-hostd.example.json
+pixel-hostd service C:\ProgramData\Pixel\pixel-hostd.json
 ```
 
 `serve` answers the local API on the named pipe `\\.\pipe\<pipe_name>` (default
-`dsa-host`) in the foreground and stops on Ctrl+C. `service` does the same under the
+`pixel-host`) in the foreground and stops on Ctrl+C. `service` does the same under the
 Service Control Manager; the installer registers it, and it writes its messages to
 `log_file`.
 
 - Each caller is identified by the SID Windows reports for the pipe connection, never by
   anything the caller sends. The first request of a user creates their data disk at
-  `%LOCALAPPDATA%\DSA\android.vhdx` in their own profile and their VM `<vm_name>-<SID>`;
+  `%LOCALAPPDATA%\Pixel\android.vhdx` in their own profile and their VM `<vm_name>-<SID>`;
   later requests reach the same VM. `data_dir` (`<data_dir>\<SID>\data.vhdx`) is for tests
   and development only; an installation never sets it.
 - A user's profile admits only them, SYSTEM and Administrators, and a `data_dir` folder
@@ -50,7 +50,7 @@ Service Control Manager; the installer registers it, and it writes its messages 
 ### Android's log
 
 Android's log stays in memory in the guest and is never written to a file. The guest's
-channel daemon reads it only while someone does (`dsa logcat`, the Android log page of DSA
+channel daemon reads it only while someone does (`pixel logcat`, the Android log page of Pixel
 Settings) and sends it on vsock port `log_port` (5001), apart from the control channel, so a
 busy log never delays input or windows. The service keeps the last 1 MiB of what came in
 memory, for a reader that joins later, and reads Android's log while it boots, to explain a
@@ -58,9 +58,9 @@ boot that stalls. A connection on the log port passes the same handshake as the 
 channel, so only the guest's daemon gets in.
 
 ```
-dsa logcat                        # follow the log; Ctrl+C ends it
-dsa logcat -d -b all *:W          # what Android's log holds now, warnings and above
-dsa logs collect -o diag.zip      # everything a problem report needs, as one zip
+pixel logcat                        # follow the log; Ctrl+C ends it
+pixel logcat -d -b all *:W          # what Android's log holds now, warnings and above
+pixel logs collect -o diag.zip      # everything a problem report needs, as one zip
 ```
 
 The diagnostics archive holds Android's whole log, its tombstones, ANR traces and dropbox,
@@ -73,44 +73,44 @@ at most 2 MiB of it a boot to `android-<SID>.log`.
 
 ### Where files go
 
-Everything DSA makes at run time is in two folders, and `src/paths.rs` is the one place
+Everything Pixel makes at run time is in two folders, and `src/paths.rs` is the one place
 that builds their paths. The settings app and the installer follow the same layout.
 
-| Machine (`%ProgramData%\DSA`, or the data folder chosen at install) | |
+| Machine (`%ProgramData%\Pixel`, or the data folder chosen at install) | |
 |---|---|
-| `dsa-hostd.json` | the service's configuration |
+| `pixel-hostd.json` | the service's configuration |
 | `images\` | the Android image store |
 | `updates\` | downloaded setup files and the update state |
-| `settings\` | the settings users change in DSA Settings, and widget placements |
-| `logs\` | `dsa-hostd.log` and each user's Android console, `android-<SID>.log` (the kernel's early boot and a panic, at most 2 MiB a boot) |
+| `settings\` | the settings users change in Pixel Settings, and widget placements |
+| `logs\` | `pixel-hostd.log` and each user's Android console, `android-<SID>.log` (the kernel's early boot and a panic, at most 2 MiB a boot) |
 | `tmp\` | each boot's initrd while the VM starts; SYSTEM and Administrators only |
 
-| Each user (`%LOCALAPPDATA%\DSA`) | |
+| Each user (`%LOCALAPPDATA%\Pixel`) | |
 |---|---|
 | `android.vhdx`, `android.image-version` | the user's Android disk and the image it holds |
 | `pstore.vhd` | a fixed 4 MiB disk where the guest kernel keeps its last log across a crash; uninstalling removes it |
 | `addons.vhd` | the add-ons the user installed (the Google apps, an ARM translation package), a fixed disk the VM attaches read only so the guest reads each image once; a change waits in `addons.vhd.next` for the next start of Android; uninstalling removes it |
 | `apps\<package>\` | each app's window program |
 | `notifications\` | the icons notifications show |
-| `logs\` | `dsa-wm.log`, `dsa-app-window.log` |
-| `compositor.json` | the render GPU chosen before DSA Settings kept it |
+| `logs\` | `pixel-wm.log`, `pixel-app-window.log` |
+| `compositor.json` | the render GPU chosen before Pixel Settings kept it |
 | `monitors.txt` | the user's monitors, for sizing the guest display |
 | `monitor-density.txt` | the main monitor's DPI, for the density Android starts at |
 | `start-menu.json` | the Start menu shortcuts the window manager made |
 | `tmp\` | temporary files of the user's processes, when one cannot be avoided |
 
-Outside them DSA writes only the Start menu shortcuts, its key `HKLM\SOFTWARE\thisisthepy\DSA`,
-the `Run` value that starts `dsa-wm`, the `.apk` association and context menu entries, the
+Outside them Pixel writes only the Start menu shortcuts, its key `HKLM\SOFTWARE\Guiruo\PixelForWindows`,
+the `Run` value that starts `pixel-wm`, the `.apk` association and context menu entries, the
 Hyper-V socket service registrations, in each user's classes the notification protocol
 and each app's AppUserModelID, and each app's entry in the user's list of installed apps.
 
 - No program uses the system's or the user's temporary folder. The service clears what
   earlier runs left in the machine's `tmp` when it starts.
-- A disk the first releases kept in `%ProgramData%\DSA\users\<SID>\data.vhdx` moves into the
+- A disk the first releases kept in `%ProgramData%\Pixel\users\<SID>\data.vhdx` moves into the
   user's profile when their Android is first set up. A disk already there is never replaced:
   the old one then stays, and the service log says so, as it does when the move fails.
 - Uninstalling removes everything above, for every user, signed in or not, except each
-  user's Android disk (`dsa-hostd remove-machine-data` and `dsa-hostd remove-user-data`).
+  user's Android disk (`pixel-hostd remove-machine-data` and `pixel-hostd remove-user-data`).
 - The pipe admits SYSTEM and interactively signed-in users unless `pipe_sddl` says
   otherwise. Remote clients are always refused.
 - Stopping the service stops every user's VM first.
@@ -121,11 +121,11 @@ With `images_dir`, `first_image` and `update` in the configuration, the service 
 the Android image up to date:
 
 ```json
-"images_dir": "C:\\ProgramData\\DSA\\images",
+"images_dir": "C:\\ProgramData\\Pixel\\images",
 "first_image": {"version": "16.0.1", "android_major": 16, "build": 1},
 "update": {
   "list_url": "https://.../images.json",
-  "trusted_keys": ["<public key from dsa-release keygen>"]
+  "trusted_keys": ["<public key from pixel-release keygen>"]
 }
 ```
 
@@ -138,13 +138,13 @@ the Android image up to date:
 - The next start of a user's Android boots the new image on trial. If it has not finished
   booting within `boot_timeout_secs` (default 300), the service stops it, goes back to the
   previous image and starts that.
-- Users see what happened in `dsa status`: an update waiting for the next start, an update
+- Users see what happened in `pixel status`: an update waiting for the next start, an update
   applied, or one undone and why.
 
 
-### Updating DSA itself
+### Updating Pixel itself
 
-With `program_list_url` and `program_dir` in `update`, the service also keeps DSA itself
+With `program_list_url` and `program_dir` in `update`, the service also keeps Pixel itself
 up to date, from a second signed list that the same `trusted_keys` sign:
 
 ```json
@@ -153,67 +153,67 @@ up to date, from a second signed list that the same `trusted_keys` sign:
   "program_list_url": "https://.../program-stable.json",
   "prerelease_program_list_url": "https://.../program-prerelease.json",
   "channel": "prerelease",
-  "program_dir": "C:\\ProgramData\\DSA\\updates",
-  "trusted_keys": ["<public key from dsa-release keygen>"]
+  "program_dir": "C:\\ProgramData\\Pixel\\updates",
+  "trusted_keys": ["<public key from pixel-release keygen>"]
 }
 ```
 
 - A minute after it starts and then every `check_interval_hours`, it reads the program
   list and its signature (`<list>.sig`). The list names the newest version and its
-  `setup.exe`, with the file's size and SHA-256 (`dsa-release program` writes it).
+  `setup.exe`, with the file's size and SHA-256 (`pixel-release program` writes it).
 - There is one list per release channel. `program_list_url` is the stable list and
   `prerelease_program_list_url` the pre-release list. A computer on the stable channel reads
   the stable list only; one that takes pre-releases reads both and installs the higher
-  version. The channel is the machine setting `prerelease-updates` (`dsa settings`, or
-  Updates in DSA Settings, as an administrator). A computer starts on `channel`, the
+  version. The channel is the machine setting `prerelease-updates` (`pixel settings`, or
+  Updates in Pixel Settings, as an administrator). A computer starts on `channel`, the
   channel its installer was published on (below 1.0 every release is a pre-release), and
   upgrades keep the channel it has. Moving back to the stable channel never installs a
-  lower version: DSA waits until the stable list offers a newer one.
+  lower version: Pixel waits until the stable list offers a newer one.
 - Only a newer version is installed; versions compare as numbers (0.1.10 is newer than
   0.1.9). The setup file is downloaded into `program_dir`, a folder only SYSTEM and
   Administrators can write to, and checked against the list when it arrives and again
   just before it runs.
 - Setup runs once no user's Android is running, and no Android starts while it runs.
-  `dsa update` runs it at once and stops every user's Android first, since the service
+  `pixel update` runs it at once and stops every user's Android first, since the service
   restarts. Setup runs quietly (`/quiet /norestart`) as a process apart from the service,
   because it stops and replaces the service, and logs to `setup-<version>.log` beside
   the service's log.
-- Users see what happened in `dsa status`: a version waiting to be installed, an
-  installation running, and after the restart that DSA was updated, or that updating
+- Users see what happened in `pixel status`: a version waiting to be installed, an
+  installation running, and after the restart that Pixel was updated, or that updating
   failed (with setup's log) and the old version is still installed. A version that failed
-  is not installed again on its own; `dsa update` tries it again.
+  is not installed again on its own; `pixel update` tries it again.
 - `"program": false` in `update` turns it off. The program list is then never fetched.
   A path instead of a URL reads the lists from a folder, such as a mirror on a network
   drive.
 
-## dsa-wm
+## pixel-wm
 
-`dsa-wm.exe`, the DSA Window Manager, runs in each signed-in user's session; the
+`pixel-wm.exe`, the Pixel Window Manager, runs in each signed-in user's session; the
 installer starts it at sign-in. One copy runs per session, and it ends at sign-out. It
-writes its messages to `%LOCALAPPDATA%\DSA\logs\dsa-wm.log`. Earlier releases called it
+writes its messages to `%LOCALAPPDATA%\Pixel\logs\pixel-wm.log`. Earlier DSA releases called it
 `dsa-compositor`.
 
-Android cannot finish booting without the renderer `dsa-wm.exe` starts, so the service makes sure
+Android cannot finish booting without the renderer `pixel-wm.exe` starts, so the service makes sure
 it runs. When a user's Android starts, and about once a second while it runs, the service looks
 for the window manager's pipe in the user's sessions. When it is not there the service starts
-`dsa-wm.exe` in the user's session, as the user, with the limited token Windows gives it for that
+`pixel-wm.exe` in the user's session, as the user, with the limited token Windows gives it for that
 session (`WTSQueryUserToken` and `CreateProcessAsUserW`, which SYSTEM may call). A window manager
 that keeps exiting is retried more and more slowly. Without a session to start it in (the user
 signed out, or only reached the computer over the network), a stopped Android waits without
-starting its VM, so it cannot crash-loop, and `dsa status` says why; a running Android is stopped
+starting its VM, so it cannot crash-loop, and `pixel status` says why; a running Android is stopped
 after two minutes. `"keep_window_manager": false` turns this off.
 
 - It carries the text clipboard between the user and their Android, since the service runs
   in session 0 and cannot reach it. A message-only window hears each change to the user's
   clipboard and passes new text to the service, and the text Android copies goes on the
-  user's clipboard. Text it set itself is not passed back. `dsa settings set clipboard off`,
+  user's clipboard. Text it set itself is not passed back. `pixel settings set clipboard off`,
   or the switch in the settings app, stops the sharing in both directions.
 - It shows the notifications of the user's Android as toasts, each under the AppUserModelID
   of the app that posted it, so it carries the app's name and icon and groups with its
   taskbar button. A new version of a notification replaces its toast, and a notification
   removed in Android removes its toast. Clicking a toast launches the
-  `io.github.thisisthepy.dsa-notification:` protocol, which the window manager registers for the user to run
-  `dsa-wm.exe --notification <uri>`: that passes the click to the service and ends, and the
+  `io.github.guiruo.pixel-notification:` protocol, which the window manager registers for the user to run
+  `pixel-wm.exe --notification <uri>`: that passes the click to the service and ends, and the
   app opens in Android, which leaves Doze first. Dismissing a toast dismisses the
   notification in Android too, unless the app keeps it.
 - It shows each app that keeps running in Android with no window, because it runs a
@@ -238,7 +238,7 @@ after two minutes. `"keep_window_manager": false` turns this off.
   same in light and dark themes, which takes presses in a 32 px square for touch. Clicking it, or right-clicking the widget, opens the widget's menu:
   Widget settings, for a widget whose app lets it be set up again, Resize, with the sizes
   the widget allows, and Remove (in the display language, in any of the fourteen languages
-  DSA's interface is translated into, else English). The menu is
+  Pixel's interface is translated into, else English). The menu is
   a Windows 11 menu drawn by the window manager, with rounded corners, the acrylic backdrop
   (a solid fill on Windows 10 or with transparency effects off), the light or dark theme,
   icons and full keyboard use, and UI Automation reads it as a menu. Widget settings opens
@@ -257,7 +257,7 @@ after two minutes. `"keep_window_manager": false` turns this off.
   at. Until the user resizes a widget, its window follows the widget's default size as
   Android grows it to hold the widget's content; once they do, it keeps their size. Presses, moves and releases inside the widget go to Android. The widgets come from the
   settings app's Widgets page, which shows changes made elsewhere through
-  `dsa widgets watch`, or `dsa widgets list|add <provider>|settings <id>|remove <id>`. The
+  `pixel widgets watch`, or `pixel widgets list|add <provider>|settings <id>|remove <id>`. The
   window manager starts at sign-in and starts Android then, so the first app opened after
   the computer starts does not wait for a boot and remembered widgets come back.
 - It owns no window. Each Android app task shows in a window of the app's own window
@@ -265,10 +265,10 @@ after two minutes. `"keep_window_manager": false` turns this off.
   local API, starts each app's window program, and tells it to open a window for each
   task, titled by the task's label and sized by the task's size in Android, and to close
   it when the task ends. Closing a window asks Android to end its task.
-- The graphics renderer runs in a process of its own, `dsa-gfx.exe`, which Task Manager
+- The graphics renderer runs in a process of its own, `pixel-gfx.exe`, which Task Manager
   shows as "Graphics renderer for Android" ("Android용 그래픽 렌더러" on a Korean desktop,
-  and in the display language in each of DSA's interface languages).
-  `dsa-wm` starts it from beside itself and tells it which VM to take streams from. The
+  and in the display language in each of Pixel's interface languages).
+  `pixel-wm` starts it from beside itself and tells it which VM to take streams from. The
   renderer accepts the guest's graphics streams on Hyper-V sockets, ports 5566 and 5567, and
   hands them to `gfxstream_backend.dll`, which is installed beside it. It copies each task's
   frames on the GPU into a Direct3D 11 texture the window manager makes and shares with the
@@ -277,10 +277,10 @@ after two minutes. `"keep_window_manager": false` turns this off.
   CPU.
 - When the renderer ends (a crash in it or in the GPU driver, or End task in Task Manager),
   the window manager and the app windows stay, and each window keeps its last frame.
-  `dsa-wm` starts the renderer again at once, then waiting longer after each quick failure,
-  up to 30 seconds, and logs why it ended in `dsa-wm.log`. The guest sees its graphics
+  `pixel-wm` starts the renderer again at once, then waiting longer after each quick failure,
+  up to 30 seconds, and logs why it ended in `pixel-wm.log`. The guest sees its graphics
   streams drop and connects again, and the windows draw again with its next frames. The
-  renderer ends with its window manager. `dsa memory` lists it as the graphics renderer,
+  renderer ends with its window manager. `pixel memory` lists it as the graphics renderer,
   and its memory is logged on a line of its own.
 - Frames reach a window only for a display that Android named as a task's. Frames for any
   other display, such as Android's whole screen, are dropped, so no window shows more
@@ -309,7 +309,7 @@ after two minutes. `"keep_window_manager": false` turns this off.
   That display is chosen when Android starts: a square as long as the longest monitor,
   from 1920 to 3840 pixels on a side, so a window fills any monitor in either orientation. The service cannot
   see the user's monitors from session 0, so the window manager and the app windows record
-  them in `%LOCALAPPDATA%\DSA\monitors.txt`, and the main monitor's DPI beside it in
+  them in `%LOCALAPPDATA%\Pixel\monitors.txt`, and the main monitor's DPI beside it in
   `monitor-density.txt`: Android starts at the density a window on the main monitor gives its
   task (130 dpi at 100%, 196 at 150%), so an app that opens there is not relaunched for a
   change of density right after it starts. A monitor longer than the display, or one
@@ -346,7 +346,7 @@ after two minutes. `"keep_window_manager": false` turns this off.
   app left clear. It goes when its app removes it. A click in it goes to the app and leaves
   the user's own window active, unless the overlay may take the focus in Android; the pointer
   passes through an overlay that takes no input. Its size is the app's at the density of its
-  monitor, never more than the work area. DSA adds nothing to move it by: it moves the way its
+  monitor, never more than the work area. Pixel adds nothing to move it by: it moves the way its
   app lets the user move it, by a drag inside the overlay. All of an app's overlays are placed
   with one translation of Android's display onto the desktop: first where the overlay lies on
   Android's display, on the monitor of the app's window or the pointer's, then moved by the
@@ -354,7 +354,7 @@ after two minutes. `"keep_window_manager": false` turns this off.
   monitor, so while the user presses an overlay and its app drags it along with the pointer,
   the window follows the pointer itself, onto any monitor and at that monitor's density; the
   app keeps hearing the pointer as the press found it. Where a drag left the overlay is
-  remembered for the app in `%LOCALAPPDATA%\DSA\apps\<package>.overlay.json`, and the window
+  remembered for the app in `%LOCALAPPDATA%\Pixel\apps\<package>.overlay.json`, and the window
   opens on that monitor the next time.
   An overlay that covers Android's whole display (a screen filter) gets no window; Android
   draws it over every app's window instead.
@@ -374,7 +374,7 @@ after two minutes. `"keep_window_manager": false` turns this off.
   touch gestures are on, and no public API turns them off for one app. So while a task
   window is the active window, the window manager turns them off for the user (the
   `touch-gestures-off` setting, on by default) and puts the user's own value back as soon
-  as another window is. The value is kept in `touch-gestures-original.txt` in the user's DSA
+  as another window is. The value is kept in `touch-gestures-original.txt` in the user's Pixel
   folder while the gestures are off, so a window manager that crashed puts it back when it
   next starts. If Windows refuses the change (the action is one Settings uses but does not
   document), the window manager leaves the gestures alone and the settings app says why.
@@ -406,17 +406,17 @@ after two minutes. `"keep_window_manager": false` turns this off.
 ### Each app's window program
 
 Task Manager and the taskbar group windows by program, and take the program's name and
-icon from its file. So each Android app gets its own copy of `dsa-app-window.exe`, which is
+icon from its file. So each Android app gets its own copy of `pixel-app-window.exe`, which is
 installed beside the window manager:
 
-- The copy is `%LOCALAPPDATA%\DSA\apps\<package>.exe`, for example
+- The copy is `%LOCALAPPDATA%\Pixel\apps\<package>.exe`, for example
   `com.android.settings.exe`. Its version information names the app and its icon is the
   app's launcher icon, both as Android gives them, so Settings shows as Settings, with its
   own icon and its own taskbar button. `<package>.json` beside it records what it was made
-  from; a copy is made again when DSA is updated or the app's name or icon changes, once
+  from; a copy is made again when Pixel is updated or the app's name or icon changes, once
   its windows are closed.
 - The window manager starts it when the app's first task appears. It connects to the
-  window manager over the pipe `\\.\pipe\dsa-wm-<session>`, which only the signed-in user
+  window manager over the pipe `\\.\pipe\pixel-wm-<session>`, which only the signed-in user
   may open, and checks the window manager runs as the same user before it says anything.
   It ends when the app's last window closes. Ending it, from Task Manager say, closes the
   app's windows and Android ends their tasks.
@@ -432,11 +432,11 @@ installed beside the window manager:
   Then it becomes the app's window host and asks Android to start the app; when the app
   has a window host already, that one gets the app and this program ends, so an app never
   has two. If Android does not start, a message box says why. It writes its messages to
-  `%LOCALAPPDATA%\DSA\logs\dsa-app-window.log`.
-- Every copy takes the app's own AppUserModelID, `Thisisthepy.DSA.<package>`, the one its Start menu
+  `%LOCALAPPDATA%\Pixel\logs\pixel-app-window.log`.
+- Every copy takes the app's own AppUserModelID, `Guiruo.PixelForWindows.<package>`, the one its Start menu
   shortcut carries, so the taskbar groups each app's windows on a button of its own with
   the app's icon, and pinning that button pins the shortcut.
-- Uninstalling DSA leaves the copies in the user's profile, like the user's Android disk,
+- Uninstalling Pixel leaves the copies in the user's profile, like the user's Android disk,
   but removes the Start menu shortcuts that open them (see below), in every profile.
 - The renderer runs on the GPU that drives the primary monitor, so frames never cross
   from one GPU to another and a laptop's discrete GPU stays asleep. The renderer uses one
@@ -460,12 +460,12 @@ menu, so Windows search finds it by name and opens it, even while Android is sto
   from every other program; directly in `Programs` each app is listed under its own name.
 - A name another program's shortcut already has gets the package after it
   (`Clock (com.example.clock).lnk`). The window manager records the shortcuts it made in
-  `%LOCALAPPDATA%\DSA\start-menu.json` and only ever changes or removes those, so a shortcut
+  `%LOCALAPPDATA%\Pixel\start-menu.json` and only ever changes or removes those, so a shortcut
   it did not make is never touched.
 - When an app is removed from Android, its shortcut goes, and so does its window program
   once it no longer runs.
-- Uninstalling DSA removes the shortcuts the note names in each profile's default Start
-  menu folder (`dsa-hostd remove-user-data`). A Start menu moved elsewhere by folder
+- Uninstalling Pixel removes the shortcuts the note names in each profile's default Start
+  menu folder (`pixel-hostd remove-user-data`). A Start menu moved elsewhere by folder
   redirection keeps its shortcuts, because the uninstaller cannot read another user's
   redirection.
 
@@ -475,28 +475,28 @@ Each app also shows in Windows Settings under Apps > Installed apps (and in Prog
 Features), as it did with WSA, so it can be found and uninstalled there.
 
 - Together with the Start menu, the window manager writes one key for each app,
-  `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Thisisthepy.DSA.<package>`, with
+  `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Guiruo.PixelForWindows.<package>`, with
   `DisplayName`, `DisplayIcon` (the app's window program), `DisplayVersion`, `Publisher`,
   `InstallDate`, `EstimatedSize`, `NoModify`, `NoRepair` and `UninstallString`, which runs
-  `settings\DsaSettings.exe --uninstall-app <package>`. Windows has already asked the user, so
+  `settings\PixelSettings.exe --uninstall-app <package>`. Windows has already asked the user, so
   that opens a small window, laid out like the APK install window, that shows the app's icon,
-  name and version with the progress, runs `dsa apps uninstall <package>` hidden at once, and
+  name and version with the progress, runs `pixel apps uninstall <package>` hidden at once, and
   shows the result: it closes itself after a success and says why otherwise. The settings app
-  is a windowed program, so no console window flashes up as it would if Windows ran `dsa`
+  is a windowed program, so no console window flashes up as it would if Windows ran `pixel`
   itself.
-- Keys whose names start with `Thisisthepy.DSA.` are DSA's; no other key is ever changed or
+- Keys whose names start with `Guiruo.PixelForWindows.` are Pixel's; no other key is ever changed or
   removed. A key of an app no longer installed goes.
-- Uninstalling DSA removes them in every profile (`dsa-hostd remove-user-data`), loading the
+- Uninstalling Pixel removes them in every profile (`pixel-hostd remove-user-data`), loading the
   user's `NTUSER.DAT` when the user is not signed in.
 
 ### Choosing the render GPU
 
-The render GPU is chosen in DSA Settings (Display & GPU) or with
-`dsa settings set render-gpu <value>`. The service keeps it for each user, and `dsa-wm`
+The render GPU is chosen in Pixel Settings (Display & GPU) or with
+`pixel settings set render-gpu <value>`. The service keeps it for each user, and `pixel-wm`
 asks the service for it when it starts.
 
-`%LOCALAPPDATA%\DSA\compositor.json`, where the choice was made before, still counts: the
-service starts a user who has never saved settings from it, and `dsa-wm` reads it when it
+`%LOCALAPPDATA%\Pixel\compositor.json`, where the choice was made before, still counts: the
+service starts a user who has never saved settings from it, and `pixel-wm` reads it when it
 cannot reach the service. It is optional; without it every setting has its default.
 
 ```json
@@ -513,7 +513,7 @@ The value is one of:
 
 The window manager reads the setting when it starts and the renderer runs on that GPU from
 then on, also after a restart of the renderer, so a change takes effect the next time
-`dsa-wm` starts (sign out and back in, or restart it from DSA Settings). A setting that cannot be read is logged
+`pixel-wm` starts (sign out and back in, or restart it from Pixel Settings). A setting that cannot be read is logged
 and the default is used. Unknown keys are an error, so a misspelt setting is reported.
 
 The log says what was asked for and what the renderer chose:
@@ -532,10 +532,10 @@ The renderer runs on a GPU's own Vulkan driver. A GPU without one (Intel Haswell
 Broadwell, older Snapdragons, GPU partitions of virtual machines, a PC without a GPU) can
 render through Dozen, Mesa's Vulkan on Direct3D 12, from Microsoft's "OpenCL, OpenGL, and
 Vulkan Compatibility Pack" (`winget install Microsoft.OpenCLGLVulkanCompatibilityPack`, or
-the Microsoft Store). DSA ships neither Dozen nor the DXIL validator (`dxil.dll`) it needs,
+the Microsoft Store). Pixel ships neither Dozen nor the DXIL validator (`dxil.dll`) it needs,
 because the validator is not open source; the pack carries both and Microsoft updates it.
 
-`dsa settings set vulkan-driver <value>`, or "Vulkan driver" in DSA Settings (Display & GPU),
+`pixel settings set vulkan-driver <value>`, or "Vulkan driver" in Pixel Settings (Display & GPU),
 chooses:
 
 - `auto` (the default): a native driver when any GPU has one, and Dozen only when none does.
@@ -544,7 +544,7 @@ chooses:
 - `native`: never Dozen.
 - `dozen`: only the pack's Dozen, to test it and compare it with the native driver.
 
-Like the render GPU, it takes effect when `dsa-wm` starts again. The choice reaches only the
+Like the render GPU, it takes effect when `pixel-wm` starts again. The choice reaches only the
 renderer's process, through the Vulkan loader's environment variables (`VK_DRIVER_FILES`,
 `VK_LOADER_DRIVERS_DISABLE`); the computer's Vulkan setup is never changed. When the
 renderer's own environment already names the drivers (`VK_DRIVER_FILES`, as the tests do),
@@ -552,14 +552,14 @@ those are taken as they are.
 
 An elevated process (an administrator's elevated terminal, or SYSTEM) is different: the
 Khronos Vulkan loader ignores `VK_DRIVER_FILES`, `VK_ICD_FILENAMES`, `VK_ADD_DRIVER_FILES` and
-the layer paths there, and lists only the drivers registered with Windows. DSA reads the
+the layer paths there, and lists only the drivers registered with Windows. Pixel reads the
 process's integrity level as the loader does, says so in the reason, and judges from what the
 loader lists. Dozen then cannot be added through the environment: it works in an elevated
 process only when the loader finds the pack's Dozen by itself (under
 `HKLM\SOFTWARE\Khronos\Vulkan\Drivers` or through the pack's package registration), and is
 picked by its device name, since the other drivers cannot be hidden. The service starts
-`dsa-wm` with the user's limited token, so the renderer it starts is not elevated; `dsa-hostd
-serve` run from an elevated terminal starts an elevated `dsa-wm` and renderer, and `dsa gpus`
+`pixel-wm` with the user's limited token, so the renderer it starts is not elevated; `pixel-hostd
+serve` run from an elevated terminal starts an elevated `pixel-wm` and renderer, and `pixel gpus`
 in an elevated terminal says it sees what an elevated process gets.
 
 On Dozen without `VK_EXT_external_memory_host` the renderer turns
@@ -572,13 +572,13 @@ The log says which and why, once for each renderer that starts:
 Vulkan: Vulkan driver setting auto: rendering on Microsoft Direct3D12 (Intel(R) HD Graphics 5500) (LUID 00000000:0000d3a1) through Dozen (Vulkan on Direct3D 12): no GPU has a native Vulkan driver
 ```
 
-`dsa gpus` lists the Vulkan devices, whether each is a native driver or Dozen, whether the
+`pixel gpus` lists the Vulkan devices, whether each is a native driver or Dozen, whether the
 pack is installed, and what each setting would render on.
 
-Two cases are told to the user as DSA's own notifications. With no Vulkan to render on (no
+Two cases are told to the user as Pixel's own notifications. With no Vulkan to render on (no
 native driver, and the pack is not installed), the notice says how to install the pack, and
 the window manager tells the service, which then does not start Android: it would boot with
-nothing to draw on. `dsa start` answers with the same reason. Where no GPU has a Direct3D 12
+nothing to draw on. `pixel start` answers with the same reason. Where no GPU has a Direct3D 12
 driver either (Intel disabled Direct3D 12 on Haswell), Dozen runs on WARP, Windows' software
 Direct3D 12 device, so the CPU draws everything: apps work and games are slow. That is said
 once, and again only after the renderer ran on a GPU in between.
@@ -602,9 +602,9 @@ With the setting on, the service:
   logs why, and Android runs as before.
 
 An image built without the dxg drivers ignores the boot arguments, so Android keeps rendering
-through `dsa-wm`.
+through `pixel-wm`.
 
-`dsa launch <package>` starts an app in a window of its own, and `dsa tasks` lists the
+`pixel launch <package>` starts an app in a window of its own, and `pixel tasks` lists the
 tasks that have one.
 
 ### Web links
@@ -618,20 +618,20 @@ so an app in Android can never make Windows run a program. More than five links 
 seconds are dropped as well.
 
 A link that an installed app has verified as its own (an Android App Link) opens in that app.
-The user can keep every link in Android instead: `dsa settings set links-in-android on`, or
-"Open web links in Android apps" in DSA Settings. The change reaches a running Android at once.
+The user can keep every link in Android instead: `pixel settings set links-in-android on`, or
+"Open web links in Android apps" in Pixel Settings. The change reaches a running Android at once.
 
 ### Opening Windows files in Android apps
 
-`dsa open <file>` and `dsa share <file>` send a file to the user's Android, which asks which app
+`pixel open <file>` and `pixel share <file>` send a file to the user's Android, which asks which app
 opens it (or takes it, to share); that app then shows in a window of its own. The installer
 also adds "Open in an Android app" and "Share with an Android app" to the context menu of every
 file in Explorer (on Windows 11, under "Show more options"). They run the installed
-`dsa-app-window.exe` with `--open-file` or `--share-file`, which, like opening an app from the
+`pixel-app-window.exe` with `--open-file` or `--share-file`, which, like opening an app from the
 Start menu, starts the window manager and Android first when they are not running, and shows
 a message when the file cannot be sent. The entries are the machine's
 (`HKLM\SOFTWARE\Classes\*\shell`), so uninstalling removes them for every user; entries in each
-user's profile would outlive DSA there.
+user's profile would outlive Pixel there.
 
 The file goes to the service over the local API in 1 MiB pieces, and from the service to
 Android in 128 KiB chunks, at most two ahead of what Android says it has stored, because each
@@ -649,8 +649,8 @@ the APK install window instead, as opening it would. Folders are not sent.
 
 The user's Documents, Downloads, Pictures, Music, Videos and Desktop folders show in Android's
 shared storage under `Host/<folder>`, all of them unless the user chooses fewer, and none
-while file sharing is off (`dsa settings set file-sharing on|off`,
-`dsa settings set shared-folders Documents,Pictures`, or the Advanced page of DSA Settings).
+while file sharing is off (`pixel settings set file-sharing on|off`,
+`pixel settings set shared-folders Documents,Pictures`, or the Advanced page of Pixel Settings).
 The service serves each folder to the guest with a 9P2000.L file server on a Hyper-V socket
 (vsock port 5590); the guest mounts it with the kernel's `9p` file system. Each connection
 starts with a proof of the boot's secret, so no app in the guest reaches the server, and every
@@ -659,7 +659,7 @@ user's own rights. Names that leave a folder (`..`, separators, device names) an
 point outside it are refused.
 
 The other way, Android's shared storage opens in Explorer from the "Android files" button in
-DSA Settings or `dsa files open`. It has no Start menu entry, so Windows search does not find
+Pixel Settings or `pixel files open`. It has no Start menu entry, so Windows search does not find
 it. The guest serves its storage as WebDAV on vsock port 5591, the service bridges a loopback port to it, and Explorer
 opens it through Windows' WebDAV redirector as `\\127.0.0.1@<port>\<token>`
 (`src/android_files.rs`). The token changes with each session. The redirector is the WebClient
@@ -676,7 +676,7 @@ installer registers the entry for the machine and uninstalling removes it, with 
 copy.
 
 The Start menu entry opens the same place, and checks first that it answers: given a path that
-does not answer, Explorer opens the user's Documents instead and says nothing, so DSA shows an
+does not answer, Explorer opens the user's Documents instead and says nothing, so Pixel shows an
 error dialog with the reason.
 
 The guest's folder for the host's folders was `Windows/` before (`Linux/` and `Mac/` on those
@@ -687,20 +687,20 @@ old folders once they are empty, so files a user put there stay.
 
 An APK file installs in Android three ways, which all end in the same local API request:
 
-- Opening it in Explorer. The installer associates `.apk` files with `settings\DsaApkInstaller.exe
-  --install-apk "%1"`, the APK Installer (`settings/DsaApkInstaller/`). It is its own program,
+- Opening it in Explorer. The installer associates `.apk` files with `settings\PixelApkInstaller.exe
+  --install-apk "%1"`, the APK Installer (`settings/PixelApkInstaller/`). It is its own program,
   not part of the settings app: Explorer, Open with and the taskbar show it as "APK Installer"
   ("APK 설치 관리자" in Korean) with its own icon, and it sets its own AppUserModelID
-  (`Thisisthepy.DSA.ApkInstaller`), so its windows are their own group in the taskbar. It is a
+  (`Guiruo.PixelForWindows.ApkInstaller`), so its windows are their own group in the taskbar. It is a
   WPF app with WPF UI, like the settings app, and shares the settings app's core
-  (`DsaSettings.Core`), strings and folder, so both use one copy of the .NET runtime. Its window
+  (`PixelSettings.Core`), strings and folder, so both use one copy of the .NET runtime. Its window
   is laid out as App Installer lays out an app package, with Mica and the Windows type ramp:
   the app's name large at the top left with its package, publisher (the signing certificate,
   since an APK names no publisher) and version under it, its icon at the top right, then the
   permissions it asks for in plain words under "Capabilities" and the rest of what the file
   says under "Details" (version code, the Android versions it is made for, size, processor
   types, the SHA-256 of its signing certificate). All of it is read on the host by
-  `dsa apk-info` before Android is started. An APK with native code for none of this PC's
+  `pixel apk-info` before Android is started. An APK with native code for none of this PC's
   processor types carries a warning. When Android runs, the window also says whether the APK
   is a new install, an update (with the installed and the new version) or a downgrade or an
   APK signed with another key, which it refuses with the reason, as Android would. The footer
@@ -708,9 +708,9 @@ An APK file installs in Android three ways, which all end in the same local API 
   right. Install starts Android first when it is not running, checks again, then shows the
   progress bar and what is happening in place of the checkbox. It ends by opening the app and
   closing, when "Launch when ready" is on, or with Launch and Close, or with the reason it
-  failed. `DsaSettings.exe --install-apk` and `dsa-app-window.exe --install-apk`, which
+  failed. `PixelSettings.exe --install-apk` and `pixel-app-window.exe --install-apk`, which
   earlier releases associated, hand the APK to the APK Installer.
-- `dsa install <file>`, which prints the result and exits with code 1 when Android refused
+- `pixel install <file>`, which prints the result and exits with code 1 when Android refused
   the APK. Its line then starts with `not installed (<reason>):`. With `--progress` it prints
   each step first (`stage starting`, `stage sending`, `progress <percent>`,
   `stage installing`), which the install window shows.
@@ -719,7 +719,7 @@ An APK file installs in Android three ways, which all end in the same local API 
 
 Split-APK bundles (`.xapk` from APKPure, `.apks` from bundletool and SAI, `.apkm` from
 APKMirror) install the same three ways. The installer gives them a type of their own,
-`Dsa.ApkBundle` ("Split APK bundle"), which opens in the APK Installer; `.aab` is only under
+`Pixel.ApkBundle` ("Split APK bundle"), which opens in the APK Installer; `.aab` is only under
 Open with, so the tools that build App Bundles keep opening them. What a file is comes from
 what is in it (`dsa/host/core/src/apk_bundle.rs`), so a renamed bundle installs too. The window
 shows the app as its base APK describes it, with the number of APKs that go (the base and the
@@ -732,7 +732,7 @@ Android as one install, the APKs in one `PackageInstaller` session, and the bund
 signed with other keys, an encrypted bundle (some older `.apkm` files) and an App Bundle are
 refused with their reasons before Android starts.
 
-`dsa apk-info <file.apk>` reads an APK without Android: the binary manifest, the resource table
+`pixel apk-info <file.apk>` reads an APK without Android: the binary manifest, the resource table
 (for the name in the default language and the icon in the highest density, or an adaptive
 icon's colour and image layers) and the APK Signature Scheme block (v3.1, v3, v2, else the JAR
 signature) are parsed in `dsa/host/core/src/apk_info/`, with no third-party library. When
@@ -768,7 +768,7 @@ inspection tools see it.
   (`UiaClientsAreListening`), the thread ends, the connection closes, and Android stops reading
   the task and turns its accessibility service off when no other window is read.
 - A tree with more than 4000 nodes, or one that is not a tree, is dropped and logged in
-  `dsa-app-window.log`, and the watch starts over.
+  `pixel-app-window.log`, and the watch starts over.
 
 To check it:
 
@@ -786,9 +786,9 @@ To check it:
 ## Sleep
 
 When every Android window is closed or minimized for `doze_delay_secs` (30 seconds by
-default, in `dsa-hostd.json`), Android's screen goes off and Android goes into Doze, as a
+default, in `pixel-hostd.json`), Android's screen goes off and Android goes into Doze, as a
 phone does in a pocket: notifications, alarms and widgets keep working in Doze's short
-maintenance windows, and the CPU is idle in between. `dsa status` then says `Dozing`.
+maintenance windows, and the CPU is idle in between. `pixel status` then says `Dozing`.
 Showing any Android window turns the screen on again at once.
 
 Android's battery follows the computer's: on AC power or on battery, the charge, and
@@ -803,15 +803,15 @@ Android that was `Active` is `Active` again and one in Doze stays there. Time as
 count towards freezing.
 
 Freezing stops Android's processes altogether, which also stops its notifications,
-alarms and widget updates, so it is never done by default. `dsa freeze` freezes Android
-now. Turning on "freeze when idle" (Advanced in DSA Settings, or `dsa settings set freeze
+alarms and widget updates, so it is never done by default. `pixel freeze` freezes Android
+now. Turning on "freeze when idle" (Advanced in Pixel Settings, or `pixel settings set freeze
 on`) freezes it after 30 minutes in Doze, or after `freeze_after_minutes` from
-`dsa-hostd.json`. Showing a window, or input in one, resumes it.
+`pixel-hostd.json`. Showing a window, or input in one, resumes it.
 
 ## Memory
 
-`dsa memory` shows how much memory the user's Android takes. On the host: the VM's `vmmem`
-process (told apart from other VMs by its account, `NT VIRTUAL MACHINE\<VM ID>`), `dsa-wm`
+`pixel memory` shows how much memory the user's Android takes. On the host: the VM's `vmmem`
+process (told apart from other VMs by its account, `NT VIRTUAL MACHINE\<VM ID>`), `pixel-wm`
 and each app window, as resident memory (what Task Manager shows) and private memory. Inside
 Android, from the report the agent sends: memory in use, page cache, app memory, zram swap,
 and the processes with the largest proportional set size. The service asks Android for a
@@ -830,7 +830,7 @@ Android (0 s ago): 2048 of 4096 MiB in use, 3000 MiB available
 The service also logs one line for each running Android every five minutes:
 
 ```text
-dsa-hostd 0.1.0: S-1-5-21-...: memory: host 820 MiB (vm 600, window manager 120, 2 app windows 100); guest 2048/4096 MiB used, cache 910, apps 700, swap 100 (zram 30), pss 650 MiB, 42 s ago
+pixel-hostd 0.1.0: S-1-5-21-...: memory: host 820 MiB (vm 600, window manager 120, 2 app windows 100); guest 2048/4096 MiB used, cache 910, apps 700, swap 100 (zram 30), pss 650 MiB, 42 s ago
 ```
 
 What keeps the number small:
@@ -846,7 +846,7 @@ What keeps the number small:
   that memory is free to report at once. The agent ends cached apps when the guest goes to sleep with no task open.
 - A window host empties its working set when its window is minimized, and the window manager
   does when no window has been shown for 30 seconds.
-- `dsa-wm` empties its working set 30 seconds after the last task window closes, and logs
+- `pixel-wm` empties its working set 30 seconds after the last task window closes, and logs
   how much it held. Memory it touches again comes back by itself.
 - While no app window is open (shown or minimized), the service empties the working set of the
   VM's `vmmem` process every minute, starting a minute after the last window closed, so the
@@ -860,7 +860,7 @@ What keeps the number small:
 ### Direct-mapped read-only disks
 
 Off by default, while its saving is measured: `"direct_mapped_images": true` in
-`dsa-hostd.json` (read when the service starts). Each boot then attaches the image's system
+`pixel-hostd.json` (read when the service starts). Each boot then attaches the image's system
 disk and the user's add-on disk as Hyper-V virtual persistent memory instead of SCSI disks.
 The guest mounts the read-only partitions with DAX: it maps each file from the host's mapping
 of the image instead of reading it into a page cache of its own, on top of Windows' file cache
@@ -874,7 +874,7 @@ again; the guest keeps page structs for the mapped disks, about 1.6% of their si
   GitHub's 2 GiB a file, and only a file stored whole can be mapped. So after an image is
   installed or downloaded and checked, the service makes the disk the mode maps itself, on the
   PC: a copy of `system.vhdx` with every erofs partition uncompressed, as a fixed VHD, in
-  `%ProgramData%\DSA\direct-mapped\<version>.vhd`. It runs in the background at Windows'
+  `%ProgramData%\Pixel\direct-mapped\<version>.vhd`. It runs in the background at Windows'
   lowest priority, resumes where a stopped run left off, and logs its progress, its time and
   its size. Until the copy is made and checked, Android boots with the image's own disk on
   SCSI, verified by dm-verity as without the mode. The copy of an image that was replaced is
@@ -892,7 +892,7 @@ again; the guest keeps page structs for the mapped disks, about 1.6% of their si
   `system.vhdx`), and a few tens of seconds to a few minutes to make on a laptop SSD; the log
   says how long it took.
 
-## DSA Settings
+## Pixel Settings
 
 `settings/` is the settings app, a WPF app in C# with WPF UI (MIT), an open source
 library of Windows 11 style controls: a navigation view with the pages
@@ -904,30 +904,30 @@ links in Android apps instead of the default browser, off by default, developer 
 its adb address, the input and resize trace switches, which only an administrator changes,
 and the log folders) and
 About, built from cards, with Mica behind the window where Windows has it. It follows the
-system's theme, accent colour and language (any of the fourteen languages DSA's interface is
+system's theme, accent colour and language (any of the fourteen languages Pixel's interface is
 translated into, else English). The Windows App SDK and
 WinUI 3 are not used, because their runtime's licence is not open source.
 
-It changes nothing itself. It runs `dsa` with `--json` (`dsa status`, `dsa settings`,
-`dsa settings set`, `dsa memory`, `dsa gpus`, `dsa freeze`) and shows what the service answers, so every
+It changes nothing itself. It runs `pixel` with `--json` (`pixel status`, `pixel settings`,
+`pixel settings set`, `pixel memory`, `pixel gpus`, `pixel freeze`) and shows what the service answers, so every
 setting goes through the service's local API, and the local API stays generated for Rust
 only.
 
 | Path | What it is |
 |---|---|
-| `settings/DsaSettings/` | The app: its window, pages and texts (`Strings.resx`, `Strings.ko.resx`) |
-| `settings/DsaSettings.Core/` | Reading `dsa`'s JSON, and the view models the pages show |
-| `settings/DsaSettings.Core.Tests/` | The view model tests, against a fake `dsa` |
+| `settings/PixelSettings/` | The app: its window, pages and texts (`Strings.resx`, `Strings.ko.resx`) |
+| `settings/PixelSettings.Core/` | Reading `pixel`'s JSON, and the view models the pages show |
+| `settings/PixelSettings.Core.Tests/` | The view model tests, against a fake `pixel` |
 
 From `dsa/host/platform/windows/settings`, with the .NET 8 SDK:
 
 ```
-dotnet test DsaSettings.Core.Tests/DsaSettings.Core.Tests.csproj
-dotnet publish DsaSettings/DsaSettings.csproj -c Release -r win-x64
+dotnet test PixelSettings.Core.Tests/PixelSettings.Core.Tests.csproj
+dotnet publish PixelSettings/PixelSettings.csproj -c Release -r win-x64
 ```
 
-The installer publishes it self-contained, with the .NET runtime in its folder, into `C:\Program Files\DSA\settings\`, and adds the Start menu shortcut
-"DSA Settings".
+The installer publishes it self-contained, with the .NET runtime in its folder, into `C:\Program Files\Pixel\settings\`, and adds the Start menu shortcut
+"Pixel Settings".
 
 ## Measuring on a PC
 
@@ -937,18 +937,18 @@ the VM, the window processes and the service, against 800 MB), its idle CPU as a
 one logical core, how long an app's new window takes to present its first frame and to have
 it shown from Dozing (and, with `-Cold`, from Stopped), and how long the VM's memory takes to
 go back to the host after a stop. The window times come from the window itself, through
-`dsa launch <package> --wait-first-frame`.
+`pixel launch <package> --wait-first-frame`.
 
 ```
 pwsh -File tools\measure.ps1 -Part all -Package com.android.settings -Cold
 ```
 
 `-Part click` measures clicks: it presses at `-TapX`, `-TapY` in the app's task `-Repeat`
-times with `dsa tap`, which sends the press through the local API, so the mouse never moves
+times with `pixel tap`, which sends the press through the local API, so the mouse never moves
 and no other window gets input. It then reads the input trace with
 `scripts/input-trace.py --json` and reports the time from each press to the first app frame,
 to the first visible change around the press point, and to the next screen. The input trace
-must be on (`dsa settings set input-trace on`, as an administrator), and `-Relaunch` opens
+must be on (`pixel settings set input-trace on`, as an administrator), and `-Relaunch` opens
 the app again before each press.
 
 ```

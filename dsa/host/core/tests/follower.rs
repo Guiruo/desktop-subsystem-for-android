@@ -4,7 +4,7 @@ use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use dsa_host_core::follower::{spawn, wait, Log};
+use pixel_host_core::follower::{spawn, wait, Log};
 
 #[test]
 fn d9_a_wait_ends_at_once_when_stop_is_set() {

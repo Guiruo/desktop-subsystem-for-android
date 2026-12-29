@@ -7,22 +7,22 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::video::{
+use pixel_host_core::video::{
     serve_connection, serve_connection_logged, Codec, CodecSupport, Packet, Picture, VideoDecoder,
     VideoDecoders, VideoEnd, SLOT_WAIT,
 };
-use dsa_host_core::video_slots::{
+use pixel_host_core::video_slots::{
     read_header, write_header, MemoryRegion, PictureSlots, SharedRegion, StreamSlots, MAGIC,
     SLOTS_PER_STREAM, SLOTS_START, SLOT_ALIGNMENT,
 };
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::{
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::{
     Envelope, Role, VideoCodec, VideoDecoderOpen, VideoFrame, VideoPacket, VideoSlotReturned,
 };
-use dsa_protocol::handshake::local_hello;
-use dsa_protocol::{decode, encode};
-use dsa_transport::memory;
-use dsa_transport::{Connection, Connector, Listener};
+use pixel_protocol::handshake::local_hello;
+use pixel_protocol::{decode, encode};
+use pixel_transport::memory;
+use pixel_transport::{Connection, Connector, Listener};
 
 const WAIT: Duration = Duration::from_secs(5);
 const REGION_ID: u64 = 0x5eed_1234_abcd_0001;
@@ -162,7 +162,7 @@ fn open(decoders: SharedDecoders, guest_id: u64) -> Stream {
     let host_log = Arc::clone(&log);
     let host = thread::spawn(move || {
         let connection = listener.accept(WAIT).expect("accepts");
-        serve_connection_logged(connection, &decoders, "dsa-host test", &|line: &str| {
+        serve_connection_logged(connection, &decoders, "pixel-host test", &|line: &str| {
             host_log.lock().unwrap().push(line.to_string())
         })
     });
@@ -465,7 +465,7 @@ fn pr7_the_default_host_shares_nothing_and_says_so() {
     let (mut listener, mut connector) = memory::pair();
     let host = thread::spawn(move || {
         let connection = listener.accept(WAIT).expect("accepts");
-        serve_connection(connection, &Plain, "dsa-host test")
+        serve_connection(connection, &Plain, "pixel-host test")
     });
     let mut guest = connector.connect(WAIT).expect("connects");
     send(
@@ -508,7 +508,7 @@ fn pr7_a_slot_is_written_only_by_its_stream_and_only_before_it_is_lent() {
 
 #[test]
 fn pr7_a_picture_read_straight_into_a_slot_is_the_picture_read_into_memory() {
-    use dsa_host_core::video_layout::{
+    use pixel_host_core::video_layout::{
         picture_from_surface_area, picture_into, picture_stride, Area, SurfaceFormat,
     };
     // A 6x4 surface of NV12 (pitch 8) and of P010 (pitch 16), the picture 3x2 at 2,2.

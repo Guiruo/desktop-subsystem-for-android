@@ -25,14 +25,14 @@ use std::sync::{mpsc, Arc, Mutex, MutexGuard};
 use std::thread;
 use std::time::Duration;
 
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::{
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::{
     CameraDevice, CameraError, CameraFacing, CameraFrame, CameraList, CameraMode, CameraOpened,
     CameraStillTaken, Envelope, Role,
 };
-use dsa_protocol::handshake::{host_accept_open, local_hello};
-use dsa_protocol::{decode, encode};
-use dsa_transport::{Connection, FrameSender, Listener, TransportError};
+use pixel_protocol::handshake::{host_accept_open, local_hello};
+use pixel_protocol::{decode, encode};
+use pixel_transport::{Connection, FrameSender, Listener, TransportError};
 
 /// The vsock port the guest's camera provider HAL connects to.
 pub const CAMERA_PORT: u32 = 5572;
@@ -544,7 +544,7 @@ fn start_capture(
         Arc::clone(sequence),
     );
     thread::Builder::new()
-        .name("dsa-camera-capture".into())
+        .name("pixel-camera-capture".into())
         .spawn(move || {
             capture(
                 stream,
@@ -713,7 +713,7 @@ pub fn serve_connection(
 /// The answer to the guest's `open`, and the camera's stream when it opened.
 fn open_camera(
     cameras: &dyn Cameras,
-    open: &dsa_protocol::control::CameraOpen,
+    open: &pixel_protocol::control::CameraOpen,
 ) -> (Body, Option<Box<dyn CameraStream>>) {
     // Listed again, so a camera blocked since the list does not open.
     let present = listed(cameras);
@@ -746,7 +746,7 @@ fn open_camera(
 fn still_of(
     cameras: &dyn Cameras,
     last: Option<&Frame>,
-    still: &dsa_protocol::control::CameraStill,
+    still: &pixel_protocol::control::CameraStill,
 ) -> CameraStillTaken {
     let fail = |why: String| CameraStillTaken {
         request_id: still.request_id,
@@ -818,7 +818,7 @@ pub fn serve(
             Arc::clone(&log),
         );
         let spawned = thread::Builder::new()
-            .name("dsa-camera".into())
+            .name("pixel-camera".into())
             .spawn(move || {
                 let end = serve_connection(connection, cameras.as_ref(), &build);
                 if let CameraEnd::Failed(why) = end {

@@ -1,8 +1,8 @@
 //! The graphics renderer runs in a process of its own, and the window manager outlives it.
 //!
-//! The renderer here is this test program itself, started again as `dsa-gfx` (the window
+//! The renderer here is this test program itself, started again as `pixel-gfx` (the window
 //! manager's pipe goes in its environment), so the test runs the same renderer code the
-//! installed `dsa-gfx.exe` does. The test plays the window manager (the renderer client and
+//! installed `pixel-gfx.exe` does. The test plays the window manager (the renderer client and
 //! its supervisor, a window that holds a shared texture) and the guest (a command stream over
 //! a Hyper-V loopback socket that posts a frame to a display), kills the renderer, and checks
 //! that the window manager goes on, the window keeps its texture and last frame, the renderer
@@ -21,16 +21,16 @@ use std::sync::{mpsc, Arc, Mutex, OnceLock};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::adb_bridge::BridgeStream;
-use dsa_host_core::renderer::{spawn_supervisor, RendererHandler, ADDRESS_VARIABLE};
-use dsa_host_windows::compositor::adapter::{DisplayPresenter, DisplaySink};
-use dsa_host_windows::compositor::log::CompositorLogger;
-use dsa_host_windows::compositor::present::{Gpu, SharedTexture};
-use dsa_host_windows::guid::Guid;
-use dsa_host_windows::hvsocket::connect_stream;
-use dsa_host_windows::render_gpu::GpuRequest;
-use dsa_host_windows::renderer::client::{ProgramLauncher, RendererClient, RendererProcess};
-use dsa_host_windows::vm_listener::VmIdSlot;
+use pixel_host_core::adb_bridge::BridgeStream;
+use pixel_host_core::renderer::{spawn_supervisor, RendererHandler, ADDRESS_VARIABLE};
+use pixel_host_windows::compositor::adapter::{DisplayPresenter, DisplaySink};
+use pixel_host_windows::compositor::log::CompositorLogger;
+use pixel_host_windows::compositor::present::{Gpu, SharedTexture};
+use pixel_host_windows::guid::Guid;
+use pixel_host_windows::hvsocket::connect_stream;
+use pixel_host_windows::render_gpu::GpuRequest;
+use pixel_host_windows::renderer::client::{ProgramLauncher, RendererClient, RendererProcess};
+use pixel_host_windows::vm_listener::VmIdSlot;
 use windows_sys::Win32::Foundation::CloseHandle;
 use windows_sys::Win32::System::Threading::{OpenProcess, TerminateProcess, PROCESS_TERMINATE};
 
@@ -43,7 +43,7 @@ const DISPLAY: u32 = 7;
 #[test]
 fn nfr5_renderer_child_process() {
     if std::env::var_os(ADDRESS_VARIABLE).is_some() {
-        dsa_host_windows::renderer::process::run(&[]);
+        pixel_host_windows::renderer::process::run(&[]);
     }
 }
 
@@ -149,8 +149,8 @@ fn kill(pid: u32) {
 
 fn log_file(name: &str) -> (PathBuf, Arc<CompositorLogger>) {
     let path = std::env::temp_dir()
-        .join(format!("dsa-renderer-{name}-{}", std::process::id()))
-        .join("dsa-wm.log");
+        .join(format!("pixel-renderer-{name}-{}", std::process::id()))
+        .join("pixel-wm.log");
     let _ = std::fs::remove_file(&path);
     let _ = LOG.set(path.clone());
     let logger = Arc::new(CompositorLogger::open(&path).unwrap());
@@ -189,7 +189,7 @@ impl WindowManager {
         let supervisor = spawn_supervisor(
             Box::new(launcher(process, backend)),
             Arc::clone(&client) as Arc<dyn RendererHandler>,
-            "dsa-wm test".into(),
+            "pixel-wm test".into(),
             Arc::clone(&stop),
         )
         .unwrap();
@@ -250,7 +250,7 @@ fn nfr5_the_window_manager_starts_a_killed_renderer_again_and_says_why() {
     let log = std::fs::read_to_string(&path).unwrap();
     assert!(
         log.contains(&format!(
-            "the graphics renderer (dsa-gfx, pid {first}) ended: it was ended from outside"
+            "the graphics renderer (pixel-gfx, pid {first}) ended: it was ended from outside"
         )),
         "{log}"
     );

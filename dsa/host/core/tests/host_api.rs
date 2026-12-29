@@ -3,24 +3,24 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use dsa_host_core::host_api::{HostApiClient, PerUser, UserAndroid, UserAndroids};
-use dsa_host_core::host_api_conformance::{FakeAndroid, FakeAndroids, RunningService};
-use dsa_host_core::ime::ImeEvent;
-use dsa_host_core::input::PointerEvent;
-use dsa_host_core::keys::KeyEvent;
-use dsa_host_core::session::SessionState;
-use dsa_host_core::tasks::TaskRequestError;
-use dsa_transport::local::{self, MemoryLocalConnector, Peer};
-use dsa_transport::{Connection, Connector, TransportError};
+use pixel_host_core::host_api::{HostApiClient, PerUser, UserAndroid, UserAndroids};
+use pixel_host_core::host_api_conformance::{FakeAndroid, FakeAndroids, RunningService};
+use pixel_host_core::ime::ImeEvent;
+use pixel_host_core::input::PointerEvent;
+use pixel_host_core::keys::KeyEvent;
+use pixel_host_core::session::SessionState;
+use pixel_host_core::tasks::TaskRequestError;
+use pixel_transport::local::{self, MemoryLocalConnector, Peer};
+use pixel_transport::{Connection, Connector, TransportError};
 
 const WAIT: Duration = Duration::from_secs(10);
 
-fn memory_local_pair() -> dsa_host_core::host_api_conformance::LocalPair {
+fn memory_local_pair() -> pixel_host_core::host_api_conformance::LocalPair {
     let (listener, connector) = local::pair();
     (Box::new(listener), Box::new(connector), "test".into())
 }
 
-dsa_host_core::host_api_conformance!(memory_local_pair());
+pixel_host_core::host_api_conformance!(memory_local_pair());
 
 /// Connects as a chosen user, as if the OS had reported that user.
 struct As(MemoryLocalConnector, &'static str);
@@ -48,9 +48,9 @@ impl Connector for AsAdmin {
 
 fn settings_service(
     listener: local::MemoryLocalListener,
-) -> (RunningService, Arc<dsa_host_core::settings::MemorySettings>) {
-    use dsa_host_core::host_api::{HostApiService, ServiceFacts};
-    let store = Arc::new(dsa_host_core::settings::MemorySettings::default());
+) -> (RunningService, Arc<pixel_host_core::settings::MemorySettings>) {
+    use pixel_host_core::host_api::{HostApiService, ServiceFacts};
+    let store = Arc::new(pixel_host_core::settings::MemorySettings::default());
     let service = HostApiService::new(Arc::new(FakeAndroids::default()), "test service")
         .with_settings(store.clone(), ServiceFacts::default());
     (
@@ -61,9 +61,9 @@ fn settings_service(
 
 #[test]
 fn fr17_only_an_administrator_changes_the_machines_update_settings() {
-    use dsa_host_core::host_api::ClientError;
-    use dsa_host_core::settings::{Settings, SettingsStore};
-    use dsa_protocol::host_api::types::ErrorCode;
+    use pixel_host_core::host_api::ClientError;
+    use pixel_host_core::settings::{Settings, SettingsStore};
+    use pixel_protocol::host_api::types::ErrorCode;
     let (listener, connector) = local::pair();
     let (_service, store) = settings_service(listener);
     let mut user =
@@ -102,8 +102,8 @@ fn fr17_only_an_administrator_changes_the_machines_update_settings() {
 
 #[test]
 fn fr19_the_trace_switches_are_machine_settings_only_an_administrator_changes() {
-    use dsa_host_core::host_api::ClientError;
-    use dsa_host_core::settings::{Settings, SettingsStore};
+    use pixel_host_core::host_api::ClientError;
+    use pixel_host_core::settings::{Settings, SettingsStore};
     let (listener, connector) = local::pair();
     let (_service, store) = settings_service(listener);
     let traced = Settings {
@@ -130,10 +130,10 @@ fn fr19_the_trace_switches_are_machine_settings_only_an_administrator_changes() 
 
 #[test]
 fn fr28_advanced_networking_is_the_users_and_the_network_is_reported_with_the_settings() {
-    use dsa_host_core::host_api::{HostApiService, NetworkSource, NetworkStatus, ServiceFacts};
-    use dsa_host_core::settings::{Settings, SettingsStore};
+    use pixel_host_core::host_api::{HostApiService, NetworkSource, NetworkStatus, ServiceFacts};
+    use pixel_host_core::settings::{Settings, SettingsStore};
     let (listener, connector) = local::pair();
-    let store = Arc::new(dsa_host_core::settings::MemorySettings::default());
+    let store = Arc::new(pixel_host_core::settings::MemorySettings::default());
     // Alice's Android runs; Bob's is not running.
     let network: NetworkSource = Arc::new(|user: &str, settings: &Settings| {
         (user == "alice").then(|| NetworkStatus {
@@ -185,8 +185,8 @@ fn fr28_advanced_networking_is_the_users_and_the_network_is_reported_with_the_se
 
 #[test]
 fn fr28_the_network_says_whether_the_hosts_resolver_answers_androids_names() {
-    use dsa_host_core::host_api::{HostApiService, NetworkSource, NetworkStatus, ServiceFacts};
-    use dsa_host_core::settings::Settings;
+    use pixel_host_core::host_api::{HostApiService, NetworkSource, NetworkStatus, ServiceFacts};
+    use pixel_host_core::settings::Settings;
     let (listener, connector) = local::pair();
     // Alice's Android runs; Bob's is not running.
     let network: NetworkSource = Arc::new(|user: &str, _: &Settings| {
@@ -201,7 +201,7 @@ fn fr28_the_network_says_whether_the_hosts_resolver_answers_androids_names() {
     let androids = Arc::new(FakeAndroids::default());
     let service = HostApiService::new(androids.clone(), "test service")
         .with_settings(
-            Arc::new(dsa_host_core::settings::MemorySettings::default()),
+            Arc::new(pixel_host_core::settings::MemorySettings::default()),
             ServiceFacts::default(),
         )
         .with_network(network);
@@ -554,7 +554,7 @@ fn fr7_opening_an_app_from_its_window_program_starts_a_stopped_android_once() {
     let android = Arc::new(Booting::new(SessionState::Stopped, 0, false));
     let (mut connector, _service) = booting_service(Arc::clone(&android));
     let mut told = 0;
-    dsa_host_core::host_api::ensure_android_for_app(
+    pixel_host_core::host_api::ensure_android_for_app(
         &mut connector,
         "test",
         WAIT,
@@ -572,7 +572,7 @@ fn fr7_opening_an_app_from_its_window_program_on_a_running_android_waits_for_not
     let android = Arc::new(Booting::new(SessionState::Active, 0, false));
     let (mut connector, _service) = booting_service(Arc::clone(&android));
     let mut told = 0;
-    dsa_host_core::host_api::ensure_android_for_app(
+    pixel_host_core::host_api::ensure_android_for_app(
         &mut connector,
         "test",
         WAIT,
@@ -588,7 +588,7 @@ fn fr7_opening_an_app_from_its_window_program_on_a_running_android_waits_for_not
 fn fr7_opening_an_app_from_its_window_program_says_why_android_did_not_start() {
     let android = Arc::new(Booting::new(SessionState::Stopped, 0, true));
     let (mut connector, _service) = booting_service(android);
-    let why = dsa_host_core::host_api::ensure_android_for_app(
+    let why = pixel_host_core::host_api::ensure_android_for_app(
         &mut connector,
         "test",
         WAIT,
@@ -656,7 +656,7 @@ fn fr2_the_status_carries_the_stalled_state_and_the_problem() {
 fn fr7_opening_an_app_on_a_stalled_android_says_why_at_once() {
     let (mut client, _service) = stalled_client();
     match client.ensure_running(WAIT, Duration::from_millis(1), |_| {}) {
-        Err(dsa_host_core::host_api::ClientError::Service { detail, .. }) => {
+        Err(pixel_host_core::host_api::ClientError::Service { detail, .. }) => {
             assert!(detail.contains("window manager"), "{detail}")
         }
         other => panic!("expected the problem, got {other:?}"),
@@ -668,7 +668,7 @@ fn fr7_an_android_that_does_not_start_says_why() {
     let android = Arc::new(Booting::new(SessionState::Stopped, 0, true));
     let (mut client, _service) = booting_client(android);
     match client.ensure_running(WAIT, Duration::from_millis(1), |_| {}) {
-        Err(dsa_host_core::host_api::ClientError::Service { detail, .. }) => {
+        Err(pixel_host_core::host_api::ClientError::Service { detail, .. }) => {
             assert!(detail.contains("no disk"), "{detail}")
         }
         other => panic!("expected the reason, got {other:?}"),
@@ -677,7 +677,7 @@ fn fr7_an_android_that_does_not_start_says_why() {
 
 /// A folder of its own for one data reset test, empty.
 fn reset_scratch(name: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("dsa-reset-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("pixel-reset-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
@@ -687,12 +687,12 @@ fn reset_scratch(name: &str) -> std::path::PathBuf {
 /// fresh one is a copy of `template` with the image version recorded beside it, unless
 /// `fail` says why it cannot be made.
 fn template_reset(
-    paths: dsa_host_core::host_paths::FakeHostPaths,
+    paths: pixel_host_core::host_paths::FakeHostPaths,
     template: std::path::PathBuf,
     fail: Option<&'static str>,
-) -> dsa_host_core::data_reset::TemplateDataDisk {
-    use dsa_host_core::host_paths::HostPaths;
-    dsa_host_core::data_reset::TemplateDataDisk::new(
+) -> pixel_host_core::data_reset::TemplateDataDisk {
+    use pixel_host_core::host_paths::HostPaths;
+    pixel_host_core::data_reset::TemplateDataDisk::new(
         Box::new(move |user: &str| Ok(paths.user_data(user)?.join("android.vhdx"))),
         Box::new(move |disk: &std::path::Path| {
             if let Some(why) = fail {
@@ -708,12 +708,12 @@ fn template_reset(
 
 #[test]
 fn fr31_a_data_reset_stops_android_and_gives_it_a_fresh_disk_keeping_the_image_and_settings() {
-    use dsa_host_core::host_api::{HostApiService, ServiceFacts};
-    use dsa_host_core::settings::{Settings, SettingsStore};
-    use dsa_host_core::widgets::WidgetPlacements;
+    use pixel_host_core::host_api::{HostApiService, ServiceFacts};
+    use pixel_host_core::settings::{Settings, SettingsStore};
+    use pixel_host_core::widgets::WidgetPlacements;
     let dir = reset_scratch("fresh");
     let paths =
-        dsa_host_core::host_paths::FakeHostPaths::new(dir.join("machine"), dir.join("users"));
+        pixel_host_core::host_paths::FakeHostPaths::new(dir.join("machine"), dir.join("users"));
     let images = dir.join("machine").join("images");
     std::fs::create_dir_all(&images).unwrap();
     let template = images.join("disk.vhdx");
@@ -727,16 +727,16 @@ fn fr31_a_data_reset_stops_android_and_gives_it_a_fresh_disk_keeping_the_image_a
     .unwrap();
     std::fs::write(user_root.join("android.image-version"), "1").unwrap();
 
-    let store = Arc::new(dsa_host_core::settings::MemorySettings::default());
+    let store = Arc::new(pixel_host_core::settings::MemorySettings::default());
     let chosen = Settings {
         clipboard: false,
         ..Settings::default()
     };
     store.set("alice", &chosen).unwrap();
     let androids = Arc::new(FakeAndroids::default());
-    let placements = Arc::new(dsa_host_core::widgets::MemoryWidgetPlacements::default());
+    let placements = Arc::new(pixel_host_core::widgets::MemoryWidgetPlacements::default());
     placements
-        .set("alice", 7, dsa_host_core::widgets::Placement::default())
+        .set("alice", 7, pixel_host_core::widgets::Placement::default())
         .unwrap();
     let (listener, connector) = local::pair();
     let service = HostApiService::new(androids.clone(), "test service")
@@ -782,10 +782,10 @@ fn fr31_a_data_reset_stops_android_and_gives_it_a_fresh_disk_keeping_the_image_a
 
 #[test]
 fn fr31_a_reset_that_cannot_make_a_new_disk_keeps_the_old_one() {
-    use dsa_host_core::host_api::{ClientError, HostApiService};
+    use pixel_host_core::host_api::{ClientError, HostApiService};
     let dir = reset_scratch("failed");
     let paths =
-        dsa_host_core::host_paths::FakeHostPaths::new(dir.join("machine"), dir.join("users"));
+        pixel_host_core::host_paths::FakeHostPaths::new(dir.join("machine"), dir.join("users"));
     let user_root = dir.join("users").join("alice");
     std::fs::create_dir_all(&user_root).unwrap();
     std::fs::write(user_root.join("android.vhdx"), b"the user's data").unwrap();
@@ -821,8 +821,8 @@ fn fr31_a_reset_that_cannot_make_a_new_disk_keeps_the_old_one() {
 
 #[test]
 fn fr31_a_service_that_cannot_reset_says_so() {
-    use dsa_host_core::host_api::ClientError;
-    use dsa_protocol::host_api::types::ErrorCode;
+    use pixel_host_core::host_api::ClientError;
+    use pixel_protocol::host_api::types::ErrorCode;
     let (listener, connector) = local::pair();
     let _service = RunningService::start(Box::new(listener), Arc::new(FakeAndroids::default()));
     let mut client = HostApiClient::connect(&mut As(connector, "alice"), "a", WAIT).unwrap();
@@ -837,8 +837,8 @@ fn fr31_a_service_that_cannot_reset_says_so() {
 
 #[test]
 fn fr15_only_an_administrator_chooses_the_release_channel_and_every_user_sees_it() {
-    use dsa_host_core::host_api::ClientError;
-    use dsa_host_core::settings::{Settings, SettingsStore};
+    use pixel_host_core::host_api::ClientError;
+    use pixel_host_core::settings::{Settings, SettingsStore};
     let (listener, connector) = local::pair();
     let (_service, store) = settings_service(listener);
     let prereleases = Settings {
@@ -865,7 +865,7 @@ fn fr15_only_an_administrator_chooses_the_release_channel_and_every_user_sees_it
 /// An Android that keeps the root elevation settings it is given.
 #[derive(Default)]
 struct RootRecorder {
-    given: std::sync::Mutex<Vec<(bool, Vec<dsa_host_core::root_elevation::AppLevel>)>>,
+    given: std::sync::Mutex<Vec<(bool, Vec<pixel_host_core::root_elevation::AppLevel>)>>,
     /// The administrator prompt's answers to letting an app keep root, in order, and the
     /// packages it was shown for.
     keep_root_answers: std::sync::Mutex<Vec<Result<(), String>>>,
@@ -873,7 +873,7 @@ struct RootRecorder {
 }
 
 impl RootRecorder {
-    fn last(&self) -> Option<(bool, Vec<dsa_host_core::root_elevation::AppLevel>)> {
+    fn last(&self) -> Option<(bool, Vec<pixel_host_core::root_elevation::AppLevel>)> {
         self.given.lock().unwrap().last().cloned()
     }
 }
@@ -904,7 +904,7 @@ impl UserAndroid for RootRecorder {
     fn set_root_elevation_config(
         &self,
         on: bool,
-        apps: Vec<dsa_host_core::root_elevation::AppLevel>,
+        apps: Vec<pixel_host_core::root_elevation::AppLevel>,
     ) {
         self.given.lock().unwrap().push((on, apps));
     }
@@ -924,14 +924,14 @@ impl UserAndroid for RootRecorder {
 
 #[test]
 fn fr35_a_user_who_is_not_an_administrator_has_one_approve_remember_in_their_session() {
-    use dsa_host_core::host_api::{HostApiService, ServiceFacts};
-    use dsa_host_core::settings::{MachineSettings, SettingsStore};
-    use dsa_protocol::host_api::types::AppRootStatus;
+    use pixel_host_core::host_api::{HostApiService, ServiceFacts};
+    use pixel_host_core::settings::{MachineSettings, SettingsStore};
+    use pixel_protocol::host_api::types::AppRootStatus;
     use std::collections::HashMap;
     use std::sync::Mutex;
 
     let (listener, connector) = local::pair();
-    let store = Arc::new(dsa_host_core::settings::MemorySettings::default());
+    let store = Arc::new(pixel_host_core::settings::MemorySettings::default());
     store
         .set_machine(MachineSettings {
             root_elevation: true,
@@ -1001,14 +1001,14 @@ fn fr35_a_user_who_is_not_an_administrator_has_one_approve_remember_in_their_ses
 
 #[test]
 fn fr35_the_running_android_is_given_each_change_to_root_elevation() {
-    use dsa_host_core::host_api::{HostApiService, ServiceFacts};
-    use dsa_host_core::root_elevation::{AppLevel, Level};
-    use dsa_host_core::settings::Settings;
+    use pixel_host_core::host_api::{HostApiService, ServiceFacts};
+    use pixel_host_core::root_elevation::{AppLevel, Level};
+    use pixel_host_core::settings::Settings;
     use std::collections::HashMap;
     use std::sync::Mutex;
 
     let (listener, connector) = local::pair();
-    let store = Arc::new(dsa_host_core::settings::MemorySettings::default());
+    let store = Arc::new(pixel_host_core::settings::MemorySettings::default());
     let made: Arc<Mutex<HashMap<String, Arc<RootRecorder>>>> = Arc::default();
     let androids = {
         let made = Arc::clone(&made);

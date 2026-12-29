@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use dsa_host_macos::vhdx::{convert_to_raw, is_vhdx, layout};
+use pixel_host_macos::vhdx::{convert_to_raw, is_vhdx, layout};
 
 mod common;
 use common::{small_vhdx, MIB};

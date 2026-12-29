@@ -4,13 +4,13 @@ use std::path::PathBuf;
 use std::thread;
 use std::time::Duration;
 
-use dsa_protocol::host_api::types::{envelope::Body, Envelope, RejectReason, Role};
-use dsa_protocol::host_api::{
+use pixel_protocol::host_api::types::{envelope::Body, Envelope, RejectReason, Role};
+use pixel_protocol::host_api::{
     client_connect, decode, local_hello, service_accept, HandshakeError, SCHEMA_HASH,
     SCHEMA_HASH_HEX,
 };
-use dsa_protocol_schema::{schema_hash, to_hex};
-use dsa_transport::{memory, Connection, Connector, Listener};
+use pixel_protocol_schema::{schema_hash, to_hex};
+use pixel_transport::{memory, Connection, Connector, Listener};
 
 const WAIT: Duration = Duration::from_secs(5);
 
@@ -23,10 +23,10 @@ fn connected() -> (Box<dyn Connection>, Box<dyn Connection>) {
 
 /// Runs the service's side of the handshake on a thread, the client's on this one.
 fn handshake(
-    client_hello: dsa_protocol::host_api::types::Hello,
+    client_hello: pixel_protocol::host_api::types::Hello,
 ) -> (
-    Result<dsa_protocol::host_api::types::Hello, HandshakeError>,
-    Result<dsa_protocol::host_api::types::Hello, HandshakeError>,
+    Result<pixel_protocol::host_api::types::Hello, HandshakeError>,
+    Result<pixel_protocol::host_api::types::Hello, HandshakeError>,
 ) {
     let (mut service, mut client) = connected();
     let service = thread::spawn(move || {
@@ -46,7 +46,7 @@ fn pr5_the_generated_hash_matches_the_definition() {
     assert_eq!(
         schema_hash(&definition),
         SCHEMA_HASH,
-        "host_api.proto changed without regenerating; run dsa-protocol-codegen"
+        "host_api.proto changed without regenerating; run pixel-protocol-codegen"
     );
     assert_eq!(to_hex(&SCHEMA_HASH), SCHEMA_HASH_HEX);
     let file = std::fs::read_to_string(protocol_dir().join("host_api.sha256")).unwrap();

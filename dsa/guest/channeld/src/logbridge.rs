@@ -26,10 +26,10 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_protocol::control::{
+use pixel_protocol::control::{
     envelope::Body, DiagnosticsDone, DiagnosticsFile, Envelope, LogRecord, LogRecords, LogStream,
 };
-use dsa_transport::Connection;
+use pixel_transport::Connection;
 
 use crate::logd;
 
@@ -110,7 +110,7 @@ const KERNEL_LOG_MARGIN: Duration = Duration::from_secs(5);
 pub type PortConnector = dyn Fn() -> Result<Box<dyn Connection>, String> + Send + Sync;
 
 fn frame(body: Body) -> Vec<u8> {
-    dsa_protocol::encode(&Envelope { body: Some(body) })
+    pixel_protocol::encode(&Envelope { body: Some(body) })
 }
 
 /// Records between logd and the port, with the count of those dropped since the last that
@@ -212,7 +212,7 @@ impl LogBridge {
     /// Takes the host's frames that are the bridge's: returns true for those that stop here.
     /// `CollectDiagnostics` returns false after starting, since the agent gathers its part too.
     pub fn from_host(&self, frame: &[u8]) -> bool {
-        let Ok(Envelope { body: Some(body) }) = dsa_protocol::decode(frame) else {
+        let Ok(Envelope { body: Some(body) }) = pixel_protocol::decode(frame) else {
             return false;
         };
         match body {
@@ -274,7 +274,7 @@ impl LogBridge {
         let collects = Arc::clone(&self.collects);
         spawn("dsa-diagnostics-agent", move || {
             for frame in rx {
-                let request_id = match dsa_protocol::decode(&frame) {
+                let request_id = match pixel_protocol::decode(&frame) {
                     Ok(Envelope {
                         body: Some(Body::DiagnosticsFile(file)),
                     }) => file.request_id,
@@ -671,7 +671,7 @@ fn run_collect(
         None => problems.push("the agent is not connected, so its part is missing".into()),
         Some(agent) => loop {
             match agent.recv_timeout(AGENT_WAIT) {
-                Ok(agent_frame) => match dsa_protocol::decode(&agent_frame) {
+                Ok(agent_frame) => match pixel_protocol::decode(&agent_frame) {
                     Ok(Envelope {
                         body: Some(Body::DiagnosticsDone(done)),
                     }) => {

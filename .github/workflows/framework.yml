@@ -1,5 +1,5 @@
-# Builds SurfaceFlinger, libhwui and libEGL with DSA's GPU device loss recovery,
-# libandroid_runtime, which gives Google Play the computer's memory, and DSA's KeyMint, whose root key of key blobs comes from the DSA host, and
+# Builds SurfaceFlinger, libhwui and libEGL with Pixel's GPU device loss recovery,
+# libandroid_runtime, which gives Google Play the computer's memory, and Pixel's KeyMint, whose root key of key blobs comes from the Pixel host, and
 # services.jar, whose window manager gives a dialog no caption bar inset, with framework.jar,
 # whose views a task set to forced system scaling rebuilds at a new density (the patches in
 # dsa/guest/framework/patches), for each Android version in dsa/guest/framework/framework-lock.json
@@ -150,12 +150,12 @@ jobs:
         arch: ${{ fromJSON(needs.versions.outputs.arch) }}
     env:
       ANDROID_BRANCH: ${{ matrix.android }}
-      CCACHE_DIR: /tmp/dsa-ccache
+      CCACHE_DIR: /tmp/pixel-ccache
     steps:
       - uses: actions/checkout@v4
 
       - name: Make room on the runner
-        run: .github/scripts/translator/free-disk.sh dsa-framework
+        run: .github/scripts/translator/free-disk.sh pixel-framework
 
       - name: Install the build tools
         run: |
@@ -182,14 +182,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           .github/scripts/framework/ccache-artifact.sh restore "framework-ccache-${{ matrix.android }}-${{ matrix.arch }}" \
-            "$CCACHE_DIR" "$DSA_TRANSLATOR_WORK/ccache-download"
+            "$CCACHE_DIR" "$PIXEL_TRANSLATOR_WORK/ccache-download"
 
       # Runs before the artifacts kept their caches in the Actions cache; one may still be there.
       - name: Restore the compiler cache from the Actions cache
         if: steps.ccache.outputs.found != 'true'
         uses: actions/cache/restore@v4
         with:
-          path: /tmp/dsa-ccache
+          path: /tmp/pixel-ccache
           key: framework-ccache-${{ matrix.android }}-${{ matrix.arch }}-${{ hashFiles('dsa/guest/framework/framework-lock.json') }}-${{ github.run_id }}
           restore-keys: |
             framework-ccache-${{ matrix.android }}-${{ matrix.arch }}-
@@ -198,10 +198,10 @@ jobs:
         run: |
           start=$SECONDS
           uv run .github/scripts/translator/fetch-source.py --lock dsa/guest/framework/framework-lock.json \
-            --android "$ANDROID_BRANCH" --top "$DSA_TRANSLATOR_WORK/aosp"
+            --android "$ANDROID_BRANCH" --top "$PIXEL_TRANSLATOR_WORK/aosp"
           echo "fetched in $(( (SECONDS - start) / 60 )) minutes"
-          du -sh "$DSA_TRANSLATOR_WORK/aosp"
-          du -sh "$DSA_TRANSLATOR_WORK"/aosp/prebuilts/* 2>/dev/null | sort -h | tail -5
+          du -sh "$PIXEL_TRANSLATOR_WORK/aosp"
+          du -sh "$PIXEL_TRANSLATOR_WORK"/aosp/prebuilts/* 2>/dev/null | sort -h | tail -5
           df -h / /mnt
 
       - name: Build SurfaceFlinger, libhwui, libEGL and the KeyMint
@@ -209,9 +209,9 @@ jobs:
         timeout-minutes: 300
         run: |
           start=$SECONDS
-          .github/scripts/framework/build.sh "$DSA_TRANSLATOR_WORK/aosp" "$ANDROID_BRANCH" "${{ matrix.arch }}"
+          .github/scripts/framework/build.sh "$PIXEL_TRANSLATOR_WORK/aosp" "$ANDROID_BRANCH" "${{ matrix.arch }}"
           echo "built in $(( (SECONDS - start) / 60 )) minutes"
-          du -sh "$DSA_TRANSLATOR_WORK/aosp/out"
+          du -sh "$PIXEL_TRANSLATOR_WORK/aosp/out"
           df -h / /mnt
 
       # Kept whenever the build ran, also when it failed, timed out or was cancelled, as what it
@@ -220,7 +220,7 @@ jobs:
       - name: Pack the compiler cache
         id: pack
         if: always() && contains(fromJSON('["success", "failure", "cancelled"]'), steps.build.outcome)
-        run: .github/scripts/framework/ccache-artifact.sh pack "$CCACHE_DIR" "$DSA_TRANSLATOR_WORK/ccache-upload/ccache.tar"
+        run: .github/scripts/framework/ccache-artifact.sh pack "$CCACHE_DIR" "$PIXEL_TRANSLATOR_WORK/ccache-upload/ccache.tar"
 
       - name: Keep the compiler cache
         id: keep-ccache
@@ -228,7 +228,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: framework-ccache-${{ matrix.android }}-${{ matrix.arch }}
-          path: ${{ env.DSA_TRANSLATOR_WORK }}/ccache-upload/ccache.tar
+          path: ${{ env.PIXEL_TRANSLATOR_WORK }}/ccache-upload/ccache.tar
           if-no-files-found: error
           # ccache compresses every entry itself.
           compression-level: 0
@@ -251,10 +251,10 @@ jobs:
       - name: Collect the files the image takes
         id: collect
         run: |
-          out="$DSA_TRANSLATOR_WORK/framework"
+          out="$PIXEL_TRANSLATOR_WORK/framework"
           uv run dsa/guest/framework/collect.py --android "$ANDROID_BRANCH" --arch "${{ matrix.arch }}" \
-            --product-out "$DSA_TRANSLATOR_WORK/aosp/out/target/product/dsa_framework" \
-            --top "$DSA_TRANSLATOR_WORK/aosp" --out "$out"
+            --product-out "$PIXEL_TRANSLATOR_WORK/aosp/out/target/product/dsa_framework" \
+            --top "$PIXEL_TRANSLATOR_WORK/aosp" --out "$out"
           find "$out" -type f -exec ls -l {} +
           echo "out=$out" >> "$GITHUB_OUTPUT"
 
@@ -276,21 +276,21 @@ jobs:
         with:
           name: framework-logs-${{ matrix.android }}-${{ matrix.arch }}
           path: |
-            ${{ env.DSA_TRANSLATOR_WORK }}/aosp/out/error.log
-            ${{ env.DSA_TRANSLATOR_WORK }}/aosp/out/soong.log
-            ${{ env.DSA_TRANSLATOR_WORK }}/aosp/out/missing-inputs.txt
-            ${{ env.DSA_TRANSLATOR_WORK }}/aosp/out/verbose.log*
-            ${{ env.DSA_TRANSLATOR_WORK }}/aosp/out/soong_ui.log*
-            ${{ env.DSA_TRANSLATOR_WORK }}/aosp/out/soong/soong.variables
-            ${{ env.DSA_TRANSLATOR_WORK }}/aosp/.dsa-targets
-            ${{ env.DSA_TRANSLATOR_WORK }}/aosp/.dsa-sources.json
-            ${{ env.DSA_TRANSLATOR_WORK }}/aosp/.dsa-patches.json
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/aosp/out/error.log
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/aosp/out/soong.log
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/aosp/out/missing-inputs.txt
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/aosp/out/verbose.log*
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/aosp/out/soong_ui.log*
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/aosp/out/soong/soong.variables
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/aosp/.pixel-targets
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/aosp/.pixel-sources.json
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/aosp/.pixel-patches.json
           if-no-files-found: ignore
-          # The .dsa-* files start with a dot, which upload-artifact skips unless told otherwise.
+          # The .pixel-* files start with a dot, which upload-artifact skips unless told otherwise.
           include-hidden-files: true
           retention-days: 30
 
-  # services.jar, with DSA's window manager, package manager and WebView service changes. The
+  # services.jar, with Pixel's window manager, package manager and WebView service changes. The
   # Java framework reaches across most of the platform, so it is built in a tree of every project
   # the published build's manifest syncs by default (framework_lock.py services-lock), with the
   # build's own product and release configuration. A dex file is the same for every
@@ -315,7 +315,7 @@ jobs:
   # incremental analysis on, which a single analysis of a fresh tree only pays for, and the Go
   # memory limit never reached the analysis in either version. It also prints the memory, the
   # swap and the disk every minute, and stops an analysis that takes longer than
-  # DSA_ANALYSIS_MINUTES itself, so that a build that does not fit says what it was short of.
+  # PIXEL_ANALYSIS_MINUTES itself, so that a build that does not fit says what it was short of.
   #
   # Even then android17 lost its runner in about half its attempts (runs 43763452008,
   # 43815264913 and 44797323515), each time 58 to 62 minutes into "Build services.jar", with no
@@ -352,25 +352,25 @@ jobs:
     env:
       ANDROID_BRANCH: ${{ matrix.android }}
       # Which part of the tree's builds this runner makes (build-services.sh).
-      DSA_TREE_PART: ${{ matrix.part }}
+      PIXEL_TREE_PART: ${{ matrix.part }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Make room on the runner
-        run: .github/scripts/translator/free-disk.sh dsa-services --deep
+        run: .github/scripts/translator/free-disk.sh pixel-services --deep
 
       # 24 GiB beside free-disk.sh's 12 GiB. It cannot be larger: with both swap files the disk
       # has 99 GB free before the fetch and 17 GB after it (run 43633250360), and the analysis
       # writes its ninja files into that.
       - name: Add swap for the analysis of the whole tree
         run: |
-          swap_dir="$(dirname "$(swapon --show=NAME --noheadings | grep dsa-swap | head -1)")"
-          sudo fallocate -l 24G "$swap_dir/dsa-swap-services"
-          sudo chmod 600 "$swap_dir/dsa-swap-services"
-          sudo mkswap "$swap_dir/dsa-swap-services" >/dev/null
-          sudo swapon "$swap_dir/dsa-swap-services"
+          swap_dir="$(dirname "$(swapon --show=NAME --noheadings | grep pixel-swap | head -1)")"
+          sudo fallocate -l 24G "$swap_dir/pixel-swap-services"
+          sudo chmod 600 "$swap_dir/pixel-swap-services"
+          sudo mkswap "$swap_dir/pixel-swap-services" >/dev/null
+          sudo swapon "$swap_dir/pixel-swap-services"
           # build-services.sh turns it off and deletes it once the analysis is done.
-          echo "DSA_ANALYSIS_SWAP=$swap_dir/dsa-swap-services" >> "$GITHUB_ENV"
+          echo "PIXEL_ANALYSIS_SWAP=$swap_dir/pixel-swap-services" >> "$GITHUB_ENV"
           free -h
           df -h / /mnt
 
@@ -409,10 +409,10 @@ jobs:
           # the build swaps. The build's kernel memory, page cache and zswap pool count toward
           # it too. There is no memory.max: past memory.high the build waits, it is not killed,
           # and build-services.sh stops an analysis that waits too long. build-services.sh moves
-          # soong_ui into it (DSA_BUILD_CGROUP), and nothing else: its per-minute report and the
+          # soong_ui into it (PIXEL_BUILD_CGROUP), and nothing else: its per-minute report and the
           # step's own shell stay in the runner's share, so they still print when the build is
           # held back.
-          cgroup=/sys/fs/cgroup/dsa-build
+          cgroup=/sys/fs/cgroup/pixel-build
           grep -qw memory /sys/fs/cgroup/cgroup.controllers \
             || { echo "::error::this runner has no cgroup v2 memory controller, so the build cannot be kept off the runner's memory"; exit 1; }
           grep -qw memory /sys/fs/cgroup/cgroup.subtree_control \
@@ -421,7 +421,7 @@ jobs:
           total_kib="$(awk '/^MemTotal:/ { print $2 }' /proc/meminfo)"
           high=$(( (total_kib - 2621440) * 1024 ))
           echo "$high" | sudo tee "$cgroup/memory.high" >/dev/null
-          echo "DSA_BUILD_CGROUP=$cgroup" >> "$GITHUB_ENV"
+          echo "PIXEL_BUILD_CGROUP=$cgroup" >> "$GITHUB_ENV"
           echo "the build runs in $cgroup, held to $(( high >> 20 )) MiB of $(( total_kib >> 10 )) MiB"
           # Where the runner itself runs, and what limits that cgroup has, for the next failure.
           for pid in $(pgrep -f 'Runner\.Listener' || true); do
@@ -448,7 +448,7 @@ jobs:
           curl -fsSL --retry 8 --retry-all-errors -o "$RUNNER_TEMP/manifest.xml" "$url"
           uv run dsa/guest/framework/framework_lock.py services-lock "$ANDROID_BRANCH" "$RUNNER_TEMP/manifest.xml" "$RUNNER_TEMP/services-lock.json"
           uv run .github/scripts/translator/fetch-source.py --lock "$RUNNER_TEMP/services-lock.json" \
-            --android "$ANDROID_BRANCH" --top "$DSA_TRANSLATOR_WORK/aosp" --jobs 8
+            --android "$ANDROID_BRANCH" --top "$PIXEL_TRANSLATOR_WORK/aosp" --jobs 8
           echo "fetched in $(( (SECONDS - start) / 60 )) minutes"
           # The tree leaves the VNDK snapshots out (SERVICES_TREE_SKIPPED), but the board
           # configuration stops with "VNDK version 31 not found" unless each version the product
@@ -458,38 +458,38 @@ jobs:
           # modules the snapshot would define to be missing.
           { grep -o 'path="prebuilts/vndk/[^"]*"' "$RUNNER_TEMP/manifest.xml" || true; } | cut -d'"' -f2 | sort -u |
             while read -r vndk; do
-              mkdir -p "$DSA_TRANSLATOR_WORK/aosp/$vndk/x86_64"
+              mkdir -p "$PIXEL_TRANSLATOR_WORK/aosp/$vndk/x86_64"
               echo "// Left out of the services.jar tree; this file only passes the VNDK check." \
-                > "$DSA_TRANSLATOR_WORK/aosp/$vndk/x86_64/Android.bp"
+                > "$PIXEL_TRANSLATOR_WORK/aosp/$vndk/x86_64/Android.bp"
               echo "stub $vndk"
             done
-          du -sh "$DSA_TRANSLATOR_WORK/aosp"
+          du -sh "$PIXEL_TRANSLATOR_WORK/aosp"
           echo "::group::The largest folders of the tree"
-          du -x -h -d 3 "$DSA_TRANSLATOR_WORK/aosp" 2>/dev/null | sort -rh | head -60 || true
+          du -x -h -d 3 "$PIXEL_TRANSLATOR_WORK/aosp" 2>/dev/null | sort -rh | head -60 || true
           echo "::endgroup::"
           df -h / /mnt
 
-      # build-services.sh stops itself after DSA_BUILD_MINUTES, before the step's limit, so that
+      # build-services.sh stops itself after PIXEL_BUILD_MINUTES, before the step's limit, so that
       # a build out of time says so; it also says when it ran out of disk or memory.
-      # DSA_SERVICES_JOBS is ninja's job count: build-services.sh says why 2 and not the runner's 4.
-      # DSA_ANALYSIS_MINUTES bounds the analysis alone: android16's takes 8 to 11 minutes and
+      # PIXEL_SERVICES_JOBS is ninja's job count: build-services.sh says why 2 and not the runner's 4.
+      # PIXEL_ANALYSIS_MINUTES bounds the analysis alone: android16's takes 8 to 11 minutes and
       # android17's 19 to 23. It was 45, to stop the analysis while the runner still answered;
       # with the build in its own cgroup the runner answers however long the analysis takes, so
       # the bound now only keeps a slower analysis (it has less memory than before) and the
-      # Java build after it (up to 92 minutes so far) within DSA_BUILD_MINUTES.
+      # Java build after it (up to 92 minutes so far) within PIXEL_BUILD_MINUTES.
       - name: Build ${{ matrix.part == 'services' && 'services.jar and DocumentsUI' || 'the system screens' }}
         timeout-minutes: 300
         env:
-          DSA_BUILD_MINUTES: 285
-          DSA_ANALYSIS_MINUTES: 90
-          DSA_SERVICES_JOBS: 2
+          PIXEL_BUILD_MINUTES: 285
+          PIXEL_ANALYSIS_MINUTES: 90
+          PIXEL_SERVICES_JOBS: 2
         run: |
           start=$SECONDS
           # The same tree builds the image's patched DocumentsUI and system screens (dsa/apps), which
           # builds only in an Android tree, into the last folder.
-          DSA_SERVICES_LOCK="$RUNNER_TEMP/services-lock.json" \
-            .github/scripts/framework/build-services.sh "$DSA_TRANSLATOR_WORK/aosp" "$ANDROID_BRANCH" \
-            "$DSA_TRANSLATOR_WORK/services" "$DSA_TRANSLATOR_WORK/default-apps"
+          PIXEL_SERVICES_LOCK="$RUNNER_TEMP/services-lock.json" \
+            .github/scripts/framework/build-services.sh "$PIXEL_TRANSLATOR_WORK/aosp" "$ANDROID_BRANCH" \
+            "$PIXEL_TRANSLATOR_WORK/services" "$PIXEL_TRANSLATOR_WORK/default-apps"
           echo "built in $(( (SECONDS - start) / 60 )) minutes"
           df -h / /mnt
 
@@ -500,7 +500,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: framework-services-${{ matrix.android }}-${{ steps.pins.outputs.version }}
-          path: ${{ env.DSA_TRANSLATOR_WORK }}/services/
+          path: ${{ env.PIXEL_TRANSLATOR_WORK }}/services/
           if-no-files-found: error
           retention-days: 90
 
@@ -511,7 +511,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: default-app-documentsui-${{ matrix.android }}-${{ steps.pins.outputs.version }}
-          path: ${{ env.DSA_TRANSLATOR_WORK }}/default-apps/
+          path: ${{ env.PIXEL_TRANSLATOR_WORK }}/default-apps/
           if-no-files-found: error
           retention-days: 90
 
@@ -521,7 +521,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: default-app-system-screens-${{ matrix.android }}-${{ steps.pins.outputs.version }}
-          path: ${{ env.DSA_TRANSLATOR_WORK }}/default-apps/
+          path: ${{ env.PIXEL_TRANSLATOR_WORK }}/default-apps/
           if-no-files-found: error
           retention-days: 90
 
@@ -531,11 +531,11 @@ jobs:
         with:
           name: framework-${{ matrix.part }}-logs-${{ matrix.android }}
           path: |
-            ${{ env.DSA_TRANSLATOR_WORK }}/aosp/out/error.log
-            ${{ env.DSA_TRANSLATOR_WORK }}/aosp/out/soong.log
-            ${{ env.DSA_TRANSLATOR_WORK }}/aosp/out/verbose.log*
-            ${{ env.DSA_TRANSLATOR_WORK }}/aosp/out/soong_ui.log*
-            ${{ env.DSA_TRANSLATOR_WORK }}/aosp/.dsa-patches.json
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/aosp/out/error.log
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/aosp/out/soong.log
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/aosp/out/verbose.log*
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/aosp/out/soong_ui.log*
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/aosp/.pixel-patches.json
           if-no-files-found: ignore
           include-hidden-files: true
           retention-days: 30

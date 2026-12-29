@@ -18,17 +18,17 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use dsa_host_core::screenshot::PixelOrder;
+use pixel_host_core::screenshot::PixelOrder;
 
 use crate::compositor::log::{note, CompositorLogger};
 use crate::compositor::present::{CapturedFrame, WindowPresenter};
 
-pub use dsa_host_core::screenshot::Shot;
+pub use pixel_host_core::screenshot::Shot;
 
 /// The app's content of `frame`: the rows under the title bar's band, every pixel opaque.
 /// `None` when nothing is left under the band.
 pub fn app_content(frame: &CapturedFrame) -> Option<Shot> {
-    dsa_host_core::screenshot::app_content(
+    pixel_host_core::screenshot::app_content(
         &frame.rgba,
         frame.width as usize * 4,
         (frame.width, frame.height),
@@ -37,7 +37,7 @@ pub fn app_content(frame: &CapturedFrame) -> Option<Shot> {
     )
 }
 
-pub use dsa_host_core::screenshot::{file_name, free_path, LocalTime};
+pub use pixel_host_core::screenshot::{file_name, free_path, LocalTime};
 
 /// `shot` as a packed device-independent bitmap (`CF_DIB`): a 40 byte BITMAPINFOHEADER for 32
 /// bits a pixel, uncompressed, then the rows bottom first, each pixel blue, green, red and an
@@ -82,7 +82,7 @@ pub fn take(
     logger: Option<Arc<CompositorLogger>>,
 ) {
     let spawned = std::thread::Builder::new()
-        .name("dsa-app-window-screenshot".into())
+        .name("pixel-app-window-screenshot".into())
         .spawn(move || {
             if let Err(why) = shoot(&presenter, hwnd, prefix) {
                 note(
@@ -247,7 +247,7 @@ unsafe fn set_data(format: u32, bytes: &[u8]) -> Result<(), String> {
 /// Saves `png` in the user's Screenshots folder under a name no file has yet.
 fn save(png: &[u8], prefix: &str) -> Result<(), String> {
     let folder = screenshots_folder()?;
-    dsa_host_core::screenshot::save_new(&folder, prefix, &local_time(), png).map(|_| ())
+    pixel_host_core::screenshot::save_new(&folder, prefix, &local_time(), png).map(|_| ())
 }
 
 /// The user's Screenshots folder, made when it is missing: the known folder Windows keeps for

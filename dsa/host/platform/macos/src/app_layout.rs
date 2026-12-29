@@ -1,37 +1,37 @@
-//! Where DSA.app keeps its programs, and how a program finds the rest of the app from where it
+//! Where Pixel.app keeps its programs, and how a program finds the rest of the app from where it
 //! runs.
 //!
 //! ```text
-//! DSA.app/Contents/MacOS/                 dsa-settings (the app itself), dsa, dsa-hostd, dsa-gfx
-//! DSA.app/Contents/Frameworks/            the renderer, the Vulkan loader, MoltenVK
-//! DSA.app/Contents/Resources/             geodata, the Vulkan driver description, icons
-//! DSA.app/Contents/Helpers/DSA Window Manager.app/Contents/MacOS/dsa-wm
-//! DSA.app/Contents/Helpers/DSA Devices.app/Contents/MacOS/dsa-devices
-//! DSA.app/Contents/Helpers/DSA App Window.app/Contents/MacOS/dsa-app-window
+//! Pixel.app/Contents/MacOS/                 pixel-settings (the app itself), pixel, pixel-hostd, pixel-gfx
+//! Pixel.app/Contents/Frameworks/            the renderer, the Vulkan loader, MoltenVK
+//! Pixel.app/Contents/Resources/             geodata, the Vulkan driver description, icons
+//! Pixel.app/Contents/Helpers/Pixel Window Manager.app/Contents/MacOS/pixel-wm
+//! Pixel.app/Contents/Helpers/Pixel Devices.app/Contents/MacOS/pixel-devices
+//! Pixel.app/Contents/Helpers/Pixel App Window.app/Contents/MacOS/pixel-app-window
 //! ```
 //!
 //! The programs that run all session long and talk to the window server (the window manager
 //! and the device lender) each live in a helper bundle with a bundle identifier of their own.
-//! A program that ran from DSA.app's own `Contents/MacOS` would make Launch Services take
-//! DSA.app for running, and opening DSA.app would then only reactivate that program instead
+//! A program that ran from Pixel.app's own `Contents/MacOS` would make Launch Services take
+//! Pixel.app for running, and opening Pixel.app would then only reactivate that program instead
 //! of starting the settings app. A development build keeps every program in one folder, and
 //! each lookup here falls back to that.
 
 use std::path::{Path, PathBuf};
 
 /// The window manager's helper bundle in `Contents/Helpers`.
-pub const WINDOW_MANAGER_HELPER: &str = "DSA Window Manager.app";
+pub const WINDOW_MANAGER_HELPER: &str = "Pixel Window Manager.app";
 
 /// The device lender's helper bundle in `Contents/Helpers`.
-pub const DEVICES_HELPER: &str = "DSA Devices.app";
+pub const DEVICES_HELPER: &str = "Pixel Devices.app";
 
 /// The window manager's program name.
-pub const WINDOW_MANAGER_PROGRAM: &str = "dsa-wm";
+pub const WINDOW_MANAGER_PROGRAM: &str = "pixel-wm";
 
 /// The device lender's program name.
-pub const DEVICES_PROGRAM: &str = "dsa-devices";
+pub const DEVICES_PROGRAM: &str = "pixel-devices";
 
-/// DSA.app's `Contents` folder for a program at `program`, whether the program runs from
+/// Pixel.app's `Contents` folder for a program at `program`, whether the program runs from
 /// `Contents/MacOS` or from a helper bundle in `Contents/Helpers`. In a development build it
 /// is the folder above the program's own, as before there were helper bundles.
 pub fn app_contents(program: &Path) -> Option<PathBuf> {
@@ -46,7 +46,7 @@ pub fn app_contents(program: &Path) -> Option<PathBuf> {
     Some(outer.unwrap_or(contents).to_path_buf())
 }
 
-/// The folder of DSA.app's main programs (`Contents/MacOS`) for a program at `program`, also
+/// The folder of Pixel.app's main programs (`Contents/MacOS`) for a program at `program`, also
 /// when it runs from a helper bundle. In a development build it is the program's own folder.
 pub fn programs_dir(program: &Path) -> Option<PathBuf> {
     let own = program.parent()?;
@@ -59,7 +59,7 @@ pub fn programs_dir(program: &Path) -> Option<PathBuf> {
 }
 
 /// `name`'s program in the helper bundle `helper` of the app `beside` is in (any program in
-/// DSA.app), else `name` right beside it, as in a development build.
+/// Pixel.app), else `name` right beside it, as in a development build.
 pub fn helper_program(beside: &Path, helper: &str, name: &str) -> Option<PathBuf> {
     if let Some(contents) = app_contents(beside) {
         let program = contents
@@ -81,7 +81,7 @@ mod tests {
 
     fn folder(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "dsa-app-layout-{name}-{}-{:?}",
+            "pixel-app-layout-{name}-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));
@@ -92,7 +92,7 @@ mod tests {
     #[test]
     fn fr2_the_window_manager_and_device_lender_run_from_their_own_helper_bundles() {
         let root = folder("helpers");
-        let contents = root.join("DSA.app/Contents");
+        let contents = root.join("Pixel.app/Contents");
         let macos = contents.join("MacOS");
         let wm = contents
             .join("Helpers")
@@ -105,7 +105,7 @@ mod tests {
         for dir in [&macos, &wm, &devices] {
             std::fs::create_dir_all(dir).unwrap();
         }
-        let hostd = macos.join("dsa-hostd");
+        let hostd = macos.join("pixel-hostd");
         std::fs::write(&hostd, b"hostd").unwrap();
         std::fs::write(wm.join(WINDOW_MANAGER_PROGRAM), b"wm").unwrap();
         std::fs::write(devices.join(DEVICES_PROGRAM), b"devices").unwrap();
@@ -119,12 +119,12 @@ mod tests {
             Some(devices.join(DEVICES_PROGRAM))
         );
         // From inside a helper, the app's Contents and its main programs are found.
-        assert_eq!(app_contents(&wm.join("dsa-wm")), Some(contents.clone()));
+        assert_eq!(app_contents(&wm.join("pixel-wm")), Some(contents.clone()));
         assert_eq!(
-            app_contents(&devices.join("dsa-devices")),
+            app_contents(&devices.join("pixel-devices")),
             Some(contents.clone())
         );
-        assert_eq!(programs_dir(&wm.join("dsa-wm")), Some(macos.clone()));
+        assert_eq!(programs_dir(&wm.join("pixel-wm")), Some(macos.clone()));
         assert_eq!(app_contents(&hostd), Some(contents.clone()));
         assert_eq!(programs_dir(&hostd), Some(macos.clone()));
         let _ = std::fs::remove_dir_all(&root);
@@ -135,18 +135,18 @@ mod tests {
         let root = folder("dev");
         let release = root.join("target/release");
         std::fs::create_dir_all(&release).unwrap();
-        let hostd = release.join("dsa-hostd");
+        let hostd = release.join("pixel-hostd");
         std::fs::write(&hostd, b"hostd").unwrap();
         assert_eq!(
             helper_program(&hostd, WINDOW_MANAGER_HELPER, WINDOW_MANAGER_PROGRAM),
             None
         );
-        std::fs::write(release.join("dsa-wm"), b"wm").unwrap();
+        std::fs::write(release.join("pixel-wm"), b"wm").unwrap();
         assert_eq!(
             helper_program(&hostd, WINDOW_MANAGER_HELPER, WINDOW_MANAGER_PROGRAM),
-            Some(release.join("dsa-wm"))
+            Some(release.join("pixel-wm"))
         );
-        assert_eq!(programs_dir(&release.join("dsa-wm")), Some(release.clone()));
+        assert_eq!(programs_dir(&release.join("pixel-wm")), Some(release.clone()));
         assert_eq!(app_contents(&hostd), Some(root.join("target")));
         let _ = std::fs::remove_dir_all(&root);
     }

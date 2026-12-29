@@ -6,7 +6,7 @@
 //! over its default of 13 points, which the accessibility text size changes; 100% when it
 //! cannot be read.
 
-use dsa_host_core::system_settings::SystemSettings;
+use pixel_host_core::system_settings::SystemSettings;
 
 /// What macOS says, before it is turned into the guest's terms.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -77,7 +77,7 @@ pub fn first_day_of_week(first_weekday: i64) -> u32 {
     }
 }
 
-pub use dsa_host_core::system_settings::is_24_hour_pattern as is_24_hour;
+pub use pixel_host_core::system_settings::is_24_hour_pattern as is_24_hour;
 
 /// The accent color as 0xAARRGGBB for macOS's `AppleAccentColor`. The default (multicolor)
 /// is blue, as apps show it.
@@ -123,7 +123,7 @@ pub use source::MacSettingsSource;
 mod source {
     use std::time::{Duration, Instant};
 
-    use dsa_host_core::system_settings::{SystemSettings, SystemSettingsSource};
+    use pixel_host_core::system_settings::{SystemSettings, SystemSettingsSource};
     use objc2::msg_send;
     use objc2::rc::autoreleasepool;
     use objc2::runtime::AnyObject;

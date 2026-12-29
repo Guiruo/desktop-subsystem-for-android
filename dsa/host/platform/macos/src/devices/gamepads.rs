@@ -2,7 +2,7 @@
 //! MFi controllers, read as the extended gamepad profile, with their motors run through
 //! Core Haptics.
 
-use dsa_host_core::gamepads::{buttons, GamepadState};
+use pixel_host_core::gamepads::{buttons, GamepadState};
 
 /// A stick axis from GameController (-1 to 1, up positive) as the guest's (-32768 to 32767,
 /// down positive when `vertical`).
@@ -104,7 +104,7 @@ pub use source::GameControllers;
 mod source {
     use std::collections::HashMap;
 
-    use dsa_host_core::gamepads::{GamepadInfo, GamepadSource, GamepadState, MAX_PADS};
+    use pixel_host_core::gamepads::{GamepadInfo, GamepadSource, GamepadState, MAX_PADS};
     use objc2::msg_send;
     use objc2::rc::{autoreleasepool, Allocated, Retained};
     use objc2::runtime::AnyObject;
@@ -194,7 +194,7 @@ mod source {
     impl GameControllers {
         pub fn new() -> GameControllers {
             unsafe {
-                // Controllers are reported even while no DSA window is in front, as a game
+                // Controllers are reported even while no Pixel window is in front, as a game
                 // in a window behind another still reads its controller.
                 if let Ok(class) = class(c"GCController") {
                     let responds: bool = msg_send![

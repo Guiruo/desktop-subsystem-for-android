@@ -4,9 +4,9 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use dsa_host_core::update::current::{current_image, prune_image_cache};
-use dsa_host_core::update::policy::InstalledImage;
-use dsa_host_core::update::store::ImageStore;
+use pixel_host_core::update::current::{current_image, prune_image_cache};
+use pixel_host_core::update::policy::InstalledImage;
+use pixel_host_core::update::store::ImageStore;
 
 fn scratch(name: &str) -> PathBuf {
     static NEXT: AtomicU32 = AtomicU32::new(0);

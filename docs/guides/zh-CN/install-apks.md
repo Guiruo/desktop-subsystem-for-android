@@ -2,9 +2,9 @@
 
 [English](../install-apks.md) · [한국어](../ko/install-apks.md) · [日本語](../ja/install-apks.md) · **简体中文** · [繁體中文](../zh-TW/install-apks.md) · [Español](../es/install-apks.md) · [Français](../fr/install-apks.md) · [Deutsch](../de/install-apks.md) · [Português (Brasil)](../pt-BR/install-apks.md) · [Русский](../ru/install-apks.md) · [Italiano](../it/install-apks.md) · [Tiếng Việt](../vi/install-apks.md) · [Bahasa Indonesia](../id/install-apks.md) · [Türkçe](../tr/install-apks.md)
 
-Desktop Subsystem for Android™（DSA）不附带应用商店。
-您可以使用 APK Installer 或 `dsa` 命令，从 APK 文件安装应用。
-本页介绍 Windows 上的 DSA。
+归若的Pixel For Windows（归若的Pixel For Windows）不附带应用商店。
+您可以使用 APK Installer 或 `pixel` 命令，从 APK 文件安装应用。
+本页介绍 Windows 上的 归若的Pixel For Windows。
 
 ## 使用 APK Installer 安装
 
@@ -29,18 +29,18 @@ Desktop Subsystem for Android™（DSA）不附带应用商店。
 Android 运行时，窗口还会说明该文件是全新安装、更新、相同版本的重新安装，
 还是 Android 会拒绝的内容：旧版本，或使用其他密钥签名的同一应用。
 
-您也可以把 APK 文件拖放到 APK Installer、DSA Settings 或应用的窗口上。
+您也可以把 APK 文件拖放到 APK Installer、归若的Pixel For Windows 设置 或应用的窗口上。
 每个 APK 都会在单独的安装程序窗口中打开。
 
 ## 从命令行安装
 
 ```
-dsa apk-info app.apk            # APK 的信息；读取文件而不启动 Android
-dsa install app.apk             # 安装；Android 未运行时会启动它
-dsa install app.apk --progress  # 同时输出每个步骤
+pixel apk-info app.apk            # APK 的信息；读取文件而不启动 Android
+pixel install app.apk             # 安装；Android 未运行时会启动它
+pixel install app.apk --progress  # 同时输出每个步骤
 ```
 
-当 Android 拒绝该 APK 时，`dsa install` 以代码 1 退出，
+当 Android 拒绝该 APK 时，`pixel install` 以代码 1 退出，
 其消息以 `not installed (<reason>):` 开头。
 
 ## 安装被拒绝的原因
@@ -62,8 +62,8 @@ APK 最大可达 2 GiB。安装一次只进行一个：第二个会等待第一�
 可以使用以下任一方式：
 
 - Windows 的“**设置** > **应用** > **已安装的应用**”。
-- DSA Settings 的 **Apps** 页面：应用旁边的 **Uninstall**（卸载）。
-- `dsa apps uninstall <package>`。
+- 归若的Pixel For Windows 设置 的 **Apps** 页面：应用旁边的 **Uninstall**（卸载）。
+- `pixel apps uninstall <package>`。
 
 属于 Android 本身的应用无法卸载。
 
@@ -71,4 +71,4 @@ APK 最大可达 2 GiB。安装一次只进行一个：第二个会等待第一�
 
 Android 是 Google LLC 的商标。
 Windows 是 Microsoft 集团公司的商标。
-DSA 与 Google 或 Microsoft 没有关联，也未获得二者的认可或赞助。
+归若的Pixel For Windows 与 Google 或 Microsoft 没有关联，也未获得二者的认可或赞助。

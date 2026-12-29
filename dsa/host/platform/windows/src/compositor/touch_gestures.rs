@@ -18,7 +18,7 @@
 //! 22000 (Windows 10, Server 2022) has no such gestures, and its actions in that range may mean
 //! something else, so it is left alone.
 //!
-//! While the gestures are off, the user's value is kept in a file in their DSA folder. A
+//! While the gestures are off, the user's value is kept in a file in their Pixel folder. A
 //! window manager that ends without putting it back (a crash, or the process being ended)
 //! leaves the file, and the next start puts the value back before anything else.
 
@@ -28,14 +28,14 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_core::touch_gestures::TouchGesturesState;
-use dsa_transport::Connector;
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_core::touch_gestures::TouchGesturesState;
+use pixel_transport::Connector;
 
 use super::log::{note, CompositorLogger};
 
 /// The build the window manager names itself by when it reports the gestures.
-const BUILD: &str = "dsa-wm touch gestures";
+const BUILD: &str = "pixel-wm touch gestures";
 
 /// The first Windows build with three- and four-finger touch gestures: Windows 11.
 pub const FIRST_BUILD: u32 = 22000;
@@ -113,7 +113,7 @@ impl TouchGestureSetup {
         }
     }
 
-    /// [`TouchGestureSetup::system`] with the value kept in the user's DSA folder. `None` when
+    /// [`TouchGestureSetup::system`] with the value kept in the user's Pixel folder. `None` when
     /// this process cannot tell where that is.
     pub fn for_this_user() -> Option<TouchGestureSetup> {
         crate::paths::UserRoot::current()
@@ -461,10 +461,10 @@ mod tests {
     use std::sync::Mutex;
     use std::thread;
 
-    use dsa_host_core::host_api::HostApiService;
-    use dsa_host_core::host_api_conformance::{FakeAndroids, RunningService};
-    use dsa_host_core::settings::{MemorySettings, Settings, SettingsStore};
-    use dsa_transport::local;
+    use pixel_host_core::host_api::HostApiService;
+    use pixel_host_core::host_api_conformance::{FakeAndroids, RunningService};
+    use pixel_host_core::settings::{MemorySettings, Settings, SettingsStore};
+    use pixel_transport::local;
 
     /// What a fake Windows holds.
     #[derive(Default)]
@@ -733,7 +733,7 @@ mod tests {
 
     #[test]
     fn fr5_the_users_value_is_kept_in_a_file_until_it_is_back() {
-        let dir = std::env::temp_dir().join(format!("dsa-touch-gestures-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-touch-gestures-{}", std::process::id()));
         let file = OriginalFile(dir.join("touch-gestures-original.txt"));
         assert_eq!(file.load(), None);
         file.save(1).unwrap();

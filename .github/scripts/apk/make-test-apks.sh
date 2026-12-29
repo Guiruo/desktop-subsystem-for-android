@@ -51,7 +51,7 @@ mkdir -p "$work"
 
 key() {
   "$keytool" -genkeypair -keystore "$work/$1.jks" -storepass testpass -keypass testpass \
-    -alias "$1" -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=$1, O=DSA test" >/dev/null 2>&1
+    -alias "$1" -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=$1, O=Pixel test" >/dev/null 2>&1
 }
 
 # app <name> <package> <label> <version code> <version name> <key> <res dir>

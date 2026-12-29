@@ -22,8 +22,8 @@ use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
 
-use dsa_protocol::control;
-use dsa_protocol::host_api::types;
+use pixel_protocol::control;
+use pixel_protocol::host_api::types;
 
 use crate::native_abi::NativeLibraries;
 
@@ -755,7 +755,7 @@ mod tests {
 
     #[test]
     fn fr11_an_apk_is_opened_with_its_name_and_size() {
-        let dir = std::env::temp_dir().join(format!("dsa-apk-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-apk-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("notes.apk");
         std::fs::write(&path, b"PK\x03\x04apk").unwrap();

@@ -1,4 +1,4 @@
-namespace Dsa.Setup
+namespace Pixel.Setup
 {
     using System;
     using System.IO;

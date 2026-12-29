@@ -15,8 +15,8 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-use dsa_protocol::control::{self, envelope::Body, BackupStatus, PasskeyStatus};
-use dsa_transport::{Listener, TransportError};
+use pixel_protocol::control::{self, envelope::Body, BackupStatus, PasskeyStatus};
+use pixel_transport::{Listener, TransportError};
 
 use super::{send_quietly, Command, Session, SessionError, SessionState, Shared};
 use crate::apk::InstallPart;
@@ -103,7 +103,7 @@ impl Shared {
     /// Tells a running guest the root certificates added on the host now. A guest that cannot
     /// hear it now is told when its daemon or its agent connects, or when it is resumed.
     fn send_host_certificates(&self) {
-        let frame = dsa_protocol::encode(&control::Envelope {
+        let frame = pixel_protocol::encode(&control::Envelope {
             body: Some(self.host_certificates_body()),
         });
         if let Some(Err(error)) = self.send_direct(&frame) {
@@ -155,7 +155,7 @@ impl Shared {
                         request_id: request.request_id,
                         status: PasskeyStatus::Unavailable as i32,
                         response_json: String::new(),
-                        message: "this computer has no passkeys DSA can use".into(),
+                        message: "this computer has no passkeys Pixel can use".into(),
                     })),
                 }
                 true
@@ -372,7 +372,7 @@ impl Session {
             .run_in_guest(
                 |request_id| Body::BackupRun(control::BackupRun { request_id }),
                 |body| {
-                    self.send(dsa_protocol::encode(&control::Envelope {
+                    self.send(pixel_protocol::encode(&control::Envelope {
                         body: Some(body),
                     }))
                     .map_err(|e| e.to_string())
@@ -454,7 +454,7 @@ impl Session {
                     })
                 },
                 |body| {
-                    self.send(dsa_protocol::encode(&control::Envelope {
+                    self.send(pixel_protocol::encode(&control::Envelope {
                         body: Some(body),
                     }))
                     .map_err(|e| e.to_string())
@@ -493,9 +493,9 @@ impl Session {
     /// there once, after the handshake. `build` names this host in the handshake.
     pub fn serve_keymint_port(&self, listener: Box<dyn Listener>, build: &str) {
         let shared = Arc::clone(&self.shared);
-        let hello = dsa_protocol::handshake::local_hello(control::Role::Host, build);
+        let hello = pixel_protocol::handshake::local_hello(control::Role::Host, build);
         let spawned = thread::Builder::new()
-            .name("dsa-keymint-key".into())
+            .name("pixel-keymint-key".into())
             .spawn(move || accept_keymint(listener, shared, hello));
         if let Err(error) = spawned {
             eprintln!("keymint: the root key port cannot be served: {error}");
@@ -529,7 +529,7 @@ fn accept_keymint(mut listener: Box<dyn Listener>, shared: Arc<Shared>, hello: c
             continue;
         };
         let served = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            if let Err(error) = dsa_protocol::handshake::host_accept(
+            if let Err(error) = pixel_protocol::handshake::host_accept(
                 connection.as_mut(),
                 &hello,
                 &secret,

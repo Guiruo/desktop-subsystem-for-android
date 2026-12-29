@@ -24,9 +24,9 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use dsa_protocol::control;
-use dsa_protocol::host_api::types;
-use dsa_transport::Connector;
+use pixel_protocol::control;
+use pixel_protocol::host_api::types;
+use pixel_transport::Connector;
 
 use crate::boundaries::Boundaries;
 use crate::host_api::HostApiClient;
@@ -576,7 +576,7 @@ const RETRY: Duration = Duration::from_secs(2);
 
 /// What the device lenders of the Linux and macOS hosts call their address follower to the
 /// service.
-const DEVICES_BUILD: &str = "dsa-devices geocode";
+const DEVICES_BUILD: &str = "pixel-devices geocode";
 
 /// The address follower of a device lender: [`serve_boundaries`] under the name the lenders
 /// give it, for the thread the lender starts it on.

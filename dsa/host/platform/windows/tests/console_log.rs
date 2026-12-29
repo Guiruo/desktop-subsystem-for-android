@@ -4,8 +4,8 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, UNIX_EPOCH};
 
-use dsa_host_core::boot_signs::{explain_unfinished_boot, explain_unreachable_agent, BootSigns};
-use dsa_host_windows::console_log::{
+use pixel_host_core::boot_signs::{explain_unfinished_boot, explain_unreachable_agent, BootSigns};
+use pixel_host_windows::console_log::{
     boot_header, clean_line, failure_report, old_copy_path, rotate_if_large, utc_timestamp,
     ConsoleLog, ConsoleTail, BOOT_LIMIT_BYTES, BOOT_WORDS, ROTATE_AT_BYTES, TAIL_LINES,
 };
@@ -100,12 +100,12 @@ fn fr2_an_unreachable_renderer_is_named_as_the_cause_of_an_unfinished_boot() {
     tail.push(b"HWC W cannot reach the host renderer on vsock port 5567: No such device\n");
     let said = explain_unfinished_boot(tail.signs(), Path::new("android.log"), &BOOT_WORDS);
     assert!(said.contains("1 times"), "{said}");
-    assert!(said.contains("dsa-wm"), "{said}");
+    assert!(said.contains("pixel-wm"), "{said}");
 
     let said =
         explain_unfinished_boot(&BootSigns::default(), Path::new("android.log"), &BOOT_WORDS);
     assert!(said.contains("android.log"), "{said}");
-    assert!(!said.contains("dsa-wm"), "{said}");
+    assert!(!said.contains("pixel-wm"), "{said}");
 }
 
 #[test]
@@ -133,7 +133,7 @@ fn fr2_each_boot_starts_with_a_header_naming_the_time_image_and_command_line() {
         Some("17.0.0-1"),
         "earlycon=uart8250,io,0x3f8,115200 console=ttyS0,115200 panic=-1",
     );
-    assert!(header.starts_with("==== DSA "), "{header}");
+    assert!(header.starts_with("==== Pixel "), "{header}");
     assert!(header.contains("2026-10-17T19:33:45Z"), "{header}");
     assert!(header.contains("image 17.0.0-1"), "{header}");
     assert!(
@@ -195,7 +195,7 @@ fn fr2_console_lines_are_shown_without_escapes_or_control_characters() {
 
 #[test]
 fn fr2_a_failed_start_shows_the_last_lines_and_where_the_whole_boot_is() {
-    let path = Path::new(r"C:\ProgramData\DSA\logs\android-S-1-5-21-1.log");
+    let path = Path::new(r"C:\ProgramData\Pixel\logs\android-S-1-5-21-1.log");
     let report = failure_report(
         path,
         &["init: first stage mount".into(), "Kernel panic".into()],

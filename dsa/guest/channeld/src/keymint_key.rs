@@ -27,10 +27,10 @@ use std::io::Write as _;
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use dsa_protocol::auth::BootSecret;
-use dsa_protocol::control::{self, envelope::Body, Envelope, Hello};
-use dsa_protocol::handshake::{guest_connect, HandshakeError};
-use dsa_transport::{Connection, Connector, TransportError};
+use pixel_protocol::auth::BootSecret;
+use pixel_protocol::control::{self, envelope::Body, Envelope, Hello};
+use pixel_protocol::handshake::{guest_connect, HandshakeError};
+use pixel_transport::{Connection, Connector, TransportError};
 
 /// The host's vsock port for KeyMint's root key; the host serves it on the same number.
 pub const PORT: u32 = 5604;
@@ -156,7 +156,7 @@ pub fn ask(
             )))
         }
     }
-    let request = dsa_protocol::encode(&Envelope {
+    let request = pixel_protocol::encode(&Envelope {
         body: Some(Body::KeymintRootKeyRequest(
             control::KeyMintRootKeyRequest {},
         )),
@@ -174,7 +174,7 @@ pub fn ask(
         }
         Err(error) => return Err(AskError::Again(format!("the answer was lost ({error})"))),
     };
-    match dsa_protocol::decode(&frame) {
+    match pixel_protocol::decode(&frame) {
         Ok(Envelope {
             body: Some(Body::KeymintRootKey(answer)),
         }) => {

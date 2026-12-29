@@ -6,7 +6,7 @@
 //! `org.a11y.Status` property `ScreenReaderEnabled` is true while Orca (or another screen
 //! reader) runs. GNOME keeps it in step with its `screen-reader-enabled` setting, and Orca sets
 //! it when it starts. The service runs as root and the bus accepts only its own user, so the
-//! question runs in a short helper started as the user (`dsa-linux-hostd
+//! question runs in a short helper started as the user (`pixel-linux-hostd
 //! screen-reader-helper`, with the user's IDs and their bus's address), which answers with its
 //! exit code. It is asked as each prompt is about to open, since a screen reader can be started
 //! or stopped at any time.
@@ -21,7 +21,7 @@ use zbus::zvariant::OwnedValue;
 use crate::secret_service::user_bus;
 use crate::users::Account;
 
-/// The hidden subcommand of `dsa-linux-hostd` that runs the helper.
+/// The hidden subcommand of `pixel-linux-hostd` that runs the helper.
 pub const HELPER_ARG: &str = "screen-reader-helper";
 
 /// The helper's exit code when a screen reader runs.
@@ -49,7 +49,7 @@ pub fn running_of_exit(code: Option<i32>) -> bool {
     code == Some(i32::from(RUNNING))
 }
 
-/// `dsa-linux-hostd screen-reader-helper`: reads `ScreenReaderEnabled` on the session bus
+/// `pixel-linux-hostd screen-reader-helper`: reads `ScreenReaderEnabled` on the session bus
 /// `DBUS_SESSION_BUS_ADDRESS` names and answers with [`RUNNING`] or [`NOT_RUNNING`].
 pub fn helper_main() -> ExitCode {
     let running = Connection::session()

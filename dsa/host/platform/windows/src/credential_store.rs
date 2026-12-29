@@ -1,13 +1,13 @@
 //! Each user's secrets on Windows: the key their backup folder is encrypted with, and the root
 //! key of their Android's KeyMint.
 //!
-//! Each secret is sealed in a file of the user's DSA folder (`%LOCALAPPDATA%\DSA\keys`),
+//! Each secret is sealed in a file of the user's Pixel folder (`%LOCALAPPDATA%\Pixel\keys`),
 //! never on the guest's disk, by [`SealedKeys`] with the sealers this computer has:
 //!
 //! - `tpm+dpapi` (a TPM 2.0) and `tpm12+dpapi` (a TPM 1.2): first encrypted (RSA-OAEP, with
 //!   SHA-256 on a TPM 2.0 and SHA-1, the only hash a TPM 1.2 takes, on a TPM 1.2) to a key the
 //!   computer's TPM keeps through the Microsoft Platform Crypto Provider (a persisted 2048-bit
-//!   RSA key named for DSA and the user's SID, which never leaves the TPM), then sealed by
+//!   RSA key named for Pixel and the user's SID, which never leaves the TPM), then sealed by
 //!   DPAPI as below. It opens only for that user on this computer: a copy of the file and of
 //!   the user's credentials is not enough without this TPM.
 //! - `dpapi`: DPAPI under the user's own account (`CryptProtectData`, with what the secret is
@@ -19,7 +19,7 @@
 //! The KeyMint root key is sealed by the TPM whenever the computer has one that works: one
 //! that is there, turned on, ready, not locked out, and seals and opens a test secret. Only
 //! where none works is it kept by DPAPI alone, and the reason is recorded in the log and shown
-//! in the settings app and `dsa status`. Once a TPM works, the next start of Android seals the
+//! in the settings app and `pixel status`. Once a TPM works, the next start of Android seals the
 //! same key with it, so nothing is lost. The backup key is always `dpapi`: a backup is restored
 //! on another computer with its recovery key.
 //!
@@ -32,8 +32,8 @@
 use std::path::Path;
 use std::sync::Arc;
 
-pub use dsa_host_core::host_keys::{sealer_of, SealedKeys};
-use dsa_host_core::host_keys::{Hardware, KeyError, KeyPurpose, Sealer, SealerSource};
+pub use pixel_host_core::host_keys::{sealer_of, SealedKeys};
+use pixel_host_core::host_keys::{Hardware, KeyError, KeyPurpose, Sealer, SealerSource};
 
 /// The name of the DPAPI sealer, as sealed files record it.
 pub const DPAPI: &str = "dpapi";
@@ -146,19 +146,19 @@ pub fn unusable_reason(step: &str, hr: i32) -> String {
     let code = hresult_text(hr);
     match tpm_problem(hr) {
         TpmProblem::Absent => format!(
-            "this computer has no TPM that DSA can use ({step}: {code}); turn the TPM on in the \
-             computer's firmware settings, and DSA seals the key with it at the next start"
+            "this computer has no TPM that Pixel can use ({step}: {code}); turn the TPM on in the \
+             computer's firmware settings, and Pixel seals the key with it at the next start"
         ),
         TpmProblem::LockedOut => format!(
             "the TPM is locked out after too many wrong authorizations ({step}: {code}); \
-             Windows lifts the lockout after a while, and DSA seals the key with it at the next \
+             Windows lifts the lockout after a while, and Pixel seals the key with it at the next \
              start"
         ),
         TpmProblem::NotReady => format!(
-            "the TPM was not ready ({step}: {code}); DSA seals the key with it at the next start"
+            "the TPM was not ready ({step}: {code}); Pixel seals the key with it at the next start"
         ),
         TpmProblem::KeyGone | TpmProblem::Failed => {
-            format!("the TPM failed ({step}: {code}); DSA tries it again at the next start")
+            format!("the TPM failed ({step}: {code}); Pixel tries it again at the next start")
         }
     }
 }
@@ -194,13 +194,13 @@ pub fn unseal_error(label: &str, step: &str, hr: i32) -> KeyError {
 
 /// The TPM key's name for the user with SID `sid`.
 pub fn tpm_key_name(sid: &str) -> String {
-    format!("Desktop Subsystem for Android key sealing {sid}")
+    format!("归若的Pixel For Windows key sealing {sid}")
 }
 
 /// The entropy DPAPI binds into a seal: the sealer and what is sealed, so a seal of one
 /// purpose (or of one sealer's inner bytes) never opens as another.
 pub fn dpapi_entropy(sealer: &str, label: &str) -> Vec<u8> {
-    format!("Desktop Subsystem for Android {sealer} {label}").into_bytes()
+    format!("归若的Pixel For Windows {sealer} {label}").into_bytes()
 }
 
 /// A text for HRESULT `hr`: Windows' message and the code.
@@ -221,7 +221,7 @@ pub fn sealer_named(
         (DPAPI, _) => Ok(dpapi()),
         (_, Some(version)) => Ok(tpm(version)),
         (other, None) => Err(KeyError::Unreadable(format!(
-            "the {} was sealed by {other}, which this version of DSA does not know",
+            "the {} was sealed by {other}, which this version of Pixel does not know",
             purpose.description()
         ))),
     }
@@ -235,7 +235,7 @@ mod sealers {
     use std::io;
     use std::sync::Arc;
 
-    use dsa_host_core::host_keys::{Hardware, KeyError, KeyPurpose, Sealer, SealerSource};
+    use pixel_host_core::host_keys::{Hardware, KeyError, KeyPurpose, Sealer, SealerSource};
     use windows_sys::Win32::Foundation::{LocalFree, HLOCAL};
     use windows_sys::Win32::Security::Cryptography::{
         CryptProtectData, CryptUnprotectData, NCryptCreatePersistedKey, NCryptDecrypt,
@@ -597,14 +597,14 @@ mod sealers {
         }
 
         /// The sealer of the computer's TPM, if it can seal and open for this user now: its
-        /// provider opens, it reports a TPM version DSA knows, the user's key is there or can
+        /// provider opens, it reports a TPM version Pixel knows, the user's key is there or can
         /// be made, and a test secret goes through it and back. `Err` says why not.
         pub fn check(sid: &str) -> Result<TpmDpapiSealer, String> {
             let provider =
                 provider().map_err(|hr| unusable_reason("opening the TPM's key provider", hr))?;
             let version = platform_version(&provider).ok_or_else(|| {
-                "the TPM's key provider reports no TPM version DSA knows, so this computer has \
-                 no TPM that DSA can use"
+                "the TPM's key provider reports no TPM version Pixel knows, so this computer has \
+                 no TPM that Pixel can use"
                     .to_string()
             })?;
             let key = TpmKey::of(sid)
@@ -617,7 +617,7 @@ mod sealers {
                 .map_err(|hr| unusable_reason("decrypting with the TPM key", hr))?;
             if opened != probe {
                 return Err(format!(
-                    "the {} returned other bytes than it was given, so DSA does not use it",
+                    "the {} returned other bytes than it was given, so Pixel does not use it",
                     version.label()
                 ));
             }
@@ -773,11 +773,11 @@ impl UserKeys {
 }
 
 #[cfg(windows)]
-impl dsa_host_core::host_keys::HostKeyStore for UserKeys {
+impl pixel_host_core::host_keys::HostKeyStore for UserKeys {
     fn load(
         &self,
         purpose: KeyPurpose,
-    ) -> Result<Option<dsa_host_core::host_keys::Secret>, KeyError> {
+    ) -> Result<Option<pixel_host_core::host_keys::Secret>, KeyError> {
         let _guard = self.guard(purpose, false)?;
         self.inner.load(purpose)
     }
@@ -785,7 +785,7 @@ impl dsa_host_core::host_keys::HostKeyStore for UserKeys {
     fn store(
         &self,
         purpose: KeyPurpose,
-        secret: &dsa_host_core::host_keys::Secret,
+        secret: &pixel_host_core::host_keys::Secret,
     ) -> Result<(), KeyError> {
         let _guard = self.guard(purpose, true)?;
         self.inner.store(purpose, secret)
@@ -799,7 +799,7 @@ impl dsa_host_core::host_keys::HostKeyStore for UserKeys {
     fn protection(
         &self,
         purpose: KeyPurpose,
-    ) -> Result<Option<dsa_host_core::host_keys::KeyProtection>, KeyError> {
+    ) -> Result<Option<pixel_host_core::host_keys::KeyProtection>, KeyError> {
         let _guard = self.guard(purpose, false)?;
         self.inner.protection(purpose)
     }
@@ -868,7 +868,7 @@ impl Sealer for GoneTpm {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_host_core::host_keys::{load_or_create, HostKeyStore, Secret};
+    use pixel_host_core::host_keys::{load_or_create, HostKeyStore, Secret};
     use std::path::PathBuf;
     use std::sync::Mutex;
 
@@ -934,7 +934,7 @@ mod tests {
     }
 
     fn scratch(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("dsa-keys-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-keys-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         dir
     }

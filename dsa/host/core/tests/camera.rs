@@ -6,19 +6,19 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use dsa_host_core::camera::{
+use pixel_host_core::camera::{
     center_crop, choose_mode, facing_of, list_text, nv12_to_bgr, offered_modes, parse_list_text,
     scale_nv12, sensor_orientation, serve_connection, Camera, CameraEnd, CameraStream, Cameras,
     Facing, Frame, Mode, Panel,
 };
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::{
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::{
     CameraFacing, CameraList, CameraOpen, CameraOpened, CameraStill, CameraStop, Envelope, Role,
 };
-use dsa_protocol::handshake::local_hello;
-use dsa_protocol::{decode, encode};
-use dsa_transport::memory;
-use dsa_transport::{Connection, Connector, Listener};
+use pixel_protocol::handshake::local_hello;
+use pixel_protocol::{decode, encode};
+use pixel_transport::memory;
+use pixel_transport::{Connection, Connector, Listener};
 
 const WAIT: Duration = Duration::from_secs(5);
 
@@ -262,12 +262,12 @@ fn connect_to(cameras: FakeCameras) -> Connected {
     let record = Arc::clone(&cameras.record);
     let host = thread::spawn(move || {
         let connection = listener.accept(WAIT).expect("accepts");
-        serve_connection(connection, &cameras, "dsa-host test")
+        serve_connection(connection, &cameras, "pixel-host test")
     });
     let mut guest = connector.connect(WAIT).expect("connects");
     send(
         guest.as_mut(),
-        Body::Hello(local_hello(Role::GuestCamera, "dsa-camera test")),
+        Body::Hello(local_hello(Role::GuestCamera, "pixel-camera test")),
     );
     assert!(matches!(next(guest.as_mut()), Body::HelloAccepted(_)));
     let list = match next(guest.as_mut()) {
@@ -596,7 +596,7 @@ fn fr26_the_control_role_is_refused_on_the_camera_port() {
     let cameras = FakeCameras::new(None);
     let host = thread::spawn(move || {
         let connection = listener.accept(WAIT).expect("accepts");
-        serve_connection(connection, &cameras, "dsa-host test")
+        serve_connection(connection, &cameras, "pixel-host test")
     });
     let mut guest = connector.connect(WAIT).expect("connects");
     send(
@@ -708,7 +708,7 @@ fn nfr1_a_camera_line_that_does_not_read_is_left_out() {
 
 #[test]
 fn nfr8_a_4_3_still_of_a_16_9_picture_is_cropped_at_the_centre_not_stretched() {
-    use dsa_host_core::camera::Crop;
+    use pixel_host_core::camera::Crop;
     let crop = |x, y, width, height| Crop {
         x,
         y,

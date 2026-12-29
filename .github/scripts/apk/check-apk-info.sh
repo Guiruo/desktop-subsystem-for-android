@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Reads the APKs make-test-apks.sh made with `dsa apk-info --json` and checks what it says
+# Reads the APKs make-test-apks.sh made with `pixel apk-info --json` and checks what it says
 # against how they were made: the name, version, Android versions, permissions, icon and
 # signer. Keeps each answer as <name>.json beside the APK.
 #
-#   .github/scripts/apk/check-apk-info.sh <dsa> <apk-dir>
+#   .github/scripts/apk/check-apk-info.sh <pixel> <apk-dir>
 set -euo pipefail
 
-dsa="${1:?usage: check-apk-info.sh <dsa> <apk-dir>}"
-dir="${2:?usage: check-apk-info.sh <dsa> <apk-dir>}"
+pixel="${1:?usage: check-apk-info.sh <pixel> <apk-dir>}"
+dir="${2:?usage: check-apk-info.sh <pixel> <apk-dir>}"
 failed=0
 
-# No service listens here, so dsa reads the file alone and says Android is unreachable.
+# No service listens here, so pixel reads the file alone and says Android is unreachable.
 endpoint=(--socket "$dir/no-service.sock")
 
 check() {
@@ -24,14 +24,14 @@ check() {
   fi
 }
 
-# apksigner prints the digest in lowercase hex; dsa as colon-separated pairs.
+# apksigner prints the digest in lowercase hex; pixel as colon-separated pairs.
 fingerprint() {
   tr -d '\r\n' <"$dir/$1.sha256" | tr '[:lower:]' '[:upper:]' | sed 's/../&:/g; s/:$//'
 }
 
 for name in notes notes-old notes-other adaptive vector; do
-  "$dsa" apk-info "$dir/$name.apk" --json "${endpoint[@]}" >"$dir/$name.json"
-  "$dsa" apk-info "$dir/$name.apk" "${endpoint[@]}"
+  "$pixel" apk-info "$dir/$name.apk" --json "${endpoint[@]}" >"$dir/$name.json"
+  "$pixel" apk-info "$dir/$name.apk" "${endpoint[@]}"
   echo
 done
 
@@ -65,7 +65,7 @@ check vector .icon.background.color '#FFFFFFFF'
 check vector .icon.foreground.kind vector
 check vector '.icon.foreground.paths | length' 2
 check vector '.icon.foreground.paths[0].fill' '#FFDB4437'
-# The translation is compared as numbers: jq keeps the 30.0 dsa writes for a float, so a
+# The translation is compared as numbers: jq keeps the 30.0 pixel writes for a float, so a
 # joined string would test how the number is spelled rather than its value.
 check vector '.icon.foreground.paths[0].transform[4:6] == [30, 30]' true
 
@@ -76,11 +76,11 @@ fi
 
 # A file that is not an APK is refused with a reason.
 printf 'not an apk' >"$dir/broken.apk"
-if "$dsa" apk-info "$dir/broken.apk" --json "${endpoint[@]}" 2>"$dir/broken.err"; then
-  echo "::error::dsa apk-info took a file that is not an APK"
+if "$pixel" apk-info "$dir/broken.apk" --json "${endpoint[@]}" 2>"$dir/broken.err"; then
+  echo "::error::pixel apk-info took a file that is not an APK"
   failed=1
 elif ! grep -q "not a ZIP archive" "$dir/broken.err"; then
-  echo "::error::dsa apk-info refused a broken file without saying why: $(cat "$dir/broken.err")"
+  echo "::error::pixel apk-info refused a broken file without saying why: $(cat "$dir/broken.err")"
   failed=1
 fi
 

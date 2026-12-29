@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Desktop Subsystem for Android</title>
-<meta name="description" content="Desktop Subsystem for Android (DSA) runs Android in its own VM on its own kernel and shows each Android task as a real desktop window. Open source, Apache-2.0.">
+<title>Pixel for Windows</title>
+<meta name="description" content="Pixel for Windows (Pixel) runs Android in its own VM on its own kernel and shows each Android task as a real desktop window. Open source, Apache-2.0.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -202,27 +202,27 @@ footer { max-width: 760px; margin: 64px 0 0; padding-bottom: 24px; font-size: 13
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <!-- The DSA symbol, as dsa/brand/symbol.svg draws it. Replace this one symbol to change the mark everywhere. -->
-  <symbol id="dsa-mark" viewBox="0 0 64 64">
+  <!-- The Pixel symbol, as dsa/brand/symbol.svg draws it. Replace this one symbol to change the mark everywhere. -->
+  <symbol id="pixel-mark" viewBox="0 0 64 64">
     <defs>
-      <linearGradient id="dsa-mark-body" gradientUnits="userSpaceOnUse" x1="8" y1="12" x2="56" y2="60">
+      <linearGradient id="pixel-mark-body" gradientUnits="userSpaceOnUse" x1="8" y1="12" x2="56" y2="60">
         <stop offset="0" stop-color="#1c8a63"/><stop offset="1" stop-color="#05392a"/>
       </linearGradient>
-      <linearGradient id="dsa-mark-bar" gradientUnits="userSpaceOnUse" x1="10" y1="2" x2="54" y2="28">
+      <linearGradient id="pixel-mark-bar" gradientUnits="userSpaceOnUse" x1="10" y1="2" x2="54" y2="28">
         <stop offset="0" stop-color="#9af8c4"/><stop offset=".5" stop-color="#47e08c"/><stop offset="1" stop-color="#1fb066"/>
       </linearGradient>
-      <filter id="dsa-mark-shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <filter id="pixel-mark-shadow" x="-30%" y="-30%" width="160%" height="170%">
         <feDropShadow dx="0" dy=".9" stdDeviation=".7" flood-color="#022218" flood-opacity=".32"/>
         <feDropShadow dx="0" dy="3.2" stdDeviation="3" flood-color="#022218" flood-opacity=".2"/>
       </filter>
-      <filter id="dsa-mark-bar-shadow" x="-20%" y="-40%" width="140%" height="200%">
+      <filter id="pixel-mark-bar-shadow" x="-20%" y="-40%" width="140%" height="200%">
         <feDropShadow dx="0" dy=".8" stdDeviation=".6" flood-color="#022218" flood-opacity=".35"/>
       </filter>
     </defs>
-    <g filter="url(#dsa-mark-shadow)">
-      <path d="M22 14 L16.5 5 M42 14 L47.5 5" stroke="url(#dsa-mark-bar)" stroke-width="4" stroke-linecap="round" fill="none"/>
-      <path d="M13 12h38a9 9 0 0 1 9 9v28a9 9 0 0 1-9 9H13a9 9 0 0 1-9-9V21a9 9 0 0 1 9-9z" fill="url(#dsa-mark-body)"/>
-      <path d="M13 12h38a9 9 0 0 1 9 9v4H4v-4a9 9 0 0 1 9-9z" fill="url(#dsa-mark-bar)" filter="url(#dsa-mark-bar-shadow)"/>
+    <g filter="url(#pixel-mark-shadow)">
+      <path d="M22 14 L16.5 5 M42 14 L47.5 5" stroke="url(#pixel-mark-bar)" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <path d="M13 12h38a9 9 0 0 1 9 9v28a9 9 0 0 1-9 9H13a9 9 0 0 1-9-9V21a9 9 0 0 1 9-9z" fill="url(#pixel-mark-body)"/>
+      <path d="M13 12h38a9 9 0 0 1 9 9v4H4v-4a9 9 0 0 1 9-9z" fill="url(#pixel-mark-bar)" filter="url(#pixel-mark-bar-shadow)"/>
       <circle cx="40" cy="18.5" r="2.3" fill="#0a5a41"/>
       <circle cx="48" cy="18.5" r="2.3" fill="#0a5a41"/>
       <path d="M16 32h32a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V36a4 4 0 0 1 4-4z" fill="#3ddc84" opacity=".32"/>
@@ -234,7 +234,7 @@ footer { max-width: 760px; margin: 64px 0 0; padding-bottom: 24px; font-size: 13
   <aside class="rail" id="rail" aria-label="Android system state (illustration)">
     <div class="row">
       <div>
-        <div class="who"><svg aria-hidden="true"><use href="#dsa-mark"/></svg><span>Android</span></div>
+        <div class="who"><svg aria-hidden="true"><use href="#pixel-mark"/></svg><span>Android</span></div>
         <p class="sub"><span data-l="en">Its own VM, its own kernel</span><span data-l="ko">전용 VM, 자체 커널</span></p>
         <span class="illus"><span data-l="en">Illustration, not live data</span><span data-l="ko">그림 예시, 실제 데이터 아님</span></span>
       </div>
@@ -276,26 +276,26 @@ footer { max-width: 760px; margin: 64px 0 0; padding-bottom: 24px; font-size: 13
     </div>
 
     <header class="lead">
-      <p class="name">Desktop Subsystem for Android™ (DSA)</p>
+      <p class="name">Pixel for Windows (Pixel)</p>
       <h1><span data-l="en">Android apps run as real desktop windows.</span><span data-l="ko">Android 앱이 실제 데스크톱 창으로 실행됩니다.</span></h1>
-      <p><span data-l="en">Android itself keeps its own kernel and runs whole in a dedicated virtual machine. DSA hands each of its tasks to the host as a native window. Nothing in Android is emulated or translated. The host supplies only what a desktop owns: windows, input and devices.</span><span data-l="ko">Android는 자체 커널을 그대로 쓰며 전용 가상 머신 안에서 온전한 시스템으로 실행됩니다. DSA는 그 안의 작업을 하나씩 호스트의 네이티브 창으로 띄웁니다. Android의 어느 부분도 에뮬레이션하거나 번역하지 않습니다. 호스트는 창과 입력, 장치처럼 데스크톱이 원래 가진 것만 제공합니다.</span></p>
+      <p><span data-l="en">Android itself keeps its own kernel and runs whole in a dedicated virtual machine. Pixel hands each of its tasks to the host as a native window. Nothing in Android is emulated or translated. The host supplies only what a desktop owns: windows, input and devices.</span><span data-l="ko">Android는 자체 커널을 그대로 쓰며 전용 가상 머신 안에서 온전한 시스템으로 실행됩니다. Pixel는 그 안의 작업을 하나씩 호스트의 네이티브 창으로 띄웁니다. Android의 어느 부분도 에뮬레이션하거나 번역하지 않습니다. 호스트는 창과 입력, 장치처럼 데스크톱이 원래 가진 것만 제공합니다.</span></p>
       <p class="hint"><span data-l="en">Left: Android, running on its own. Right: your desktop. The windows below are movable, focusable and closable, by pointer or keyboard (arrow keys on a title bar move it, Delete closes it).</span><span data-l="ko">왼쪽에서는 Android가 따로 실행되고, 오른쪽은 데스크톱입니다. 아래 창은 마우스나 키보드로 옮기고, 앞으로 가져오고, 닫을 수 있습니다. 제목 표시줄을 선택한 뒤 화살표 키로 옮기고 Delete 키로 닫습니다.</span></p>
     </header>
 
     <div class="windows" id="windows">
 
       <section class="win" id="w-system" data-proc="task.system" data-title="system" aria-labelledby="h-system">
-        <div class="tb" tabindex="0" aria-label="Window: own system. Arrow keys move, Delete closes."><svg aria-hidden="true"><use href="#dsa-mark"/></svg><span class="t">android / own system</span><button class="x" aria-label="Close window">×</button></div>
+        <div class="tb" tabindex="0" aria-label="Window: own system. Arrow keys move, Delete closes."><svg aria-hidden="true"><use href="#pixel-mark"/></svg><span class="t">android / own system</span><button class="x" aria-label="Close window">×</button></div>
         <div class="body">
           <h3 id="h-system"><span data-l="en">Android runs whole, in its own VM.</span><span data-l="ko">Android는 전용 VM에서 통째로 실행됩니다.</span></h3>
-          <p><span data-l="en">Android runs in a dedicated lightweight VM on a kernel that DSA builds and ships, with binder built in. The kernel, ART and the framework are Android's own. No system call is translated, the user's WSL setup is never touched, and no user has to build or replace a kernel.</span><span data-l="ko">Android는 전용 경량 VM에서 실행되고, 커널은 DSA가 binder를 포함해 직접 빌드하고 함께 배포합니다. 커널, ART, 프레임워크는 손대지 않은 Android 그대로입니다. 시스템 호출을 번역하지 않고, 사용자의 WSL 설정도 건드리지 않습니다. 사용자가 커널을 빌드하거나 교체할 필요도 없습니다.</span></p>
+          <p><span data-l="en">Android runs in a dedicated lightweight VM on a kernel that Pixel builds and ships, with binder built in. The kernel, ART and the framework are Android's own. No system call is translated, the user's WSL setup is never touched, and no user has to build or replace a kernel.</span><span data-l="ko">Android는 전용 경량 VM에서 실행되고, 커널은 Pixel가 binder를 포함해 직접 빌드하고 함께 배포합니다. 커널, ART, 프레임워크는 손대지 않은 Android 그대로입니다. 시스템 호출을 번역하지 않고, 사용자의 WSL 설정도 건드리지 않습니다. 사용자가 커널을 빌드하거나 교체할 필요도 없습니다.</span></p>
           <p><span data-l="en">As a result, apps run on the Android they were built for, and the host system is left unchanged.</span><span data-l="ko">그래서 앱은 원래 대상으로 삼은 Android 환경에서 그대로 동작하고, 호스트 시스템은 바뀌지 않습니다.</span></p>
           <div class="figs"><div class="fig"><b>53 s</b><span class="tag m"><span data-l="en">Measured</span><span data-l="ko">측정값</span></span><small><span data-l="en">Android VM boot, on a real PC, preview build.</span><span data-l="ko">실제 PC, 미리보기 빌드에서 잰 Android VM 부팅 시간.</span></small></div></div>
         </div>
       </section>
 
       <section class="win" id="w-window" data-proc="task.window" data-title="windows" aria-labelledby="h-window">
-        <div class="tb" tabindex="0" aria-label="Window: native windows. Arrow keys move, Delete closes."><svg aria-hidden="true"><use href="#dsa-mark"/></svg><span class="t">android / one task, one window</span><button class="x" aria-label="Close window">×</button></div>
+        <div class="tb" tabindex="0" aria-label="Window: native windows. Arrow keys move, Delete closes."><svg aria-hidden="true"><use href="#pixel-mark"/></svg><span class="t">android / one task, one window</span><button class="x" aria-label="Close window">×</button></div>
         <div class="body">
           <h3 id="h-window"><span data-l="en">One task, one native window.</span><span data-l="ko">작업 하나에 네이티브 창 하나.</span></h3>
           <p><span data-l="en">There is no phone frame showing the whole Android screen. Each Android task gets its own host window, with its own taskbar button, Alt+Tab entry, Start menu entry and notifications. A custom hwcomposer hands each task's layers to the host, and each frame is copied GPU to GPU through a shared texture into the window, never through the CPU.</span><span data-l="ko">Android 화면 전체를 휴대폰 모양 틀에 담아 보여 주지 않습니다. Android 작업마다 호스트 창이 하나씩 열리고, 작업 표시줄 단추와 Alt+Tab 항목, 시작 메뉴 항목, 알림도 각각 생깁니다. 전용 hwcomposer가 작업별 레이어를 호스트에 넘기고, 프레임은 공유 텍스처를 통해 GPU 안에서 창으로 복사됩니다. CPU는 거치지 않습니다.</span></p>
@@ -305,7 +305,7 @@ footer { max-width: 760px; margin: 64px 0 0; padding-bottom: 24px; font-size: 13
       </section>
 
       <section class="win" id="w-hal" data-proc="task.hal" data-title="HAL" aria-labelledby="h-hal">
-        <div class="tb" tabindex="0" aria-label="Window: the HAL boundary. Arrow keys move, Delete closes."><svg aria-hidden="true"><use href="#dsa-mark"/></svg><span class="t">android / the HAL boundary</span><button class="x" aria-label="Close window">×</button></div>
+        <div class="tb" tabindex="0" aria-label="Window: the HAL boundary. Arrow keys move, Delete closes."><svg aria-hidden="true"><use href="#pixel-mark"/></svg><span class="t">android / the HAL boundary</span><button class="x" aria-label="Close window">×</button></div>
         <div class="body">
           <h3 id="h-hal"><span data-l="en">Devices cross at the HAL, nowhere else.</span><span data-l="ko">장치는 HAL에서만 경계를 넘습니다.</span></h3>
           <p><span data-l="en">The dashed line beside this page is the hardware abstraction layer. Everything above it stays in Android. The host lends its devices across it as HAL services over RPC Binder, so Android talks to a camera or a speaker the way it always does, and the host decides what is lent. Every app's OpenGL ES runs on ANGLE over Vulkan, and the Vulkan calls are carried to the host GPU.</span><span data-l="ko">페이지 옆의 점선이 하드웨어 추상화 계층(HAL)입니다. 그 위쪽은 모두 Android 안에 있습니다. 호스트는 장치를 RPC Binder 기반 HAL 서비스로 이 경계 너머에 빌려줍니다. Android는 카메라나 스피커를 평소와 똑같이 쓰고, 어떤 장치를 빌려줄지는 호스트가 정합니다. 모든 앱의 OpenGL ES는 Vulkan 위의 ANGLE로 실행되고, Vulkan 호출은 호스트 GPU로 전달됩니다.</span></p>
@@ -321,13 +321,13 @@ footer { max-width: 760px; margin: 64px 0 0; padding-bottom: 24px; font-size: 13
       </section>
 
       <section class="win" id="w-mem" data-proc="task.memory" data-title="memory" aria-labelledby="h-mem">
-        <div class="tb" tabindex="0" aria-label="Window: idle and memory. Arrow keys move, Delete closes."><svg aria-hidden="true"><use href="#dsa-mark"/></svg><span class="t">android / idle and memory</span><button class="x" aria-label="Close window">×</button></div>
+        <div class="tb" tabindex="0" aria-label="Window: idle and memory. Arrow keys move, Delete closes."><svg aria-hidden="true"><use href="#pixel-mark"/></svg><span class="t">android / idle and memory</span><button class="x" aria-label="Close window">×</button></div>
         <div class="body">
           <h3 id="h-mem"><span data-l="en">No window open means Doze, and memory goes back.</span><span data-l="ko">창을 모두 닫으면 Doze, 메모리는 호스트로 돌아갑니다.</span></h3>
           <p><span data-l="en">When no Android window is shown, Android enters Doze, as a phone does in a pocket: notifications still arrive and the CPU rests. Memory that Android frees is reported and returned to the host while it runs, not only when it stops. Freezing the guest is opt-in, never the default.</span><span data-l="ko">화면에 Android 창이 하나도 없으면 Android는 주머니 속 휴대폰처럼 Doze 상태가 됩니다. 알림은 계속 받고 CPU는 쉽니다. Android가 쓰지 않게 된 메모리는 종료할 때만이 아니라 실행 중에도 계속 호스트에 반환됩니다. 게스트 동결은 사용자가 켤 때만 동작하며 기본값이 아닙니다.</span></p>
           <p><span data-l="en">Close the windows on this page and watch the rail: tasks leave, the memory figure falls, and Android dozes.</span><span data-l="ko">이 페이지의 창을 닫으면서 왼쪽을 보십시오. 작업 목록이 줄고 메모리 수치가 내려가며, 창을 모두 닫으면 Android가 Doze 상태로 바뀝니다.</span></p>
           <div class="figs">
-            <div class="fig"><b>400 MiB</b><span class="tag g"><span data-l="en">Goal</span><span data-l="ko">목표</span></span><small><span data-l="en">Near term: all DSA host processes, one simple app open.</span><span data-l="ko">단기: 단순한 앱 하나를 연 상태의 DSA 호스트 프로세스 전체.</span></small></div>
+            <div class="fig"><b>400 MiB</b><span class="tag g"><span data-l="en">Goal</span><span data-l="ko">목표</span></span><small><span data-l="en">Near term: all Pixel host processes, one simple app open.</span><span data-l="ko">단기: 단순한 앱 하나를 연 상태의 Pixel 호스트 프로세스 전체.</span></small></div>
             <div class="fig"><b>250 MiB</b><span class="tag g"><span data-l="en">Goal</span><span data-l="ko">목표</span></span><small><span data-l="en">Final, under the same conditions.</span><span data-l="ko">최종, 같은 조건.</span></small></div>
             <div class="fig"><b>80 MiB</b><span class="tag g"><span data-l="en">Goal</span><span data-l="ko">목표</span></span><small><span data-l="en">At most, for each further app.</span><span data-l="ko">앱을 하나 더 열 때마다 늘어나는 양의 상한.</span></small></div>
           </div>
@@ -335,34 +335,34 @@ footer { max-width: 760px; margin: 64px 0 0; padding-bottom: 24px; font-size: 13
       </section>
 
       <section class="win" id="w-hosts" data-proc="task.hosts" data-title="hosts" aria-labelledby="h-hosts">
-        <div class="tb" tabindex="0" aria-label="Window: three hosts. Arrow keys move, Delete closes."><svg aria-hidden="true"><use href="#dsa-mark"/></svg><span class="t">android / three hosts</span><button class="x" aria-label="Close window">×</button></div>
+        <div class="tb" tabindex="0" aria-label="Window: three hosts. Arrow keys move, Delete closes."><svg aria-hidden="true"><use href="#pixel-mark"/></svg><span class="t">android / three hosts</span><button class="x" aria-label="Close window">×</button></div>
         <div class="body">
           <h3 id="h-hosts"><span data-l="en">One guest, three hosts.</span><span data-l="ko">게스트 하나, 호스트 셋.</span></h3>
           <p><span data-l="en">The protocol, the guest and the host core name no operating system. Each host adds only its VM, its transport and its window system, so the Android that runs is the same on all three.</span><span data-l="ko">프로토콜, 게스트, 호스트 코어는 특정 운영체제에 의존하지 않습니다. 호스트별로 VM, 전송 계층, 창 시스템만 따로 구현하므로 세 호스트 모두에서 같은 Android가 실행됩니다.</span></p>
           <div class="hosts">
             <div><h4>Windows 11</h4><span class="tag m"><span data-l="en">Preview released</span><span data-l="ko">미리보기 출시</span></span><p><span data-l="en">Host Compute System VM, Direct3D 11 and DirectComposition windows. x64 released; ARM64 in progress.</span><span data-l="ko">Host Compute System VM, Direct3D 11과 DirectComposition 창. x64는 출시, ARM64는 진행 중.</span></p></div>
             <div><h4>Linux</h4><span class="tag g"><span data-l="en">In progress</span><span data-l="ko">진행 중</span></span><p><span data-l="en">crosvm on KVM, a Wayland compositor, .deb and .rpm with a signed repository. Built and run in CI, not released.</span><span data-l="ko">KVM 위의 crosvm, Wayland 컴포지터, 서명된 저장소와 .deb, .rpm. CI에서 빌드하고 실행하며, 아직 출시 전.</span></p></div>
-            <div><h4>macOS</h4><span class="tag g"><span data-l="en">In progress</span><span data-l="ko">진행 중</span></span><p><span data-l="en">Apple's Virtualization framework on Apple silicon, as DSA.app in a .pkg and a .dmg. Built in CI, not released.</span><span data-l="ko">Apple silicon의 Virtualization 프레임워크, .pkg와 .dmg로 배포하는 DSA.app. CI에서 빌드하며, 아직 출시 전.</span></p></div>
+            <div><h4>macOS</h4><span class="tag g"><span data-l="en">In progress</span><span data-l="ko">진행 중</span></span><p><span data-l="en">Apple's Virtualization framework on Apple silicon, as Pixel.app in a .pkg and a .dmg. Built in CI, not released.</span><span data-l="ko">Apple silicon의 Virtualization 프레임워크, .pkg와 .dmg로 배포하는 Pixel.app. CI에서 빌드하며, 아직 출시 전.</span></p></div>
           </div>
         </div>
       </section>
 
       <section class="win" id="w-open" data-proc="task.open" data-title="open" aria-labelledby="h-open">
-        <div class="tb" tabindex="0" aria-label="Window: open source. Arrow keys move, Delete closes."><svg aria-hidden="true"><use href="#dsa-mark"/></svg><span class="t">android / open source</span><button class="x" aria-label="Close window">×</button></div>
+        <div class="tb" tabindex="0" aria-label="Window: open source. Arrow keys move, Delete closes."><svg aria-hidden="true"><use href="#pixel-mark"/></svg><span class="t">android / open source</span><button class="x" aria-label="Close window">×</button></div>
         <div class="body">
           <h3 id="h-open"><span data-l="en">Built from parts anyone may carry on.</span><span data-l="ko">누구나 이어받을 수 있는 코드로 만듭니다.</span></h3>
-          <p><span data-l="en">Microsoft ended the Windows Subsystem for Android on March 5, 2025, and the apps people ran with it lost their place on the desktop. DSA covers what it did and goes further, on Apache-2.0 code with no proprietary binaries. No app store and no Google Play services ship with DSA; installing them stays the user's choice.</span><span data-l="ko">Microsoft는 2025년 3월 5일 Windows Subsystem for Android 지원을 종료했고, 그 위에서 쓰던 앱은 데스크톱에서 실행할 방법을 잃었습니다. DSA는 그 기능을 모두 제공하고 그 이상을 목표로 하며, 독점 바이너리 없이 Apache-2.0 코드로 만듭니다. 앱 스토어와 Google Play 서비스는 포함하지 않으며, 설치 여부는 사용자가 정합니다.</span></p>
+          <p><span data-l="en">Microsoft ended the Windows Subsystem for Android on March 5, 2025, and the apps people ran with it lost their place on the desktop. Pixel covers what it did and goes further, on Apache-2.0 code with no proprietary binaries. No app store and no Google Play services ship with Pixel; installing them stays the user's choice.</span><span data-l="ko">Microsoft는 2025년 3월 5일 Windows Subsystem for Android 지원을 종료했고, 그 위에서 쓰던 앱은 데스크톱에서 실행할 방법을 잃었습니다. Pixel는 그 기능을 모두 제공하고 그 이상을 목표로 하며, 독점 바이너리 없이 Apache-2.0 코드로 만듭니다. 앱 스토어와 Google Play 서비스는 포함하지 않으며, 설치 여부는 사용자가 정합니다.</span></p>
           <p><span data-l="en">Development is public: issues, pull requests, and a test for every specified behaviour.</span><span data-l="ko">개발은 모두 공개되어 있습니다. 이슈와 풀 리퀘스트를 누구나 볼 수 있고, 명세한 동작마다 테스트가 있습니다.</span></p>
           <div class="links">
-            <a href="https://github.com/thisisthepy/desktop-subsystem-for-android/releases/latest"><span data-l="en">Download the preview</span><span data-l="ko">미리보기 받기</span></a>
-            <a href="https://github.com/thisisthepy/desktop-subsystem-for-android"><span data-l="en">Source on GitHub</span><span data-l="ko">GitHub 소스</span></a>
+            <a href="https://github.com/Guiruo/desktop-subsystem-for-android/releases/latest"><span data-l="en">Download the preview</span><span data-l="ko">미리보기 받기</span></a>
+            <a href="https://github.com/Guiruo/desktop-subsystem-for-android"><span data-l="en">Source on GitHub</span><span data-l="ko">GitHub 소스</span></a>
           </div>
         </div>
       </section>
     </div>
 
     <footer>
-      <p><span data-l="en">Android is a trademark of Google LLC. Windows is a trademark of the Microsoft group of companies. macOS and Apple silicon are trademarks of Apple Inc. DSA is an independent open-source project, not affiliated with, endorsed by or sponsored by Google, Microsoft or Apple.</span><span data-l="ko">Android는 Google LLC의 상표입니다. Windows는 Microsoft 그룹의 상표입니다. macOS와 Apple silicon은 Apple Inc.의 상표입니다. DSA는 독립 오픈 소스 프로젝트이며 Google, Microsoft, Apple과 제휴 관계가 없고 그 보증이나 후원을 받지 않습니다.</span></p>
+      <p><span data-l="en">Android is a trademark of Google LLC. Windows is a trademark of the Microsoft group of companies. macOS and Apple silicon are trademarks of Apple Inc. Pixel is an independent open-source project, not affiliated with, endorsed by or sponsored by Google, Microsoft or Apple.</span><span data-l="ko">Android는 Google LLC의 상표입니다. Windows는 Microsoft 그룹의 상표입니다. macOS와 Apple silicon은 Apple Inc.의 상표입니다. Pixel는 독립 오픈 소스 프로젝트이며 Google, Microsoft, Apple과 제휴 관계가 없고 그 보증이나 후원을 받지 않습니다.</span></p>
     </footer>
   </main>
 </div>
@@ -380,7 +380,7 @@ footer { max-width: 760px; margin: 64px 0 0; padding-bottom: 24px; font-size: 13
   function setLang(l) {
     root.lang = l;
     document.querySelectorAll("[data-lang]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === l)); });
-    store("dsa-intro-lang", l); render();
+    store("pixel-intro-lang", l); render();
   }
   document.querySelectorAll("[data-lang]").forEach(function (b) { b.onclick = function () { setLang(b.dataset.lang); }; });
 
@@ -388,7 +388,7 @@ footer { max-width: 760px; margin: 64px 0 0; padding-bottom: 24px; font-size: 13
   function setTheme(t) {
     if (t === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", t);
     document.querySelectorAll("[data-theme-set]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.themeSet === t)); });
-    store("dsa-intro-theme", t);
+    store("pixel-intro-theme", t);
   }
   document.querySelectorAll("[data-theme-set]").forEach(function (b) { b.onclick = function () { setTheme(b.dataset.themeSet); }; });
 
@@ -552,8 +552,8 @@ footer { max-width: 760px; margin: 64px 0 0; padding-bottom: 24px; font-size: 13
   function startTick() { if (!timer && !reduce.matches) timer = setInterval(tick, 900); }
   document.addEventListener("visibilitychange", function () { if (document.hidden) { clearInterval(timer); timer = null; } else startTick(); });
 
-  var l = store("dsa-intro-lang") || ((navigator.language || "").toLowerCase().indexOf("ko") === 0 ? "ko" : "en");
-  setTheme(store("dsa-intro-theme") || "auto");
+  var l = store("pixel-intro-lang") || ((navigator.language || "").toLowerCase().indexOf("ko") === 0 ? "ko" : "en");
+  setTheme(store("pixel-intro-theme") || "auto");
   log("boot complete · binder ready");
   setLang(l);
   tick(); startTick();

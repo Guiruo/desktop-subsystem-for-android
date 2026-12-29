@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use dsa_guest_channeld::aidl;
+use pixel_guest_channeld::aidl;
 
 /// The package, the interface name and the method names, in order, of one AIDL file.
 fn interface(name: &str) -> (String, String, Vec<String>) {

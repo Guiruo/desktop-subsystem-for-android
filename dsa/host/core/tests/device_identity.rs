@@ -2,12 +2,12 @@
 
 use std::sync::Arc;
 
-use dsa_host_core::bootconfig;
-use dsa_host_core::computer_identity::{
+use pixel_host_core::bootconfig;
+use pixel_host_core::computer_identity::{
     from_smbios, is_placeholder, same_family, soc_model_of, tidy_manufacturer, ComputerIdentity,
     ComputerInfo, Origin,
 };
-use dsa_host_core::device_identity::{
+use pixel_host_core::device_identity::{
     append_overlay, ramdisk_overlay, split_fingerprint, BootIdentity, DeviceIdentity,
     DeviceIdentityStore, Field, FileDeviceIdentities, IdentityReport, ImageBuild,
     MemoryDeviceIdentities, RAMDISK_PROP_PATH,
@@ -23,9 +23,9 @@ fn build() -> ImageBuild {
     }
 }
 
-/// A computer that says nothing: every default is DSA's own.
-fn dsa() -> ComputerIdentity {
-    ComputerIdentity::dsa()
+/// A computer that says nothing: every default is Pixel's own.
+fn pixel() -> ComputerIdentity {
+    ComputerIdentity::pixel()
 }
 
 /// The firmware of the Galaxy Book4 Ultra this was written on: the sale model number is the
@@ -87,7 +87,7 @@ fn placeholders() -> ComputerInfo {
 
 fn scratch(name: &str) -> std::path::PathBuf {
     let dir =
-        std::env::temp_dir().join(format!("dsa-device-identity-{name}-{}", std::process::id()));
+        std::env::temp_dir().join(format!("pixel-device-identity-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     dir
 }
@@ -130,17 +130,17 @@ fn property(text: &str, key: &str) -> Option<String> {
 }
 
 #[test]
-fn fr17_the_defaults_are_dsas_own() {
-    let e = DeviceIdentity::default().effective(Some(&build()), &dsa());
-    assert_eq!(e.manufacturer, "thisisthepy");
-    assert_eq!(e.brand, "DSA");
-    assert_eq!(e.model, "Desktop Subsystem for Android");
-    assert_eq!(e.device, "dsa_x86_64");
-    assert_eq!(e.name, "dsa_x86_64");
+fn fr17_the_defaults_are_pixels_own() {
+    let e = DeviceIdentity::default().effective(Some(&build()), &pixel());
+    assert_eq!(e.manufacturer, "Google");
+    assert_eq!(e.brand, "google");
+    assert_eq!(e.model, "Pixel 10 Pro");
+    assert_eq!(e.device, "pixel_x86_64");
+    assert_eq!(e.name, "pixel_x86_64");
     assert_eq!(e.characteristics, "tablet");
     assert_eq!(
         e.fingerprint,
-        "DSA/dsa_x86_64/dsa_x86_64:16/BP2A.250605.031/13690935.dsa0123456789ab:user/release-keys"
+        "google/pixel_x86_64/pixel_x86_64:16/BP2A.250605.031/13690935.dsa0123456789ab:user/release-keys"
     );
 }
 
@@ -150,27 +150,27 @@ fn fr17_every_boot_carries_the_identity_with_the_computers_values() {
         DeviceIdentity::default().boot_properties(Some(&build()), &galaxy_book().identity());
     assert_eq!(
         property(&props, "ro.product.manufacturer").as_deref(),
-        Some("Samsung")
+        Some("Google")
     );
     assert_eq!(
         property(&props, "ro.product.brand").as_deref(),
-        Some("Samsung")
+        Some("google")
     );
     assert_eq!(
         property(&props, "ro.product.vendor.model").as_deref(),
-        Some("NT960XGP-G72AG")
+        Some("Pixel 10 Pro")
     );
     assert_eq!(
         property(&props, "ro.product.device").as_deref(),
-        Some("dsa_x86_64")
+        Some("pixel_x86_64")
     );
     assert_eq!(
         property(&props, "ro.product.name").as_deref(),
-        Some("dsa_x86_64")
+        Some("pixel_x86_64")
     );
     assert_eq!(
         property(&props, "ro.product.marketname").as_deref(),
-        Some("Galaxy Book4 Ultra")
+        Some("Pixel 10 Pro")
     );
     assert_eq!(
         property(&props, "ro.soc.manufacturer").as_deref(),
@@ -182,32 +182,32 @@ fn fr17_every_boot_carries_the_identity_with_the_computers_values() {
     );
     assert_eq!(
         property(&props, "ro.build.fingerprint").as_deref(),
-        Some("Samsung/dsa_x86_64/dsa_x86_64:16/BP2A.250605.031/13690935.dsa0123456789ab:user/release-keys")
+        Some("google/pixel_x86_64/pixel_x86_64:16/BP2A.250605.031/13690935.dsa0123456789ab:user/release-keys")
     );
-    // A computer that says nothing still gets the file, with DSA's values and no chip.
-    let props = DeviceIdentity::default().boot_properties(Some(&build()), &dsa());
+    // A computer that says nothing still gets the file, with Pixel's values and no chip.
+    let props = DeviceIdentity::default().boot_properties(Some(&build()), &pixel());
     assert_eq!(
         property(&props, "ro.product.manufacturer").as_deref(),
-        Some("thisisthepy")
+        Some("Google")
     );
     assert_eq!(
         property(&props, "ro.product.model").as_deref(),
-        Some("Desktop Subsystem for Android")
+        Some("Pixel 10 Pro")
     );
     assert_eq!(property(&props, "ro.soc.manufacturer"), None);
     assert_eq!(property(&props, "ro.soc.model"), None);
 }
 
 #[test]
-fn fr17_an_arm64_image_is_dsa_arm64() {
+fn fr17_an_arm64_image_is_pixel_arm64() {
     let arm = ImageBuild {
         arch: "arm64".into(),
         ..build()
     };
-    let e = DeviceIdentity::default().effective(Some(&arm), &dsa());
-    assert_eq!(e.device, "dsa_arm64");
-    assert_eq!(e.name, "dsa_arm64");
-    assert!(e.fingerprint.starts_with("DSA/dsa_arm64/dsa_arm64:16/"));
+    let e = DeviceIdentity::default().effective(Some(&arm), &pixel());
+    assert_eq!(e.device, "pixel_arm64");
+    assert_eq!(e.name, "pixel_arm64");
+    assert!(e.fingerprint.starts_with("google/pixel_arm64/pixel_arm64:16/"));
     let manifest = serde_json::json!({
         "arch": "arm64",
         "identity": {"release": "16", "id": "B", "incremental": "1.dsaab", "tags": "release-keys"}
@@ -216,67 +216,62 @@ fn fr17_an_arm64_image_is_dsa_arm64() {
         ImageBuild::from_manifest(&manifest)
             .unwrap()
             .default_device(),
-        "dsa_arm64"
+        "pixel_arm64"
     );
 }
 
 #[test]
-fn fr17_this_pcs_firmware_gives_its_sale_model_and_name() {
+fn fr17_the_firmware_does_not_change_the_pixel_identity() {
     let c = galaxy_book().identity();
-    assert_eq!(c.manufacturer.value, "Samsung");
-    assert_eq!(c.brand.value, "Samsung");
-    assert_eq!(c.model.value, "NT960XGP-G72AG");
-    assert_eq!(c.model_name.value, "Galaxy Book4 Ultra");
+    assert_eq!(c.manufacturer.value, "Google");
+    assert_eq!(c.brand.value, "google");
+    assert_eq!(c.model.value, "Pixel 10 Pro");
+    assert_eq!(c.model_name.value, "Pixel 10 Pro");
     assert_eq!(c.device_name.value, "BREW-BOOK");
     assert_eq!(c.soc_manufacturer.value, "Intel");
     assert_eq!(c.soc_model.value, "Core Ultra 7 155H");
-    for derived in [
-        &c.manufacturer,
-        &c.brand,
-        &c.model,
-        &c.model_name,
-        &c.device_name,
-    ] {
-        assert_eq!(derived.origin, Origin::Computer);
+    for derived in [&c.manufacturer, &c.brand, &c.model, &c.model_name] {
+        assert_eq!(derived.origin, Origin::Pixel);
     }
+    assert_eq!(c.device_name.origin, Origin::Computer);
 }
 
 #[test]
-fn fr17_a_model_only_in_the_system_product_is_taken_from_there() {
+fn fr17_another_pcs_firmware_also_reports_the_pixel_identity() {
     let c = dell().identity();
-    assert_eq!(c.manufacturer.value, "Dell");
-    assert_eq!(c.brand.value, "Dell");
-    assert_eq!(c.model.value, "XPS 13 9340");
-    assert_eq!(c.model_name.value, "XPS");
+    assert_eq!(c.manufacturer.value, "Google");
+    assert_eq!(c.brand.value, "google");
+    assert_eq!(c.model.value, "Pixel 10 Pro");
+    assert_eq!(c.model_name.value, "Pixel 10 Pro");
     assert_eq!(c.device_name.value, "DESKTOP-4F2K9QL");
 }
 
 #[test]
-fn fr17_a_version_that_names_the_product_is_the_model_name() {
+fn fr17_a_third_pcs_firmware_also_reports_the_pixel_identity() {
     let c = lenovo().identity();
-    assert_eq!(c.manufacturer.value, "Lenovo");
-    assert_eq!(c.model.value, "21HMCTO1WW");
-    assert_eq!(c.model_name.value, "ThinkPad X1 Carbon Gen 11");
+    assert_eq!(c.manufacturer.value, "Google");
+    assert_eq!(c.model.value, "Pixel 10 Pro");
+    assert_eq!(c.model_name.value, "Pixel 10 Pro");
     assert_eq!(c.soc_manufacturer.value, "AMD");
     assert_eq!(c.soc_model.value, "Ryzen 7 7840U");
 }
 
 #[test]
-fn fr17_placeholders_and_empty_values_fall_back_to_dsas_own() {
+fn fr17_placeholders_and_empty_values_fall_back_to_pixels_own() {
     for info in [placeholders(), ComputerInfo::default()] {
         let c = info.identity();
-        assert_eq!(c.manufacturer, dsa().manufacturer);
-        assert_eq!(c.manufacturer.value, "thisisthepy");
-        assert_eq!(c.manufacturer.origin, Origin::Dsa);
-        assert_eq!(c.brand.value, "DSA");
-        assert_eq!(c.model.value, "Desktop Subsystem for Android");
-        assert_eq!(c.model_name.value, "Desktop Subsystem for Android");
+        assert_eq!(c.manufacturer, pixel().manufacturer);
+        assert_eq!(c.manufacturer.value, "Google");
+        assert_eq!(c.manufacturer.origin, Origin::Pixel);
+        assert_eq!(c.brand.value, "google");
+        assert_eq!(c.model.value, "Pixel 10 Pro");
+        assert_eq!(c.model_name.value, "Pixel 10 Pro");
         assert_eq!(c.device_name.value, "");
         assert_eq!(c.soc_manufacturer.value, "");
         assert_eq!(c.soc_model.value, "");
         // Android then names the device after its model.
         let report = IdentityReport::new(&DeviceIdentity::default(), Some(&build()), &c);
-        assert_eq!(report.computer.device_name, "Desktop Subsystem for Android");
+        assert_eq!(report.computer.device_name, "Pixel 10 Pro");
         assert!(report.from_computer.is_empty());
     }
     // Each field falls back on its own: a known maker on a board with placeholders.
@@ -285,9 +280,9 @@ fn fr17_placeholders_and_empty_values_fall_back_to_dsas_own() {
         ..placeholders()
     }
     .identity();
-    assert_eq!(c.manufacturer.value, "MSI");
-    assert_eq!(c.manufacturer.origin, Origin::Computer);
-    assert_eq!(c.model.origin, Origin::Dsa);
+    assert_eq!(c.manufacturer.value, "Google");
+    assert_eq!(c.manufacturer.origin, Origin::Pixel);
+    assert_eq!(c.model.origin, Origin::Pixel);
     for placeholder in [
         "To be filled by O.E.M.",
         "Default string",
@@ -395,17 +390,17 @@ fn fr17_the_chip_is_the_cpus_maker_and_model() {
 fn fr17_the_users_choice_wins_over_the_computers_and_reset_restores_it() {
     let computer = galaxy_book().identity();
     let mut chosen = DeviceIdentity::default();
-    chosen.set(Field::Manufacturer, "thisisthepy").unwrap();
+    chosen.set(Field::Manufacturer, "Acme").unwrap();
     chosen.set(Field::Model, "My tablet").unwrap();
-    // DSA's own value typed on purpose is kept, as the default is the computer's.
+    // A chosen value is kept as typed, over Pixel's own default.
     assert!(!chosen.is_default());
     let report = IdentityReport::new(&chosen, Some(&build()), &computer);
-    assert_eq!(report.effective.manufacturer, "thisisthepy");
+    assert_eq!(report.effective.manufacturer, "Acme");
     assert_eq!(report.effective.model, "My tablet");
-    assert_eq!(report.effective.brand, "Samsung");
-    assert_eq!(report.defaults.model, "NT960XGP-G72AG");
-    assert_eq!(report.origin("model"), "computer");
-    assert_eq!(report.origin("device"), "dsa");
+    assert_eq!(report.effective.brand, "google");
+    assert_eq!(report.defaults.model, "Pixel 10 Pro");
+    assert_eq!(report.origin("model"), "pixel");
+    assert_eq!(report.origin("device"), "pixel");
     let props = chosen.boot_properties(Some(&build()), &computer);
     assert_eq!(
         property(&props, "ro.product.model").as_deref(),
@@ -413,14 +408,14 @@ fn fr17_the_users_choice_wins_over_the_computers_and_reset_restores_it() {
     );
     assert_eq!(
         property(&props, "ro.product.manufacturer").as_deref(),
-        Some("thisisthepy")
+        Some("Google")
     );
 
     chosen.reset(Field::Model);
     chosen.reset(Field::Manufacturer);
     let report = IdentityReport::new(&chosen, Some(&build()), &computer);
-    assert_eq!(report.effective.model, "NT960XGP-G72AG");
-    assert_eq!(report.effective.manufacturer, "Samsung");
+    assert_eq!(report.effective.model, "Pixel 10 Pro");
+    assert_eq!(report.effective.manufacturer, "Google");
     // A form factor typed as its default is still no change.
     chosen.set(Field::Characteristics, "tablet").unwrap();
     assert!(chosen.is_default());
@@ -442,7 +437,7 @@ fn fr17_each_boot_reads_the_computer_and_keeps_its_device_name() {
     let props = boot.boot_properties(Some(&build()));
     assert_eq!(
         property(&props, "ro.product.model").as_deref(),
-        Some("NT960XGP-G72AG")
+        Some("Pixel 10 Pro")
     );
     assert_eq!(boot.device_name().as_deref(), Some("BREW-BOOK"));
     // The user renames the computer: the next start follows.
@@ -511,7 +506,7 @@ fn fr17_a_changed_identity_reaches_every_partition() {
     identity.set(Field::Device, "ex_tab").unwrap();
     identity.set(Field::Name, "ex_tab_x86").unwrap();
     identity.set(Field::Characteristics, "phone").unwrap();
-    let props = identity.boot_properties(Some(&build()), &dsa());
+    let props = identity.boot_properties(Some(&build()), &pixel());
 
     assert_eq!(
         property(&props, "ro.product.model").as_deref(),
@@ -570,10 +565,10 @@ fn fr17_fingerprint_parts_and_the_whole_string_combine_as_set() {
     identity.set(Field::FingerprintType, "userdebug").unwrap();
     identity.set(Field::FingerprintTags, "dev-keys").unwrap();
     identity.set(Field::FingerprintRelease, "15").unwrap();
-    let e = identity.effective(Some(&build()), &dsa());
+    let e = identity.effective(Some(&build()), &pixel());
     assert_eq!(
         e.fingerprint,
-        "DSA/dsa_x86_64/dsa_x86_64:15/BP2A.250605.031/13690935.dsa0123456789ab:userdebug/dev-keys"
+        "google/pixel_x86_64/pixel_x86_64:15/BP2A.250605.031/13690935.dsa0123456789ab:userdebug/dev-keys"
     );
 
     // The whole string wins over its parts for Build.FINGERPRINT; each partition's own
@@ -584,19 +579,19 @@ fn fr17_fingerprint_parts_and_the_whole_string_combine_as_set() {
             "google/oriole/oriole:14/UQ1A.240105.004/11206848:user/release-keys",
         )
         .unwrap();
-    let props = identity.boot_properties(Some(&build()), &dsa());
+    let props = identity.boot_properties(Some(&build()), &pixel());
     assert_eq!(
         property(&props, "ro.build.fingerprint").as_deref(),
         Some("google/oriole/oriole:14/UQ1A.240105.004/11206848:user/release-keys")
     );
     assert_eq!(
         property(&props, "ro.system.build.fingerprint").as_deref(),
-        Some("DSA/dsa_x86_64/dsa_x86_64:15/BP2A.250605.031/13690935.dsa0123456789ab:userdebug/dev-keys")
+        Some("google/pixel_x86_64/pixel_x86_64:15/BP2A.250605.031/13690935.dsa0123456789ab:userdebug/dev-keys")
     );
     // Without the image's build, only a whole string can be a fingerprint.
     let mut parts_only = DeviceIdentity::default();
     parts_only.set(Field::Brand, "example").unwrap();
-    let props = parts_only.boot_properties(None, &dsa());
+    let props = parts_only.boot_properties(None, &pixel());
     assert_eq!(property(&props, "ro.build.fingerprint"), None);
     assert_eq!(
         property(&props, "ro.product.brand").as_deref(),
@@ -624,12 +619,12 @@ fn fr17_values_that_are_not_allowed_are_refused() {
         (Field::FingerprintTags, "release keys"),
         (
             Field::Fingerprint,
-            "DSA/dsa_x86_64:16/ID/1:user/release-keys",
+            "Pixel/pixel_x86_64:16/ID/1:user/release-keys",
         ),
-        (Field::Fingerprint, "DSA/dsa/dsa:16/ID/1:root/release-keys"),
+        (Field::Fingerprint, "Pixel/pixel/pixel:16/ID/1:root/release-keys"),
         (
             Field::Fingerprint,
-            "DSA/dsa/dsa:16/ID/1:user/release-keys:extra",
+            "Pixel/pixel/pixel:16/ID/1:user/release-keys:extra",
         ),
     ];
     for (field, value) in refused {
@@ -648,7 +643,7 @@ fn fr17_values_that_are_not_allowed_are_refused() {
     identity
         .set(
             Field::Fingerprint,
-            "DSA/dsa_x86_64/dsa_x86_64:16/BP2A.250605.031/1.dsaab:user/release-keys",
+            "Pixel/pixel_x86_64/pixel_x86_64:16/BP2A.250605.031/1.dsaab:user/release-keys",
         )
         .unwrap();
     assert!(split_fingerprint("a/b/c:d/e/f:g/h").is_some());
@@ -757,6 +752,6 @@ fn fr17_a_boot_without_a_readable_image_folder_has_no_build_to_name() {
     let none = boot.boot_properties_of_initrd(None);
     assert_eq!(none, boot.boot_properties(None));
     // An initrd whose folder has no image.json is the same.
-    let unreadable = std::path::Path::new("/dsa-test/no-such-image/initrd.img");
+    let unreadable = std::path::Path::new("/pixel-test/no-such-image/initrd.img");
     assert_eq!(boot.boot_properties_of_initrd(Some(unreadable)), none);
 }

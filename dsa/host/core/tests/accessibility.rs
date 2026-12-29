@@ -3,16 +3,16 @@
 
 use std::time::{Duration, Instant};
 
-use dsa_host_core::accessibility::{
+use pixel_host_core::accessibility::{
     focus_trace_line, from_screen, role_of, service_focus_trace_line, to_screen,
     AccessibilityTarget, ActionRequest, ActionResult, ClientDemand, ClientPresence, Demand,
     DemandReason, FocusTrace, Node, NodeAction, NodeRange, NodeStates, PresenceChange, Role, Tree,
     TreeError, TreeUpdate, MAX_NODES, MAX_TEXT_CHARS, SNAPSHOT_INTERVAL,
 };
-use dsa_host_core::compositor::window_sizing::{density_for_dpi, scale_between, to_window_size};
-use dsa_host_core::input::WindowGeometry;
-use dsa_host_core::tasks::Bounds;
-use dsa_protocol::control;
+use pixel_host_core::compositor::window_sizing::{density_for_dpi, scale_between, to_window_size};
+use pixel_host_core::input::WindowGeometry;
+use pixel_host_core::tasks::Bounds;
+use pixel_protocol::control;
 
 fn bounds(left: i32, top: i32, right: i32, bottom: i32) -> Bounds {
     Bounds {
@@ -250,7 +250,7 @@ fn fr18_an_oversized_tree_from_the_guest_is_refused_and_long_text_cut() {
 /// task, so a widget's window and a task window of the same number never share a tree.
 #[test]
 fn fr18_widget_tree_watch_names_the_widget_on_the_wire() {
-    use dsa_host_core::accessibility::AccessibilityTarget;
+    use pixel_host_core::accessibility::AccessibilityTarget;
     let widget = AccessibilityTarget::Widget(12);
     assert_eq!(widget.ids(), (0, 12));
     assert_eq!(
@@ -742,7 +742,7 @@ fn fr18_each_focus_move_is_traced_once_with_the_hop_and_time() {
 
 #[test]
 fn fr18_the_service_focus_trace_line_reaches_only_its_users_diagnostics() {
-    use dsa_host_core::diagnostics::lines_of_user;
+    use pixel_host_core::diagnostics::lines_of_user;
 
     let target = AccessibilityTarget::Task(147);
     let mut trace = FocusTrace::new();

@@ -4,7 +4,7 @@
 //! port. The host answers its Hello (a Hello of [`Role::GuestSensors`], which needs no
 //! secret) with the sensors this computer has ([`SensorList`]): its accelerometer,
 //! gyroscope, orientation and light sensors, each only when it is there and the user lets
-//! DSA read it. A sensor runs only while the HAL has it on (`SensorActivate`), which is
+//! Pixel read it. A sensor runs only while the HAL has it on (`SensorActivate`), which is
 //! while an app in the guest listens to it, and every sensor stops when the connection ends.
 //!
 //! Readings are converted here to Android's units and axes, so the guest passes them on as
@@ -26,13 +26,13 @@ use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::{
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::{
     Envelope, Role, SensorDescription, SensorList, SensorReading, SensorReadings,
 };
-use dsa_protocol::handshake::{host_accept_open, local_hello};
-use dsa_protocol::{decode, encode};
-use dsa_transport::{Connection, Listener, TransportError};
+use pixel_protocol::handshake::{host_accept_open, local_hello};
+use pixel_protocol::{decode, encode};
+use pixel_transport::{Connection, Listener, TransportError};
 
 /// The vsock port the guest's sensors HAL connects to.
 pub const SENSOR_PORT: u32 = 5580;
@@ -82,7 +82,7 @@ impl SensorKind {
 
     /// The kind a control message names, if it is one.
     pub fn from_control(kind: i32) -> Option<SensorKind> {
-        use dsa_protocol::control::SensorKind as Control;
+        use pixel_protocol::control::SensorKind as Control;
         match Control::try_from(kind) {
             Ok(Control::Accelerometer) => Some(SensorKind::Accelerometer),
             Ok(Control::Gyroscope) => Some(SensorKind::Gyroscope),
@@ -92,8 +92,8 @@ impl SensorKind {
         }
     }
 
-    pub fn to_control(self) -> dsa_protocol::control::SensorKind {
-        use dsa_protocol::control::SensorKind as Control;
+    pub fn to_control(self) -> pixel_protocol::control::SensorKind {
+        use pixel_protocol::control::SensorKind as Control;
         match self {
             SensorKind::Accelerometer => Control::Accelerometer,
             SensorKind::Gyroscope => Control::Gyroscope,
@@ -220,7 +220,7 @@ pub trait RunningSensor: Send {
 
 /// The host's sensors.
 pub trait HostSensors: Send + Sync {
-    /// The sensors this computer has and its user lets DSA read. Asked once for each
+    /// The sensors this computer has and its user lets Pixel read. Asked once for each
     /// connection.
     fn available(&self) -> Vec<HostSensorInfo>;
     /// Starts the sensor of `kind`, with a reading about every `interval`.
@@ -447,7 +447,7 @@ pub fn serve(
             Arc::clone(&log),
         );
         let spawned = thread::Builder::new()
-            .name("dsa-sensors".into())
+            .name("pixel-sensors".into())
             .spawn(move || {
                 let report = |line: &str| log(line);
                 let end = serve_connection(connection, sensors.as_ref(), &build, &report);

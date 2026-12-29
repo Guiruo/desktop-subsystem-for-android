@@ -12,19 +12,19 @@ use crate::model::{
     NetworkMode, Outcome, ProgramUpdateAnswer, ProgramUpdatePhase, State, Status, ALL_FOLDERS,
 };
 
-/// The dsa commands the Advanced page's command line group shows, each on its own row with a
+/// The pixel commands the Advanced page's command line group shows, each on its own row with a
 /// copy button that copies only that command. They are separate commands, not a pipeline, and
 /// they are typed as they are in every language.
-pub const COMMAND_LINE_COMMANDS: [&str; 3] = ["dsa status", "dsa settings", "dsa memory"];
+pub const COMMAND_LINE_COMMANDS: [&str; 3] = ["pixel status", "pixel settings", "pixel memory"];
 
 /// A problem in the user's language, with what the client said after it.
 pub fn problem_text(failure: &Failure) -> String {
     let words = match failure.problem {
-        Problem::CliMissing => tr("The dsa command could not be started. Reinstall DSA."),
-        Problem::ServiceUnreachable => tr("The DSA service is not running."),
-        Problem::Refused => tr("The DSA service could not do this."),
+        Problem::CliMissing => tr("The pixel command could not be started. Reinstall Pixel."),
+        Problem::ServiceUnreachable => tr("The Pixel service is not running."),
+        Problem::Refused => tr("The Pixel service could not do this."),
         Problem::Unreadable => {
-            tr("The answer of the dsa command could not be read. Reinstall DSA.")
+            tr("The answer of the pixel command could not be read. Reinstall Pixel.")
         }
         Problem::NotAuthorized => {
             tr("The setting was not changed, because an administrator's permission was not given.")
@@ -82,9 +82,9 @@ pub struct Controls {
 /// "Start", or "Restart" while this app restarts Android.
 pub fn start_button(
     status: Option<&Status>,
-    action: Option<dsa_host_core::start_button::StartAction>,
-) -> Option<dsa_host_core::start_button::StartButton> {
-    use dsa_host_core::session::SessionState;
+    action: Option<pixel_host_core::start_button::StartAction>,
+) -> Option<pixel_host_core::start_button::StartButton> {
+    use pixel_host_core::session::SessionState;
     let state = match status.map(|s| s.state).unwrap_or(State::Unknown) {
         State::Unknown => None,
         State::Stopped => Some(SessionState::Stopped),
@@ -96,9 +96,9 @@ pub fn start_button(
         State::Stalled => Some(SessionState::Stalled),
     };
     match (state, action) {
-        (Some(state), action) => Some(dsa_host_core::start_button::start_button(state, action)),
+        (Some(state), action) => Some(pixel_host_core::start_button::start_button(state, action)),
         // An action under way decides the button whatever the state.
-        (None, Some(action)) => Some(dsa_host_core::start_button::start_button(
+        (None, Some(action)) => Some(pixel_host_core::start_button::start_button(
             SessionState::Stopped,
             Some(action),
         )),
@@ -107,7 +107,7 @@ pub fn start_button(
 }
 
 /// What the first button reads.
-pub fn start_button_text(button: Option<dsa_host_core::start_button::StartButton>) -> String {
+pub fn start_button_text(button: Option<pixel_host_core::start_button::StartButton>) -> String {
     if button.is_some_and(|b| b.is_restart()) {
         tr("Restart")
     } else {
@@ -119,7 +119,7 @@ pub fn controls(status: Option<&Status>) -> Controls {
     let state = status.map(|s| s.state).unwrap_or(State::Unknown);
     Controls {
         can_start: start_button(status, None)
-            == Some(dsa_host_core::start_button::StartButton::Start),
+            == Some(pixel_host_core::start_button::StartButton::Start),
         can_stop: matches!(
             state,
             State::Starting | State::Active | State::Dozing | State::Frozen | State::Stalled
@@ -226,7 +226,7 @@ pub fn guest_rows(guest: &GuestMemory) -> Vec<MemoryRow> {
         row(tr("Free"), tr("Memory nothing uses right now. Android hands it back to the PC, so it does not take up the PC's RAM."), guest.free_kb),
     ];
     // Google Play services, which the user chose to install, on a row of its own, so what it
-    // costs is not taken for what Android and DSA cost.
+    // costs is not taken for what Android and Pixel cost.
     if let Some(play) = &guest.google_play {
         rows.insert(
             1,
@@ -479,7 +479,7 @@ pub fn android_update_text(info: &AndroidVersion) -> String {
             "Android {0} is chosen. It is downloaded now and used the next time Android starts.",
             &[&info.target_major.to_string()],
         ),
-        _ => tr("No Android update is waiting. DSA checks every day, and restarts Android into an update once no app window is open."),
+        _ => tr("No Android update is waiting. Pixel checks every day, and restarts Android into an update once no app window is open."),
     }
 }
 
@@ -592,7 +592,7 @@ pub fn start_size_choices() -> Vec<(String, Option<(u32, u32)>)> {
 }
 
 /// Where an app's start size is among [`start_size_choices`]; `None` for a size set another
-/// way (with `dsa app-window`).
+/// way (with `pixel app-window`).
 pub fn start_size_index(window: Option<&AppWindow>) -> Option<usize> {
     let size = window.and_then(|w| w.start_size);
     start_size_choices().iter().position(|(_, s)| *s == size)
@@ -606,8 +606,8 @@ pub fn dpi_scaling_choices(system_forced_available: bool) -> Vec<(String, DpiSca
 }
 
 /// [`dpi_scaling_choices`] for one app. The automatic choice says what it does for the app:
-/// System when DSA scales it that way unless the user chose otherwise
-/// (`system_scaled_by_default`, from DSA's built-in list of apps that break when their density
+/// System when Pixel scales it that way unless the user chose otherwise
+/// (`system_scaled_by_default`, from Pixel's built-in list of apps that break when their density
 /// changes while they run), App for any other app.
 pub fn dpi_scaling_choices_for(
     system_scaled_by_default: bool,
@@ -654,7 +654,7 @@ pub fn dpi_scaling_subtitle(window: Option<&AppWindow>, system_forced_available:
     if scaling == DpiScaling::SystemForced && !system_forced_available {
         tr("System (forced) gives the app the new scale without a restart, even if it does not say it handles one.\nIt is not available yet: this build lacks the change to Android it needs. Until then it works like System.")
     } else {
-        tr("App: the app takes the new monitor's scale as soon as the window reaches it, and redraws at that scale, so text stays sharp.\nAn app that does not say it handles this is recreated with its state kept, so it may redraw briefly.\nSystem: DSA scales the window to the same physical size. Text can look a little blurry.\nAutomatic picks System for apps that break when their scale changes while they run, such as YouTube;\nfor any other app it picks App if the app says it handles this, and System if not.\nAutomatic and System never restart the app.")
+        tr("App: the app takes the new monitor's scale as soon as the window reaches it, and redraws at that scale, so text stays sharp.\nAn app that does not say it handles this is recreated with its state kept, so it may redraw briefly.\nSystem: Pixel scales the window to the same physical size. Text can look a little blurry.\nAutomatic picks System for apps that break when their scale changes while they run, such as YouTube;\nfor any other app it picks App if the app says it handles this, and System if not.\nAutomatic and System never restart the app.")
     }
 }
 
@@ -719,7 +719,7 @@ pub fn full_screen_indexes(window: Option<&AppWindow>) -> (usize, usize) {
 }
 
 /// Whether an app's "Start below the title bar" switch shows on: the app's own setting, or,
-/// for an app the user chose nothing for, whether it is on DSA's built-in list of apps that
+/// for an app the user chose nothing for, whether it is on Pixel's built-in list of apps that
 /// start below the title bar (`by_default`).
 pub fn starts_below_title_bar(window: Option<&AppWindow>, by_default: bool) -> bool {
     window.map_or(by_default, |window| window.below_title_bar)
@@ -748,7 +748,7 @@ pub fn run_as_arm_view(app: &App) -> RunAsArmView {
                 "ARM translation is not on. Turn it on under ARM apps and restart Android."
             }
             "arm-only" => "This app has only ARM code, so it always runs as ARM.",
-            _ => "This version of DSA cannot say whether the app can run as ARM.",
+            _ => "This version of Pixel cannot say whether the app can run as ARM.",
         })
     };
     RunAsArmView {
@@ -758,7 +758,7 @@ pub fn run_as_arm_view(app: &App) -> RunAsArmView {
     }
 }
 
-/// What follows a change of the "Run as ARM" switch, from how `dsa` answered.
+/// What follows a change of the "Run as ARM" switch, from how `pixel` answered.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RunAsArmNext {
     /// It is done; the toast says how the app runs now.
@@ -794,7 +794,7 @@ pub fn run_as_arm_next(label: &str, on: bool, outcome: &Outcome) -> RunAsArmNext
     ))
 }
 
-/// The root levels an app can have, as `dsa apps root` names them, in the order the Apps
+/// The root levels an app can have, as `pixel apps root` names them, in the order the Apps
 /// page lists them.
 pub const ROOT_LEVELS: [&str; 3] = ["off", "ask", "remember"];
 
@@ -825,7 +825,7 @@ pub fn root_view(app: &App) -> RootView {
         (None, "unavailable") => {
             tr("Root access is off for this computer. An administrator turns it on under Advanced.")
         }
-        (None, _) => tr("This version of DSA cannot say how far the app may use root."),
+        (None, _) => tr("This version of Pixel cannot say how far the app may use root."),
     };
     RootView {
         index,
@@ -907,7 +907,7 @@ pub fn install_reason(status: &str) -> String {
         "encrypted-bundle" => "the bundle is encrypted, so its APKs cannot be read. Get the app as an APK, or as a newer bundle.",
         "split-signature-mismatch" => "a split APK of the bundle is signed with another key than its base APK, so Android would refuse it.",
         "invalid-bundle" => "the bundle is not one app that Android can install.",
-        "unsupported-abi" => "the app has no 64-bit code that DSA's Android runs: x86_64, or arm64-v8a through ARM translation. Get one of those builds.",
+        "unsupported-abi" => "the app has no 64-bit code that Pixel's Android runs: x86_64, or arm64-v8a through ARM translation. Get one of those builds.",
         "translation-off" => "the app has only ARM code (arm64-v8a), and ARM translation is off. Turn it on under ARM apps, restart Android and install it again.",
         _ => "Android did not install the app.",
     })
@@ -978,7 +978,7 @@ pub fn arm_abis(arm: &ArmTranslation) -> String {
 /// from, and the terms the user accepts.
 pub fn arm_google_notice() -> String {
     trf(
-        "DSA downloads Google's Android emulator image for this Android version and takes out only its ARM translator.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nThe translator is Google's software. DSA does not ship or pass it on.\n\nThe translator works from the next start of Android.",
+        "Pixel downloads Google's Android emulator image for this Android version and takes out only its ARM translator.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nThe translator is Google's software. Pixel does not ship or pass it on.\n\nThe translator works from the next start of Android.",
         &[
             crate::model::GOOGLE_ARM_SOURCE,
             crate::model::GOOGLE_ARM_TERMS_URL,
@@ -1009,7 +1009,7 @@ pub fn gapps_status(gapps: &Gapps) -> String {
             tr("Removed. The Google apps stay in Android until it restarts.")
         }
         GappsState::ReinstallNeeded => trf(
-            "{0} was installed by an older DSA and is no longer used, so Android starts without Google's apps. Install Google Play again.",
+            "{0} was installed by an older Pixel and is no longer used, so Android starts without Google's apps. Install Google Play again.",
             &[&package],
         ),
         GappsState::Installed if gapps.package.is_some() => trf("Installed: {0}.", &[&package]),
@@ -1093,7 +1093,7 @@ pub fn widevine_status(widevine: &crate::model::Widevine) -> String {
 /// from, and the terms the user accepts.
 pub fn widevine_notice() -> String {
     trf(
-        "DSA downloads Google's Android emulator image for this Android version and takes out only its Widevine module, unchanged.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nWidevine is Google's software. DSA does not ship or pass it on.\n\nWidevine here is security level L3, so streaming services send standard definition (SD) at most.\n\nWidevine works from the next start of Android.",
+        "Pixel downloads Google's Android emulator image for this Android version and takes out only its Widevine module, unchanged.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nWidevine is Google's software. Pixel does not ship or pass it on.\n\nWidevine here is security level L3, so streaming services send standard definition (SD) at most.\n\nWidevine works from the next start of Android.",
         &[
             crate::model::WIDEVINE_SOURCE,
             crate::model::WIDEVINE_TERMS_URL,
@@ -1155,7 +1155,7 @@ pub fn backup_switch_subtitle(backup: Option<&Backup>) -> String {
         Some(backup) if !backup.enabled && backup.has_backups_kept() => format!(
             "{what}\n{}",
             trf(
-                "Earlier backups of {0} apps ({1}) are still kept in your DSA Backup folder.",
+                "Earlier backups of {0} apps ({1}) are still kept in your Pixel Backup folder.",
                 &[&backup.packages.to_string(), &size_bytes(backup.size)],
             )
         ),
@@ -1189,7 +1189,7 @@ pub fn key_protection_text(key: &KeyProtection) -> String {
             tr("Android's keys get their protection the first time Android starts.")
         }
         KeyProtectionShown::Tpm => tr("Sealed by this computer's TPM.\nA copy of Android's disk cannot open the apps' keys or Android's encrypted storage anywhere else."),
-        KeyProtectionShown::Keyring => tr("Kept by your keyring only, because this computer has no TPM 2.0 that can be used.\nOnce one works, DSA seals the keys with it."),
+        KeyProtectionShown::Keyring => tr("Kept by your keyring only, because this computer has no TPM 2.0 that can be used.\nOnce one works, Pixel seals the keys with it."),
         KeyProtectionShown::Other => trf("Protected by {0}.", &[&key.description]),
     }
 }
@@ -1272,7 +1272,7 @@ pub fn network_mode_text(network: Option<&Network>) -> String {
             "Connected to this computer's network as a device of its own (advanced networking)."
         }
         Some(NetworkMode::Off) => "Android is not running, so it has no network yet.",
-        _ => "The DSA service does not report the network. Update DSA to see it.",
+        _ => "The Pixel service does not report the network. Update Pixel to see it.",
     })
 }
 
@@ -1405,12 +1405,12 @@ pub fn identity_label(key: &str) -> String {
     })
 }
 
-/// Where a default came from, as the page says it: `computer` or `dsa`.
+/// Where a default came from, as the page says it: `computer` or `pixel`.
 pub fn origin_label(origin: &str) -> String {
     if origin == "computer" {
         tr("Default: from this computer")
     } else {
-        tr("Default: DSA's value")
+        tr("Default: Pixel's value")
     }
 }
 
@@ -1430,11 +1430,11 @@ pub fn identity_problem(key: &str, value: &str) -> Option<String> {
     if value.is_empty() {
         return None;
     }
-    let field = dsa_host_core::device_identity::Field::parse(key).ok()?;
+    let field = pixel_host_core::device_identity::Field::parse(key).ok()?;
     field.check(value).err()
 }
 
-/// The priorities of Android's log, lowest first, as `dsa logcat` takes them.
+/// The priorities of Android's log, lowest first, as `pixel logcat` takes them.
 pub const LOG_PRIORITIES: [&str; 6] = ["V", "D", "I", "W", "E", "F"];
 
 pub fn priority_label(priority: &str) -> String {
@@ -1466,7 +1466,7 @@ impl LogView {
     /// The most lines the page keeps.
     pub const LIMIT: usize = 5000;
 
-    /// Adds a line `dsa logcat --json` printed. Returns whether the page should show it now.
+    /// Adds a line `pixel logcat --json` printed. Returns whether the page should show it now.
     pub fn add(&mut self, json_line: &str) -> bool {
         let Some(line) = crate::model::LogLine::parse(json_line) else {
             return false;
@@ -1574,7 +1574,7 @@ pub fn item_name(action: &str, item: &str) -> String {
     trf("{0}, {1}", &[action, item])
 }
 
-/// The user's DSA logs: the window manager's and the app windows'.
+/// The user's Pixel logs: the window manager's and the app windows'.
 pub fn user_log_folder() -> std::path::PathBuf {
     let data = std::env::var_os("XDG_DATA_HOME")
         .map(std::path::PathBuf::from)
@@ -1583,7 +1583,7 @@ pub fn user_log_folder() -> std::path::PathBuf {
             std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join(".local/share"))
         })
         .unwrap_or_else(|| "/tmp".into());
-    data.join("dsa").join("logs")
+    data.join("pixel").join("logs")
 }
 
 /// The service's and Android's logs: the folder the service reports, or the machine's.
@@ -1591,18 +1591,18 @@ pub fn service_log_folder(reported: Option<&str>) -> std::path::PathBuf {
     reported
         .filter(|p| !p.is_empty())
         .map(std::path::PathBuf::from)
-        .unwrap_or_else(|| "/var/lib/dsa/logs".into())
+        .unwrap_or_else(|| "/var/lib/pixel/logs".into())
 }
 
-/// Where the packages put the licences of everything DSA ships.
+/// Where the packages put the licences of everything Pixel ships.
 pub const LICENSE_FOLDER: &str = "/usr/share/doc/desktop-subsystem-for-android";
 
 /// Where the source code is.
-pub const SOURCE_URL: &str = "https://github.com/thisisthepy/desktop-subsystem-for-android";
+pub const SOURCE_URL: &str = "https://github.com/Guiruo/desktop-subsystem-for-android";
 
 /// The program that starts the user's window manager again: the compositor's user unit.
 pub fn restart_window_manager_command() -> Vec<&'static str> {
-    vec!["systemctl", "--user", "restart", "dsa-compositor.service"]
+    vec!["systemctl", "--user", "restart", "pixel-compositor.service"]
 }
 
 /// The program that shows the system's software updates, when the desktop has one.
@@ -1613,13 +1613,13 @@ pub fn software_updates_commands() -> Vec<Vec<&'static str>> {
     ]
 }
 
-/// How long the service may stay away during an update of DSA before the page stops waiting
+/// How long the service may stay away during an update of Pixel before the page stops waiting
 /// for it and says so.
 pub const PROGRAM_RESTART_LIMIT: std::time::Duration = std::time::Duration::from_secs(10 * 60);
 
-/// An update of DSA itself while it runs: what it is doing, the version, and that the user
-/// should leave DSA alone until it is done. The service reports the phase in its status; while
-/// the service is being replaced there is no service to ask, and that gap reads as DSA
+/// An update of Pixel itself while it runs: what it is doing, the version, and that the user
+/// should leave Pixel alone until it is done. The service reports the phase in its status; while
+/// the service is being replaced there is no service to ask, and that gap reads as Pixel
 /// restarting, not as an error. Once the new service answers, the page says which version runs.
 /// The same rules as the Windows and macOS apps' view models.
 #[derive(Debug, Clone, Default)]
@@ -1666,12 +1666,12 @@ impl ProgramUpdateFollower {
         let version = self.version.as_str();
         match self.phase() {
             ProgramUpdatePhase::Starting => tr("Getting the update ready"),
-            ProgramUpdatePhase::Downloading => trf("Downloading DSA {0}", &[version]),
+            ProgramUpdatePhase::Downloading => trf("Downloading Pixel {0}", &[version]),
             ProgramUpdatePhase::StoppingAndroid => {
-                trf("Stopping Android to install DSA {0}", &[version])
+                trf("Stopping Android to install Pixel {0}", &[version])
             }
-            ProgramUpdatePhase::Installing => trf("Installing DSA {0}", &[version]),
-            ProgramUpdatePhase::Restarting => tr("DSA is restarting to finish the update"),
+            ProgramUpdatePhase::Installing => trf("Installing Pixel {0}", &[version]),
+            ProgramUpdatePhase::Restarting => tr("Pixel is restarting to finish the update"),
             _ => String::new(),
         }
     }
@@ -1682,9 +1682,9 @@ impl ProgramUpdateFollower {
             .then(|| trf("Version {0}", &[self.version.as_str()]))
     }
 
-    /// The line that asks the user to leave DSA alone while the update runs.
+    /// The line that asks the user to leave Pixel alone while the update runs.
     pub fn keep_open_text() -> String {
-        tr("Do not close DSA or start Android apps until the update is done.")
+        tr("Do not close Pixel or start Android apps until the update is done.")
     }
 
     /// How the update ended, once it has: whether it succeeded, and the text.
@@ -1695,7 +1695,7 @@ impl ProgramUpdateFollower {
             ProgramUpdatePhase::Failed if self.not_back => Some((
                 false,
                 trf(
-                    "DSA has not come back after the update to {0}. If it does not start soon, restart the computer.",
+                    "Pixel has not come back after the update to {0}. If it does not start soon, restart the computer.",
                     &[version],
                 ),
             )),
@@ -1815,13 +1815,13 @@ impl ProgramUpdateFollower {
 /// What the status page shows for the service's last reason, in `lang`: a start the host
 /// refused reads as a problem with this computer, and a crash as Android having stopped
 /// unexpectedly, in core's words, with its reason; any other reason as the service gave it.
-pub fn last_reason_text(reason: &str, lang: dsa_host_core::ui_language::UiLanguage) -> String {
-    dsa_host_core::start_failure::localized_host_problem(lang, reason)
-        .or_else(|| dsa_host_core::guest_crash::localized_crash(lang, reason))
+pub fn last_reason_text(reason: &str, lang: pixel_host_core::ui_language::UiLanguage) -> String {
+    pixel_host_core::start_failure::localized_host_problem(lang, reason)
+        .or_else(|| pixel_host_core::guest_crash::localized_crash(lang, reason))
         .unwrap_or_else(|| reason.to_string())
 }
 
 /// The language this app's session shows messages in, as gettext picks it.
-pub fn session_language() -> dsa_host_core::ui_language::UiLanguage {
-    dsa_host_core::ui_language::UiLanguage::from_posix_env(|name| std::env::var(name).ok())
+pub fn session_language() -> pixel_host_core::ui_language::UiLanguage {
+    pixel_host_core::ui_language::UiLanguage::from_posix_env(|name| std::env::var(name).ok())
 }

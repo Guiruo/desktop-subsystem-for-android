@@ -1,12 +1,12 @@
-//! Google's ARM translator in the ARM apps section of DSA Settings for Linux, without a
+//! Google's ARM translator in the ARM apps section of Pixel Settings for Linux, without a
 //! display: the command line it runs, what it reads from the answer, and what the confirmation
 //! says before anything is downloaded.
 
 use std::sync::{Arc, Mutex};
 
-use dsa_settings_linux::api::{Dsa, Failure};
-use dsa_settings_linux::model::{ArmTranslation, Client};
-use dsa_settings_linux::view;
+use pixel_settings_linux::api::{Pixel, Failure};
+use pixel_settings_linux::model::{ArmTranslation, Client};
+use pixel_settings_linux::view;
 use serde_json::json;
 
 /// A stand-in for the service: it records each command line and answers with `answer`.
@@ -15,7 +15,7 @@ struct Fake {
     answer: String,
 }
 
-impl Dsa for Fake {
+impl Pixel for Fake {
     fn run(&self, args: &[String]) -> Result<String, Failure> {
         self.calls.lock().unwrap().push(args.to_vec());
         Ok(self.answer.clone())
@@ -65,13 +65,13 @@ fn fr25_the_google_button_runs_fetch_google_with_the_users_agreement() {
 }
 
 #[test]
-fn fr25_the_google_rows_show_only_where_dsa_can_fetch_it() {
+fn fr25_the_google_rows_show_only_where_pixel_can_fetch_it() {
     let offered = ArmTranslation::read(&status(true, json!(null)));
     assert!(offered.google_fetch_available);
     // An ARM64 computer runs ARM apps itself.
     let arm64 = ArmTranslation::read(&status(false, json!(null)));
     assert!(!arm64.google_fetch_available);
-    // A dsa that cannot fetch it does not say it can.
+    // A pixel that cannot fetch it does not say it can.
     let old = ArmTranslation::read(&json!({ "package": null }));
     assert!(!old.google_fetch_available);
 }

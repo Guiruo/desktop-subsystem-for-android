@@ -40,13 +40,13 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-use dsa_host_core::background::{
+use pixel_host_core::background::{
     BackgroundApp, BackgroundCommand, BackgroundEvent, MediaCommand, MediaSession,
 };
-use dsa_host_core::compositor::window_hosts::MediaButtons;
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_core::ui_language::UiLanguage;
-use dsa_transport::Connector;
+use pixel_host_core::compositor::window_hosts::MediaButtons;
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_core::ui_language::UiLanguage;
+use pixel_transport::Connector;
 use sha2::{Digest, Sha256};
 
 use crate::compositor::fluent::glyph;
@@ -55,7 +55,7 @@ use crate::compositor::fluent_menu::{Anchor, MenuEntry, MenuItem};
 use crate::compositor::log::{note, CompositorLogger};
 
 /// What the window manager calls itself to the service.
-const BUILD: &str = "dsa-wm background apps";
+const BUILD: &str = "pixel-wm background apps";
 
 /// How long a request to the service is waited for.
 const ANSWER: Duration = Duration::from_secs(5);
@@ -80,7 +80,7 @@ pub const MENU_FIRST_ACTION: u32 = 100;
 /// different for every app. It is a name-based UUID (version 5 layout) made from a SHA-256 of
 /// the package under a prefix of this program's own.
 pub fn tray_guid(package: &str) -> u128 {
-    let digest = Sha256::digest(format!("Thisisthepy.DSA.tray.{package}").as_bytes());
+    let digest = Sha256::digest(format!("Guiruo.PixelForWindows.tray.{package}").as_bytes());
     let mut bytes = [0u8; 16];
     bytes.copy_from_slice(&digest[..16]);
     bytes[6] = (bytes[6] & 0x0f) | 0x50;
@@ -336,7 +336,7 @@ pub fn stop_chosen(
 }
 
 /// The Segoe Fluent Icons glyph of a notification action, read from its title as a media
-/// notification names its actions (in any of the languages DSA speaks): play, pause, previous,
+/// notification names its actions (in any of the languages Pixel speaks): play, pause, previous,
 /// next, stop. `None` for any other action, which shows no icon.
 pub fn action_glyph(title: &str) -> Option<char> {
     let title = title.trim().to_lowercase();
@@ -509,7 +509,7 @@ pub fn chosen(id: u32) -> Option<BackgroundCommand> {
         MENU_OPEN => Some(BackgroundCommand::Open),
         MENU_STOP => Some(BackgroundCommand::Stop),
         id if (MENU_FIRST_ACTION
-            ..MENU_FIRST_ACTION + dsa_host_core::background::MAX_ACTIONS as u32)
+            ..MENU_FIRST_ACTION + pixel_host_core::background::MAX_ACTIONS as u32)
             .contains(&id) =>
         {
             Some(BackgroundCommand::Action(id - MENU_FIRST_ACTION))
@@ -745,7 +745,7 @@ impl WindowsTray {
         let controller = Arc::new(std::sync::atomic::AtomicIsize::new(0));
         let slot = Arc::clone(&controller);
         let thread = thread::Builder::new()
-            .name("dsa-wm-tray".into())
+            .name("pixel-wm-tray".into())
             .spawn(move || win::run(slot, command_rx, report_tx, ready_tx, logger))
             .map_err(|e| format!("could not start the tray's thread: {e}"))?;
         match ready.recv() {
@@ -799,7 +799,7 @@ mod win {
     use std::sync::mpsc::{Receiver, Sender};
     use std::sync::Arc;
 
-    use dsa_host_core::background::{BackgroundApp, BackgroundCommand, MediaSession};
+    use pixel_host_core::background::{BackgroundApp, BackgroundCommand, MediaSession};
     use windows_sys::core::GUID;
     use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
     use windows_sys::Win32::Graphics::Gdi::{
@@ -837,7 +837,7 @@ mod win {
     const NIN_SELECT: u32 = 0x0400;
     const NIN_KEYSELECT: u32 = 0x0401;
 
-    /// DSA's own notification area icon, in one colour: dark for a light taskbar, white for
+    /// Pixel's own notification area icon, in one colour: dark for a light taskbar, white for
     /// a dark one. An app whose icon cannot be read shows it.
     const TRAY_FOR_LIGHT_TASKBAR: &[u8] = include_bytes!("../../resources/icons/tray-light.ico");
     const TRAY_FOR_DARK_TASKBAR: &[u8] = include_bytes!("../../resources/icons/tray-dark.ico");
@@ -846,10 +846,10 @@ mod win {
         id: u32,
         app: BackgroundApp,
         icon: HICON,
-        /// Whether it is DSA's own icon, drawn for the taskbar's theme, rather than the app's.
+        /// Whether it is Pixel's own icon, drawn for the taskbar's theme, rather than the app's.
         themed: bool,
         /// Whether the icon is known by its GUID, or by the window and ID: Windows refuses
-        /// a GUID it has seen with another program's path, as after DSA moved.
+        /// a GUID it has seen with another program's path, as after Pixel moved.
         by_guid: bool,
     }
 
@@ -917,8 +917,8 @@ mod win {
                 None
             }
         };
-        let class = wide(&format!("DsaWmTray_{}", std::process::id()));
-        let media_class = wide(&format!("DsaWmMedia_{}", std::process::id()));
+        let class = wide(&format!("PixelWmTray_{}", std::process::id()));
+        let media_class = wide(&format!("PixelWmMedia_{}", std::process::id()));
         // SAFETY: the module handle of this process.
         let instance = unsafe { GetModuleHandleW(null()) };
         for (name, proc_) in [
@@ -1065,7 +1065,7 @@ mod win {
                 0
             }
             WM_SETTINGCHANGE => {
-                // The taskbar's theme changed: DSA's own icons are drawn again in its colour.
+                // The taskbar's theme changed: Pixel's own icons are drawn again in its colour.
                 let area = setting_name(lparam);
                 if area == "ImmersiveColorSet" {
                     let apps: Vec<BackgroundApp> = with_state(|s| {
@@ -1234,7 +1234,7 @@ mod win {
             added = unsafe { Shell_NotifyIconW(NIM_ADD, &data) } != 0;
         }
         if !added {
-            // Windows keeps a GUID for the program path it first saw it with; after DSA
+            // Windows keeps a GUID for the program path it first saw it with; after Pixel
             // moved, the icon goes by this window and its ID instead.
             icon.by_guid = false;
             data = icon_data(controller, &icon, &package);
@@ -1303,16 +1303,16 @@ mod win {
         status == 0 && value == 1
     }
 
-    /// The PNG image of DSA's own notification area icon for the taskbar's theme: the
+    /// The PNG image of Pixel's own notification area icon for the taskbar's theme: the
     /// smallest of its sizes that is at least `size` pixels, else its largest.
-    fn dsa_tray_png(size: u32) -> Option<Vec<u8>> {
+    fn pixel_tray_png(size: u32) -> Option<Vec<u8>> {
         let file = if taskbar_is_light() {
             TRAY_FOR_LIGHT_TASKBAR
         } else {
             TRAY_FOR_DARK_TASKBAR
         };
-        let images = dsa_exe_resources::parse_ico(file).ok()?;
-        let side = |image: &dsa_exe_resources::IconImage| match image.width {
+        let images = pixel_exe_resources::parse_ico(file).ok()?;
+        let side = |image: &pixel_exe_resources::IconImage| match image.width {
             0 => 256,
             width => u32::from(width),
         };
@@ -1324,9 +1324,9 @@ mod win {
             .map(|image| image.data.clone())
     }
 
-    /// An icon of the notification area's size from the app's PNG, else DSA's own icon for
+    /// An icon of the notification area's size from the app's PNG, else Pixel's own icon for
     /// the taskbar's theme, else the default application icon. The flag says whether it is
-    /// DSA's own icon, which changes with the taskbar's theme.
+    /// Pixel's own icon, which changes with the taskbar's theme.
     fn make_icon(controller: HWND, png: &[u8]) -> (HICON, bool) {
         // SAFETY: plain calls; the DPI of a window of this thread.
         let size = unsafe {
@@ -1347,7 +1347,7 @@ mod win {
         };
         let (pixels, themed) = match decode(png) {
             Some(pixels) => (Some(pixels), false),
-            None => (dsa_tray_png(size).and_then(|png| decode(&png)), true),
+            None => (pixel_tray_png(size).and_then(|png| decode(&png)), true),
         };
         let fallback = || {
             // SAFETY: a system icon, which is never destroyed.
@@ -1510,7 +1510,7 @@ mod media {
     use std::ptr::{null, null_mut};
     use std::sync::mpsc::Sender;
 
-    use dsa_host_core::background::{MediaCommand, MediaSession, Playback};
+    use pixel_host_core::background::{MediaCommand, MediaSession, Playback};
     use windows::core::{HSTRING, PWSTR};
     use windows::Foundation::TypedEventHandler;
     use windows::Media::{
@@ -1987,7 +1987,7 @@ mod tests {
 
     #[test]
     fn fr24_stop_asks_first_until_the_user_says_not_to() {
-        use dsa_host_core::background::BackgroundCommand::Stop;
+        use pixel_host_core::background::BackgroundCommand::Stop;
         let stop = TrayReport::Command("com.example.music".into(), Stop);
         // Asked, and cancelled: nothing is stopped, and it asks again next time.
         let mut ask = true;
@@ -2036,12 +2036,12 @@ mod tests {
 
     #[test]
     fn fr24_the_tray_follows_the_service_and_passes_a_stop_back() {
-        use dsa_host_core::host_api::UserAndroid;
-        use dsa_host_core::host_api_conformance::{FakeAndroids, RunningService};
-        use dsa_host_core::session::BackgroundRequest;
+        use pixel_host_core::host_api::UserAndroid;
+        use pixel_host_core::host_api_conformance::{FakeAndroids, RunningService};
+        use pixel_host_core::session::BackgroundRequest;
         use std::time::Instant;
 
-        let (listener, connector) = dsa_transport::local::pair();
+        let (listener, connector) = pixel_transport::local::pair();
         let androids = Arc::new(FakeAndroids::default());
         let _service = RunningService::start(Box::new(listener), androids.clone());
         let recorded = Arc::new(std::sync::Mutex::new(Recorded::default()));
@@ -2102,14 +2102,14 @@ mod tests {
 
     #[test]
     fn fr24_the_taskbar_preview_buttons_follow_the_session_and_reach_it() {
-        use dsa_host_core::background::Playback;
-        use dsa_host_core::host_api::UserAndroid;
-        use dsa_host_core::host_api_conformance::{FakeAndroids, RunningService};
-        use dsa_host_core::session::BackgroundRequest;
+        use pixel_host_core::background::Playback;
+        use pixel_host_core::host_api::UserAndroid;
+        use pixel_host_core::host_api_conformance::{FakeAndroids, RunningService};
+        use pixel_host_core::session::BackgroundRequest;
         use std::sync::mpsc;
         use std::time::Instant;
 
-        let (listener, connector) = dsa_transport::local::pair();
+        let (listener, connector) = pixel_transport::local::pair();
         let androids = Arc::new(FakeAndroids::default());
         let _service = RunningService::start(Box::new(listener), androids.clone());
         let recorded = Arc::new(std::sync::Mutex::new(Recorded::default()));

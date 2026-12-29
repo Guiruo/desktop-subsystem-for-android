@@ -1,10 +1,10 @@
-//! The keys DSA keeps for each user (their backup key and their Android's KeyMint root key) in
+//! The keys Pixel keeps for each user (their backup key and their Android's KeyMint root key) in
 //! the user's Secret Service, `org.freedesktop.secrets` on their session bus: GNOME Keyring,
 //! KWallet or KeePassXC, whichever their desktop runs.
 //!
 //! The service runs as root and cannot use a user's session bus: the bus accepts only its own
 //! user. Each load or store therefore runs in a short helper process started as the user
-//! (`dsa-linux-hostd secret-service-helper`, with the user's IDs and their bus's address and
+//! (`pixel-linux-hostd secret-service-helper`, with the user's IDs and their bus's address and
 //! nothing else of the service's environment). The request and the secret pass over the
 //! helper's standard input and output, never its arguments or environment, which other
 //! processes can read.
@@ -15,7 +15,7 @@
 //!   that could watch it there, a bus monitor of the same user or root, could as well ask the
 //!   Secret Service for the item, so the transport encryption the other algorithm offers would
 //!   protect it from nobody.
-//! - `SearchItems` for the attributes `application` (`io.github.thisisthepy.DSA`) and
+//! - `SearchItems` for the attributes `application` (`io.github.guiruo.Pixel`) and
 //!   `purpose` (the key's name), and `Unlock` for an item that is locked. Unlocking may need a
 //!   prompt, which the user's keyring shows on their desktop. A keyring that stays locked
 //!   (the prompt was dismissed, or nobody answered it) makes the key unavailable, with that
@@ -26,15 +26,15 @@
 //! The rules are plain functions over [`SecretBus`], tested with a fake; the bus itself and the
 //! helper process build on Linux only.
 
-use dsa_host_core::hex::encode as hex;
+use pixel_host_core::hex::encode as hex;
 use std::time::Duration;
 
-use dsa_host_core::host_keys::{KeyError, KeyPurpose, Secret};
+use pixel_host_core::host_keys::{KeyError, KeyPurpose, Secret};
 
-/// The `application` attribute of every item DSA keeps.
-pub const APPLICATION: &str = "io.github.thisisthepy.DSA";
+/// The `application` attribute of every item Pixel keeps.
+pub const APPLICATION: &str = "io.github.guiruo.Pixel";
 
-/// The hidden subcommand of `dsa-linux-hostd` that runs the helper.
+/// The hidden subcommand of `pixel-linux-hostd` that runs the helper.
 pub const HELPER_ARG: &str = "secret-service-helper";
 
 /// How long a prompt to unlock the keyring may stay unanswered.
@@ -157,7 +157,7 @@ pub trait SecretBus {
 pub fn no_service_reason(detail: &str) -> String {
     format!(
         "no Secret Service runs in your desktop session (GNOME Keyring, KWallet or KeePassXC \
-         provide one), so DSA has nowhere safe to keep its keys ({detail})"
+         provide one), so Pixel has nowhere safe to keep its keys ({detail})"
     )
 }
 
@@ -194,7 +194,7 @@ fn answer_prompt(bus: &dyn SecretBus, prompt: &str, what: &str) -> Result<Vec<St
     match bus.prompt(prompt).map_err(failed(what))? {
         PromptOutcome::Completed(objects) => Ok(objects),
         PromptOutcome::Dismissed => Err(KeyError::Unavailable(format!(
-            "the keyring that keeps DSA's keys is locked, and the prompt {what} was dismissed"
+            "the keyring that keeps Pixel's keys is locked, and the prompt {what} was dismissed"
         ))),
     }
 }
@@ -209,7 +209,7 @@ fn unlock(bus: &dyn SecretBus, object: &str) -> Result<(), KeyError> {
         Ok(())
     } else {
         Err(KeyError::Unavailable(
-            "the keyring that keeps DSA's keys is locked and was not unlocked".into(),
+            "the keyring that keeps Pixel's keys is locked and was not unlocked".into(),
         ))
     }
 }
@@ -244,7 +244,7 @@ pub fn load(bus: &dyn SecretBus, purpose: KeyPurpose) -> Result<Option<Secret>, 
             .map_err(failed("to give the key"))?;
         Secret::from_slice(&wire.value).map(Some).ok_or_else(|| {
             KeyError::Unreadable(format!(
-                "the {} in the keyring is {} bytes long, not 32; it was not made by DSA",
+                "the {} in the keyring is {} bytes long, not 32; it was not made by Pixel",
                 purpose.description(),
                 wire.value.len()
             ))
@@ -268,7 +268,7 @@ pub fn store(bus: &dyn SecretBus, purpose: KeyPurpose, secret: &Secret) -> Resul
                     .into_iter()
                     .next()
                     .ok_or_else(|| {
-                        KeyError::Unavailable("the desktop made no keyring for DSA's keys".into())
+                        KeyError::Unavailable("the desktop made no keyring for Pixel's keys".into())
                     })?;
             }
         }
@@ -342,13 +342,13 @@ pub fn decode_request(data: &[u8]) -> Result<HelperRequest, String> {
     let purpose = words
         .next()
         .and_then(purpose_named)
-        .ok_or("the request names no key DSA keeps")?;
+        .ok_or("the request names no key Pixel keeps")?;
     let request = match (verb, words.next()) {
         ("load", None) => HelperRequest::Load(purpose),
         ("remove", None) => HelperRequest::Remove(purpose),
         ("store", Some(value)) => {
             let mut bytes =
-                dsa_host_core::hex::decode(value).ok_or("the key in the request is not hex")?;
+                pixel_host_core::hex::decode(value).ok_or("the key in the request is not hex")?;
             let secret = Secret::from_slice(&bytes);
             wipe(&mut bytes);
             HelperRequest::Store(
@@ -386,7 +386,7 @@ pub fn decode_answer(data: &[u8]) -> Result<Option<Secret>, KeyError> {
     match kind {
         "none" if rest.is_empty() => Ok(None),
         "secret" => {
-            let mut bytes = dsa_host_core::hex::decode(rest).ok_or_else(unreadable)?;
+            let mut bytes = pixel_host_core::hex::decode(rest).ok_or_else(unreadable)?;
             let secret = Secret::from_slice(&bytes);
             wipe(&mut bytes);
             secret.map(Some).ok_or_else(unreadable)
@@ -430,7 +430,7 @@ mod linux {
     use std::thread;
     use std::time::Duration;
 
-    use dsa_host_core::host_keys::{HostKeyStore, KeyError, KeyPurpose, Secret};
+    use pixel_host_core::host_keys::{HostKeyStore, KeyError, KeyPurpose, Secret};
     use zbus::blocking::{Connection, Proxy};
     use zbus::zvariant::{ObjectPath, OwnedObjectPath, OwnedValue, Value};
 
@@ -665,7 +665,7 @@ mod linux {
         super::wipe(&mut line);
     }
 
-    /// `dsa-linux-hostd secret-service-helper`: reads one request from standard input, runs
+    /// `pixel-linux-hostd secret-service-helper`: reads one request from standard input, runs
     /// it against the session bus `DBUS_SESSION_BUS_ADDRESS` names, and writes the answer to
     /// standard output.
     pub fn helper_main() -> ExitCode {
@@ -690,7 +690,7 @@ mod linux {
         thread::spawn(|| {
             thread::sleep(PROMPT_WAIT);
             answer_once(&Err(KeyError::Unavailable(format!(
-                "the keyring that keeps DSA's keys is locked, and nobody unlocked it within {} \
+                "the keyring that keeps Pixel's keys is locked, and nobody unlocked it within {} \
                  minutes",
                 PROMPT_WAIT.as_secs() / 60
             ))));
@@ -699,7 +699,7 @@ mod linux {
         let answer = match Connection::session() {
             Ok(connection) => serve_request(&ZbusSecrets { connection }, &request),
             Err(error) => Err(KeyError::Unavailable(format!(
-                "your desktop session's bus cannot be reached, so DSA cannot use its Secret \
+                "your desktop session's bus cannot be reached, so Pixel cannot use its Secret \
                  Service: {error}"
             ))),
         };
@@ -734,7 +734,7 @@ mod linux {
             if !socket.exists() {
                 return Err(KeyError::Unavailable(format!(
                     "{} has no desktop session running, so their Secret Service cannot keep \
-                     DSA's keys; sign in to the desktop first",
+                     Pixel's keys; sign in to the desktop first",
                     self.account.name
                 )));
             }
@@ -975,7 +975,7 @@ mod tests {
                 replace,
                 "an item of the same key is replaced, never doubled"
             );
-            assert!(label.contains("Desktop Subsystem for Android"));
+            assert!(label.contains("归若的Pixel For Windows"));
             assert_eq!(secret.session, "/org/freedesktop/secrets/session/s1");
             let path = format!("{collection}/{}", wanted[1].1);
             let attributes = wanted
@@ -1041,7 +1041,7 @@ mod tests {
         assert_eq!(
             attributes(KeyPurpose::KeyMintRoot),
             [
-                ("application", "io.github.thisisthepy.DSA"),
+                ("application", "io.github.guiruo.Pixel"),
                 ("purpose", "keymint-root-key")
             ]
         );

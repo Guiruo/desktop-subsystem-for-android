@@ -7,9 +7,9 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::clipboard::{self, Clip, HostClipboard};
-use dsa_host_core::host_api_conformance::{FakeAndroids, RunningService};
-use dsa_transport::local;
+use pixel_host_core::clipboard::{self, Clip, HostClipboard};
+use pixel_host_core::host_api_conformance::{FakeAndroids, RunningService};
+use pixel_transport::local;
 
 const WAIT: Duration = Duration::from_secs(10);
 

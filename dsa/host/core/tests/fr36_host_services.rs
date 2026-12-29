@@ -8,32 +8,32 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use dsa_host_core::backup::crypto::{
+use pixel_host_core::backup::crypto::{
     parse_recovery_key, recovery_key, BackupKey, DecryptingReader, EncryptingWriter, OpenError,
 };
-use dsa_host_core::backup::{records, BackupService, BackupSwitch, FileSwitch};
-use dsa_host_core::data_reset::{reset_user_data, TemplateDataDisk};
-use dsa_host_core::handshake::ControlHandshake;
-use dsa_host_core::host_keys::{
+use pixel_host_core::backup::{records, BackupService, BackupSwitch, FileSwitch};
+use pixel_host_core::data_reset::{reset_user_data, TemplateDataDisk};
+use pixel_host_core::handshake::ControlHandshake;
+use pixel_host_core::host_keys::{
     load_or_create, sealer_of, Hardware, HostKeyStore, KeyError, KeyPurpose, NoKeyStore,
     SealedFileStore, SealedKeys, Sealer, SealerSource, Secret,
 };
-use dsa_host_core::keymint_root::{ask_root_key, root_key};
-use dsa_host_core::passkeys::asset_links::{fingerprint, HttpsGet};
-use dsa_host_core::passkeys::encoding::{attested_credential, base64url, from_base64url};
-use dsa_host_core::passkeys::{
+use pixel_host_core::keymint_root::{ask_root_key, root_key};
+use pixel_host_core::passkeys::asset_links::{fingerprint, HttpsGet};
+use pixel_host_core::passkeys::encoding::{attested_credential, base64url, from_base64url};
+use pixel_host_core::passkeys::{
     https_origin_host, valid_rp_id, CeremonyResult, PasskeyEvent, PasskeyService,
 };
-use dsa_host_core::session::{GuestLauncher, Session, SessionConfig, SessionState};
-use dsa_protocol::auth::BootSecret;
-use dsa_protocol::control::{
+use pixel_host_core::session::{GuestLauncher, Session, SessionConfig, SessionState};
+use pixel_protocol::auth::BootSecret;
+use pixel_protocol::control::{
     self, envelope::Body, BackupDataKind, BackupStatus, Envelope, PasskeyOperation, PasskeyStatus,
     Role,
 };
-use dsa_protocol::encode;
-use dsa_protocol::handshake::{guest_connect, local_hello};
-use dsa_transport::memory::{self, MemoryConnector};
-use dsa_transport::{Connection, Connector};
+use pixel_protocol::encode;
+use pixel_protocol::handshake::{guest_connect, local_hello};
+use pixel_transport::memory::{self, MemoryConnector};
+use pixel_transport::{Connection, Connector};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
@@ -230,7 +230,7 @@ impl HttpsGet for FakeWeb {
 }
 
 fn scratch(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("dsa-fr36-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("pixel-fr36-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
@@ -258,7 +258,7 @@ fn contains(haystack: &[u8], needle: &[u8]) -> bool {
 // The guest's side.
 
 fn session_with(launcher: FakeLauncher) -> (Session, MemoryConnector) {
-    let handshake = ControlHandshake::new("dsa-host test", WAIT);
+    let handshake = ControlHandshake::new("pixel-host test", WAIT);
     let (listener, connector) = memory::pair();
     let config = SessionConfig {
         connect_timeout: WAIT,
@@ -306,7 +306,7 @@ fn next_of<T>(agent: &mut Box<dyn Connection>, mut pick: impl FnMut(Body) -> Opt
             "the host never sent it"
         );
         let frame = agent.recv(Some(WAIT)).expect("a message for the guest");
-        let body = dsa_protocol::decode(&frame)
+        let body = pixel_protocol::decode(&frame)
             .expect("well formed")
             .body
             .expect("a body");
@@ -423,7 +423,7 @@ fn kv(records: &[(&str, Option<&[u8]>)]) -> Vec<u8> {
 #[test]
 fn fr36_backup_survives_a_data_reset() {
     let home = scratch("backup-reset");
-    let folder = home.join("DSA Backup");
+    let folder = home.join("Pixel Backup");
     let keys: Arc<dyn HostKeyStore> = Arc::new(MemoryKeys::default());
     let backup = Arc::new(BackupService::new(
         folder.clone(),
@@ -768,7 +768,7 @@ fn fr36_backup_is_off_until_the_user_turns_it_on_and_the_choice_is_kept() {
         Ok(false),
         "off when nothing was ever chosen"
     );
-    let folder = home.join("DSA Backup");
+    let folder = home.join("Pixel Backup");
     let backup = Arc::new(
         BackupService::new(folder.clone(), Arc::new(MemoryKeys::default()), "PC")
             .with_switch(switch.clone()),
@@ -814,7 +814,7 @@ fn fr36_backup_is_off_until_the_user_turns_it_on_and_the_choice_is_kept() {
 #[test]
 fn fr36_a_backup_folder_moved_to_another_computer_reads_with_its_recovery_key() {
     let home = scratch("backup-move");
-    let folder = home.join("DSA Backup");
+    let folder = home.join("Pixel Backup");
     let here: Arc<dyn HostKeyStore> = Arc::new(MemoryKeys::default());
     let backup = Arc::new(BackupService::new(folder.clone(), here, "FIRST-PC"));
     backup.set_enabled(true, false).unwrap();
@@ -862,7 +862,7 @@ fn fr36_a_backup_folder_moved_to_another_computer_reads_with_its_recovery_key() 
 fn fr36_a_backup_is_refused_without_a_credential_store() {
     let home = scratch("backup-no-store");
     let backup = BackupService::new(
-        home.join("DSA Backup"),
+        home.join("Pixel Backup"),
         Arc::new(NoKeyStore("the keyring is locked".into())),
         "PC",
     );
@@ -880,7 +880,7 @@ fn fr36_a_backup_is_refused_without_a_credential_store() {
         other => panic!("expected the contents, got {other:?}"),
     }
     assert!(
-        !home.join("DSA Backup").exists(),
+        !home.join("Pixel Backup").exists(),
         "nothing is written without a key"
     );
     let _ = std::fs::remove_dir_all(&home);
@@ -896,7 +896,7 @@ thread_local! {
 #[test]
 fn fr36_a_backup_folder_is_used_only_with_its_owners_rights() {
     let home = scratch("backup-owner");
-    let folder = home.join("DSA Backup");
+    let folder = home.join("Pixel Backup");
     let entered = Arc::new(Mutex::new(0u32));
     let counted = Arc::clone(&entered);
     let backup = Arc::new(
@@ -975,7 +975,7 @@ fn fr36_a_backup_folder_is_used_only_with_its_owners_rights() {
 fn fr36_an_upload_out_of_order_or_short_is_not_kept() {
     let home = scratch("backup-order");
     let backup = Arc::new(BackupService::new(
-        home.join("DSA Backup"),
+        home.join("Pixel Backup"),
         Arc::new(MemoryKeys::default()),
         "PC",
     ));
@@ -1059,7 +1059,7 @@ fn fr36_a_backup_file_is_bound_to_its_key_its_slot_and_its_whole_length() {
         Err(OpenError::OtherKey(_))
     ));
     // Cut short at a chunk's end, so every chunk left is whole.
-    let cut = &sealed[..dsa_host_core::backup::crypto::HEADER + 65536 + 16];
+    let cut = &sealed[..pixel_host_core::backup::crypto::HEADER + 65536 + 16];
     assert!(DecryptingReader::new(cut, &key, "slot-a")
         .unwrap()
         .read_all()
@@ -1264,7 +1264,7 @@ fn fr36_keymint_root_key_is_sealed_by_the_host() {
     let (session, mut connector) = session_with(launcher.clone());
     let (key_listener, mut key_connector) = memory::pair();
     session.set_keymint_keys(Arc::clone(&alice));
-    session.serve_keymint_port(Box::new(key_listener), "dsa-host keymint test");
+    session.serve_keymint_port(Box::new(key_listener), "pixel-host keymint test");
     session.start();
     let mut agent = connect_agent(&mut connector, &launcher);
     assert!(session.wait_for(SessionState::Active, WAIT));
@@ -1285,7 +1285,7 @@ fn fr36_keymint_root_key_is_sealed_by_the_host() {
     );
 
     // The host keeps it sealed, by the computer's TPM since it has one that works: no file
-    // holds it in the clear, and the settings app and dsa status can say what sealed it.
+    // holds it in the clear, and the settings app and pixel status can say what sealed it.
     assert!(!contains(&all_bytes(&dir), &key));
     let state = session
         .keymint_key_state()
@@ -1332,7 +1332,7 @@ fn fr36_keymint_root_key_is_sealed_by_the_host() {
     let (session, mut connector) = session_with(launcher.clone());
     let (key_listener, mut key_connector) = memory::pair();
     session.set_keymint_keys(Arc::new(NoKeyStore("no keyring".into())));
-    session.serve_keymint_port(Box::new(key_listener), "dsa-host keymint test");
+    session.serve_keymint_port(Box::new(key_listener), "pixel-host keymint test");
     session.start();
     let _agent = connect_agent(&mut connector, &launcher);
     assert!(session.wait_for(SessionState::Active, WAIT));
@@ -1356,7 +1356,7 @@ fn fr36_keymint_root_key_falls_back_without_a_tpm_and_moves_to_one() {
     let (session, mut connector) = session_with(launcher.clone());
     let (key_listener, mut key_connector) = memory::pair();
     session.set_keymint_keys(keys.clone());
-    session.serve_keymint_port(Box::new(key_listener), "dsa-host keymint test");
+    session.serve_keymint_port(Box::new(key_listener), "pixel-host keymint test");
     let session = Arc::new(session);
     assert_eq!(
         session.keymint_key_state().unwrap().protection,
@@ -1421,7 +1421,7 @@ fn fr36_keymint_root_key_falls_back_without_a_tpm_and_moves_to_one() {
         .expect_err("a cleared TPM opens nothing it sealed");
     assert!(why.contains("cannot be opened"), "{why}");
     let problem = session.keymint_key_state().unwrap().problem;
-    assert!(problem.contains("dsa reset-data"), "{problem}");
+    assert!(problem.contains("pixel reset-data"), "{problem}");
     assert_eq!(std::fs::read(&file).unwrap(), sealed, "never replaced");
 
     // A data reset leaves nothing wrapped under the old key, so it goes, and the next start

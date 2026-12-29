@@ -57,7 +57,7 @@ pub mod window_tasks;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
-use dsa_transport::Connection;
+use pixel_transport::Connection;
 
 /// The graphics command stream port (vsock port 5566).
 pub const GRAPHICS_COMMAND_PORT: u32 = 5566;

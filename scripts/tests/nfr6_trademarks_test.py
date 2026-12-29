@@ -19,16 +19,16 @@ spec.loader.exec_module(tm)
 
 class Names(unittest.TestCase):
     def test_nfr6_product_name_is_allowed(self):
-        self.assertEqual(tm.name_problems("Desktop Subsystem for Android"), [])
-        self.assertEqual(tm.name_problems("DSA Settings"), [])
-        self.assertEqual(tm.name_problems("dsa-app-window"), [])
+        self.assertEqual(tm.name_problems("Pixel for Windows"), [])
+        self.assertEqual(tm.name_problems("Pixel Settings"), [])
+        self.assertEqual(tm.name_problems("pixel-app-window"), [])
 
     def test_nfr6_windows_in_a_name_is_rejected(self):
-        for name in ("Windows Subsystem for Android", "dsa-windows", "DsaWindowsHost", "WINDOWS"):
+        for name in ("Windows Subsystem for Android", "pixel-windows", "DsaWindowsHost", "WINDOWS"):
             self.assertTrue(tm.name_problems(name), name)
 
     def test_nfr6_other_microsoft_marks_are_rejected(self):
-        for name in ("Microsoft Android Host", "dsa-wsl-bridge", "Hyper-V Android", "Xbox apps"):
+        for name in ("Microsoft Android Host", "pixel-wsl-bridge", "Hyper-V Android", "Xbox apps"):
             self.assertTrue(tm.name_problems(name), name)
 
     def test_nfr6_a_mark_inside_a_longer_word_is_not_the_mark(self):
@@ -50,8 +50,8 @@ class Repository(unittest.TestCase):
         "README.md",
         "docs/locales/README_ko.md",
         f"{tm.SETUP_UI}/Text.cs",
-        f"{tm.WINDOWS}/installer/dsa.wxs",
-        *(f"{tm.WINDOWS}/installer/dsa.{culture}.wxl" for culture in tm.WXL_CULTURES),
+        f"{tm.WINDOWS}/installer/pixel.wxs",
+        *(f"{tm.WINDOWS}/installer/pixel.{culture}.wxl" for culture in tm.WXL_CULTURES),
         f"{tm.SETTINGS}/Strings.resx",
         f"{tm.SETTINGS}/Strings.ko.resx",
         f"{tm.SETTINGS}/Pages/AboutPage.xaml",
@@ -85,12 +85,12 @@ class Repository(unittest.TestCase):
         self.assertTrue(any("README.md" in p for p in tm.check(self.root)))
 
     def test_nfr6_msi_without_trademark_notice_fails(self):
-        self.edit(f"{tm.WINDOWS}/installer/dsa.en-us.wxl", "Android is a trademark of Google LLC.", "")
-        self.assertTrue(any("dsa.en-us.wxl" in p for p in tm.check(self.root)))
+        self.edit(f"{tm.WINDOWS}/installer/pixel.en-us.wxl", "Android is a trademark of Google LLC.", "")
+        self.assertTrue(any("pixel.en-us.wxl" in p for p in tm.check(self.root)))
 
     def test_nfr6_msi_that_drops_its_localized_comments_fails(self):
-        self.edit(f"{tm.WINDOWS}/installer/dsa.wxs", "!(loc.ArpComments)", "DSA")
-        self.assertTrue(any("dsa.wxs" in p for p in tm.check(self.root)))
+        self.edit(f"{tm.WINDOWS}/installer/pixel.wxs", "!(loc.ArpComments)", "Pixel")
+        self.assertTrue(any("pixel.wxs" in p for p in tm.check(self.root)))
 
     def test_nfr6_apk_install_window_without_notice_fails(self):
         self.edit(f"{tm.APK_INSTALLER}/InstallerWindow.xaml.cs", '"AboutTrademark.Text"', '"Nothing"')
@@ -101,15 +101,15 @@ class Repository(unittest.TestCase):
         self.assertTrue(any("AboutPage" in p for p in tm.check(self.root)))
 
     def test_nfr6_readme_first_mention_without_trademark_symbol_fails(self):
-        self.edit("README.md", "Desktop Subsystem for Android™", "Desktop Subsystem for Android")
+        self.edit("README.md", "Pixel for Windows", "Pixel for Windows")
         self.assertTrue(any("first mention" in p for p in tm.check(self.root)))
 
     def test_nfr6_window_title_with_microsoft_mark_fails(self):
-        self.edit(f"{tm.SETTINGS}/Strings.resx", "<value>DSA Settings</value>", "<value>DSA for Windows</value>")
+        self.edit(f"{tm.SETTINGS}/Strings.resx", "<value>Pixel Settings</value>", "<value>Pixel for Windows</value>")
         self.assertTrue(any("WindowTitle" in p and "Windows" in p for p in tm.check(self.root)))
 
     def test_nfr6_service_display_name_with_microsoft_mark_fails(self):
-        self.edit(f"{tm.WINDOWS}/installer/dsa.wxs", 'DisplayName="Desktop Subsystem for Android Service"',
+        self.edit(f"{tm.WINDOWS}/installer/pixel.wxs", 'DisplayName="Pixel for Windows Service"',
                   'DisplayName="Windows Android Service"')
         self.assertTrue(any("ServiceInstall DisplayName" in p for p in tm.check(self.root)))
 

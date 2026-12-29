@@ -18,7 +18,7 @@ use std::collections::HashMap;
 use std::sync::{Condvar, Mutex};
 use std::time::{Duration, Instant};
 
-use dsa_protocol::window_host::types::SurfaceAnswer;
+use pixel_protocol::window_host::types::SurfaceAnswer;
 
 use super::caption::BandSample;
 

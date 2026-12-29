@@ -190,7 +190,7 @@ fn jar_signer<R: std::io::Read + std::io::Seek>(archive: &mut Archive<R>) -> Opt
             let name = entry.name.to_ascii_uppercase();
             name.starts_with("META-INF/")
                 && !name["META-INF/".len()..].contains('/')
-                && (name.ends_with(".RSA") || name.ends_with(".DSA") || name.ends_with(".EC"))
+                && (name.ends_with(".RSA") || name.ends_with(".Pixel") || name.ends_with(".EC"))
         })?
         .clone();
     let pkcs7 = archive.read(&entry, 1024 * 1024).ok()?;

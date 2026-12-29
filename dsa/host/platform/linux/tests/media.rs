@@ -10,14 +10,14 @@
 //! played a sound, while the platform's own sounds, made at the services' level, still played.
 //!
 //! Every codec's input buffers are memory the framework allocates in the app's process, the
-//! way the device's default codec store says to allocate it. When DSA's store (dsa-codec2)
+//! way the device's default codec store says to allocate it. When Pixel's store (dsa-codec2)
 //! answered that it knew how and then refused to say, every `MediaCodec.start()` failed with
 //! NO_MEMORY, the software codecs' too, whatever SELinux's mode. The probe decodes with every
 //! decoder the guest lists for each type, so a host that offers its GPU's decoder has that one
 //! checked as well.
 //!
 //! The test serves the guest's video port itself, with a host decoder whose pictures are the
-//! probe's colour bars in a padded surface ([`PatternDecoders`]), so the guest lists DSA's
+//! probe's colour bars in a padded surface ([`PatternDecoders`]), so the guest lists Pixel's
 //! decoders as it does on a host with a GPU decoder. The probe's video check then decodes
 //! clips at 426x240 and 360x640 with those and the guest's own decoders, to buffers and to
 //! surfaces on screen, and fails on green or wrong colours, on pictures that stop reaching the
@@ -45,14 +45,14 @@
 //!
 //! The Widevine check asks the probe whether an app sees Widevine (`MediaDrm`): not before the
 //! user installs it; at L3 once the module is taken from Google's emulator image for this
-//! Android, installed as `dsa drm widevine install` installs it, and Android started again; and
+//! Android, installed as `pixel drm widevine install` installs it, and Android started again; and
 //! not after it is removed and Android started again, with the device certificates it kept
-//! gone. `DSA_GOOGLE_REPOSITORY` names a mirror of Google's repository instead of Google's own.
+//! gone. `PIXEL_GOOGLE_REPOSITORY` names a mirror of Google's repository instead of Google's own.
 //!
-//! Runs when CI gives it what it needs: `DSA_CROSVM` names the crosvm to run,
-//! `DSA_WIDGET_TEST_IMAGE` the image folder built from the commit under test,
-//! `DSA_WIDGET_TEST_KERNEL` the kernel to boot it with when the folder carries none,
-//! `DSA_MEDIA_PROBE` the probe's APK, and `DSA_ADB` the adb to reach the guest with (`adb` on
+//! Runs when CI gives it what it needs: `PIXEL_CROSVM` names the crosvm to run,
+//! `PIXEL_WIDGET_TEST_IMAGE` the image folder built from the commit under test,
+//! `PIXEL_WIDGET_TEST_KERNEL` the kernel to boot it with when the folder carries none,
+//! `PIXEL_MEDIA_PROBE` the probe's APK, and `PIXEL_ADB` the adb to reach the guest with (`adb` on
 //! the path when not set). It needs `/dev/kvm` and `/dev/vhost-vsock`. What it read stays in
 //! its folder (`.scratch/media-<pid>`) for the job to keep.
 #![cfg(target_os = "linux")]
@@ -69,15 +69,15 @@ use std::time::{Duration, Instant};
 
 use boot_check::{lock, run_bounded, Process as Service, Watchdog};
 
-use dsa_host_core::guest_log::LogFilter;
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_core::session::SessionState;
-use dsa_host_core::video::{
+use pixel_host_core::guest_log::LogFilter;
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_core::session::SessionState;
+use pixel_host_core::video::{
     Codec, CodecSupport, Packet, Picture, VideoDecoder, VideoDecoders, VIDEO_PORT,
 };
-use dsa_host_core::video_layout::SurfaceFormat;
-use dsa_host_linux::devices::relay::{device_socket, DeviceSocketListener};
-use dsa_host_unix::socket::UnixLocalConnector;
+use pixel_host_core::video_layout::SurfaceFormat;
+use pixel_host_linux::devices::relay::{device_socket, DeviceSocketListener};
+use pixel_host_unix::socket::UnixLocalConnector;
 
 const PROBE_PACKAGE: &str = "io.github.thisisthepy.dsa.mediaprobe";
 const PROBE_RUNNER: &str = "io.github.thisisthepy.dsa.mediaprobe/.MediaProbe";
@@ -401,10 +401,10 @@ fn set_machine_switch(dir: &Path, enabled: bool) -> Result<(), String> {
     let output = Command::new("sudo")
         .arg("env")
         .arg(format!(
-            "DSA_ROOT_TEST_SOCKET={}",
+            "PIXEL_ROOT_TEST_SOCKET={}",
             dir.join("host.sock").display()
         ))
-        .arg(format!("DSA_ROOT_TEST_ENABLED={}", u8::from(enabled)))
+        .arg(format!("PIXEL_ROOT_TEST_ENABLED={}", u8::from(enabled)))
         .arg(executable)
         .args(["--exact", "fr35_set_machine_switch_as_admin", "--nocapture"])
         .output()
@@ -454,10 +454,10 @@ fn restart_for_root(
 
 #[test]
 fn fr35_set_machine_switch_as_admin() {
-    let Some(socket) = std::env::var_os("DSA_ROOT_TEST_SOCKET") else {
+    let Some(socket) = std::env::var_os("PIXEL_ROOT_TEST_SOCKET") else {
         return;
     };
-    let enabled = std::env::var("DSA_ROOT_TEST_ENABLED").unwrap() == "1";
+    let enabled = std::env::var("PIXEL_ROOT_TEST_ENABLED").unwrap() == "1";
     let mut api = client(Path::new(&socket), Duration::from_secs(10));
     let mut settings = api.settings().unwrap().settings;
     settings.root_elevation = enabled;
@@ -493,7 +493,7 @@ fn root_approval_check(api: &mut HostApiClient, adb: &Adb, dir: &Path) -> Result
     let first: serde_json::Value =
         serde_json::from_str(records.lines().next().unwrap_or("")).map_err(|e| e.to_string())?;
     if first["package"] != PROBE_PACKAGE
-        || first["app_name"] != "DSA media probe"
+        || first["app_name"] != "Pixel media probe"
         || first["command"][0] != "id"
         || first["uid"].as_u64().unwrap_or(0) < 10_000
         || first["icon_bytes"].as_u64().unwrap_or(0) == 0
@@ -791,7 +791,7 @@ fn pattern_surface(width: u32, height: u32) -> (Vec<u8>, usize, usize) {
     let pitch = coded.0.div_ceil(64) * 64 + 64;
     // A driver's surface for the largest picture it expects: taller than the coded size.
     let rows = coded.1.div_ceil(64) * 64 + 64;
-    let chroma_row = dsa_host_core::video_layout::chroma_start_row(Some(rows), coded.1, h);
+    let chroma_row = pixel_host_core::video_layout::chroma_start_row(Some(rows), coded.1, h);
     let mut surface = vec![0u8; pitch * (rows + rows.div_ceil(2))];
     let bar = |x: usize| (x * 4 / w).min(3);
     for y in 0..h {
@@ -841,7 +841,7 @@ impl VideoDecoder for PatternDecoder {
         if packet.codec_config {
             return Ok(Vec::new());
         }
-        dsa_host_core::video_layout::picture_from_surface(
+        pixel_host_core::video_layout::picture_from_surface(
             packet.id,
             &self.surface,
             SurfaceFormat::Nv12,
@@ -881,7 +881,7 @@ fn serve_pattern_video(
     std::thread::Builder::new()
         .name("pattern-video".into())
         .spawn(move || {
-            dsa_host_core::video::serve(
+            pixel_host_core::video::serve(
                 Box::new(listener),
                 decoders,
                 "media-test pattern-video".into(),
@@ -940,13 +940,13 @@ fn component_in(line: &str) -> Option<&str> {
     None
 }
 
-/// The framework's "config failed => CORRUPTED" lines for one of DSA's decoders: a configure
+/// The framework's "config failed => CORRUPTED" lines for one of Pixel's decoders: a configure
 /// the component's interface refused as corrupted rather than as a bad value or an unknown
 /// parameter. The line names no component, so each is put down to the last component its
 /// process named before it (the probe and an app create their decoders one at a time). The
 /// platform's own decoders answer the same for a surface's pixel format, so theirs are not
 /// counted.
-fn dsa_config_corrupted(log: &str) -> Vec<&str> {
+fn pixel_config_corrupted(log: &str) -> Vec<&str> {
     let mut last: BTreeMap<&str, &str> = BTreeMap::new();
     let mut found = Vec::new();
     for line in log.lines() {
@@ -1242,7 +1242,7 @@ fn fr26_a_composer_that_cannot_copy_a_picture_up_fails_the_media_check() {
 }
 
 #[test]
-fn fr26_a_dsa_decoders_configure_refused_as_corrupted_fails_the_media_check() {
+fn fr26_a_pixel_decoders_configure_refused_as_corrupted_fails_the_media_check() {
     // What a surface-mode configure logged before the pixel format was settable.
     let log = "11-10 05:00:00.000   738   790 D CCodec  : allocate(c2.dsa.avc.decoder)\n\
                11-10 05:00:00.010   738   790 D CCodecConfig: config failed => CORRUPTED\n\
@@ -1250,7 +1250,7 @@ fn fr26_a_dsa_decoders_configure_refused_as_corrupted_fails_the_media_check() {
                11-10 05:00:01.000  4650  4670 D CCodec  : allocate(c2.android.avc.decoder)\n\
                11-10 05:00:01.010  4650  4670 D CCodecConfig: config failed => CORRUPTED\n\
                11-10 05:00:01.020   738   790 I MediaCodec: loading /vendor/etc/media_codecs_c2.xml\n";
-    let found = dsa_config_corrupted(log);
+    let found = pixel_config_corrupted(log);
     assert_eq!(found.len(), 1, "{found:?}");
     assert!(found[0].contains(" 738 "));
     assert_eq!(
@@ -1428,7 +1428,7 @@ fn fr36_the_boot_check_rejects_another_default_or_engine() {
 
 #[test]
 fn fr26_the_boot_check_finds_sound_turned_down_before_the_host() {
-    let full = "dsa-devices: audio stream primary opened\n\
+    let full = "pixel-devices: audio stream primary opened\n\
                 audio stream primary is idle: 96000 frames received, peak 8000\n";
     assert!(sound_level_problems(full).is_empty());
     assert_eq!(loudest_peak(full), Some(8000));
@@ -1541,8 +1541,8 @@ fn restart_android(api: &mut HostApiClient, adb: &Adb) -> Result<(), String> {
 }
 
 /// The Widevine check: an app sees no Widevine before it is installed; the module is taken from
-/// Google's emulator image (`DSA_GOOGLE_REPOSITORY` names a mirror instead) and installed as
-/// `dsa drm widevine install` installs it; after a restart an app sees Widevine at L3 and the
+/// Google's emulator image (`PIXEL_GOOGLE_REPOSITORY` names a mirror instead) and installed as
+/// `pixel drm widevine install` installs it; after a restart an app sees Widevine at L3 and the
 /// module's service runs; once it is removed and Android restarts, an app sees none again.
 fn widevine_check(
     api: &mut HostApiClient,
@@ -1550,7 +1550,7 @@ fn widevine_check(
     adb: &Adb,
     dir: &Path,
 ) -> Result<Vec<String>, String> {
-    use dsa_host_core::widevine;
+    use pixel_host_core::widevine;
     let mut problems = Vec::new();
     let before = adb.probe(dir, "drm")?;
     eprintln!("drm before the install: {before:?}");
@@ -1566,9 +1566,9 @@ fn widevine_check(
     let abi = adb.shell("getprop ro.product.cpu.abi")?.trim().to_string();
     let repository = std::env::var(widevine::REPOSITORY_ENV)
         .unwrap_or_else(|_| widevine::REPOSITORY.to_string());
-    let fetch = dsa_host_core::update::store::FileFetch;
+    let fetch = pixel_host_core::update::store::FileFetch;
     let curl = CurlFetch;
-    let fetch: &dyn dsa_host_core::update::store::Fetch = if repository.starts_with("https://") {
+    let fetch: &dyn pixel_host_core::update::store::Fetch = if repository.starts_with("https://") {
         &curl
     } else {
         &fetch
@@ -1646,7 +1646,7 @@ fn widevine_check(
 /// Downloads through curl, as the command line does on Linux.
 struct CurlFetch;
 
-impl dsa_host_core::update::store::Fetch for CurlFetch {
+impl pixel_host_core::update::store::Fetch for CurlFetch {
     fn fetch(&self, url: &str, out: &mut dyn std::io::Write) -> Result<u64, String> {
         let mut child = Command::new("curl")
             .args(["--fail", "--silent", "--show-error", "--location"])
@@ -1666,7 +1666,7 @@ impl dsa_host_core::update::store::Fetch for CurlFetch {
 
 /// Where the certificate check adds its test root, as an administrator adds one: the folder
 /// of the certificates added to the system's store beside the distribution's bundle.
-const ADDED_ROOT: &str = "/usr/local/share/ca-certificates/dsa-fr28-test-root.crt";
+const ADDED_ROOT: &str = "/usr/local/share/ca-certificates/pixel-fr28-test-root.crt";
 
 /// The port the probe reaches the test's HTTPS server at, on the guest's own loopback address
 /// (`adb reverse` carries it to the host's).
@@ -1678,7 +1678,7 @@ const GUEST_HTTPS_PORT: u16 = 8443;
 /// so a server checked under such a name is refused whatever Android trusts. `.test` is
 /// reserved for testing (RFC 6761); the probe connects to the loopback address itself instead
 /// of looking the name up.
-const CERTIFICATE_HOST: &str = "certificate-check.dsa.test";
+const CERTIFICATE_HOST: &str = "certificate-check.pixel.test";
 
 /// How long a change on the host may take to reach the apps: the host notices the store
 /// changed, sends the guest the roots, and the daemon writes them.
@@ -1749,7 +1749,7 @@ fn make_test_certificates(dir: &Path) -> Result<(), String> {
         "-days",
         "2",
         "-subj",
-        "/O=DSA Test/CN=DSA Host Certificates Test Root",
+        "/O=Pixel Test/CN=Pixel Host Certificates Test Root",
         "-addext",
         "basicConstraints=critical,CA:TRUE",
         "-addext",
@@ -1904,7 +1904,7 @@ fn guest_certificates(adb: &Adb, name: &str) -> Result<(usize, bool), String> {
 /// added, and is refused once the root is taken away or the setting is off; Android's own
 /// certificates stay as they were throughout, and a root the host did not add is not trusted.
 fn certificate_check(api: &mut HostApiClient, adb: &Adb, dir: &Path) -> Result<(), String> {
-    // The probe stands in for an app the user has open, but it shows no window, so DSA puts
+    // The probe stands in for an app the user has open, but it shows no window, so Pixel puts
     // Android into Doze partway through the check, and Doze cuts an app off the network: its
     // lookup of "localhost" then fails and the check reads as "unreachable". An app with a
     // window keeps Android out of Doze; the probe is exempted from it instead.
@@ -2069,17 +2069,17 @@ fn certificate_check(api: &mut HostApiClient, adb: &Adb, dir: &Path) -> Result<(
 
 fn boot_check(check_media: bool, check_root: bool, check_certificates: bool) {
     let (Some(crosvm), Some(image), Some(probe)) = (
-        std::env::var_os("DSA_CROSVM").map(PathBuf::from),
-        std::env::var_os("DSA_WIDGET_TEST_IMAGE").map(PathBuf::from),
-        std::env::var_os("DSA_MEDIA_PROBE").map(PathBuf::from),
+        std::env::var_os("PIXEL_CROSVM").map(PathBuf::from),
+        std::env::var_os("PIXEL_WIDGET_TEST_IMAGE").map(PathBuf::from),
+        std::env::var_os("PIXEL_MEDIA_PROBE").map(PathBuf::from),
     ) else {
         eprintln!(
-            "skipped: DSA_CROSVM, DSA_WIDGET_TEST_IMAGE and DSA_MEDIA_PROBE name no crosvm, image and probe"
+            "skipped: PIXEL_CROSVM, PIXEL_WIDGET_TEST_IMAGE and PIXEL_MEDIA_PROBE name no crosvm, image and probe"
         );
         return;
     };
-    let kernel = std::env::var_os("DSA_WIDGET_TEST_KERNEL").map(PathBuf::from);
-    let adb_program = std::env::var_os("DSA_ADB")
+    let kernel = std::env::var_os("PIXEL_WIDGET_TEST_KERNEL").map(PathBuf::from);
+    let adb_program = std::env::var_os("PIXEL_ADB")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("adb"));
     let started = Instant::now();
@@ -2108,7 +2108,7 @@ fn boot_check(check_media: bool, check_root: bool, check_certificates: bool) {
     std::fs::create_dir_all(&approver).unwrap();
     std::fs::set_permissions(&approver, std::fs::Permissions::from_mode(0o700)).unwrap();
     let socket = dir.join("host.sock");
-    let config = dir.join("dsa-hostd.json");
+    let config = dir.join("pixel-hostd.json");
     let settings = serde_json::json!({
         "image_dir": image,
         "kernel": kernel,
@@ -2135,19 +2135,19 @@ fn boot_check(check_media: bool, check_root: bool, check_certificates: bool) {
         None
     };
     let service = Service::spawn(
-        Command::new(env!("CARGO_BIN_EXE_dsa-linux-hostd"))
+        Command::new(env!("CARGO_BIN_EXE_pixel-linux-hostd"))
             .arg("--config")
             .arg(&config),
         dir.join("hostd.log"),
     );
     let _compositor = Service::spawn(
-        Command::new(env!("CARGO_BIN_EXE_dsa-compositor")).env("DSA_SOCKET", &socket),
+        Command::new(env!("CARGO_BIN_EXE_pixel-compositor")).env("PIXEL_SOCKET", &socket),
         dir.join("compositor.log"),
     );
-    // The guest's sound goes to the host's audio port, which dsa-devices serves.
+    // The guest's sound goes to the host's audio port, which pixel-devices serves.
     let devices_log = dir.join("devices.log");
     let _devices = Service::spawn(
-        Command::new(env!("CARGO_BIN_EXE_dsa-devices"))
+        Command::new(env!("CARGO_BIN_EXE_pixel-devices"))
             .arg("--socket")
             .arg(&socket),
         devices_log.clone(),
@@ -2346,9 +2346,9 @@ fn boot_check(check_media: bool, check_root: bool, check_certificates: bool) {
                 "the composer could not copy a picture up to the host: {line}"
             ));
         }
-        for line in dsa_config_corrupted(&guest_log) {
+        for line in pixel_config_corrupted(&guest_log) {
             problems.push(format!(
-                "a DSA decoder's configure was refused as corrupted: {line}"
+                "a Pixel decoder's configure was refused as corrupted: {line}"
             ));
         }
     }

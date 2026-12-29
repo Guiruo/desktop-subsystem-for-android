@@ -4,7 +4,7 @@
 //! listens on be registered in the machine registry under
 //! `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Virtualization\GuestCommunicationServices`.
 //!
-//! Registering here requires administrator privileges, so the DSA Windows service registers
+//! Registering here requires administrator privileges, so the Pixel Windows service registers
 //! the graphics service GUIDs at startup. Once registered, non-admin interactive users whose
 //! VM security descriptor grants socket access can bind an `AF_HYPERV` listener for that
 //! service ID and their VM ID.
@@ -12,13 +12,13 @@
 use std::io;
 use std::ptr::{null, null_mut};
 
-use dsa_host_core::audio::AUDIO_PORT;
-use dsa_host_core::camera::CAMERA_PORT;
-use dsa_host_core::compositor::{GRAPHICS_COMMAND_PORT, GRAPHICS_PROCESS_PIPE_PORT};
-use dsa_host_core::dns::DNS_PORT;
-use dsa_host_core::keymint_root::KEYMINT_PORT;
-use dsa_host_core::sensors::SENSOR_PORT;
-use dsa_host_core::video::VIDEO_PORT;
+use pixel_host_core::audio::AUDIO_PORT;
+use pixel_host_core::camera::CAMERA_PORT;
+use pixel_host_core::compositor::{GRAPHICS_COMMAND_PORT, GRAPHICS_PROCESS_PIPE_PORT};
+use pixel_host_core::dns::DNS_PORT;
+use pixel_host_core::keymint_root::KEYMINT_PORT;
+use pixel_host_core::sensors::SENSOR_PORT;
+use pixel_host_core::video::VIDEO_PORT;
 use windows_sys::Win32::Foundation::{LocalFree, ERROR_FILE_NOT_FOUND, ERROR_SUCCESS, HLOCAL};
 use windows_sys::Win32::Security::Authorization::{
     ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1,
@@ -61,34 +61,34 @@ pub const DEFAULT_SERVICE_SDDL: &str =
 
 /// Friendly name for the graphics command stream service (port 5566).
 pub const GRAPHICS_COMMAND_ELEMENT_NAME: &str =
-    "Desktop Subsystem for Android Graphics Command Stream";
+    "归若的Pixel For Windows Graphics Command Stream";
 
 /// Friendly name for the graphics process pipe service (port 5567).
 pub const GRAPHICS_PROCESS_PIPE_ELEMENT_NAME: &str =
-    "Desktop Subsystem for Android Graphics Process Pipe";
+    "归若的Pixel For Windows Graphics Process Pipe";
 
 /// Friendly name for the audio service (port 5568), where the guest's audio module sends its
 /// sound.
-pub const AUDIO_ELEMENT_NAME: &str = "Desktop Subsystem for Android Audio";
+pub const AUDIO_ELEMENT_NAME: &str = "归若的Pixel For Windows Audio";
 /// Friendly name for the video decoding service (port 5569).
-pub const VIDEO_ELEMENT_NAME: &str = "Desktop Subsystem for Android Video Decoding";
+pub const VIDEO_ELEMENT_NAME: &str = "归若的Pixel For Windows Video Decoding";
 
 /// Friendly name for the sensor service (port 5580).
-pub const SENSORS_ELEMENT_NAME: &str = "Desktop Subsystem for Android Sensors";
+pub const SENSORS_ELEMENT_NAME: &str = "归若的Pixel For Windows Sensors";
 
 /// Friendly name for the camera service (port 5572), where the apps in the guest use the
 /// computer's cameras.
-pub const CAMERA_ELEMENT_NAME: &str = "Desktop Subsystem for Android Camera";
+pub const CAMERA_ELEMENT_NAME: &str = "归若的Pixel For Windows Camera";
 
 /// Friendly name for the KeyMint root key service (port 5604), where the guest's control
 /// daemon asks the service for the root key of Android's KeyMint.
-pub const KEYMINT_ELEMENT_NAME: &str = "Desktop Subsystem for Android KeyMint Root Key";
+pub const KEYMINT_ELEMENT_NAME: &str = "归若的Pixel For Windows KeyMint Root Key";
 
 /// Friendly name for the DNS service (port 5605), where the guest's control daemon hands the
 /// guest's DNS queries to the service, which Windows' DNS client answers.
-pub const DNS_ELEMENT_NAME: &str = "Desktop Subsystem for Android DNS";
+pub const DNS_ELEMENT_NAME: &str = "归若的Pixel For Windows DNS";
 
-/// The SDDL of a service only the DSA service (SYSTEM) listens on: SYSTEM and Administrators,
+/// The SDDL of a service only the Pixel service (SYSTEM) listens on: SYSTEM and Administrators,
 /// and nobody else, so no process in a user's session is let in where the guest asks for a key.
 pub const SERVICE_ONLY_SDDL: &str = "D:P(A;OICI;GA;;;SY)(A;OICI;GA;;;BA)";
 
@@ -381,10 +381,10 @@ pub fn register_graphics_service_guids_under(
 /// Registers the graphics command stream (port 5566), process pipe (port 5567) and audio
 /// (port 5568) service GUIDs.
 ///
-/// This function is intended to be called by the DSA Windows service during startup so that
+/// This function is intended to be called by the Pixel Windows service during startup so that
 /// user-session compositor processes can listen on these ports without requiring administrator rights.
 pub fn register_graphics_service_guids() -> Result<(), String> {
-    if let Ok(test_key) = std::env::var("DSA_TEST_GUEST_COMMUNICATION_SERVICES_KEY") {
+    if let Ok(test_key) = std::env::var("PIXEL_TEST_GUEST_COMMUNICATION_SERVICES_KEY") {
         if !test_key.is_empty() {
             return register_graphics_service_guids_under(RegistryHive::CurrentUser, &test_key);
         }

@@ -16,8 +16,8 @@ use std::collections::BTreeMap;
 use std::sync::mpsc::Sender;
 use std::sync::Mutex;
 
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::{GamepadConnected, GamepadRumble, GamepadState};
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::{GamepadConnected, GamepadRumble, GamepadState};
 
 /// Linux input event types.
 pub const EV_SYN: u16 = 0x00;
@@ -161,7 +161,7 @@ pub trait PadMaker: Send + Sync {
 
 /// The frame that tells the host to run a controller's motors.
 pub fn rumble_frame(pad_id: u32, strong: u16, weak: u16, duration_ms: u32) -> Vec<u8> {
-    dsa_protocol::encode(&dsa_protocol::control::Envelope {
+    pixel_protocol::encode(&pixel_protocol::control::Envelope {
         body: Some(Body::GamepadRumble(GamepadRumble {
             pad_id,
             strong: u32::from(strong),
@@ -274,7 +274,7 @@ pub mod uinput {
     use std::sync::mpsc::Sender;
     use std::sync::Arc;
 
-    use dsa_protocol::control::GamepadConnected;
+    use pixel_protocol::control::GamepadConnected;
 
     use super::{
         rumble_frame, InputEvent, PadMaker, VirtualPad, AXES, BUTTONS, EV_ABS, EV_FF, EV_KEY,
@@ -698,11 +698,11 @@ mod tests {
         assert_eq!(writes[0].0, 2);
         assert!(writes[0].1.contains(&InputEvent::new(EV_KEY, BTN_Y, 1)));
         assert!(devices.handle(&Body::GamepadDisconnected(
-            dsa_protocol::control::GamepadDisconnected { pad_id: 1 }
+            pixel_protocol::control::GamepadDisconnected { pad_id: 1 }
         )));
         assert_eq!(devices.pads(), vec![2]);
         assert!(
-            !devices.handle(&Body::ScreenState(dsa_protocol::control::ScreenState {
+            !devices.handle(&Body::ScreenState(pixel_protocol::control::ScreenState {
                 on: true
             }))
         );
@@ -713,7 +713,7 @@ mod tests {
     #[test]
     fn fr30_a_rumble_goes_to_the_host_as_its_strengths() {
         let frame = rumble_frame(3, 40000, 2000, 120);
-        let body = dsa_protocol::decode(&frame).unwrap().body;
+        let body = pixel_protocol::decode(&frame).unwrap().body;
         assert_eq!(
             body,
             Some(Body::GamepadRumble(GamepadRumble {

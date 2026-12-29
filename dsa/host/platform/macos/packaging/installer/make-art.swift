@@ -1,4 +1,4 @@
-// Draws the installer's artwork from the Windows setup design: the DSA logo
+// Draws the installer's artwork from the Windows setup design: the Pixel logo
 // (dsa/host/platform/windows/installer/setup-ui/assets/logo.png) and the setup window's
 // accent green (0F7B4A). Run it again after the logo changes:
 //
@@ -46,7 +46,7 @@ func sidebar(_ name: String, glow: Double) {
 sidebar("background.png", glow: 0.18)
 sidebar("background-dark.png", glow: 0.35)
 
-// The disk image window, 600 by 400 points: DSA.app on the left, Applications on the right
+// The disk image window, 600 by 400 points: Pixel.app on the left, Applications on the right
 // (make-dmg-store.swift puts their centres 190 points from the top), an arrow between them
 // and the logo faint behind.
 func dmg(_ name: String, scale: Int) {

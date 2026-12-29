@@ -10,7 +10,7 @@
 
 use std::io::{self, Read, Seek, SeekFrom, Write};
 
-/// The sector size of every disk DSA makes.
+/// The sector size of every disk Pixel makes.
 pub const SECTOR: u64 = 512;
 
 /// One partition: its name and where it lies, in bytes.

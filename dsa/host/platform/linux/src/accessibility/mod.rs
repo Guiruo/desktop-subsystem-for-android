@@ -35,7 +35,7 @@ pub fn start(
     commands: watch::Commands,
     log: watch::Log,
 ) -> std::sync::Arc<watch::Shared> {
-    use dsa_host_core::accessibility::PRESENCE_GRACE;
+    use pixel_host_core::accessibility::PRESENCE_GRACE;
     use objects::Access;
     use std::sync::Arc;
     use watch::Shared;

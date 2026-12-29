@@ -1,12 +1,12 @@
-//! What uninstalling needs from dsa-hostd: removing the Android images and the setup
+//! What uninstalling needs from pixel-hostd: removing the Android images and the setup
 //! files the service downloaded, the settings, logs and other files the service made in the
-//! machine's DSA folder, and in each user's profile the Start menu shortcuts and the files the
+//! machine's Pixel folder, and in each user's profile the Start menu shortcuts and the files the
 //! window manager made, which the installer did not put there and so does not know about.
 //! Each user's Android disk stays.
 
 use std::path::{Path, PathBuf};
 
-use dsa_host_core::update::program::Version;
+use pixel_host_core::update::program::Version;
 
 use crate::paths::{MachineRoot, UserRoot};
 
@@ -70,7 +70,7 @@ pub fn remove_downloaded_updates(dir: &Path) -> Result<(), String> {
 }
 
 /// Removes the Start menu shortcuts the window manager made for one user: the ones its note
-/// (`start-menu.json` in the user's `%LOCALAPPDATA%\DSA`) names, in the user's Start menu
+/// (`start-menu.json` in the user's `%LOCALAPPDATA%\Pixel`) names, in the user's Start menu
 /// `programs` folder, and then the note. A shortcut the note does not name is left alone, and
 /// so is a name that is not a plain `.lnk` file name, so a damaged note cannot remove anything
 /// else. Returns how many shortcuts were removed; a user with no note has none.
@@ -102,8 +102,8 @@ pub fn remove_start_menu_shortcuts(note: &Path, programs: &Path) -> Result<usize
     Ok(removed)
 }
 
-/// Removes the desktop shortcuts to apps that the window manager and `dsa` made for one user:
-/// the ones its note (`desktop-shortcuts.json` in the user's `%LOCALAPPDATA%\DSA`) names, and
+/// Removes the desktop shortcuts to apps that the window manager and `pixel` made for one user:
+/// the ones its note (`desktop-shortcuts.json` in the user's `%LOCALAPPDATA%\Pixel`) names, and
 /// then the note. Only absolute paths to `.lnk` files are removed, so a damaged note cannot
 /// remove anything else. Returns how many shortcuts were removed; a user with no note has none.
 pub fn remove_desktop_shortcuts(note: &Path) -> Result<usize, String> {
@@ -166,8 +166,8 @@ fn remove_entry(path: &Path) -> Result<(), String> {
     }
 }
 
-/// Removes one user's DSA files: the Start menu shortcuts the window manager made (in
-/// `programs`) and the desktop shortcuts to apps, then everything in their DSA folder but the
+/// Removes one user's Pixel files: the Start menu shortcuts the window manager made (in
+/// `programs`) and the desktop shortcuts to apps, then everything in their Pixel folder but the
 /// Android disk and the image version recorded with it. The folder itself goes when nothing is
 /// left in it. Returns what could not be removed, to report; the rest is removed either way.
 pub fn remove_user_files(root: &UserRoot, programs: &Path) -> Vec<String> {
@@ -193,7 +193,7 @@ pub fn remove_user_files(root: &UserRoot, programs: &Path) -> Vec<String> {
     problems
 }
 
-/// Removes what the service made in the machine's DSA folder besides the images and the
+/// Removes what the service made in the machine's Pixel folder besides the images and the
 /// downloaded setup files (which [`remove_downloaded_images`] and [`remove_downloaded_updates`]
 /// remove): the settings, the logs, the `tmp` folder, the direct-mapped mode's system disks and
 /// the trace switch files of earlier

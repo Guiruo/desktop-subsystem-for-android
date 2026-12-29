@@ -2,11 +2,11 @@
 //! test runs as (Windows only).
 #![cfg(windows)]
 
-use dsa_host_core::host_keys::{load_or_create, HostKeyStore, KeyError, KeyPurpose, Sealer};
-use dsa_host_windows::credential_store::{
+use pixel_host_core::host_keys::{load_or_create, HostKeyStore, KeyError, KeyPurpose, Sealer};
+use pixel_host_windows::credential_store::{
     for_user, sealer_of, DpapiSealer, TpmDpapiSealer, DPAPI, TPM12_DPAPI, TPM_DPAPI,
 };
-use dsa_host_windows::pipe::current_user_sid;
+use pixel_host_windows::pipe::current_user_sid;
 
 fn scratch(name: &str) -> std::path::PathBuf {
     let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR"))

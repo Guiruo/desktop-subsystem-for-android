@@ -7,16 +7,16 @@ use std::sync::atomic::{AtomicU32, AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::host_config::UpdateSettings;
-use dsa_host_core::settings::{FileSettings, SettingsStore};
-use dsa_host_core::update::manifest::{FileEntry, ImageEntry, Manifest, FORMAT};
-use dsa_host_core::update::policy::InstalledImage;
-use dsa_host_core::update::service::{
+use pixel_host_core::host_config::UpdateSettings;
+use pixel_host_core::settings::{FileSettings, SettingsStore};
+use pixel_host_core::update::manifest::{FileEntry, ImageEntry, Manifest, FORMAT};
+use pixel_host_core::update::policy::InstalledImage;
+use pixel_host_core::update::service::{
     open_updates, open_updates_or_disable, Download, DownloadAnnouncer, UpdateCheck, UpdateChecker,
     UpdateNotices, Updates, UpdatesConfig, FIRST_CHECK_DELAY, FIRST_IMAGE_RETRY, SETTINGS_RECHECK,
 };
-use dsa_host_core::update::store::Fetch;
-use dsa_host_core::update::versions::{AndroidVersions, Channel};
+use pixel_host_core::update::store::Fetch;
+use pixel_host_core::update::versions::{AndroidVersions, Channel};
 use ed25519_dalek::{Signer, SigningKey};
 use sha2::{Digest, Sha256};
 

@@ -1,4 +1,4 @@
-//! The items DSA adds to a task window's menu, whichever desktop shows the menu.
+//! The items Pixel adds to a task window's menu, whichever desktop shows the menu.
 //!
 //! Every host offers the same Android items in the same order, after the items the desktop
 //! names itself: Full screen (where the desktop has no full screen of its own to offer), New
@@ -9,9 +9,9 @@
 //! command ID) stays with its host.
 
 use crate::compositor::window_hosts::MenuAction;
-use crate::ui_text::window_menu::DsaMenuText;
+use crate::ui_text::window_menu::PixelMenuText;
 
-/// An item DSA adds to a task window's menu.
+/// An item Pixel adds to a task window's menu.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum AndroidItem {
     /// Fills the monitor, or leaves full screen, as F11 does.
@@ -37,7 +37,7 @@ impl AndroidItem {
     }
 
     /// The item's words as written, before a desktop's own marks.
-    pub fn label(self, text: &DsaMenuText) -> &'static str {
+    pub fn label(self, text: &PixelMenuText) -> &'static str {
         match self {
             AndroidItem::FullScreen => text.full_screen,
             AndroidItem::NewWindow => text.new_window,

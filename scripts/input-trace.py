@@ -2,16 +2,16 @@
 
     uv run scripts/input-trace.py [--no-guest | --guest] [--after <host ms>] [--json] [log files or folders ...]
 
-With no arguments it reads the host logs (%LOCALAPPDATA%\\DSA\\logs\\*.log), the service's logs
-(the logs folder of the machine's DSA folder, %ProgramData%\\DSA\\logs\\*.log unless another data
+With no arguments it reads the host logs (%LOCALAPPDATA%\\Pixel\\logs\\*.log), the service's logs
+(the logs folder of the machine's Pixel folder, %ProgramData%\\Pixel\\logs\\*.log unless another data
 folder was chosen at install), and Android's log, which holds the guest's stages: it runs
-`dsa logcat -d -b all`, which prints what Android's log holds now. Android keeps its log in
+`pixel logcat -d -b all`, which prints what Android's log holds now. Android keeps its log in
 memory only, so take the trace soon after the clicks. `--no-guest` skips Android's log; a file
-saved from `dsa logcat -d` can be named like any log file. With log files or folders named,
+saved from `pixel logcat -d` can be named like any log file. With log files or folders named,
 Android's log is read only with `--guest`.
 
-The trace is a setting: `dsa settings set input-trace on`, run as an administrator, turns it on
-for every DSA process that starts afterwards (`DSA_INPUT_TRACE=1` does it for one process).
+The trace is a setting: `pixel settings set input-trace on`, run as an administrator, turns it on
+for every Pixel process that starts afterwards (`PIXEL_INPUT_TRACE=1` does it for one process).
 
 Every process on a click's path writes `input-trace stage=... key=value ...` lines. Host
 lines carry `host=`, milliseconds on the host's monotonic clock, which every host process
@@ -395,41 +395,41 @@ def latency_json(clicks: list[Click], displayed: list[float]) -> dict:
 
 
 def machine_root() -> str:
-    """The machine's DSA folder: the data folder the installer recorded, or %ProgramData%\\DSA."""
+    """The machine's Pixel folder: the data folder the installer recorded, or %ProgramData%\\Pixel."""
     try:
         import winreg
 
         access = winreg.KEY_READ | winreg.KEY_WOW64_64KEY
-        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\thisisthepy\DSA", 0, access) as key:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Guiruo\PixelForWindows", 0, access) as key:
             folder, _ = winreg.QueryValueEx(key, "DataFolder")
             if folder:
                 return str(folder).rstrip("\\")
     except (ImportError, OSError):
         pass
-    return os.path.join(os.environ.get("ProgramData", r"C:\ProgramData"), "DSA")
+    return os.path.join(os.environ.get("ProgramData", r"C:\ProgramData"), "Pixel")
 
 
 def default_paths() -> list[str]:
-    """The user's log folder and the machine's, the two places DSA keeps logs."""
+    """The user's log folder and the machine's, the two places Pixel keeps logs."""
     paths = []
     local = os.environ.get("LOCALAPPDATA")
     if local:
-        paths.append(os.path.join(local, "DSA", "logs"))
+        paths.append(os.path.join(local, "Pixel", "logs"))
     paths.append(os.path.join(machine_root(), "logs"))
     return paths
 
 
 def guest_command() -> list[str]:
-    """What prints Android's log as it is now: the DSA command line tool's dump of every buffer."""
-    return ["dsa", "logcat", "-d", "-b", "all"]
+    """What prints Android's log as it is now: the Pixel command line tool's dump of every buffer."""
+    return ["pixel", "logcat", "-d", "-b", "all"]
 
 
 def guest_lines(run=subprocess.run) -> list[Line]:
-    """The trace lines of Android's log, read with `dsa logcat -d`. Android keeps its log in
+    """The trace lines of Android's log, read with `pixel logcat -d`. Android keeps its log in
     memory, so nothing is on disk to read instead."""
     command = guest_command()
     if run is subprocess.run and shutil.which(command[0]) is None:
-        print("dsa is not on the PATH, so Android's log is not read", file=sys.stderr)
+        print("pixel is not on the PATH, so Android's log is not read", file=sys.stderr)
         return []
     try:
         done = run(command, capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -442,7 +442,7 @@ def guest_lines(run=subprocess.run) -> list[Line]:
     for text in done.stdout.splitlines():
         if "Displayed " in text:
             DISPLAYED.append(text)
-        line = parse_line(text, "dsa logcat")
+        line = parse_line(text, "pixel logcat")
         if line is not None:
             lines.append(line)
     return lines
@@ -480,12 +480,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--no-guest",
         action="store_true",
-        help="do not read Android's log with `dsa logcat -d`",
+        help="do not read Android's log with `pixel logcat -d`",
     )
     parser.add_argument(
         "--guest",
         action="store_true",
-        help="read Android's log with `dsa logcat -d` even when log files are named",
+        help="read Android's log with `pixel logcat -d` even when log files are named",
     )
     parser.add_argument(
         "--after",

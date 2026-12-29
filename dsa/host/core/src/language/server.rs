@@ -17,10 +17,10 @@ use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
-use dsa_protocol::control::{
+use pixel_protocol::control::{
     self, envelope::Body, RecognitionEventKind, SpeechOutcome, SpellingMistake, SpellingText,
 };
-use dsa_transport::Connector;
+use pixel_transport::Connector;
 
 use super::text::{speech_pieces, utf16_len};
 use super::{
@@ -263,16 +263,16 @@ impl LanguageServer {
             out_tx,
             out,
             speaking: Arc::default(),
-            speech: Worker::start("dsa-speech", speech, Arc::clone(&log)),
+            speech: Worker::start("pixel-speech", speech, Arc::clone(&log)),
             recognition: Worker::start(
-                "dsa-recognition",
+                "pixel-recognition",
                 Box::new(move || Recognition {
                     recognizer: recognition(),
                     active: None,
                 }),
                 Arc::clone(&log),
             ),
-            spelling: Worker::start("dsa-spelling", spelling, log),
+            spelling: Worker::start("pixel-spelling", spelling, log),
         }
     }
 

@@ -4,7 +4,7 @@
 //!
 //! The service only reads. The one write here, setting the running boot entry's
 //! `hypervisorlaunchtype` to Auto ([`set_hypervisor_launch_auto`]), is for
-//! `dsa virtualization fix`, which runs as an administrator once the user approved the change
+//! `pixel virtualization fix`, which runs as an administrator once the user approved the change
 //! ([`crate::virtualization_fix`]); the service never calls it.
 //!
 //! The BCD WMI provider asks whoever reads the boot configuration to hold the backup privilege
@@ -16,7 +16,7 @@
 //! thread goes back to the process's token after. The process's own token never changes. A
 //! privilege that cannot be turned on is logged, and the call is tried anyway.
 //!
-//! Each value is read the way that holds on every Windows DSA runs on:
+//! Each value is read the way that holds on every Windows Pixel runs on:
 //!
 //! - The firmware's switch: `IsProcessorFeaturePresent(PF_VIRT_FIRMWARE_ENABLED)`. A running
 //!   hypervisor hides the processor's virtualization from Windows, which then reads false
@@ -25,7 +25,7 @@
 //!   the same state DISM and "Turn Windows features on or off" show. The DISM API reads the
 //!   same state, but holds a servicing session that can wait behind Windows Update and may be
 //!   opened only once per process; `dism.exe` would be a process for one value. Virtual Machine
-//!   Platform is what DSA asks for; Hyper-V's hypervisor brings the same hypervisor, so either
+//!   Platform is what Pixel asks for; Hyper-V's hypervisor brings the same hypervisor, so either
 //!   one on means the feature is not the cause.
 //! - The boot configuration: the BCD WMI provider (`BcdStore` in `root\WMI`), asked for the
 //!   boot entry the running system started from (`{current}`). The BCD registry hive
@@ -37,7 +37,7 @@
 //! WMI can take seconds, so each WMI reading runs on a thread of its own with its own COM
 //! apartment and is given up after [`WMI_TIMEOUT`]; a value not read in time is unknown.
 
-use dsa_host_core::host_virtualization::{HostVirtualization, HypervisorLaunch, Reading};
+use pixel_host_core::host_virtualization::{HostVirtualization, HypervisorLaunch, Reading};
 
 /// The optional features that bring the hypervisor, by their names in Windows.
 pub const HYPERVISOR_FEATURES: [&str; 2] =
@@ -200,7 +200,7 @@ static AT_START: std::sync::OnceLock<HostVirtualization> = std::sync::OnceLock::
 #[cfg(windows)]
 pub fn read_in_background() {
     if let Err(why) = std::thread::Builder::new()
-        .name("dsa-virtualization".into())
+        .name("pixel-virtualization".into())
         .spawn(|| {
             let _ = AT_START.set(read());
         })
@@ -228,8 +228,8 @@ pub fn read_raw() -> RawReadings {
         unsafe { IsProcessorFeaturePresent(PF_VIRT_FIRMWARE_ENABLED) != 0 }
     });
     let deadline = std::time::Instant::now() + WMI_TIMEOUT;
-    let features = on_own_thread("dsa-vm-features", wmi::hypervisor_features);
-    let launch_type = on_own_thread("dsa-boot-config", wmi::hypervisor_launch_type);
+    let features = on_own_thread("pixel-vm-features", wmi::hypervisor_features);
+    let launch_type = on_own_thread("pixel-boot-config", wmi::hypervisor_launch_type);
     RawReadings {
         hypervisor_present,
         firmware_enabled,
@@ -244,7 +244,7 @@ pub fn read_raw() -> RawReadings {
 /// [`WMI_TIMEOUT`].
 #[cfg(windows)]
 pub fn set_hypervisor_launch_auto() -> Result<Vec<String>, String> {
-    let answer = on_own_thread("dsa-boot-config-write", wmi::set_hypervisor_launch_auto);
+    let answer = on_own_thread("pixel-boot-config-write", wmi::set_hypervisor_launch_auto);
     answer(std::time::Instant::now() + WMI_TIMEOUT)
 }
 

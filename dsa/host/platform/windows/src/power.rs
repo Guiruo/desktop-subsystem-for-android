@@ -6,7 +6,7 @@
 //! ([`read_memory`]) and tells the hub when the computer runs short of it, so every Android
 //! gives back what it can spare.
 
-use dsa_host_core::power::PowerState;
+use pixel_host_core::power::PowerState;
 
 /// `SYSTEM_POWER_STATUS.ACLineStatus`: on AC power.
 const AC_ONLINE: u8 = 1;
@@ -66,7 +66,7 @@ pub fn read() -> Option<PowerState> {
 /// What this computer says about itself, as Windows reports it.
 pub struct ComputerFacts;
 
-impl dsa_host_core::host_facts::HostFacts for ComputerFacts {
+impl pixel_host_core::host_facts::HostFacts for ComputerFacts {
     fn physical_memory_kb(&self) -> Option<u64> {
         #[cfg(windows)]
         {
@@ -131,11 +131,11 @@ pub const POWER_POLL: std::time::Duration = std::time::Duration::from_millis(500
 /// is set, and hands them to `hub`, which passes on only what changed.
 #[cfg(windows)]
 pub fn follow(
-    hub: std::sync::Arc<dsa_host_core::power::PowerHub>,
+    hub: std::sync::Arc<pixel_host_core::power::PowerHub>,
     stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
 ) {
     use std::sync::atomic::Ordering;
-    let mut pressure = dsa_host_core::power::MemoryPressure::new();
+    let mut pressure = pixel_host_core::power::MemoryPressure::new();
     while !stop.load(Ordering::Relaxed) {
         if let Some((total_kb, available_kb)) = read_memory() {
             pressure.observe(&hub, total_kb, available_kb);
@@ -152,7 +152,7 @@ pub fn follow(
 }
 
 /// What a suspend or resume notification from Windows says: the hosts' shared sleep events.
-pub use dsa_host_core::power::{SleepEvent, SLEEP_WAIT};
+pub use pixel_host_core::power::{SleepEvent, SLEEP_WAIT};
 
 /// `PBT_APMSUSPEND`.
 const PBT_APMSUSPEND: u32 = 0x4;
@@ -173,7 +173,7 @@ pub fn sleep_event(broadcast_type: u32) -> Option<SleepEvent> {
 
 /// Hands `event` to `hub`: before the computer sleeps every Android writes its data, waited
 /// for at most [`SLEEP_WAIT`]; when it wakes every Android has its clock set.
-pub fn on_sleep_event(hub: &dsa_host_core::power::PowerHub, event: SleepEvent) {
+pub fn on_sleep_event(hub: &pixel_host_core::power::PowerHub, event: SleepEvent) {
     hub.on_sleep_event(event);
 }
 
@@ -208,7 +208,7 @@ const DEVICE_NOTIFY_CALLBACK: u32 = 2;
 pub struct SleepWatch {
     handle: *mut std::ffi::c_void,
     /// The callback's context; freed only after the registration ends.
-    context: *mut std::sync::Arc<dsa_host_core::power::PowerHub>,
+    context: *mut std::sync::Arc<pixel_host_core::power::PowerHub>,
     /// The parameters Windows was handed, kept for as long as the registration.
     _params: Box<DeviceNotifySubscribeParameters>,
 }
@@ -226,7 +226,7 @@ unsafe extern "system" fn sleep_callback(
 ) -> u32 {
     if let Some(event) = sleep_event(broadcast_type) {
         // SAFETY: the context is the hub the watch keeps alive until it ends the registration.
-        let hub = unsafe { &*(context as *const std::sync::Arc<dsa_host_core::power::PowerHub>) };
+        let hub = unsafe { &*(context as *const std::sync::Arc<pixel_host_core::power::PowerHub>) };
         // A panic must not cross into Windows.
         let _ =
             std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| on_sleep_event(hub, event)));
@@ -238,7 +238,7 @@ unsafe extern "system" fn sleep_callback(
 /// dropped.
 #[cfg(windows)]
 pub fn watch_sleep(
-    hub: std::sync::Arc<dsa_host_core::power::PowerHub>,
+    hub: std::sync::Arc<pixel_host_core::power::PowerHub>,
 ) -> Result<SleepWatch, String> {
     let context = Box::into_raw(Box::new(hub));
     let params = Box::new(DeviceNotifySubscribeParameters {

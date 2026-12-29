@@ -1,10 +1,10 @@
-//! The names DSA registers in the user's classes, and the removal of the names earlier
+//! The names Pixel registers in the user's classes, and the removal of the names earlier
 //! versions used: real keys under the current user's `Software\Classes`.
 #![cfg(windows)]
 
-use dsa_host_windows::compositor::notifications::{activation_uri, OLD_PROTOCOL, PROTOCOL};
-use dsa_host_windows::start_menu::{app_user_model_id, APP_ID_PREFIX, OLD_APP_ID_PREFIX};
-use dsa_host_windows::user_registry::remove_old_names_for_current_user;
+use pixel_host_windows::compositor::notifications::{activation_uri, OLD_PROTOCOL, PROTOCOL};
+use pixel_host_windows::start_menu::{app_user_model_id, APP_ID_PREFIX, OLD_APP_ID_PREFIX};
+use pixel_host_windows::user_registry::remove_old_names_for_current_user;
 use windows_sys::Win32::Foundation::ERROR_SUCCESS;
 use windows_sys::Win32::System::Registry::{
     RegCloseKey, RegCreateKeyExW, RegDeleteTreeW, RegOpenKeyExW, HKEY, HKEY_CURRENT_USER, KEY_READ,
@@ -59,7 +59,7 @@ fn delete(path: &str) {
 fn fr19_the_notification_protocol_is_a_vendor_qualified_scheme() {
     // RFC 3986: a letter, then letters, digits, `+`, `-` and `.`; a packaged app's protocol
     // is also lowercase and between 2 and 39 characters.
-    assert!(PROTOCOL.starts_with("io.github.thisisthepy."));
+    assert!(PROTOCOL.starts_with("io.github.guiruo."));
     assert!(PROTOCOL.len() >= 2 && PROTOCOL.len() <= 39, "{PROTOCOL}");
     assert!(PROTOCOL.chars().next().unwrap().is_ascii_lowercase());
     assert!(PROTOCOL
@@ -72,7 +72,7 @@ fn fr19_the_notification_protocol_is_a_vendor_qualified_scheme() {
 #[test]
 fn fr19_an_apps_id_is_company_product_and_package() {
     let id = app_user_model_id("com.example.clock");
-    assert_eq!(id, "Thisisthepy.DSA.com.example.clock");
+    assert_eq!(id, "Guiruo.PixelForWindows.com.example.clock");
     assert!(id.starts_with(APP_ID_PREFIX));
     assert!(!id.starts_with(OLD_APP_ID_PREFIX));
     assert!(!id.contains(' '));

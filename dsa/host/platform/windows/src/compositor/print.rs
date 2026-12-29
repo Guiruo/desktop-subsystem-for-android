@@ -23,20 +23,20 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-use dsa_host_core::host_paths::unique_name;
-use dsa_host_core::print::{print_spooled, PrintJob, PrintOutcome};
-use dsa_host_core::print_follower::{follow_print_jobs, PrintFollowing, PrintLog, PrintRun};
-use dsa_transport::Connector;
+use pixel_host_core::host_paths::unique_name;
+use pixel_host_core::print::{print_spooled, PrintJob, PrintOutcome};
+use pixel_host_core::print_follower::{follow_print_jobs, PrintFollowing, PrintLog, PrintRun};
+use pixel_transport::Connector;
 
 use crate::compositor::log::{note, CompositorLogger};
 
 /// How the follower talks to the service.
 const FOLLOWING: PrintFollowing = PrintFollowing {
-    build: "dsa-wm print",
+    build: "pixel-wm print",
     answer: Duration::from_secs(5),
     retry: Duration::from_secs(1),
     poll: Duration::from_millis(100),
-    thread_name: "dsa-wm-print",
+    thread_name: "pixel-wm-print",
 };
 
 /// The highest resolution a page is drawn at, in dots per inch. Text and photos print sharp at
@@ -205,7 +205,7 @@ mod windows_print {
     use std::thread;
     use std::time::Duration;
 
-    use dsa_host_core::print::{PrintJob, PrintOutcome};
+    use pixel_host_core::print::{PrintJob, PrintOutcome};
     use windows::core::{Interface, HSTRING};
     use windows::Data::Pdf::{PdfDocument, PdfPage, PdfPageRenderOptions};
     use windows::Storage::StorageFile;

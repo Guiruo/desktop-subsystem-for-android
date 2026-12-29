@@ -11,7 +11,7 @@ use std::os::unix::fs::MetadataExt;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use dsa_host_core::adb_discovery::{
+use pixel_host_core::adb_discovery::{
     adb_server_port, mdns_instance_name, AdbAdvertise, AdbServerLink, ADB_SERVER_PORT_VARIABLE,
     MDNS_SERVICE_TYPE,
 };
@@ -112,7 +112,7 @@ type LastLookup = Option<(Instant, Option<u16>)>;
 /// auto-connect waits for one.
 pub fn adb_server_of(uid: u32) -> AdbServerLink {
     let found: Arc<Mutex<LastLookup>> = Arc::default();
-    let inner = dsa_host_core::adb_discovery::loopback_link({
+    let inner = pixel_host_core::adb_discovery::loopback_link({
         let found = Arc::clone(&found);
         move || {
             let mut found = found.lock().unwrap_or_else(|e| e.into_inner());
@@ -162,7 +162,7 @@ fn publish(port: u16) -> Result<Published, String> {
         path.as_str().to_string(),
         AVAHI_ENTRY_GROUP,
     )?;
-    let host = format!("dsa-adb-{port}.local");
+    let host = format!("pixel-adb-{port}.local");
     group
         .call::<_, _, ()>(
             "AddAddress",

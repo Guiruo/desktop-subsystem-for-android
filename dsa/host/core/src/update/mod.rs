@@ -22,7 +22,7 @@
 //!   started, at once while no app window is open and after asking otherwise, so the update
 //!   is applied without the user restarting Android.
 //!
-//! Updating DSA itself follows the same pattern:
+//! Updating Pixel itself follows the same pattern:
 //!
 //! - [`program`]: the signed program list, which names the newest release and its setup
 //!   file, and the rule that only a newer version is ever installed.

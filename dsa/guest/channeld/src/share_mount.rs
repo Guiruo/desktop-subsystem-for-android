@@ -15,7 +15,7 @@
 //! are checked here as well: each is one plain name, so a mount never lands outside the
 //! storage.
 
-use dsa_protocol::control::FileSharing;
+use pixel_protocol::control::FileSharing;
 
 /// The property that carries what the host shares: [`property_value`].
 pub const PROPERTY: &str = "vendor.dsa.shares";
@@ -230,7 +230,7 @@ fn apply(wanted: Option<&Wanted>, say: &dyn Fn(&str)) {
     };
     let secret = match std::fs::read_to_string("/proc/bootconfig")
         .ok()
-        .and_then(|text| dsa_protocol::auth::secret_from_bootconfig(&text))
+        .and_then(|text| pixel_protocol::auth::secret_from_bootconfig(&text))
     {
         Some(secret) => secret,
         None => {
@@ -253,7 +253,7 @@ mod sys {
     use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
     use std::os::unix::fs::{chown, DirBuilderExt};
 
-    use dsa_protocol::auth::BootSecret;
+    use pixel_protocol::auth::BootSecret;
 
     /// The host, as a VM sees it.
     const HOST: u32 = 2;
@@ -317,7 +317,7 @@ mod sys {
         let mut stream = std::fs::File::from(socket.try_clone()?);
         let mut nonce = [0u8; 32];
         stream.read_exact(&mut nonce)?;
-        stream.write_all(&dsa_host_proof(secret, &nonce))?;
+        stream.write_all(&pixel_host_proof(secret, &nonce))?;
         drop(stream);
         let source =
             CString::new(format!("dsa-{folder}")).map_err(|_| io::ErrorKind::InvalidInput)?;
@@ -342,7 +342,7 @@ mod sys {
     }
 
     /// The proof the host's file server checks, as the host computes it.
-    fn dsa_host_proof(secret: &BootSecret, nonce: &[u8]) -> [u8; 32] {
+    fn pixel_host_proof(secret: &BootSecret, nonce: &[u8]) -> [u8; 32] {
         secret.proof(&[b"file-share:".as_slice(), nonce].concat())
     }
 }

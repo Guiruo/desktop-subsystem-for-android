@@ -49,7 +49,7 @@ pub const ADB_SHELL_PACKAGE: &str = "com.android.shell";
 /// The name the approval prompt, the log and the settings apps show for `adb shell`.
 pub const ADB_SHELL_NAME: &str = "adb shell";
 
-/// The other names `dsa apps root` takes for `adb shell`.
+/// The other names `pixel apps root` takes for `adb shell`.
 pub const ADB_SHELL_ALIASES: [&str; 3] = ["adb", "adb-shell", "shell"];
 
 /// The package `name` stands for: [`ADB_SHELL_PACKAGE`] for one of [`ADB_SHELL_ALIASES`],

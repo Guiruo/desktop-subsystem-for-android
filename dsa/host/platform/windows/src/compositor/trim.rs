@@ -27,11 +27,11 @@
 //! picture holds now go back as well: they are mapped memory, in the working set but not in the
 //! private commit, and a player kept open otherwise held every page its slots ever reached.
 //!
-//! [`SETTLED_TRIM_DELAY`]: dsa_host_core::memory::SETTLED_TRIM_DELAY
+//! [`SETTLED_TRIM_DELAY`]: pixel_host_core::memory::SETTLED_TRIM_DELAY
 //!
 //! Each give-back logs what the process still holds (working set, private commit and GPU
 //! memory) and its committed memory by owner (`committed`), so a log shows where the window
-//! manager's memory goes. The graphics renderer runs in its own process (`dsa-gfx`): it is asked
+//! manager's memory goes. The graphics renderer runs in its own process (`pixel-gfx`): it is asked
 //! to give back what it does not use at the same moment, and its own line says what it holds.
 //! A last line puts what Windows' GPU counters say both processes use (shared and dedicated GPU
 //! memory, [`gpu_counters`]) beside their private commit, which may leave GPU-only allocations
@@ -53,22 +53,22 @@
 //! The log says what the process held before and holds after. The next window makes the
 //! device again, ahead of its first frame (`hosts`), and the log says how long that took.
 //!
-//! [`IdleTrim`]: dsa_host_core::memory::IdleTrim
-//! [`IdleDevice`]: dsa_host_core::compositor::idle_device::IdleDevice
-//! [`SharedPresence`]: dsa_host_core::android_presence::SharedPresence
+//! [`IdleTrim`]: pixel_host_core::memory::IdleTrim
+//! [`IdleDevice`]: pixel_host_core::compositor::idle_device::IdleDevice
+//! [`SharedPresence`]: pixel_host_core::android_presence::SharedPresence
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::android_presence::SharedPresence;
-use dsa_host_core::compositor::idle_device::{released_line, DeviceRelease, IdleDevice};
-use dsa_host_core::memory::{
+use pixel_host_core::android_presence::SharedPresence;
+use pixel_host_core::compositor::idle_device::{released_line, DeviceRelease, IdleDevice};
+use pixel_host_core::memory::{
     committed_line, gpu_process_memory_line, held_line, GpuMemoryOf, HeldMemory, IdleTrim,
 };
-use dsa_host_core::renderer::{renderer_line, RendererProcessMemory};
-use dsa_host_core::video_slots::{give_back_unused_pictures, PicturesGivenBack};
+use pixel_host_core::renderer::{renderer_line, RendererProcessMemory};
+use pixel_host_core::video_slots::{give_back_unused_pictures, PicturesGivenBack};
 use windows_sys::Win32::System::ProcessStatus::{
     K32EmptyWorkingSet, K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS,
     PROCESS_MEMORY_COUNTERS_EX,

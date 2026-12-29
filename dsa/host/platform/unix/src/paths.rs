@@ -4,12 +4,12 @@
 //!
 //! ```text
 //! Linux (the XDG base directories, the FHS for the machine)
-//!   /var/lib/dsa                      the machine's: images, updates, settings, logs, tmp
-//!   $XDG_DATA_HOME/dsa                each user's, ~/.local/share/dsa when that is unset
+//!   /var/lib/pixel                      the machine's: images, updates, settings, logs, tmp
+//!   $XDG_DATA_HOME/pixel                each user's, ~/.local/share/pixel when that is unset
 //!
 //! macOS
-//!   /Library/Application Support/DSA  the machine's
-//!   ~/Library/Application Support/DSA each user's
+//!   /Library/Application Support/Pixel  the machine's
+//!   ~/Library/Application Support/Pixel each user's
 //! ```
 //!
 //! Each user's root holds their Android disk and the `apps`, `logs` and `tmp` folders, as on
@@ -18,12 +18,12 @@
 
 use std::path::{Path, PathBuf};
 
-use dsa_host_core::host_paths::HostPaths;
+use pixel_host_core::host_paths::HostPaths;
 
-/// The folder below each root that is DSA's on Linux.
-const LINUX_DSA: &str = "dsa";
-/// The folder below each root that is DSA's on macOS, as applications name theirs there.
-const MACOS_DSA: &str = "DSA";
+/// The folder below each root that is Pixel's on Linux.
+const LINUX_PIXEL: &str = "pixel";
+/// The folder below each root that is Pixel's on macOS, as applications name theirs there.
+const MACOS_PIXEL: &str = "Pixel";
 
 /// Finds a user's home folder from their user ID.
 pub type FindHome = Box<dyn Fn(&str) -> Result<PathBuf, String> + Send + Sync>;
@@ -59,8 +59,8 @@ impl UnixHostPaths {
     /// The paths of `layout` at the system's own machine root.
     pub fn standard(layout: Layout, find_home: FindHome) -> UnixHostPaths {
         let machine = match layout {
-            Layout::Linux => PathBuf::from("/var/lib").join(LINUX_DSA),
-            Layout::MacOs => PathBuf::from("/Library/Application Support").join(MACOS_DSA),
+            Layout::Linux => PathBuf::from("/var/lib").join(LINUX_PIXEL),
+            Layout::MacOs => PathBuf::from("/Library/Application Support").join(MACOS_PIXEL),
         };
         UnixHostPaths::new(layout, machine, find_home)
     }
@@ -75,17 +75,17 @@ impl UnixHostPaths {
         if self.layout == Layout::Linux {
             if let Some((owner, dir)) = &self.xdg_data_home {
                 if owner == user && dir.is_absolute() {
-                    return Ok(dir.join(LINUX_DSA));
+                    return Ok(dir.join(LINUX_PIXEL));
                 }
             }
         }
         let home = (self.find_home)(user)?;
         Ok(match self.layout {
-            Layout::Linux => home.join(".local").join("share").join(LINUX_DSA),
+            Layout::Linux => home.join(".local").join("share").join(LINUX_PIXEL),
             Layout::MacOs => home
                 .join("Library")
                 .join("Application Support")
-                .join(MACOS_DSA),
+                .join(MACOS_PIXEL),
         })
     }
 }
@@ -98,7 +98,7 @@ pub fn current_user_tmp(layout: Layout) -> Result<PathBuf, String> {
     let home = std::env::var_os("HOME").map(PathBuf::from);
     let find_home: FindHome = Box::new(move |_: &str| {
         home.clone()
-            .ok_or_else(|| "HOME is not set, so DSA has no folder of yours".to_string())
+            .ok_or_else(|| "HOME is not set, so Pixel has no folder of yours".to_string())
     });
     let mut paths = UnixHostPaths::standard(layout, find_home);
     if let Some(data) = std::env::var_os("XDG_DATA_HOME") {

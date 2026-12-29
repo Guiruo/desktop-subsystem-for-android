@@ -1,14 +1,14 @@
-//! The Backup section of DSA Settings for Linux, without a display: the requests it makes
+//! The Backup section of Pixel Settings for Linux, without a display: the requests it makes
 //! through the local API, what it reads from the answers, which buttons work, and what it
 //! says.
 
 use std::sync::{Arc, Mutex};
 
-use dsa_settings_linux::api::{Dsa, Failure, Problem};
-use dsa_settings_linux::model::{
+use pixel_settings_linux::api::{Pixel, Failure, Problem};
+use pixel_settings_linux::model::{
     backup_actions, backup_key_words, Backup, BackupActions, BackupJob, Client, KeyImport,
 };
-use dsa_settings_linux::view;
+use pixel_settings_linux::view;
 use serde_json::json;
 
 /// A stand-in for the service: it records each command line and answers with `answer`.
@@ -37,7 +37,7 @@ impl Fake {
     }
 }
 
-impl Dsa for Fake {
+impl Pixel for Fake {
     fn run(&self, args: &[String]) -> Result<String, Failure> {
         self.calls.lock().unwrap().push(args.to_vec());
         self.answer.clone()
@@ -52,13 +52,13 @@ fn client(fake: &Arc<Fake>) -> Client {
     Client::new(fake.clone(), fake.clone(), true)
 }
 
-/// What `dsa backup --json` prints for a backup of 12 apps made on 10 November 2026.
+/// What `pixel backup --json` prints for a backup of 12 apps made on 10 November 2026.
 fn report() -> serde_json::Value {
     json!({
         "enabled": true,
         "available": true,
         "problem": "",
-        "folder": "/home/ada/DSA Backup",
+        "folder": "/home/ada/Pixel Backup",
         "last_backup_unix_ms": 1_794_312_000_000_i64,
         "last_restore_unix_ms": 0,
         "packages": 12,
@@ -83,7 +83,7 @@ fn fr36_backup_status_reads_the_service_report() {
     let backup = Backup::read(&report());
     assert!(backup.available);
     assert_eq!(backup.problem, None);
-    assert_eq!(backup.folder, "/home/ada/DSA Backup");
+    assert_eq!(backup.folder, "/home/ada/Pixel Backup");
     assert_eq!(backup.last_backup(), Some(1_794_312_000_000));
     assert_eq!(backup.last_restore(), None);
     assert_eq!(backup.packages, 12);
@@ -117,13 +117,13 @@ fn fr36_backup_status_reads_the_service_report() {
 
 #[test]
 fn fr36_an_unavailable_backup_shows_its_problem() {
-    let why = "/home/ada/DSA Backup holds a backup, but this computer has no key for it; enter \
-               its recovery key (dsa backup key import) to use it here";
+    let why = "/home/ada/Pixel Backup holds a backup, but this computer has no key for it; enter \
+               its recovery key (pixel backup key import) to use it here";
     let backup = Backup::read(&json!({
         "enabled": true,
         "available": false,
         "problem": why,
-        "folder": "/home/ada/DSA Backup",
+        "folder": "/home/ada/Pixel Backup",
         "last_backup_unix_ms": 0,
         "packages": 0,
         "size": 0
@@ -147,7 +147,7 @@ fn fr36_an_unavailable_backup_shows_its_problem() {
 }
 
 #[test]
-fn fr36_backup_requests_are_the_dsa_command_lines() {
+fn fr36_backup_requests_are_the_pixel_command_lines() {
     let fake = Fake::new(report());
     let c = client(&fake);
     c.backup().unwrap();
@@ -206,7 +206,7 @@ fn fr36_a_recovery_key_import_carries_the_words() {
 #[test]
 fn fr36_a_wrong_recovery_key_says_why_it_was_refused() {
     let fake = Fake::failing(Failure::from_client(
-        "dsa: the DSA service: this recovery key is not the one /home/ada/DSA Backup was made with",
+        "pixel: the Pixel service: this recovery key is not the one /home/ada/Pixel Backup was made with",
     ));
     let refused = client(&fake).import_backup_key("ABCDE").unwrap();
     let KeyImport::Refused(reason) = &refused else {
@@ -214,16 +214,16 @@ fn fr36_a_wrong_recovery_key_says_why_it_was_refused() {
     };
     assert_eq!(
         reason,
-        "this recovery key is not the one /home/ada/DSA Backup was made with"
+        "this recovery key is not the one /home/ada/Pixel Backup was made with"
     );
     assert_eq!(
         view::backup_key_refusal(reason),
-        "The key was not used: this recovery key is not the one /home/ada/DSA Backup was made with"
+        "The key was not used: this recovery key is not the one /home/ada/Pixel Backup was made with"
     );
     // A service that cannot be reached is not a refusal of the key.
     let fake = Fake::failing(Failure::new(
         Problem::ServiceUnreachable,
-        "cannot reach the DSA service",
+        "cannot reach the Pixel service",
     ));
     assert_eq!(
         client(&fake)
@@ -314,7 +314,7 @@ fn fr36_backup_is_off_until_turned_on_and_off_is_no_problem() {
         "enabled": false,
         "available": false,
         "problem": "",
-        "folder": "/home/ada/DSA Backup",
+        "folder": "/home/ada/Pixel Backup",
         "packages": 0,
         "size": 0
     }));
@@ -345,7 +345,7 @@ fn fr36_backup_is_off_until_turned_on_and_off_is_no_problem() {
 }
 
 #[test]
-fn fr36_turning_backup_on_and_off_are_the_dsa_command_lines() {
+fn fr36_turning_backup_on_and_off_are_the_pixel_command_lines() {
     let fake = Fake::new(report());
     let c = client(&fake);
     assert!(c.set_backup(true, false).unwrap().enabled);
@@ -366,7 +366,7 @@ fn fr36_turning_backup_on_and_off_are_the_dsa_command_lines() {
 
 #[test]
 fn fr36_the_section_says_what_seals_androids_keys() {
-    use dsa_settings_linux::model::KeyProtectionShown;
+    use pixel_settings_linux::model::KeyProtectionShown;
     let tpm = Backup::read(&report())
         .keymint_key
         .expect("the key's protection");
@@ -380,7 +380,7 @@ fn fr36_the_section_says_what_seals_androids_keys() {
         "sealed_by": "secret-service",
         "hardware": false,
         "description": "your Secret Service keyring",
-        "fallback_reason": "this computer has a TPM 1.2, which DSA uses only on Windows",
+        "fallback_reason": "this computer has a TPM 1.2, which Pixel uses only on Windows",
         "problem": "the TPM is locked out"
     });
     let keyring = Backup::read(&keyring).keymint_key.unwrap();

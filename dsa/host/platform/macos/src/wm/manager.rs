@@ -21,21 +21,21 @@
 use std::collections::BTreeSet;
 use std::time::Instant;
 
-use dsa_host_core::app_windows::AppWindows;
-use dsa_host_core::compositor::frame_stall::{FrameStall, Stall};
-use dsa_host_core::compositor::gpu_reset::{GpuResetWindows, Report};
-use dsa_host_core::compositor::shown_windows::ShownWindows;
-use dsa_host_core::compositor::task_windows::{TaskWindows, WindowChange};
-use dsa_host_core::compositor::window_hosts::{
+use pixel_host_core::app_windows::AppWindows;
+use pixel_host_core::compositor::frame_stall::{FrameStall, Stall};
+use pixel_host_core::compositor::gpu_reset::{GpuResetWindows, Report};
+use pixel_host_core::compositor::shown_windows::ShownWindows;
+use pixel_host_core::compositor::task_windows::{TaskWindows, WindowChange};
+use pixel_host_core::compositor::window_hosts::{
     is_valid_package, FromHost, HostAction, HostId, MenuWork, ToHost, WindowHosts,
 };
-use dsa_host_core::tasks::{AppInfo, PinShortcutRequest, TaskEvent, TaskRequest};
+use pixel_host_core::tasks::{AppInfo, PinShortcutRequest, TaskEvent, TaskRequest};
 
-/// The URL scheme DSA's settings app (DSA.app) opens, which a running copy receives too.
-pub const SETTINGS_SCHEME: &str = "dsa-settings";
+/// The URL scheme Pixel's settings app (Pixel.app) opens, which a running copy receives too.
+pub const SETTINGS_SCHEME: &str = "pixel-settings";
 
-/// The link that opens DSA's settings on the Apps page with `package`'s row in view, as a
-/// task window's App Info does: `dsa-settings://apps/com.example.notes`. `None` for a name
+/// The link that opens Pixel's settings on the Apps page with `package`'s row in view, as a
+/// task window's App Info does: `pixel-settings://apps/com.example.notes`. `None` for a name
 /// that is no package, which never reaches the settings app.
 pub fn app_page_url(package: &str) -> Option<String> {
     is_valid_package(package).then(|| format!("{SETTINGS_SCHEME}://apps/{package}"))
@@ -104,7 +104,7 @@ pub trait Platform {
             accepted: false,
         });
     }
-    /// Opens DSA's settings on the Apps page at `package`, as a window's App Info does.
+    /// Opens Pixel's settings on the Apps page at `package`, as a window's App Info does.
     fn open_app_page(&mut self, package: &str) -> Result<(), String>;
     /// How many frames have reached a task window so far.
     fn frames_shown(&mut self) -> u64 {
@@ -141,7 +141,7 @@ pub struct Manager<P: Platform> {
 impl<P: Platform> Manager<P> {
     /// Where the presenter reports the frames that reach a window: a window that opens with
     /// no frame asks the guest for its task's frame until one arrives.
-    pub fn watch_frames(&mut self, drawn: dsa_host_core::compositor::resize_queue::DrawnFrames) {
+    pub fn watch_frames(&mut self, drawn: pixel_host_core::compositor::resize_queue::DrawnFrames) {
         self.windows.watch_frames(drawn);
     }
 
@@ -363,7 +363,7 @@ impl<P: Platform> Manager<P> {
                     self.hidden.insert(task_id);
                 }
             }
-            // An Android entry of a window's Window menu: Android opens its page, or DSA's
+            // An Android entry of a window's Window menu: Android opens its page, or Pixel's
             // settings open the app's.
             FromHost::MenuChosen { task_id, action } => {
                 let window = self.resets.window_of(task_id);
@@ -542,7 +542,7 @@ impl<P: Platform> Manager<P> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_host_core::tasks::{Bounds, Task};
+    use pixel_host_core::tasks::{Bounds, Task};
 
     #[derive(Default)]
     struct Fake {
@@ -787,8 +787,8 @@ mod tests {
 
     #[test]
     fn fr22_the_window_menus_android_items_reach_android_and_the_settings() {
-        use dsa_host_core::compositor::window_hosts::MenuAction;
-        use dsa_host_core::tasks::AppSettingsPage;
+        use pixel_host_core::compositor::window_hosts::MenuAction;
+        use pixel_host_core::tasks::AppSettingsPage;
         let mut manager = with_window();
         let chosen = |action| FromHost::MenuChosen { task_id: 7, action };
         report(&mut manager, chosen(MenuAction::AspectRatio));
@@ -821,7 +821,7 @@ mod tests {
 
     #[test]
     fn fr22_new_window_opens_another_task_of_an_app_with_several_windows() {
-        use dsa_host_core::compositor::window_hosts::MenuAction;
+        use pixel_host_core::compositor::window_hosts::MenuAction;
         let mut manager = with_window();
         let several = AppInfo {
             multiple_windows: true,
@@ -852,7 +852,7 @@ mod tests {
     fn fr22_app_info_opens_the_settings_apps_page_at_the_app() {
         assert_eq!(
             app_page_url(PACKAGE).as_deref(),
-            Some("dsa-settings://apps/com.example.notes")
+            Some("pixel-settings://apps/com.example.notes")
         );
         assert_eq!(app_page_url("../evil"), None);
         assert_eq!(app_page_url("notes"), None);
@@ -860,7 +860,7 @@ mod tests {
 
     #[test]
     fn fr22_the_windows_title_bar_band_reaches_the_guest() {
-        use dsa_host_core::compositor::caption::CaptionBand;
+        use pixel_host_core::compositor::caption::CaptionBand;
         let mut manager = with_window();
         let band = CaptionBand {
             height: 56,

@@ -209,7 +209,7 @@ jobs:
       - name: Keep the Rust build between runs
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: dsa -> target
+          workspaces: pixel -> target
           key: renderer-linux
           save-if: ${{ github.ref == 'refs/heads/develop' }}
 
@@ -251,14 +251,14 @@ jobs:
 
       - name: Check killing the renderer process keeps the windows and frames resume
         timeout-minutes: 10
-        working-directory: dsa
+        working-directory: pixel
         env:
           GFXSTREAM_BACKEND_PATH: ${{ github.workspace }}/.scratch/build-host/dist/bin/libgfxstream_backend.so
         run: |
           icd="$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -n 1)"
           export VK_ICD_FILENAMES="$icd" VK_DRIVER_FILES="$icd"
-          cargo test -p dsa-host-unix --test fd_frames
-          cargo test -p dsa-host-linux --test renderer_process -- --nocapture
+          cargo test -p pixel-host-unix --test fd_frames
+          cargo test -p pixel-host-linux --test renderer_process -- --nocapture
 
       - name: Keep the host renderer library and headers
         uses: actions/upload-artifact@v4
@@ -345,7 +345,7 @@ jobs:
       - name: Keep the Rust build between runs
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: dsa -> target
+          workspaces: pixel -> target
           key: renderer-windows-${{ matrix.platform }}
           save-if: ${{ github.ref == 'refs/heads/develop' }}
 
@@ -425,92 +425,92 @@ jobs:
 
       - name: Run the window manager graphics renderer integration test on software Vulkan
         shell: pwsh
-        working-directory: dsa
+        working-directory: pixel
         env:
           VK_ICD_FILENAMES: ${{ env.LVP_ICD }}
           VK_DRIVER_FILES: ${{ env.LVP_ICD }}
           VK_LOADER_DEBUG: all
           GFXSTREAM_BACKEND_PATH: ${{ github.workspace }}\.scratch\build-host\dist\bin\gfxstream_backend.dll
         run: |
-          cargo test -p dsa-host-windows --test window_manager -- pr3_compositor_serves_a_gfxstream_client --nocapture
+          cargo test -p pixel-host-windows --test window_manager -- pr3_compositor_serves_a_gfxstream_client --nocapture
 
       - name: Check the host renderer survives unknown Vulkan handles on software Vulkan
         shell: pwsh
-        working-directory: dsa
+        working-directory: pixel
         env:
           VK_ICD_FILENAMES: ${{ env.LVP_ICD }}
           VK_DRIVER_FILES: ${{ env.LVP_ICD }}
           GFXSTREAM_BACKEND_PATH: ${{ github.workspace }}\.scratch\build-host\dist\bin\gfxstream_backend.dll
         run: |
-          cargo test -p dsa-host-windows --test window_manager -- nfr5_unknown_vulkan_image_is_rejected_without_reaching_the_driver --nocapture
+          cargo test -p pixel-host-windows --test window_manager -- nfr5_unknown_vulkan_image_is_rejected_without_reaching_the_driver --nocapture
 
       - name: Check a guest command the renderer cannot carry out ends only that guest's stream
         shell: pwsh
-        working-directory: dsa
+        working-directory: pixel
         env:
           VK_ICD_FILENAMES: ${{ env.LVP_ICD }}
           VK_DRIVER_FILES: ${{ env.LVP_ICD }}
           GFXSTREAM_BACKEND_PATH: ${{ github.workspace }}\.scratch\build-host\dist\bin\gfxstream_backend.dll
         run: |
-          cargo test -p dsa-host-windows --test window_manager -- nfr5_a_guest_command_the_renderer_cannot_carry_out_ends_only_its_stream --nocapture
+          cargo test -p pixel-host-windows --test window_manager -- nfr5_a_guest_command_the_renderer_cannot_carry_out_ends_only_its_stream --nocapture
 
       - name: Check the renderer survives a lost GPU device and makes it again
         shell: pwsh
-        working-directory: dsa
+        working-directory: pixel
         env:
           VK_ICD_FILENAMES: ${{ env.LVP_ICD }}
           VK_DRIVER_FILES: ${{ env.LVP_ICD }}
           GFXSTREAM_BACKEND_PATH: ${{ github.workspace }}\.scratch\build-host\dist\bin\gfxstream_backend.dll
         run: |
-          cargo test -p dsa-host-windows --test window_manager -- nfr5_a_lost_device_is_reported_to_the_guest_and_made_again --nocapture
+          cargo test -p pixel-host-windows --test window_manager -- nfr5_a_lost_device_is_reported_to_the_guest_and_made_again --nocapture
 
       - name: Check the renderer's memory count follows every device, also after a lost one
         shell: pwsh
-        working-directory: dsa
+        working-directory: pixel
         env:
           VK_ICD_FILENAMES: ${{ env.LVP_ICD }}
           VK_DRIVER_FILES: ${{ env.LVP_ICD }}
           GFXSTREAM_BACKEND_PATH: ${{ github.workspace }}\.scratch\build-host\dist\bin\gfxstream_backend.dll
         run: |
-          cargo test -p dsa-host-windows --test window_manager -- nfr1_the_renderer_counts_every_device_after_a_lost_device --nocapture
+          cargo test -p pixel-host-windows --test window_manager -- nfr1_the_renderer_counts_every_device_after_a_lost_device --nocapture
 
       - name: Check a closed color buffer's memory is freed without another call
         shell: pwsh
-        working-directory: dsa
+        working-directory: pixel
         env:
           VK_ICD_FILENAMES: ${{ env.LVP_ICD }}
           VK_DRIVER_FILES: ${{ env.LVP_ICD }}
           GFXSTREAM_BACKEND_PATH: ${{ github.workspace }}\.scratch\build-host\dist\bin\gfxstream_backend.dll
         run: |
-          cargo test -p dsa-host-windows --test window_manager -- nfr2_a_destroyed_color_buffer_is_freed_without_another_call --nocapture
+          cargo test -p pixel-host-windows --test window_manager -- nfr2_a_destroyed_color_buffer_is_freed_without_another_call --nocapture
 
       - name: Check the staging buffer is made for a copy and freed when idle
         shell: pwsh
-        working-directory: dsa
+        working-directory: pixel
         env:
           VK_ICD_FILENAMES: ${{ env.LVP_ICD }}
           VK_DRIVER_FILES: ${{ env.LVP_ICD }}
           GFXSTREAM_BACKEND_PATH: ${{ github.workspace }}\.scratch\build-host\dist\bin\gfxstream_backend.dll
         run: |
-          cargo test -p dsa-host-windows --test window_manager -- nfr1_the_staging_buffer_is_made_for_a_copy_and_freed_when_idle --nocapture
+          cargo test -p pixel-host-windows --test window_manager -- nfr1_the_staging_buffer_is_made_for_a_copy_and_freed_when_idle --nocapture
 
       - name: Check killing the renderer process keeps the windows and frames resume
         timeout-minutes: 10
         shell: pwsh
-        working-directory: dsa
+        working-directory: pixel
         env:
           VK_ICD_FILENAMES: ${{ env.LVP_ICD }}
           VK_DRIVER_FILES: ${{ env.LVP_ICD }}
           GFXSTREAM_BACKEND_PATH: ${{ github.workspace }}\.scratch\build-host\dist\bin\gfxstream_backend.dll
         run: |
-          cargo test -p dsa-host-windows --test renderer_process -- --nocapture
+          cargo test -p pixel-host-windows --test renderer_process -- --nocapture
 
       - name: Keep the window manager's and renderer's logs from the renderer process test
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: renderer-process-logs-${{ matrix.artifact }}
-          path: ${{ runner.temp }}\dsa-renderer-*
+          path: ${{ runner.temp }}\pixel-renderer-*
           if-no-files-found: ignore
 
       - name: Keep the host renderer library and headers
@@ -545,7 +545,7 @@ jobs:
           dsa/host/platform/windows/installer/build.ps1 -Version 0.1.0 -PlaceholderKernel `
             -GfxstreamBackend $dll
 
-      - name: Verify gfxstream_backend.dll and dsa-gfx.exe are packaged beside dsa-wm.exe
+      - name: Verify gfxstream_backend.dll and pixel-gfx.exe are packaged beside pixel-wm.exe
         if: matrix.platform == 'x64'
         shell: pwsh
         run: |
@@ -553,14 +553,14 @@ jobs:
           Start-Process msiexec -Wait -ArgumentList "/a", "`"$msi`"", "/qn", "TARGETDIR=`"$PWD\msi-extracted`""
           $dll = Get-ChildItem -Recurse msi-extracted -Filter "gfxstream_backend.dll"
           if (-not $dll) {
-            throw "gfxstream_backend.dll was not found beside dsa-wm.exe in the MSI"
+            throw "gfxstream_backend.dll was not found beside pixel-wm.exe in the MSI"
           }
-          $renderer = Get-ChildItem -Recurse msi-extracted -Filter "dsa-gfx.exe" | Select-Object -First 1
+          $renderer = Get-ChildItem -Recurse msi-extracted -Filter "pixel-gfx.exe" | Select-Object -First 1
           if (-not $renderer -or $renderer.DirectoryName -ne $dll.DirectoryName) {
-            throw "dsa-gfx.exe is not packaged beside gfxstream_backend.dll and dsa-wm.exe"
+            throw "pixel-gfx.exe is not packaged beside gfxstream_backend.dll and pixel-wm.exe"
           }
           if ($renderer.VersionInfo.FileDescription -cne 'Graphics renderer for Android') {
-            throw "dsa-gfx.exe calls itself '$($renderer.VersionInfo.FileDescription)'"
+            throw "pixel-gfx.exe calls itself '$($renderer.VersionInfo.FileDescription)'"
           }
           $lic = Get-ChildItem -Recurse msi-extracted -Filter "gfxstream.txt"
           if (-not $lic) {
@@ -574,7 +574,7 @@ jobs:
   # device there, as on such a PC. Dozen comes from a Mesa build, and the DXIL validator it
   # needs (dxil.dll) from the runner's Windows SDK; neither is shipped, they only run here.
   # It covers: the renderer's own self test, the renderer process test (a task's frames
-  # reaching a window's texture through dsa-gfx.exe), and `dsa gpus`, which lists the devices
+  # reaching a window's texture through pixel-gfx.exe), and `pixel gpus`, which lists the devices
   # through the Vulkan loader as the renderer does and says Dozen runs on the CPU.
   # Started by hand only: `gh workflow run test-graphics.yml --ref develop -f dozen_on_warp=true`.
   host-renderer-dozen:
@@ -595,7 +595,7 @@ jobs:
       - name: Keep the Rust build between runs
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: dsa -> target
+          workspaces: pixel -> target
           key: renderer-windows-x64
           save-if: false
 
@@ -631,7 +631,7 @@ jobs:
 
       - name: Show what the Vulkan loader finds
         shell: pwsh
-        working-directory: dsa
+        working-directory: pixel
         env:
           VK_ICD_FILENAMES: ${{ env.DZN_ICD }}
           VK_DRIVER_FILES: ${{ env.DZN_ICD }}
@@ -643,20 +643,20 @@ jobs:
           if ($vulkaninfo) {
             & $vulkaninfo.Source --summary
           } else {
-            Write-Host "No vulkaninfo on this runner; the loader's own log for dsa gpus follows."
+            Write-Host "No vulkaninfo on this runner; the loader's own log for pixel gpus follows."
           }
-          # The loader writes its log to stderr; dsa gpus keeps running whatever it finds.
-          cargo run -q -p dsa-cli --bin dsa -- gpus --json
+          # The loader writes its log to stderr; pixel gpus keeps running whatever it finds.
+          cargo run -q -p pixel-cli --bin pixel -- gpus --json
           exit 0
 
-      - name: List the Vulkan devices as DSA sees them
+      - name: List the Vulkan devices as Pixel sees them
         shell: pwsh
-        working-directory: dsa
+        working-directory: pixel
         env:
           VK_ICD_FILENAMES: ${{ env.DZN_ICD }}
           VK_DRIVER_FILES: ${{ env.DZN_ICD }}
         run: |
-          $json = cargo run -q -p dsa-cli --bin dsa -- gpus --json | Out-String
+          $json = cargo run -q -p pixel-cli --bin pixel -- gpus --json | Out-String
           Write-Host $json
           $vulkan = ($json | ConvertFrom-Json).vulkan
           $warp = $vulkan.devices | Where-Object { $_.kind -eq 'dozen' -and $_.cpu }
@@ -670,18 +670,18 @@ jobs:
           VK_DRIVER_FILES: ${{ env.DZN_ICD }}
           VK_LOADER_DEBUG: error,warn
           # The only device here is Dozen over WARP, so the GPU asked for by name is the WARP adapter.
-          DSA_TEST_GPU_NAME: Microsoft Basic Render Driver
+          PIXEL_TEST_GPU_NAME: Microsoft Basic Render Driver
         run: |
           uv run dsa/graphics/host/test_host_renderer.py
 
       - name: Check a task's frames reach its window through the renderer process on Dozen over WARP
         shell: pwsh
-        working-directory: dsa
+        working-directory: pixel
         env:
           VK_ICD_FILENAMES: ${{ env.DZN_ICD }}
           VK_DRIVER_FILES: ${{ env.DZN_ICD }}
         run: |
-          cargo test -p dsa-host-windows --test renderer_process -- --nocapture
+          cargo test -p pixel-host-windows --test renderer_process -- --nocapture
 
   # The same renderer on macOS, on Vulkan through MoltenVK over Metal.
   host-renderer-macos:
@@ -726,7 +726,7 @@ jobs:
       - name: Keep the Rust build between runs
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: dsa -> target
+          workspaces: pixel -> target
           key: renderer-macos
           save-if: ${{ github.ref == 'refs/heads/develop' }}
 
@@ -735,7 +735,7 @@ jobs:
 
       - name: Build the host graphics renderer
         env:
-          DSA_GRAPHICS_TARGET: host-macos
+          PIXEL_GRAPHICS_TARGET: host-macos
         run: |
           bash dsa/graphics/build.sh .scratch .scratch/build-host-macos
           ccache --show-stats
@@ -772,19 +772,19 @@ jobs:
           # MoltenVK; this names the driver for the parts of gfxstream that ask.
           export ANDROID_EMU_VK_ICD=moltenvk
           # The GPU the selection tests look for: MoltenVK's device on the runner, not Lavapipe.
-          export DSA_TEST_GPU_NAME=apple
+          export PIXEL_TEST_GPU_NAME=apple
           uv run dsa/graphics/host/test_host_renderer.py
 
       - name: Check killing the renderer process keeps the windows and frames resume
         timeout-minutes: 10
-        working-directory: dsa
+        working-directory: pixel
         env:
           GFXSTREAM_BACKEND_PATH: ${{ github.workspace }}/.scratch/build-host-macos/dist/bin/libgfxstream_backend.dylib
         run: |
           export VK_ICD_FILENAMES="$(brew --prefix molten-vk)/etc/vulkan/icd.d/MoltenVK_icd.json"
           export DYLD_FALLBACK_LIBRARY_PATH="$(brew --prefix vulkan-loader)/lib:$(brew --prefix molten-vk)/lib"
           export ANDROID_EMU_VK_ICD=moltenvk
-          cargo test -p dsa-host-macos --test renderer_process -- --nocapture
+          cargo test -p pixel-host-macos --test renderer_process -- --nocapture
 
       - name: Keep the host renderer library and headers
         uses: actions/upload-artifact@v4

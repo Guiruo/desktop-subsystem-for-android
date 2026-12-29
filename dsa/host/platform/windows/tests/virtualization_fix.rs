@@ -1,14 +1,14 @@
-//! What `dsa virtualization fix` changes on Windows for each cause, decided from what the host
+//! What `pixel virtualization fix` changes on Windows for each cause, decided from what the host
 //! reads, and the privileges the boot configuration's reader and writer turn on.
 
-use dsa_host_core::host_virtualization::VirtualizationCause;
-use dsa_host_core::virtualization_fix::{decide, fixable_causes, Decision};
-use dsa_host_windows::host_virtualization::{
+use pixel_host_core::host_virtualization::VirtualizationCause;
+use pixel_host_core::virtualization_fix::{decide, fixable_causes, Decision};
+use pixel_host_windows::host_virtualization::{
     interpret, RawReadings, CURRENT_BOOT_ENTRY, FEATURE_DISABLED, FEATURE_ENABLED,
     HYPERVISOR_LAUNCH_AUTO, READ_PRIVILEGES, WRITE_PRIVILEGES,
 };
-use dsa_host_windows::paths::MachineRoot;
-use dsa_host_windows::virtualization_fix::{log_file, FixStep, LOG_FILE};
+use pixel_host_windows::paths::MachineRoot;
+use pixel_host_windows::virtualization_fix::{log_file, FixStep, LOG_FILE};
 
 const FEATURE: VirtualizationCause = VirtualizationCause::PlatformFeatureOff;
 const LAUNCH: VirtualizationCause = VirtualizationCause::HypervisorLaunchOff;
@@ -112,7 +112,7 @@ fn fr1_the_boot_configuration_is_read_with_backup_and_written_with_restore() {
 
 #[test]
 fn fr1_the_helper_logs_beside_the_service() {
-    let root = MachineRoot::at(r"D:\DSA data");
+    let root = MachineRoot::at(r"D:\Pixel data");
     assert_eq!(log_file(&root), root.logs().join(LOG_FILE));
     assert_eq!(LOG_FILE, "virtualization-fix.log");
 }

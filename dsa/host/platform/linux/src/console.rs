@@ -9,8 +9,8 @@ use std::thread::JoinHandle;
 
 use std::time::SystemTime;
 
-use dsa_host_core::boot_signs::BootSigns;
-use dsa_host_core::console_log::rotate_if_large;
+use pixel_host_core::boot_signs::BootSigns;
+use pixel_host_core::console_log::rotate_if_large;
 
 /// How many of the last lines are kept for a report.
 pub const TAIL_LINES: usize = 40;
@@ -51,7 +51,7 @@ pub fn capture(
     signs: Arc<Mutex<BootSigns>>,
 ) -> std::io::Result<JoinHandle<()>> {
     std::thread::Builder::new()
-        .name("dsa-console".into())
+        .name("pixel-console".into())
         .spawn(move || {
             let mut file = log.as_deref().and_then(open_log);
             if let (Some(file), Some(header)) = (file.as_mut(), header) {
@@ -92,7 +92,7 @@ fn open_log(path: &Path) -> Option<std::fs::File> {
 
 /// The line that starts a boot's entry in the console log.
 pub fn boot_header(started: SystemTime, version: Option<&str>, cmdline: &str) -> String {
-    dsa_host_core::console_log::boot_header(crate::VERSION, started, version, cmdline)
+    pixel_host_core::console_log::boot_header(crate::VERSION, started, version, cmdline)
 }
 
 #[cfg(test)]
@@ -101,7 +101,7 @@ mod tests {
 
     #[test]
     fn fr21_the_console_is_kept_and_its_last_lines_reported() {
-        let dir = std::env::temp_dir().join(format!("dsa-console-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-console-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let log = dir.join("console.log");
         let _ = std::fs::remove_file(&log);
@@ -122,7 +122,7 @@ mod tests {
         .join()
         .unwrap();
         let kept = std::fs::read_to_string(&log).unwrap();
-        assert!(kept.starts_with("==== DSA "));
+        assert!(kept.starts_with("==== Pixel "));
         assert!(kept.contains("1970-01-01T00:00:01Z"));
         assert!(kept.contains("line 0\nline 1\n"));
         assert_eq!(tail.text().lines().count(), TAIL_LINES);

@@ -1,5 +1,5 @@
 [package]
-name = "dsa-guest-transport"
+name = "pixel-guest-transport"
 version = "0.1.0"
 description = "The guest side of the control channel: vsock"
 edition.workspace = true
@@ -13,10 +13,10 @@ publish.workspace = true
 vsock-loopback-tests = []
 
 [dependencies]
-dsa-transport.workspace = true
+pixel-transport.workspace = true
 
 [target.'cfg(any(target_os = "linux", target_os = "android"))'.dependencies]
 libc = "0.2"
 
 [dev-dependencies]
-dsa-transport = { workspace = true, features = ["conformance"] }
+pixel-transport = { workspace = true, features = ["conformance"] }

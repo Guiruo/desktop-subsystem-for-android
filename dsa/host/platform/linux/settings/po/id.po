@@ -1,25 +1,25 @@
-# Indonesian translation of DSA Settings for Linux.
-# This file is distributed under the same licence as Desktop Subsystem for Android.
+# Indonesian translation of Pixel Settings for Linux.
+# This file is distributed under the same licence as 归若的Pixel For Windows.
 msgid ""
 msgstr ""
-"Project-Id-Version: dsa-settings\n"
+"Project-Id-Version: pixel-settings\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "The dsa command could not be started. Reinstall DSA."
-msgstr "Perintah dsa tidak dapat dijalankan. Instal ulang DSA."
+msgid "The pixel command could not be started. Reinstall Pixel."
+msgstr "Perintah pixel tidak dapat dijalankan. Instal ulang Pixel."
 
-msgid "The DSA service is not running."
-msgstr "Layanan DSA tidak berjalan."
+msgid "The Pixel service is not running."
+msgstr "Layanan Pixel tidak berjalan."
 
-msgid "The DSA service could not do this."
-msgstr "Layanan DSA tidak dapat melakukan ini."
+msgid "The Pixel service could not do this."
+msgstr "Layanan Pixel tidak dapat melakukan ini."
 
-msgid "The answer of the dsa command could not be read. Reinstall DSA."
-msgstr "Jawaban dari perintah dsa tidak dapat dibaca. Instal ulang DSA."
+msgid "The answer of the pixel command could not be read. Reinstall Pixel."
+msgstr "Jawaban dari perintah pixel tidak dapat dibaca. Instal ulang Pixel."
 
 msgid "The setting was not changed, because an administrator's permission was not given."
 msgstr "Pengaturan tidak diubah karena izin administrator tidak diberikan."
@@ -210,8 +210,8 @@ msgstr "sebuah split APK di bundel ini ditandatangani dengan kunci yang berbeda 
 msgid "the bundle is not one app that Android can install."
 msgstr "bundel ini bukan satu aplikasi yang dapat diinstal Android."
 
-msgid "the app has no 64-bit code that DSA's Android runs: x86_64, or arm64-v8a through ARM translation. Get one of those builds."
-msgstr "aplikasi tidak memiliki kode 64-bit untuk Android DSA: x86_64, atau arm64-v8a lewat terjemahan ARM. Dapatkan salah satu build itu."
+msgid "the app has no 64-bit code that Pixel's Android runs: x86_64, or arm64-v8a through ARM translation. Get one of those builds."
+msgstr "aplikasi tidak memiliki kode 64-bit untuk Android Pixel: x86_64, atau arm64-v8a lewat terjemahan ARM. Dapatkan salah satu build itu."
 
 msgid "the app has only ARM code (arm64-v8a), and ARM translation is off. Turn it on under ARM apps, restart Android and install it again."
 msgstr "aplikasi hanya berisi kode ARM (arm64-v8a) dan terjemahan ARM nonaktif. Aktifkan di Aplikasi ARM, mulai ulang Android, lalu instal lagi."
@@ -279,8 +279,8 @@ msgstr "Terhubung ke jaringan komputer ini sebagai perangkat tersendiri (jaringa
 msgid "Android is not running, so it has no network yet."
 msgstr "Android tidak berjalan, sehingga belum memiliki jaringan."
 
-msgid "The DSA service does not report the network. Update DSA to see it."
-msgstr "Layanan DSA tidak melaporkan jaringan. Perbarui DSA untuk melihatnya."
+msgid "The Pixel service does not report the network. Update Pixel to see it."
+msgstr "Layanan Pixel tidak melaporkan jaringan. Perbarui Pixel untuk melihatnya."
 
 msgid "None"
 msgstr "Tidak ada"
@@ -579,8 +579,8 @@ msgstr "Mengumpulkan diagnostik. Ini memerlukan satu menit atau lebih."
 msgid "Saved the diagnostics to {0}."
 msgstr "Diagnostik disimpan ke {0}."
 
-msgid "DSA Settings"
-msgstr "Pengaturan DSA"
+msgid "Pixel Settings"
+msgstr "Pengaturan Pixel"
 
 msgid "Not installed"
 msgstr "Tidak diinstal"
@@ -603,8 +603,8 @@ msgstr "{0} tidak sampai ke Android. {1}"
 msgid "State"
 msgstr "Keadaan"
 
-msgid "Desktop Subsystem for Android™ runs Android in its own lightweight virtual machine and shows each app in its own window."
-msgstr "Desktop Subsystem for Android™ menjalankan Android di mesin virtual ringan tersendiri dan menampilkan tiap aplikasi di jendelanya sendiri."
+msgid "归若的Pixel For Windows™ runs Android in its own lightweight virtual machine and shows each app in its own window."
+msgstr "归若的Pixel For Windows™ menjalankan Android di mesin virtual ringan tersendiri dan menampilkan tiap aplikasi di jendelanya sendiri."
 
 msgid "Android"
 msgstr "Android"
@@ -642,11 +642,11 @@ msgstr "Log pengelola jendela dan jendela aplikasi, untuk melaporkan masalah."
 msgid "Open the service's log folder (administrators)"
 msgstr "Buka folder log layanan (administrator)"
 
-msgid "The logs of the DSA service and of Android itself."
-msgstr "Log layanan DSA dan Android itu sendiri."
+msgid "The logs of the Pixel service and of Android itself."
+msgstr "Log layanan Pixel dan Android itu sendiri."
 
-msgid "Ask the DSA service for the state again."
-msgstr "Tanyakan lagi keadaannya ke layanan DSA."
+msgid "Ask the Pixel service for the state again."
+msgstr "Tanyakan lagi keadaannya ke layanan Pixel."
 
 msgid "Something went wrong"
 msgstr "Terjadi kesalahan"
@@ -750,14 +750,14 @@ msgstr "Tingkat patch keamanan"
 msgid "Changing the Android version"
 msgstr "Mengubah versi Android"
 
-msgid "Every user of this computer runs the same Android version, so changing it needs an administrator.\nThe chosen version keeps getting security updates.\nWhen its support ends, DSA moves to the next version and keeps your apps."
-msgstr "Setiap pengguna komputer ini menjalankan versi Android yang sama, sehingga mengubahnya memerlukan administrator.\nVersi yang dipilih terus mendapat pembaruan keamanan.\nSaat dukungannya berakhir, DSA pindah ke versi berikutnya dan mempertahankan aplikasi Anda."
+msgid "Every user of this computer runs the same Android version, so changing it needs an administrator.\nThe chosen version keeps getting security updates.\nWhen its support ends, Pixel moves to the next version and keeps your apps."
+msgstr "Setiap pengguna komputer ini menjalankan versi Android yang sama, sehingga mengubahnya memerlukan administrator.\nVersi yang dipilih terus mendapat pembaruan keamanan.\nSaat dukungannya berakhir, Pixel pindah ke versi berikutnya dan mempertahankan aplikasi Anda."
 
 msgid "Version to use"
 msgstr "Versi yang digunakan"
 
-msgid "DSA supports the latest two Android versions. Some apps run on only one of them."
-msgstr "DSA mendukung dua versi Android terbaru. Beberapa aplikasi hanya berjalan di salah satunya."
+msgid "Pixel supports the latest two Android versions. Some apps run on only one of them."
+msgstr "Pixel mendukung dua versi Android terbaru. Beberapa aplikasi hanya berjalan di salah satunya."
 
 msgid "Change"
 msgstr "Ubah"
@@ -777,26 +777,26 @@ msgstr "Android {0} diunduh dan digunakan saat Android dimulai berikutnya.\n\nAp
 msgid "Erase Android data to move to an older version?"
 msgstr "Hapus data Android untuk pindah ke versi yang lebih lama?"
 
-msgid "Android {0} is older than the Android {1} that runs now. Android cannot read data a newer version wrote.\n\nMoving erases the Android data of every user of this computer:\n• every app they installed\n• the accounts they signed in to\n• the data of every app\n\nEach user's Android then starts as it was first installed. DSA's settings stay.\n\nThis cannot be undone."
-msgstr "Android {0} lebih lama daripada Android {1} yang berjalan sekarang. Android tidak dapat membaca data yang ditulis versi yang lebih baru.\n\nPindah akan menghapus data Android setiap pengguna komputer ini:\n• setiap aplikasi yang mereka instal\n• akun yang mereka gunakan untuk masuk\n• data setiap aplikasi\n\nAndroid setiap pengguna lalu dimulai seperti saat pertama kali diinstal. Pengaturan DSA tetap ada.\n\nTindakan ini tidak dapat dibatalkan."
+msgid "Android {0} is older than the Android {1} that runs now. Android cannot read data a newer version wrote.\n\nMoving erases the Android data of every user of this computer:\n• every app they installed\n• the accounts they signed in to\n• the data of every app\n\nEach user's Android then starts as it was first installed. Pixel's settings stay.\n\nThis cannot be undone."
+msgstr "Android {0} lebih lama daripada Android {1} yang berjalan sekarang. Android tidak dapat membaca data yang ditulis versi yang lebih baru.\n\nPindah akan menghapus data Android setiap pengguna komputer ini:\n• setiap aplikasi yang mereka instal\n• akun yang mereka gunakan untuk masuk\n• data setiap aplikasi\n\nAndroid setiap pengguna lalu dimulai seperti saat pertama kali diinstal. Pengaturan Pixel tetap ada.\n\nTindakan ini tidak dapat dibatalkan."
 
 msgid "Erase data and change"
 msgstr "Hapus data dan ubah"
 
-msgid "New versions of DSA come through the system's package manager and software center, with the other updates.\nInstalling DSA added its signed package repository."
-msgstr "Versi baru DSA datang melalui pengelola paket dan pusat perangkat lunak sistem, bersama pembaruan lainnya.\nMenginstal DSA telah menambahkan repositori paketnya yang bertanda tangan."
+msgid "New versions of Pixel come through the system's package manager and software center, with the other updates.\nInstalling Pixel added its signed package repository."
+msgstr "Versi baru Pixel datang melalui pengelola paket dan pusat perangkat lunak sistem, bersama pembaruan lainnya.\nMenginstal Pixel telah menambahkan repositori paketnya yang bertanda tangan."
 
 msgid "Open software updates"
 msgstr "Buka pembaruan perangkat lunak"
 
-msgid "Shows the updates the system has for DSA and the other installed programs."
-msgstr "Menampilkan pembaruan yang tersedia di sistem untuk DSA dan program terinstal lainnya."
+msgid "Shows the updates the system has for Pixel and the other installed programs."
+msgstr "Menampilkan pembaruan yang tersedia di sistem untuk Pixel dan program terinstal lainnya."
 
 msgid "No software center was found"
 msgstr "Pusat perangkat lunak tidak ditemukan"
 
-msgid "Update DSA with the system's package manager, such as apt or dnf."
-msgstr "Perbarui DSA dengan pengelola paket sistem, seperti apt atau dnf."
+msgid "Update Pixel with the system's package manager, such as apt or dnf."
+msgstr "Perbarui Pixel dengan pengelola paket sistem, seperti apt atau dnf."
 
 msgid "Android image"
 msgstr "Image Android"
@@ -810,8 +810,8 @@ msgstr "Versi terbaru yang didukung (saat ini Android {0})"
 msgid "Fixed to Android {0}: its security and image updates, never a newer Android on its own"
 msgstr "Tetap di Android {0}: hanya pembaruan keamanan dan image-nya, tidak pernah pindah sendiri ke Android yang lebih baru"
 
-msgid "No Android update is waiting. DSA checks every day, and restarts Android into an update once no app window is open."
-msgstr "Belum ada pembaruan Android. DSA memeriksa setiap hari dan memulai ulang Android ke pembaruan saat tidak ada jendela aplikasi terbuka."
+msgid "No Android update is waiting. Pixel checks every day, and restarts Android into an update once no app window is open."
+msgstr "Belum ada pembaruan Android. Pixel memeriksa setiap hari dan memulai ulang Android ke pembaruan saat tidak ada jendela aplikasi terbuka."
 
 msgid "Android {0} is downloaded. Restart Android to use it now."
 msgstr "Android {0} telah diunduh. Mulai ulang Android untuk menggunakannya sekarang."
@@ -828,8 +828,8 @@ msgstr "Android dimulai ulang ke Android {0}.\n\nJendela aplikasinya akan ditutu
 msgid "Restart Android into updates by itself"
 msgstr "Mulai ulang Android ke pembaruan secara otomatis"
 
-msgid "On by default. With no app window open, Android restarts into a downloaded update at once.\nWith windows open, DSA asks first or waits until you close them.\nOff, an update is used the next time you start Android."
-msgstr "Aktif secara bawaan. Jika tidak ada jendela aplikasi yang terbuka, Android langsung dimulai ulang ke pembaruan yang diunduh.\nJika ada jendela yang terbuka, DSA bertanya dulu atau menunggu sampai Anda menutupnya.\nJika nonaktif, pembaruan digunakan saat Anda memulai Android berikutnya."
+msgid "On by default. With no app window open, Android restarts into a downloaded update at once.\nWith windows open, Pixel asks first or waits until you close them.\nOff, an update is used the next time you start Android."
+msgstr "Aktif secara bawaan. Jika tidak ada jendela aplikasi yang terbuka, Android langsung dimulai ulang ke pembaruan yang diunduh.\nJika ada jendela yang terbuka, Pixel bertanya dulu atau menunggu sampai Anda menutupnya.\nJika nonaktif, pembaruan digunakan saat Anda memulai Android berikutnya."
 
 msgid "Version it follows"
 msgstr "Versi yang diikuti"
@@ -852,8 +852,8 @@ msgstr "Tidak dilaporkan"
 msgid "Get pre-release versions"
 msgstr "Dapatkan versi pra-rilis"
 
-msgid "Also install versions that are still being finished. Every release before 1.0 is a pre-release.\nThe package manager then reads DSA's pre-release repository.\nTurning this off never moves DSA back: it waits for a stable release newer than the one installed."
-msgstr "Instal juga versi yang masih disempurnakan. Setiap rilis sebelum 1.0 adalah pra-rilis.\nPengelola paket lalu membaca repositori pra-rilis DSA.\nMematikan ini tidak pernah memundurkan DSA: DSA menunggu rilis stabil yang lebih baru dari yang terinstal."
+msgid "Also install versions that are still being finished. Every release before 1.0 is a pre-release.\nThe package manager then reads Pixel's pre-release repository.\nTurning this off never moves Pixel back: it waits for a stable release newer than the one installed."
+msgstr "Instal juga versi yang masih disempurnakan. Setiap rilis sebelum 1.0 adalah pra-rilis.\nPengelola paket lalu membaca repositori pra-rilis Pixel.\nMematikan ini tidak pernah memundurkan Pixel: Pixel menunggu rilis stabil yang lebih baru dari yang terinstal."
 
 msgid "This installation does not follow a release channel."
 msgstr "Instalasi ini tidak mengikuti kanal rilis."
@@ -867,17 +867,17 @@ msgstr "Unduh pembaruan keamanan dan versi baru Android yang bertanda tangan.\nP
 msgid "This installation does not offer image updates."
 msgstr "Instalasi ini tidak menawarkan pembaruan image."
 
-msgid "Desktop Subsystem for Android™"
-msgstr "Desktop Subsystem for Android™"
+msgid "归若的Pixel For Windows™"
+msgstr "归若的Pixel For Windows™"
 
-msgid "Thisisthepy"
-msgstr "Thisisthepy"
+msgid "Guiruo"
+msgstr "Guiruo"
 
-msgid "DSA Settings version"
-msgstr "Versi Pengaturan DSA"
+msgid "Pixel Settings version"
+msgstr "Versi Pengaturan Pixel"
 
-msgid "DSA service version"
-msgstr "Versi layanan DSA"
+msgid "Pixel service version"
+msgstr "Versi layanan Pixel"
 
 msgid "Android image version"
 msgstr "Versi image Android"
@@ -888,14 +888,14 @@ msgstr "Image Android yang di-boot saat dimulai berikutnya. Pembaruan image meng
 msgid "Licences"
 msgstr "Lisensi"
 
-msgid "DSA is licensed under the Apache License 2.0. Open the licences of every component it ships."
-msgstr "DSA dilisensikan di bawah Apache License 2.0. Buka lisensi setiap komponen yang disertakannya."
+msgid "Pixel is licensed under the Apache License 2.0. Open the licences of every component it ships."
+msgstr "Pixel dilisensikan di bawah Apache License 2.0. Buka lisensi setiap komponen yang disertakannya."
 
 msgid "Source code"
 msgstr "Kode sumber"
 
-msgid "Desktop Subsystem for Android is an independent open source project.\nIt is not affiliated with, endorsed by or sponsored by Microsoft or Google."
-msgstr "Desktop Subsystem for Android adalah proyek sumber terbuka yang independen.\nDSA tidak berafiliasi dengan, tidak didukung oleh, dan tidak disponsori oleh Microsoft maupun Google."
+msgid "归若的Pixel For Windows is an independent open source project.\nIt is not affiliated with, endorsed by or sponsored by Microsoft or Google."
+msgstr "归若的Pixel For Windows adalah proyek sumber terbuka yang independen.\nDSA tidak berafiliasi dengan, tidak didukung oleh, dan tidak disponsori oleh Microsoft maupun Google."
 
 msgid "Android is a trademark of Google LLC."
 msgstr "Android adalah merek dagang Google LLC."
@@ -933,8 +933,8 @@ msgstr "Tersimpan. Mulai ulang Android untuk menggunakannya sekarang."
 msgid "Reset the device identity?"
 msgstr "Setel ulang identitas perangkat?"
 
-msgid "Every value goes back to its default: this computer's, or DSA's own where the computer does not say.\n\nIt applies from the next start of Android."
-msgstr "Setiap nilai kembali ke bawaannya: nilai dari komputer ini, atau nilai DSA sendiri jika komputer tidak menyebutkannya.\n\nBerlaku mulai Android dimulai berikutnya."
+msgid "Every value goes back to its default: this computer's, or Pixel's own where the computer does not say.\n\nIt applies from the next start of Android."
+msgstr "Setiap nilai kembali ke bawaannya: nilai dari komputer ini, atau nilai Pixel sendiri jika komputer tidak menyebutkannya.\n\nBerlaku mulai Android dimulai berikutnya."
 
 msgid "Back to the defaults. Android uses them from its next start."
 msgstr "Kembali ke bawaan. Android menggunakannya mulai dimulai berikutnya."
@@ -1050,8 +1050,8 @@ msgstr "Folder yang Anda hapus centangnya langsung dilepas dari Android."
 msgid "Android files"
 msgstr "Berkas Android"
 
-msgid "Opens Android's shared storage in the file manager: the files Android apps saved, such as photos.\nAndroid starts if it is not running. DSA Files in the app grid does the same."
-msgstr "Membuka penyimpanan bersama Android di pengelola berkas: berkas yang disimpan aplikasi Android, seperti foto.\nAndroid dimulai jika belum berjalan. DSA Files di kisi aplikasi melakukan hal yang sama."
+msgid "Opens Android's shared storage in the file manager: the files Android apps saved, such as photos.\nAndroid starts if it is not running. Pixel Files in the app grid does the same."
+msgstr "Membuka penyimpanan bersama Android di pengelola berkas: berkas yang disimpan aplikasi Android, seperti foto.\nAndroid dimulai jika belum berjalan. Pixel Files di kisi aplikasi melakukan hal yang sama."
 
 msgid "Open web links in Android apps"
 msgstr "Buka tautan web di aplikasi Android"
@@ -1065,8 +1065,8 @@ msgstr "Aplikasi ARM"
 msgid "Run apps built only for ARM"
 msgstr "Jalankan aplikasi yang hanya dibuat untuk ARM"
 
-msgid "Many Android apps have code only for ARM processors. They run here only through an ARM translator.\nAndroid uses its own open source translator, unless you install another (dsa arm-translation install) or Google's.\nOff, Android uses no translator at all. Changes apply from the next start of Android.\nOnly 64-bit ARM apps (arm64-v8a) can run."
-msgstr "Banyak aplikasi Android hanya memiliki kode untuk prosesor ARM. Aplikasi ini hanya berjalan di sini melalui penerjemah ARM.\nAndroid memakai penerjemah sumber terbukanya, kecuali Anda menginstal yang lain (dsa arm-translation install) atau milik Google.\nJika nonaktif, Android sama sekali tidak memakai penerjemah. Perubahan berlaku mulai Android dimulai berikutnya.\nHanya aplikasi ARM 64-bit (arm64-v8a) yang dapat berjalan."
+msgid "Many Android apps have code only for ARM processors. They run here only through an ARM translator.\nAndroid uses its own open source translator, unless you install another (pixel arm-translation install) or Google's.\nOff, Android uses no translator at all. Changes apply from the next start of Android.\nOnly 64-bit ARM apps (arm64-v8a) can run."
+msgstr "Banyak aplikasi Android hanya memiliki kode untuk prosesor ARM. Aplikasi ini hanya berjalan di sini melalui penerjemah ARM.\nAndroid memakai penerjemah sumber terbukanya, kecuali Anda menginstal yang lain (pixel arm-translation install) atau milik Google.\nJika nonaktif, Android sama sekali tidak memakai penerjemah. Perubahan berlaku mulai Android dimulai berikutnya.\nHanya aplikasi ARM 64-bit (arm64-v8a) yang dapat berjalan."
 
 msgid "Status"
 msgstr "Status"
@@ -1137,20 +1137,20 @@ msgstr "Nonaktif secara bawaan: Android yang diam masuk Doze dan tetap menerima 
 msgid "Diagnostics"
 msgstr "Diagnostik"
 
-msgid "The traces make the DSA logs below grow, so turn them on only to report a problem.\nThey apply to every user of this computer, so changing them asks for an administrator's permission."
-msgstr "Jejak membuat log DSA di bawah membesar, jadi aktifkan hanya untuk melaporkan masalah.\nJejak berlaku untuk setiap pengguna komputer ini, sehingga mengubahnya meminta izin administrator."
+msgid "The traces make the Pixel logs below grow, so turn them on only to report a problem.\nThey apply to every user of this computer, so changing them asks for an administrator's permission."
+msgstr "Jejak membuat log Pixel di bawah membesar, jadi aktifkan hanya untuk melaporkan masalah.\nJejak berlaku untuk setiap pengguna komputer ini, sehingga mengubahnya meminta izin administrator."
 
 msgid "Input trace"
 msgstr "Jejak input"
 
-msgid "Every DSA process records when each touch, click and key reaches it, to measure the delay to the picture.\nOff by default."
-msgstr "Setiap proses DSA mencatat kapan setiap sentuhan, klik, dan tombol sampai kepadanya, untuk mengukur jeda hingga gambar.\nNonaktif secara bawaan."
+msgid "Every Pixel process records when each touch, click and key reaches it, to measure the delay to the picture.\nOff by default."
+msgstr "Setiap proses Pixel mencatat kapan setiap sentuhan, klik, dan tombol sampai kepadanya, untuk mengukur jeda hingga gambar.\nNonaktif secara bawaan."
 
 msgid "Resize trace"
 msgstr "Jejak ubah ukuran"
 
-msgid "Every DSA process records each stage of each window resize, to find where it is slow or flickers.\nOff by default."
-msgstr "Setiap proses DSA mencatat setiap tahap dari setiap pengubahan ukuran jendela, untuk menemukan bagian yang lambat atau berkedip.\nNonaktif secara bawaan."
+msgid "Every Pixel process records each stage of each window resize, to find where it is slow or flickers.\nOff by default."
+msgstr "Setiap proses Pixel mencatat setiap tahap dari setiap pengubahan ukuran jendela, untuk menemukan bagian yang lambat atau berkedip.\nNonaktif secara bawaan."
 
 msgid "Logs"
 msgstr "Log"
@@ -1161,17 +1161,17 @@ msgstr "Log pengelola jendela dan jendela aplikasi Anda."
 msgid "Command line"
 msgstr "Baris perintah"
 
-msgid "The dsa command"
-msgstr "Perintah dsa"
+msgid "The pixel command"
+msgstr "Perintah pixel"
 
-msgid "dsa status"
-msgstr "dsa status"
+msgid "pixel status"
+msgstr "pixel status"
 
-msgid "dsa settings"
-msgstr "dsa settings"
+msgid "pixel settings"
+msgstr "pixel settings"
 
-msgid "dsa memory"
-msgstr "dsa memory"
+msgid "pixel memory"
+msgstr "pixel memory"
 
 msgid "Everything on these pages is also available from a terminal."
 msgstr "Semua yang ada di halaman ini juga tersedia dari terminal."
@@ -1188,8 +1188,8 @@ msgstr "Menghapus setiap aplikasi yang Anda instal, akun Anda, dan data setiap a
 msgid "Reset Android's data?"
 msgstr "Setel ulang data Android?"
 
-msgid "This erases from Android:\n• every app you installed\n• the accounts you signed in to\n• the data of every app\n\nAndroid stops now. Its next start is as it was first installed.\n\nThe Android image and DSA's settings stay.\n\nThis cannot be undone."
-msgstr "Ini menghapus dari Android:\n• setiap aplikasi yang Anda instal\n• akun yang Anda gunakan untuk masuk\n• data setiap aplikasi\n\nAndroid berhenti sekarang. Saat dimulai berikutnya, Android seperti saat pertama diinstal.\n\nImage Android dan pengaturan DSA tetap ada.\n\nTindakan ini tidak dapat dibatalkan."
+msgid "This erases from Android:\n• every app you installed\n• the accounts you signed in to\n• the data of every app\n\nAndroid stops now. Its next start is as it was first installed.\n\nThe Android image and Pixel's settings stay.\n\nThis cannot be undone."
+msgstr "Ini menghapus dari Android:\n• setiap aplikasi yang Anda instal\n• akun yang Anda gunakan untuk masuk\n• data setiap aplikasi\n\nAndroid berhenti sekarang. Saat dimulai berikutnya, Android seperti saat pertama diinstal.\n\nImage Android dan pengaturan Pixel tetap ada.\n\nTindakan ini tidak dapat dibatalkan."
 
 msgid "Android's data was reset"
 msgstr "Data Android telah disetel ulang"
@@ -1224,8 +1224,8 @@ msgstr "Salin"
 msgid "Google Play"
 msgstr "Google Play"
 
-msgid "Google Play services and the Play Store are not part of DSA.\nWhen you ask, DSA downloads LiteGapps Core, a public package of Google's apps, and installs it in your Android.\nWithout it, the rest of DSA works as before."
-msgstr "Layanan Google Play dan Play Store bukan bagian dari DSA.\nJika Anda meminta, DSA mengunduh LiteGapps Core, paket publik aplikasi Google, dan menginstalnya di Android Anda.\nTanpanya, bagian DSA lainnya tetap bekerja seperti sebelumnya."
+msgid "Google Play services and the Play Store are not part of Pixel.\nWhen you ask, Pixel downloads LiteGapps Core, a public package of Google's apps, and installs it in your Android.\nWithout it, the rest of Pixel works as before."
+msgstr "Layanan Google Play dan Play Store bukan bagian dari Pixel.\nJika Anda meminta, Pixel mengunduh LiteGapps Core, paket publik aplikasi Google, dan menginstalnya di Android Anda.\nTanpanya, bagian Pixel lainnya tetap bekerja seperti sebelumnya."
 
 msgid "LiteGapps {0} {1} for Android {2} ({3})"
 msgstr "LiteGapps {0} {1} untuk Android {2} ({3})"
@@ -1239,8 +1239,8 @@ msgstr "Dihapus. Aplikasi Google tetap ada di Android sampai Android dimulai ula
 msgid "Installed: {0}."
 msgstr "Terinstal: {0}."
 
-msgid "{0} was installed by an older DSA and is no longer used, so Android starts without Google's apps. Install Google Play again."
-msgstr "{0} diinstal oleh DSA versi lama dan tidak digunakan lagi, sehingga Android dimulai tanpa aplikasi Google. Instal lagi Google Play."
+msgid "{0} was installed by an older Pixel and is no longer used, so Android starts without Google's apps. Install Google Play again."
+msgstr "{0} diinstal oleh Pixel versi lama dan tidak digunakan lagi, sehingga Android dimulai tanpa aplikasi Google. Instal lagi Google Play."
 
 msgid "Not installed."
 msgstr "Tidak terinstal."
@@ -1281,8 +1281,8 @@ msgstr "Ketentuan Google"
 msgid "Google's ARM translator"
 msgstr "Penerjemah ARM Google"
 
-msgid "Installs the ARM translator from the Android emulator image Google offers for this Android version.\nDownloads about 2 GB from Google, under Google's Android SDK License, and keeps only the translator.\nNothing is downloaded until you agree. DSA does not include or pass on Google's translator.\nA package built from another translator, such as Digitalis, does the same job."
-msgstr "Menginstal penerjemah ARM dari image emulator Android yang ditawarkan Google untuk versi Android ini.\nMengunduh sekitar 2 GB dari Google, di bawah Android SDK License milik Google, dan hanya menyimpan penerjemahnya.\nTidak ada yang diunduh sebelum Anda setuju. DSA tidak menyertakan atau meneruskan penerjemah Google.\nPaket yang dibuat dari penerjemah lain, seperti Digitalis, melakukan tugas yang sama."
+msgid "Installs the ARM translator from the Android emulator image Google offers for this Android version.\nDownloads about 2 GB from Google, under Google's Android SDK License, and keeps only the translator.\nNothing is downloaded until you agree. Pixel does not include or pass on Google's translator.\nA package built from another translator, such as Digitalis, does the same job."
+msgstr "Menginstal penerjemah ARM dari image emulator Android yang ditawarkan Google untuk versi Android ini.\nMengunduh sekitar 2 GB dari Google, di bawah Android SDK License milik Google, dan hanya menyimpan penerjemahnya.\nTidak ada yang diunduh sebelum Anda setuju. Pixel tidak menyertakan atau meneruskan penerjemah Google.\nPaket yang dibuat dari penerjemah lain, seperti Digitalis, melakukan tugas yang sama."
 
 msgid "Get"
 msgstr "Dapatkan"
@@ -1299,14 +1299,14 @@ msgstr "Dapatkan penerjemah ARM Google?"
 msgid "Accept and download"
 msgstr "Setujui dan unduh"
 
-msgid "DSA downloads Google's Android emulator image for this Android version and takes out only its ARM translator.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nThe translator is Google's software. DSA does not ship or pass it on.\n\nThe translator works from the next start of Android."
-msgstr "DSA mengunduh image emulator Android milik Google untuk versi Android ini dan hanya mengambil penerjemah ARM-nya.\n\n• Sumber: repositori SDK Google ({0})\n• Ukuran: sekitar 2 GB, dihapus setelahnya\n• Lisensi: Android SDK License ({1}). Dengan mengunduh, Anda menerima ketentuannya.\n\nPenerjemah ini adalah perangkat lunak Google. DSA tidak menyertakan atau meneruskannya.\n\nPenerjemah bekerja mulai Android dimulai berikutnya."
+msgid "Pixel downloads Google's Android emulator image for this Android version and takes out only its ARM translator.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nThe translator is Google's software. Pixel does not ship or pass it on.\n\nThe translator works from the next start of Android."
+msgstr "Pixel mengunduh image emulator Android milik Google untuk versi Android ini dan hanya mengambil penerjemah ARM-nya.\n\n• Sumber: repositori SDK Google ({0})\n• Ukuran: sekitar 2 GB, dihapus setelahnya\n• Lisensi: Android SDK License ({1}). Dengan mengunduh, Anda menerima ketentuannya.\n\nPenerjemah ini adalah perangkat lunak Google. Pixel tidak menyertakan atau meneruskannya.\n\nPenerjemah bekerja mulai Android dimulai berikutnya."
 
 msgid "Downloading about 2 GB from Google and taking out the translator. It takes minutes."
 msgstr "Mengunduh sekitar 2 GB dari Google dan mengambil penerjemahnya. Ini memakan waktu beberapa menit."
 
 msgid "Google's apps belong to Google and follow Google's terms.\nDSA does not distribute them: it downloads the public LiteGapps package when you ask."
-msgstr "Aplikasi Google adalah milik Google dan tunduk pada ketentuan Google.\nDSA tidak mendistribusikannya: DSA mengunduh paket publik LiteGapps saat Anda meminta."
+msgstr "Aplikasi Google adalah milik Google dan tunduk pada ketentuan Google.\nDSA tidak mendistribusikannya: Pixel mengunduh paket publik LiteGapps saat Anda meminta."
 
 msgid "Register this device with Google"
 msgstr "Daftarkan perangkat ini ke Google"
@@ -1344,8 +1344,8 @@ msgstr "Terjemahan ARM nonaktif. Aktifkan di Aplikasi ARM dan mulai ulang Androi
 msgid "This app has only ARM code, so it always runs as ARM."
 msgstr "Aplikasi ini hanya memiliki kode ARM, sehingga selalu berjalan sebagai ARM."
 
-msgid "This version of DSA cannot say whether the app can run as ARM."
-msgstr "Versi DSA ini tidak dapat mengetahui apakah aplikasi dapat berjalan sebagai ARM."
+msgid "This version of Pixel cannot say whether the app can run as ARM."
+msgstr "Versi Pixel ini tidak dapat mengetahui apakah aplikasi dapat berjalan sebagai ARM."
 
 msgid "{0} runs as ARM now."
 msgstr "{0} sekarang berjalan sebagai ARM."
@@ -1383,8 +1383,8 @@ msgstr "Tidak diinstal ulang"
 msgid "Default: from this computer"
 msgstr "Bawaan: dari komputer ini"
 
-msgid "Default: DSA's value"
-msgstr "Bawaan: nilai DSA"
+msgid "Default: Pixel's value"
+msgstr "Bawaan: nilai Pixel"
 
 msgid "This computer does not say; Android keeps its own."
 msgstr "Komputer ini tidak menyebutkannya; Android mempertahankan nilainya sendiri."
@@ -1434,8 +1434,8 @@ msgstr "Berbagi ID pengguna dengan {0}, sehingga Android tidak dapat membedakann
 msgid "Root access is off for this computer. An administrator turns it on under Advanced."
 msgstr "Akses root nonaktif untuk komputer ini. Administrator dapat mengaktifkannya di Lanjutan."
 
-msgid "This version of DSA cannot say how far the app may use root."
-msgstr "Versi DSA ini tidak dapat mengetahui sejauh mana aplikasi boleh menggunakan root."
+msgid "This version of Pixel cannot say how far the app may use root."
+msgstr "Versi Pixel ini tidak dapat mengetahui sejauh mana aplikasi boleh menggunakan root."
 
 msgid "The root level of {0} was not changed: {1}"
 msgstr "Tingkat root {0} tidak diubah: {1}"
@@ -1533,47 +1533,47 @@ msgstr "Sistem (paksa) memberi aplikasi skala baru tanpa dimulai ulang, meskipun
 msgid "System (recommended for this app)"
 msgstr "Sistem (disarankan untuk aplikasi ini)"
 
-msgid "App: the app takes the new monitor's scale as soon as the window reaches it, and redraws at that scale, so text stays sharp.\nAn app that does not say it handles this is recreated with its state kept, so it may redraw briefly.\nSystem: DSA scales the window to the same physical size. Text can look a little blurry.\nAutomatic picks System for apps that break when their scale changes while they run, such as YouTube;\nfor any other app it picks App if the app says it handles this, and System if not.\nAutomatic and System never restart the app."
-msgstr "Aplikasi: aplikasi langsung memakai skala monitor baru saat jendela mencapainya dan menggambar ulang, sehingga teks tetap tajam.\nAplikasi yang tidak menyatakan menangani hal ini dibuat ulang dengan keadaannya dipertahankan, sehingga mungkin digambar ulang sebentar.\nSistem: DSA menskalakan jendela ke ukuran fisik yang sama. Teks bisa tampak sedikit buram.\nOtomatis memilih Sistem untuk aplikasi yang rusak jika skalanya berubah saat berjalan, seperti YouTube;\nuntuk aplikasi lain, ia memilih Aplikasi jika aplikasi menyatakan menanganinya, dan Sistem jika tidak.\nOtomatis dan Sistem tidak pernah memulai ulang aplikasi."
+msgid "App: the app takes the new monitor's scale as soon as the window reaches it, and redraws at that scale, so text stays sharp.\nAn app that does not say it handles this is recreated with its state kept, so it may redraw briefly.\nSystem: Pixel scales the window to the same physical size. Text can look a little blurry.\nAutomatic picks System for apps that break when their scale changes while they run, such as YouTube;\nfor any other app it picks App if the app says it handles this, and System if not.\nAutomatic and System never restart the app."
+msgstr "Aplikasi: aplikasi langsung memakai skala monitor baru saat jendela mencapainya dan menggambar ulang, sehingga teks tetap tajam.\nAplikasi yang tidak menyatakan menangani hal ini dibuat ulang dengan keadaannya dipertahankan, sehingga mungkin digambar ulang sebentar.\nSistem: Pixel menskalakan jendela ke ukuran fisik yang sama. Teks bisa tampak sedikit buram.\nOtomatis memilih Sistem untuk aplikasi yang rusak jika skalanya berubah saat berjalan, seperti YouTube;\nuntuk aplikasi lain, ia memilih Aplikasi jika aplikasi menyatakan menanganinya, dan Sistem jika tidak.\nOtomatis dan Sistem tidak pernah memulai ulang aplikasi."
 
 msgid "Getting the update ready"
 msgstr "Menyiapkan pembaruan"
 
-msgid "Downloading DSA {0}"
-msgstr "Mengunduh DSA {0}"
+msgid "Downloading Pixel {0}"
+msgstr "Mengunduh Pixel {0}"
 
-msgid "Stopping Android to install DSA {0}"
-msgstr "Menghentikan Android untuk menginstal DSA {0}"
+msgid "Stopping Android to install Pixel {0}"
+msgstr "Menghentikan Android untuk menginstal Pixel {0}"
 
-msgid "Installing DSA {0}"
-msgstr "Menginstal DSA {0}"
+msgid "Installing Pixel {0}"
+msgstr "Menginstal Pixel {0}"
 
-msgid "DSA is restarting to finish the update"
-msgstr "DSA dimulai ulang untuk menyelesaikan pembaruan"
+msgid "Pixel is restarting to finish the update"
+msgstr "Pixel dimulai ulang untuk menyelesaikan pembaruan"
 
-msgid "Do not close DSA or start Android apps until the update is done."
-msgstr "Jangan tutup DSA atau memulai aplikasi Android sampai pembaruan selesai."
+msgid "Do not close Pixel or start Android apps until the update is done."
+msgstr "Jangan tutup Pixel atau memulai aplikasi Android sampai pembaruan selesai."
 
 msgid "Updated to {0}"
 msgstr "Diperbarui ke {0}"
 
-msgid "DSA has not come back after the update to {0}. If it does not start soon, restart the computer."
-msgstr "DSA belum kembali setelah pembaruan ke {0}. Jika DSA tidak segera dimulai, mulai ulang komputer."
+msgid "Pixel has not come back after the update to {0}. If it does not start soon, restart the computer."
+msgstr "Pixel belum kembali setelah pembaruan ke {0}. Jika Pixel tidak segera dimulai, mulai ulang komputer."
 
 msgid "Updating to {0} failed. The version before it is still installed."
 msgstr "Pembaruan ke {0} gagal. Versi sebelumnya masih terinstal."
 
-msgid "Updating DSA"
-msgstr "Memperbarui DSA"
+msgid "Updating Pixel"
+msgstr "Memperbarui Pixel"
 
-msgid "Update of DSA"
-msgstr "Pembaruan DSA"
+msgid "Update of Pixel"
+msgstr "Pembaruan Pixel"
 
 msgid "Backup"
 msgstr "Cadangan"
 
-msgid "DSA keeps an encrypted backup of your Android apps' data in a folder of your home folder.\nThe apps and their data can come back after Android's data is reset, or on another computer.\nThe key that opens it is kept in your keyring."
-msgstr "DSA menyimpan cadangan terenkripsi data aplikasi Android Anda di sebuah folder dalam folder rumah Anda.\nAplikasi dan datanya dapat dipulihkan setelah data Android disetel ulang, atau di komputer lain.\nKunci untuk membukanya disimpan di ring kunci Anda."
+msgid "Pixel keeps an encrypted backup of your Android apps' data in a folder of your home folder.\nThe apps and their data can come back after Android's data is reset, or on another computer.\nThe key that opens it is kept in your keyring."
+msgstr "Pixel menyimpan cadangan terenkripsi data aplikasi Android Anda di sebuah folder dalam folder rumah Anda.\nAplikasi dan datanya dapat dipulihkan setelah data Android disetel ulang, atau di komputer lain.\nKunci untuk membukanya disimpan di ring kunci Anda."
 
 msgid "Folder"
 msgstr "Folder"
@@ -1695,8 +1695,8 @@ msgstr "Kunci tidak digunakan: {0}"
 msgid "Keeps an encrypted second copy of your Android apps' user data on this computer.\nIt can be restored after a data reset or on another computer. Off until you turn it on."
 msgstr "Menyimpan salinan kedua terenkripsi dari data pengguna aplikasi Android Anda di komputer ini.\nSalinan ini dapat dipulihkan setelah data disetel ulang atau di komputer lain. Nonaktif sampai Anda mengaktifkannya."
 
-msgid "Earlier backups of {0} apps ({1}) are still kept in your DSA Backup folder."
-msgstr "Cadangan sebelumnya dari {0} aplikasi ({1}) masih tersimpan di folder DSA Backup Anda."
+msgid "Earlier backups of {0} apps ({1}) are still kept in your Pixel Backup folder."
+msgstr "Cadangan sebelumnya dari {0} aplikasi ({1}) masih tersimpan di folder Pixel Backup Anda."
 
 msgid "The backups of {0} apps ({1}) are still kept on this computer.\n\nDelete them and their key as well, or keep them for a later restore?"
 msgstr "Cadangan dari {0} aplikasi ({1}) masih tersimpan di komputer ini.\n\nHapus cadangan beserta kuncinya juga, atau simpan untuk dipulihkan nanti?"
@@ -1716,8 +1716,8 @@ msgstr "Kunci Android mendapat perlindungannya saat Android pertama kali dimulai
 msgid "Sealed by this computer's TPM.\nA copy of Android's disk cannot open the apps' keys or Android's encrypted storage anywhere else."
 msgstr "Disegel oleh TPM komputer ini.\nSalinan disk Android tidak dapat membuka kunci aplikasi atau penyimpanan terenkripsi Android di tempat lain."
 
-msgid "Kept by your keyring only, because this computer has no TPM 2.0 that can be used.\nOnce one works, DSA seals the keys with it."
-msgstr "Hanya disimpan oleh ring kunci Anda, karena komputer ini tidak memiliki TPM 2.0 yang dapat digunakan.\nBegitu ada yang berfungsi, DSA menyegel kunci dengannya."
+msgid "Kept by your keyring only, because this computer has no TPM 2.0 that can be used.\nOnce one works, Pixel seals the keys with it."
+msgstr "Hanya disimpan oleh ring kunci Anda, karena komputer ini tidak memiliki TPM 2.0 yang dapat digunakan.\nBegitu ada yang berfungsi, Pixel menyegel kunci dengannya."
 
 msgid "Protected by {0}."
 msgstr "Dilindungi oleh {0}."
@@ -1782,8 +1782,8 @@ msgstr "Hapus Widevine"
 msgid "Removes the module and the device certificates it kept, from the next start of Android."
 msgstr "Menghapus modul dan sertifikat perangkat yang disimpannya, mulai Android dimulai berikutnya."
 
-msgid "Widevine is Google's software and follows Google's terms. DSA does not distribute it."
-msgstr "Widevine adalah perangkat lunak Google dan tunduk pada ketentuan Google. DSA tidak mendistribusikannya."
+msgid "Widevine is Google's software and follows Google's terms. Pixel does not distribute it."
+msgstr "Widevine adalah perangkat lunak Google dan tunduk pada ketentuan Google. Pixel tidak mendistribusikannya."
 
 msgid "Get Widevine from Google?"
 msgstr "Dapatkan Widevine dari Google?"
@@ -1803,8 +1803,8 @@ msgstr "Image Google {0} untuk Android {1} ({2})"
 msgid "Removed. Widevine stays in Android until it restarts."
 msgstr "Dihapus. Widevine tetap ada di Android sampai Android dimulai ulang."
 
-msgid "DSA downloads Google's Android emulator image for this Android version and takes out only its Widevine module, unchanged.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nWidevine is Google's software. DSA does not ship or pass it on.\n\nWidevine here is security level L3, so streaming services send standard definition (SD) at most.\n\nWidevine works from the next start of Android."
-msgstr "DSA mengunduh image emulator Android milik Google untuk versi Android ini dan hanya mengambil modul Widevine-nya, tanpa diubah.\n\n• Sumber: repositori SDK Google ({0})\n• Ukuran: sekitar 2 GB, dihapus setelahnya\n• Lisensi: Android SDK License ({1}). Dengan mengunduh, Anda menerima ketentuannya.\n\nWidevine adalah perangkat lunak Google. DSA tidak menyertakan atau meneruskannya.\n\nWidevine di sini memiliki tingkat keamanan L3, sehingga layanan streaming paling tinggi mengirim definisi standar (SD).\n\nWidevine bekerja mulai Android dimulai berikutnya."
+msgid "Pixel downloads Google's Android emulator image for this Android version and takes out only its Widevine module, unchanged.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nWidevine is Google's software. Pixel does not ship or pass it on.\n\nWidevine here is security level L3, so streaming services send standard definition (SD) at most.\n\nWidevine works from the next start of Android."
+msgstr "Pixel mengunduh image emulator Android milik Google untuk versi Android ini dan hanya mengambil modul Widevine-nya, tanpa diubah.\n\n• Sumber: repositori SDK Google ({0})\n• Ukuran: sekitar 2 GB, dihapus setelahnya\n• Lisensi: Android SDK License ({1}). Dengan mengunduh, Anda menerima ketentuannya.\n\nWidevine adalah perangkat lunak Google. Pixel tidak menyertakan atau meneruskannya.\n\nWidevine di sini memiliki tingkat keamanan L3, sehingga layanan streaming paling tinggi mengirim definisi standar (SD).\n\nWidevine bekerja mulai Android dimulai berikutnya."
 
 msgid "Downloading about 2 GB from Google and taking out Widevine. It takes minutes."
 msgstr "Mengunduh sekitar 2 GB dari Google dan mengambil Widevine. Ini memakan waktu beberapa menit."
@@ -1848,8 +1848,8 @@ msgstr "Android berhenti lalu dimulai lagi.\n\nJendela aplikasinya ditutup. Buka
 msgid "Alternative stores"
 msgstr "Toko alternatif"
 
-msgid "DSA downloads a store from its official site, checks who signed it, and installs it like any other app. DSA does not ship these stores, and each name is a trademark of its owner. Installed stores appear in the app list like any other app, and you uninstall them there."
-msgstr "DSA mengunduh toko dari situs resminya, memeriksa siapa yang menandatanganinya, lalu memasangnya seperti aplikasi lain. DSA tidak menyertakan toko-toko ini, dan setiap nama adalah merek dagang pemiliknya. Toko yang terpasang muncul di daftar aplikasi seperti aplikasi lain, dan Anda mencopotnya dari sana."
+msgid "Pixel downloads a store from its official site, checks who signed it, and installs it like any other app. Pixel does not ship these stores, and each name is a trademark of its owner. Installed stores appear in the app list like any other app, and you uninstall them there."
+msgstr "Pixel mengunduh toko dari situs resminya, memeriksa siapa yang menandatanganinya, lalu memasangnya seperti aplikasi lain. Pixel tidak menyertakan toko-toko ini, dan setiap nama adalah merek dagang pemiliknya. Toko yang terpasang muncul di daftar aplikasi seperti aplikasi lain, dan Anda mencopotnya dari sana."
 
 msgid "Installed, version {0}"
 msgstr "Terpasang, versi {0}"

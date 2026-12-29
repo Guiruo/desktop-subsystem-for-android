@@ -4,7 +4,7 @@
 use std::path::PathBuf;
 use std::process::Command;
 
-use dsa_protocol::auth::{bootconfig_entry, BootSecret};
+use pixel_protocol::auth::{bootconfig_entry, BootSecret};
 
 fn bootconfig(name: &str, text: &str) -> PathBuf {
     let path = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(name);
@@ -51,10 +51,10 @@ fn pr6_the_daemon_never_prints_the_secret() {
 fn pr6_the_daemon_reads_the_secret_and_is_accepted_over_vsock() {
     use std::time::Duration;
 
-    use dsa_guest_transport::vsock::{VsockListener, VMADDR_CID_ANY};
-    use dsa_protocol::control::Role;
-    use dsa_protocol::handshake::{host_accept, local_hello};
-    use dsa_transport::Listener;
+    use pixel_guest_transport::vsock::{VsockListener, VMADDR_CID_ANY};
+    use pixel_protocol::control::Role;
+    use pixel_protocol::handshake::{host_accept, local_hello};
+    use pixel_transport::Listener;
 
     let secret = BootSecret::generate().unwrap();
     let path = bootconfig("vsock-secret", &bootconfig_entry(&secret));
@@ -71,7 +71,7 @@ fn pr6_the_daemon_reads_the_secret_and_is_accepted_over_vsock() {
         .expect("the daemon connects");
     let guest = host_accept(
         connection.as_mut(),
-        &local_hello(Role::Host, "dsa-hostd test"),
+        &local_hello(Role::Host, "pixel-hostd test"),
         &secret,
         Duration::from_secs(10),
     );

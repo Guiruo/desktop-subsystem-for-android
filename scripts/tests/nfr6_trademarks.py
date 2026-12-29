@@ -6,11 +6,11 @@
 Names: the product, binaries, icons, window titles, the service, shortcuts and the
 installer's folders and files. None may use a Microsoft mark ("Windows", "Microsoft" and
 the others below), and none may start with "Android": Android may appear only after
-"for", as in "Desktop Subsystem for Android".
+"for", as in "Pixel for Windows".
 
 Notices: the README files, the setup program, the MSI, the settings app's About page and
 the APK Installer's window carry "Android is a trademark of Google LLC.", and the README
-files and the setup program say that DSA is independent of Microsoft and Google. The
+files and the setup program say that Pixel is independent of Microsoft and Google. The
 first mention of Android in a README reads "Android™".
 
 Usage: nfr6_trademarks.py [repo root]. Prints each problem and exits 1 if there is one.
@@ -44,8 +44,8 @@ WXL_CULTURES = ["en-us", "ko-kr", "ja-jp", "zh-cn", "zh-tw", "es-es", "fr-fr", "
 SKIP_DIRS = {"target", "build", "out", "bin", "obj", ".gradle", "node_modules", ".scratch", ".claude", ".git"}
 
 WINDOWS = "dsa/host/platform/windows"
-SETTINGS = f"{WINDOWS}/settings/DsaSettings"
-APK_INSTALLER = f"{WINDOWS}/settings/DsaApkInstaller"
+SETTINGS = f"{WINDOWS}/settings/PixelSettings"
+APK_INSTALLER = f"{WINDOWS}/settings/PixelApkInstaller"
 SETUP_UI = f"{WINDOWS}/installer/setup-ui"
 
 # Each surface that must carry notices, and which ones.
@@ -54,7 +54,7 @@ NOTICES = {
     "docs/locales/README_ko.md": (TRADEMARK, INDEPENDENT),
     f"{SETUP_UI}/Text.cs": (TRADEMARK, INDEPENDENT),
     # The package's comments are localized: each language's strings carry the notice.
-    **{f"{WINDOWS}/installer/dsa.{culture}.wxl": (TRADEMARK, INDEPENDENT) for culture in WXL_CULTURES},
+    **{f"{WINDOWS}/installer/pixel.{culture}.wxl": (TRADEMARK, INDEPENDENT) for culture in WXL_CULTURES},
     f"{SETTINGS}/Strings.resx": (TRADEMARK, INDEPENDENT),
     f"{SETTINGS}/Strings.ko.resx": (TRADEMARK, INDEPENDENT),
 }
@@ -64,7 +64,7 @@ NOTICE_KEYS = {
     f"{SETTINGS}/Pages/AboutPage.xaml": ["AboutTrademark.Text", "AboutIndependent.Text"],
     f"{APK_INSTALLER}/InstallerWindow.xaml.cs": ["AboutTrademark.Text"],
     # The package shows its localized comments, which carry the notice.
-    f"{WINDOWS}/installer/dsa.wxs": ["!(loc.ArpComments)"],
+    f"{WINDOWS}/installer/pixel.wxs": ["!(loc.ArpComments)"],
 }
 
 # Resource keys whose value is a name: window titles and the product's own name.
@@ -80,15 +80,15 @@ def name_problems(name: str, title: bool = False) -> list:
     """Why a user-facing name breaks the trademark rules, or nothing."""
     problems = []
     for mark in MICROSOFT_MARKS:
-        # A mark inside a longer word ("Windowsill") is not the mark; one joined to DSA's
-        # own words by case ("DsaWindows") or a separator ("dsa-windows") is.
+        # A mark inside a longer word ("Windowsill") is not the mark; one joined to Pixel's
+        # own words by case ("DsaWindows") or a separator ("pixel-windows") is.
         if re.search(rf"(?<![a-z]){re.escape(mark)}(?![a-z])", name, re.IGNORECASE) or re.search(rf"{re.escape(mark)}(?![a-z])", name):
             problems.append(f"uses the Microsoft mark '{mark}'")
             break
     # A window title such as "Install an Android app" says what the window does; it is not a
     # name, so only the Microsoft marks apply to it.
     if not title and re.match(r"\s*android(?![a-z])", name, re.IGNORECASE):
-        problems.append("puts 'Android' first; use 'for Android' as in 'Desktop Subsystem for Android'")
+        problems.append("puts 'Android' first; use 'for Android' as in 'Pixel for Windows'")
     return problems
 
 
@@ -107,17 +107,17 @@ def _files(root: Path, pattern: str):
 def collect_names(root: Path) -> list:
     """Every (where, name) the trademark rules apply to."""
     names = []
-    dsa = root / "dsa"
-    for wxs in _files(dsa, "*.wxs"):
+    pixel = root / "pixel"
+    for wxs in _files(pixel, "*.wxs"):
         text = wxs.read_text(encoding="utf-8")
         for m in WXS_NAMES.finditer(text):
             for attr, value in WXS_ATTRS.findall(m.group(2)):
                 if value and "$(" not in value and "[" not in value:
                     names.append((f"{wxs.relative_to(root).as_posix()}: {m.group(1)} {attr}", value))
-    for ps1 in _files(dsa, "build.ps1"):
+    for ps1 in _files(pixel, "build.ps1"):
         for m in re.finditer(r'\$productName\s*=\s*if[^{]*\{\s*"([^"]+)"\s*\}\s*else\s*\{\s*"([^"]+)"', ps1.read_text(encoding="utf-8")):
             names += [(f"{ps1.relative_to(root).as_posix()}: product name", v) for v in m.groups()]
-    for csproj in _files(dsa, "*.csproj"):
+    for csproj in _files(pixel, "*.csproj"):
         text = csproj.read_text(encoding="utf-8")
         where = csproj.relative_to(root).as_posix()
         for tag in ("AssemblyName", "Product", "Title", "AssemblyTitle"):
@@ -125,7 +125,7 @@ def collect_names(root: Path) -> list:
                 names.append((f"{where}: {tag}", value))
         for value in re.findall(r"<ApplicationIcon>([^<]+)</ApplicationIcon>", text):
             names.append((f"{where}: ApplicationIcon", Path(value.replace("\\", "/")).stem))
-    for cargo in _files(dsa, "Cargo.toml"):
+    for cargo in _files(pixel, "Cargo.toml"):
         with cargo.open("rb") as f:
             data = tomllib.load(f)
         # Binaries, not crates: a library crate's name never reaches a user.
@@ -137,21 +137,21 @@ def collect_names(root: Path) -> list:
                 names.append((f"{where}: binary", b["name"]))
         for b in sorted((cargo.parent / "src/bin").glob("*.rs")):
             names.append((f"{where}: binary", b.stem))
-    for resx in _files(dsa, "*.resx"):
+    for resx in _files(pixel, "*.resx"):
         text = resx.read_text(encoding="utf-8")
         for key, value in re.findall(r'<data name="([^"]+)"[^>]*>\s*<value>([^<]*)</value>', text):
             if NAME_KEYS.match(key):
                 names.append((f"{resx.relative_to(root).as_posix()}: {key}", value))
-    for text_cs in _files(dsa, "Text.cs"):
+    for text_cs in _files(pixel, "Text.cs"):
         text = text_cs.read_text(encoding="utf-8")
         for key, value in re.findall(r'const string (Caption|Title)\s*=\s*"([^"]*)"', text):
             names.append((f"{text_cs.relative_to(root).as_posix()}: {key}", value.replace("\\u2122", "")))
-    for xaml in _files(dsa, "*.xaml"):
+    for xaml in _files(pixel, "*.xaml"):
         text = xaml.read_text(encoding="utf-8")
         for value in re.findall(r'<Window\b[^>]*\bTitle="([^"{]+)"', text, re.DOTALL):
             names.append((f"{xaml.relative_to(root).as_posix()}: window title", value))
     for ext in ("*.ico", "*.png", "*.svg", "*.exe", "*.dll"):
-        for icon in _files(dsa, ext):
+        for icon in _files(pixel, ext):
             names.append((f"{icon.relative_to(root).as_posix()}: file name", icon.stem))
     return names
 

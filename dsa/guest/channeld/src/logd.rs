@@ -8,7 +8,7 @@
 
 use std::fmt::Write as _;
 
-use dsa_protocol::control::LogRecord;
+use pixel_protocol::control::LogRecord;
 
 /// logd's reader socket.
 pub const LOGDR_SOCKET: &str = "/dev/socket/logdr";

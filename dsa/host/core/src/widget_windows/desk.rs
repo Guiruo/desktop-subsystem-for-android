@@ -25,7 +25,7 @@
 use std::collections::BTreeMap;
 use std::time::Instant;
 
-use dsa_protocol::host_api::types::PointerAction;
+use pixel_protocol::host_api::types::PointerAction;
 
 use super::geometry::{
     all_clear, edit_layout, edit_margin, frame_overdue, hit_test, keep_clickable, max_window_size,

@@ -1,9 +1,9 @@
 //! What a task window's UI Automation tree says about each Android accessibility node.
 
-use dsa_host_core::accessibility::{
+use pixel_host_core::accessibility::{
     Collection, CollectionItem, Node, NodeAction, NodeRange, NodeStates, Role,
 };
-use dsa_host_windows::ui_automation::{
+use pixel_host_windows::ui_automation::{
     control_type, control_type_of, enclosing_unit, heading_level, is_content_element,
     is_control_element, item_count, item_index, item_place, move_endpoint, move_range, patterns_of,
     row_at_percent, scroll_action, scroll_percent, Pattern, TextUnit,

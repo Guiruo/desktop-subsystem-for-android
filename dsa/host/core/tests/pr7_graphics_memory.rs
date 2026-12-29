@@ -1,7 +1,7 @@
 //! What the service makes for the graphics memory it shares with the guest: the regions'
 //! sizes, the grants table's header, and the kernel parameter the guest gets.
 
-use dsa_host_core::graphics_memory::{
+use pixel_host_core::graphics_memory::{
     ack_bytes, data_bytes, grants_bytes, kernel_parameter, write_grants_header, DATA_NAME,
     DEFAULT_DATA_BYTES, GRANTS_MAGIC, GRANTS_NAME, GRANULE,
 };

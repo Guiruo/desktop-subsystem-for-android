@@ -6,10 +6,10 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 use std::sync::Arc;
 
-use dsa_guest_channeld::arm_translation::{ArmTranslation, BootFacts, IMAGE};
-use dsa_guest_channeld::router::Router;
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::{
+use pixel_guest_channeld::arm_translation::{ArmTranslation, BootFacts, IMAGE};
+use pixel_guest_channeld::router::Router;
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::{
     AddonImage, AddonImageRead, ArmTranslationQuery, ArmTranslationRemove, ArmTranslationState,
     Envelope,
 };
@@ -32,12 +32,12 @@ fn router(dir: &Path) -> (Router, mpsc::Receiver<Vec<u8>>) {
 }
 
 fn send(router: &Router, body: Body) {
-    router.from_host(&dsa_protocol::encode(&Envelope { body: Some(body) }));
+    router.from_host(&pixel_protocol::encode(&Envelope { body: Some(body) }));
 }
 
 fn answer(from_guest: &mpsc::Receiver<Vec<u8>>) -> ArmTranslationState {
     let frame = from_guest.try_recv().expect("the daemon answers");
-    match dsa_protocol::decode(&frame).unwrap().body {
+    match pixel_protocol::decode(&frame).unwrap().body {
         Some(Body::ArmTranslationState(state)) => state,
         other => panic!("expected ArmTranslationState, got {other:?}"),
     }
@@ -71,7 +71,7 @@ fn fr25_an_image_left_on_data_is_reported_and_read_in_parts() {
         }),
     );
     let frame = from_guest.try_recv().unwrap();
-    let part = match dsa_protocol::decode(&frame).unwrap().body {
+    let part = match pixel_protocol::decode(&frame).unwrap().body {
         Some(Body::AddonImagePart(part)) => part,
         other => panic!("expected AddonImagePart, got {other:?}"),
     };
@@ -105,16 +105,16 @@ fn fr25_the_package_messages_never_reach_the_guest_clients() {
     send(&router, Body::ArmTranslationQuery(ArmTranslationQuery {}));
     // Only the daemon's own answer comes out; no listener is handed the frame.
     assert!(matches!(
-        dsa_protocol::decode(&from_guest.try_recv().unwrap())
+        pixel_protocol::decode(&from_guest.try_recv().unwrap())
             .unwrap()
             .body,
         Some(Body::ArmTranslationState(_))
     ));
     assert!(from_guest.try_recv().is_err());
-    let peer = dsa_guest_channeld::router::Peer(1234);
+    let peer = pixel_guest_channeld::router::Peer(1234);
     let state = Body::ArmTranslationState(ArmTranslationState::default());
     assert!(router
-        .from_guest(peer, dsa_protocol::encode(&Envelope { body: Some(state) }))
+        .from_guest(peer, pixel_protocol::encode(&Envelope { body: Some(state) }))
         .is_err());
     let _ = std::fs::remove_dir_all(&dir);
 }

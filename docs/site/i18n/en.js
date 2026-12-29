@@ -1,6 +1,6 @@
 /* The page's text in English. Every other language file has the same keys.
    "\n" in a heading is a line break. Card comments start with "# ". */
-(window.DSA_I18N = window.DSA_I18N || {}).en = {
+(window.PIXEL_I18N = window.PIXEL_I18N || {}).en = {
   "meta.desc": "An open source layer that shows each Android app as a real window on your PC. The whole of Android runs in a dedicated VM.",
   "lang.label": "Language",
   "nav.prev": "Previous section",
@@ -10,10 +10,10 @@
   "nav.download": "Download",
   "hero.releases": "Releases",
   "hero.source": "Source on GitHub",
-  "hero.lede": "DSA runs the whole of Android in a dedicated virtual machine and shows each app as a real window on your PC. The taskbar, notifications, keyboard input and file drag and drop work the way they do for any other desktop app.",
+  "hero.lede": "Pixel runs the whole of Android in a dedicated virtual machine and shows each app as a real window on your PC. The taskbar, notifications, keyboard input and file drag and drop work the way they do for any other desktop app.",
   "hero.cta1": "Get the installer",
   "hero.cta2": "How it works",
-  "tm": "Desktop Subsystem for Android™. Android is a trademark of Google LLC.\nDSA is not affiliated with Google or Microsoft.",
+  "tm": "Pixel for Windows. Android is a trademark of Google LLC.\nPixel is not affiliated with Google or Microsoft.",
 
   "tb.eye": "How it works",
   "tb.h": "Android stays whole.\nThe boundary is the HAL.",
@@ -97,7 +97,7 @@
   "md.p": "The VM, the window manager, the renderer and each app window take only what they need.",
   "md.title": "One app open",
   "md.target": "target ≤ 250 MiB",
-  "md.fine": "The target for all DSA host processes, not a measurement.",
+  "md.fine": "The target for all Pixel host processes, not a measurement.",
   "mem.vm": "VM",
   "mem.wm": "Window manager",
   "mem.rd": "Renderer",
@@ -134,13 +134,13 @@
   "in.c5.t": "Network",
   "in.c5.p": "Your PC answers Android's name lookups, so the hosts file, a VPN and DNS filters apply as they do to Windows apps.",
   "in.c6.t": "Google Play installer",
-  "in.c6.p": "DSA ships no Google software. If you want Google Play, DSA downloads the public package after showing you its source and terms.",
+  "in.c6.p": "Pixel ships no Google software. If you want Google Play, Pixel downloads the public package after showing you its source and terms.",
   "cli.eye": "Command line",
   "cli.h": "Whatever Settings does, a command does too.",
   "cmd.status": "Android session state",
   "cmd.start": "Start Android",
   "cmd.stop": "Stop Android",
-  "cmd.update": "Install the newest DSA now",
+  "cmd.update": "Install the newest Pixel now",
   "cmd.launch": "Open an app in a window",
   "cmd.tasks": "Open tasks and their windows",
   "cmd.apps": "Installed apps: list, details, uninstall",

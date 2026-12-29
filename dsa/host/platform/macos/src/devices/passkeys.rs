@@ -21,7 +21,7 @@ use std::sync::mpsc::{channel, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-use dsa_host_core::passkeys::{Ceremony, CeremonyResult};
+use pixel_host_core::passkeys::{Ceremony, CeremonyResult};
 use objc2::msg_send;
 use objc2::rc::{autoreleasepool, Allocated, Retained};
 use objc2::runtime::{AnyClass, AnyObject, AnyProtocol, ClassBuilder, Sel};
@@ -173,7 +173,7 @@ fn delegate_class() -> Result<&'static AnyClass, String> {
     static CLASS: OnceLock<Result<&'static AnyClass, String>> = OnceLock::new();
     CLASS
         .get_or_init(|| unsafe {
-            let mut b = ClassBuilder::new(c"DSAPasskeyDelegate", class(c"NSObject")?)
+            let mut b = ClassBuilder::new(c"PixelPasskeyDelegate", class(c"NSObject")?)
                 .ok_or("the passkey delegate class is already defined")?;
             for protocol in [
                 c"ASAuthorizationControllerDelegate",
@@ -448,7 +448,7 @@ pub fn perform(id: u64, ceremony: Ceremony, withdrawn: Arc<AtomicBool>) -> Cerem
     };
     if !crate::security::has_entitlement(BROWSER_ENTITLEMENT) {
         return CeremonyResult::Unavailable(format!(
-            "this copy of DSA is not signed with {BROWSER_ENTITLEMENT}, which Apple grants to \
+            "this copy of Pixel is not signed with {BROWSER_ENTITLEMENT}, which Apple grants to \
              programs that perform passkey requests for others, so the Mac's passkeys cannot \
              be used for Android apps"
         ));

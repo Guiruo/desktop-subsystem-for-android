@@ -232,8 +232,8 @@ impl GenericIcon {
     /// A short name for files the icon is written to.
     pub fn file_stem(self) -> &'static str {
         match self {
-            GenericIcon::Shell => "dsa-root-requester-shell",
-            GenericIcon::System => "dsa-root-requester-system",
+            GenericIcon::Shell => "pixel-root-requester-shell",
+            GenericIcon::System => "pixel-root-requester-system",
         }
     }
 

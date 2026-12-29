@@ -1,5 +1,5 @@
 [package]
-name = "dsa-host-core"
+name = "pixel-host-core"
 version = "0.1.0"
 description = "The platform-neutral host: the session, its state, the local API service and image updates"
 edition.workspace = true
@@ -12,8 +12,8 @@ publish.workspace = true
 conformance = []
 
 [dependencies]
-dsa-transport.workspace = true
-dsa-protocol.workspace = true
+pixel-transport.workspace = true
+pixel-protocol.workspace = true
 ed25519-dalek = "2"
 # Encrypting the user's app data backups (XChaCha20-Poly1305).
 chacha20poly1305 = "0.10"
@@ -25,4 +25,4 @@ sha2 = "0.11"
 png = "0.17"
 
 [dev-dependencies]
-dsa-host-core = { path = ".", features = ["conformance"] }
+pixel-host-core = { path = ".", features = ["conformance"] }

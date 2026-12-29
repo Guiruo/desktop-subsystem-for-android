@@ -13,9 +13,9 @@
 //! left corner of the main screen, so a widget of 180 dp is 108 points wide on any screen
 //! (96 x scale dpi: a dp is 0.6 of a point).
 
-use dsa_host_core::widget_windows::desk::{key_of, Button, Key};
-use dsa_host_core::widget_windows::menu::Entry;
-use dsa_host_core::widget_windows::paint::Look;
+use pixel_host_core::widget_windows::desk::{key_of, Button, Key};
+use pixel_host_core::widget_windows::menu::Entry;
+use pixel_host_core::widget_windows::paint::Look;
 
 /// `NSWindowCollectionBehaviorCanJoinAllSpaces`: on every Space.
 pub const BEHAVIOR_CAN_JOIN_ALL_SPACES: usize = 1 << 0;
@@ -101,7 +101,7 @@ pub const FLAG_OPTION: u64 = 1 << 19;
 /// Return finishes a keyboard move or resize; the arrows move or resize the widget after the
 /// menu's Move or Size, by a pixel with Option held.
 pub fn key(code: u16, modifiers: u64) -> Option<Key> {
-    use dsa_host_core::widget_windows::keyboard::Key as Pressed;
+    use pixel_host_core::widget_windows::keyboard::Key as Pressed;
     const ESCAPE: u16 = 0x35;
     const RETURN: u16 = 0x24;
     const SPACE: u16 = 0x31;
@@ -195,9 +195,9 @@ pub fn menu_items(entries: &[Entry]) -> Vec<MenuItem> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_host_core::ui_language::UiLanguage;
-    use dsa_host_core::widget_windows::menu::{entries, menu_text, MOVE, REMOVE, SETTINGS, SIZE};
-    use dsa_host_core::widgets::{Placement, WidgetProvider};
+    use pixel_host_core::ui_language::UiLanguage;
+    use pixel_host_core::widget_windows::menu::{entries, menu_text, MOVE, REMOVE, SETTINGS, SIZE};
+    use pixel_host_core::widgets::{Placement, WidgetProvider};
 
     #[test]
     fn fr12_a_widget_panel_sits_on_the_desktop_on_every_space_and_out_of_mission_control() {
@@ -218,7 +218,7 @@ mod tests {
     fn fr12_a_widgets_size_follows_the_screens_scale_as_96_dpi_times_the_scale() {
         assert_eq!(dpi_of_backing(1.0), 96);
         assert_eq!(dpi_of_backing(2.0), 192);
-        let px = dsa_host_core::widget_windows::window_size(
+        let px = pixel_host_core::widget_windows::window_size(
             &Placement {
                 x: 0,
                 y: 0,
@@ -230,7 +230,7 @@ mod tests {
         );
         // Android draws its desktop at 131 dpi times the scale, rounded to an even density:
         // 262 on a Retina screen, so 180 x 110 dp is 295 x 180 pixels.
-        assert_eq!(dsa_host_core::widget_windows::android_density(192), 262);
+        assert_eq!(pixel_host_core::widget_windows::android_density(192), 262);
         assert_eq!(px, (295, 180));
         // 147.5 x 90 points on a Retina screen, at its place from the top of the main screen.
         let (x, y, width, height) = panel_frame((128, 128), px, 900.0, 2.0);
@@ -315,7 +315,7 @@ mod tests {
 
     #[test]
     fn fr18_shift_f10_and_menu_key_open_the_widget_menu() {
-        use dsa_host_core::widget_windows::desk::Arrow;
+        use pixel_host_core::widget_windows::desk::Arrow;
         // The contextual menu key of a PC keyboard and Shift+F10 open the menu.
         assert_eq!(key(0x6E, 0), Some(Key::Menu));
         assert_eq!(key(0x6D, FLAG_SHIFT), Some(Key::Menu));

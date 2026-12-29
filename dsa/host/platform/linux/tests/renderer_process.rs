@@ -1,9 +1,9 @@
-//! The graphics renderer runs in a process of its own (`dsa-gfx`), and the compositor
+//! The graphics renderer runs in a process of its own (`pixel-gfx`), and the compositor
 //! outlives it.
 //!
-//! The renderer here is this test program itself, started again as `dsa-gfx` with its end of
+//! The renderer here is this test program itself, started again as `pixel-gfx` with its end of
 //! the socket pair at descriptor 3, so the test runs the same renderer code the installed
-//! `dsa-gfx` does. The test plays the compositor (the renderer client, its supervisor and the
+//! `pixel-gfx` does. The test plays the compositor (the renderer client, its supervisor and the
 //! frames the windows draw from) and the guest (a process pipe and a command stream on the
 //! Unix sockets a virtual machine monitor proxies vsock to), kills the renderer, and checks
 //! that the compositor goes on, the window keeps its last frame, the renderer comes back, the
@@ -24,17 +24,17 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::renderer::{
+use pixel_host_core::renderer::{
     spawn_supervisor, DeviceWatch, RendererHandler, RendererLink, ADDRESS_VARIABLE,
 };
-use dsa_host_linux::compositor::frames::{LatestFrames, Shown};
-use dsa_host_linux::compositor::gfxstream::{
+use pixel_host_linux::compositor::frames::{LatestFrames, Shown};
+use pixel_host_linux::compositor::gfxstream::{
     serve_port, FrameSink, GpuImages, Listen, Renderer, COMMAND_PORT, PROCESS_PIPE_PORT,
 };
-use dsa_host_linux::compositor::wayland::Wake;
-use dsa_host_linux::renderer::client::RendererClient;
-use dsa_host_unix::renderer_launch::{CurrentFds, UnixLauncher};
-use dsa_protocol::renderer::types::envelope::Body;
+use pixel_host_linux::compositor::wayland::Wake;
+use pixel_host_linux::renderer::client::RendererClient;
+use pixel_host_unix::renderer_launch::{CurrentFds, UnixLauncher};
+use pixel_protocol::renderer::types::envelope::Body;
 
 const WAIT: Duration = Duration::from_secs(60);
 const DISPLAY: u32 = 7;
@@ -44,7 +44,7 @@ const DISPLAY: u32 = 7;
 #[test]
 fn nfr5_renderer_child_process() {
     if std::env::var_os(ADDRESS_VARIABLE).is_some() {
-        dsa_host_linux::renderer::process::run(&[]);
+        pixel_host_linux::renderer::process::run(&[]);
     }
 }
 
@@ -80,7 +80,7 @@ struct Compositor {
 
 impl Compositor {
     fn start(name: &str, backend: Option<&Path>) -> Compositor {
-        let sockets = std::env::temp_dir().join(format!("dsa-gfx-{name}-{}", std::process::id()));
+        let sockets = std::env::temp_dir().join(format!("pixel-gfx-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&sockets);
         std::fs::create_dir_all(&sockets).unwrap();
         let frames = Arc::new(Mutex::new(LatestFrames::new()));
@@ -111,14 +111,14 @@ impl Compositor {
             backend.map(|p| p.display().to_string()).unwrap_or_default(),
         ));
         launcher.env.push((
-            "DSA_GRAPHICS_SOCKET_DIR".into(),
+            "PIXEL_GRAPHICS_SOCKET_DIR".into(),
             sockets.display().to_string(),
         ));
         let stop = Arc::new(AtomicBool::new(false));
         let supervisor = spawn_supervisor(
             Box::new(launcher),
             Arc::clone(&client) as Arc<dyn RendererHandler>,
-            "dsa-compositor test".into(),
+            "pixel-compositor test".into(),
             Arc::clone(&stop),
         )
         .unwrap();
@@ -183,7 +183,7 @@ fn nfr5_the_compositor_starts_a_killed_renderer_again_and_says_why() {
     let log = compositor.log();
     assert!(
         log.contains(&format!(
-            "the graphics renderer (dsa-gfx, pid {first}) ended: it was killed (SIGKILL)"
+            "the graphics renderer (pixel-gfx, pid {first}) ended: it was killed (SIGKILL)"
         )),
         "{log}"
     );
@@ -416,7 +416,7 @@ fn nfr5_a_lost_device_reaches_the_compositor_at_once_guest_calls_fail_fast_and_f
         eprintln!("skipping: GFXSTREAM_BACKEND_PATH does not name libgfxstream_backend.so");
         return;
     };
-    let sockets = std::env::temp_dir().join(format!("dsa-gfx-lost-{}", std::process::id()));
+    let sockets = std::env::temp_dir().join(format!("pixel-gfx-lost-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&sockets);
     std::fs::create_dir_all(&sockets).unwrap();
     let frames = Arc::new(Mutex::new(LatestFrames::new()));

@@ -1,7 +1,7 @@
-//! The graphics renderer in a process of its own on Linux: `dsa-gfx`.
+//! The graphics renderer in a process of its own on Linux: `pixel-gfx`.
 //!
-//! The compositor (`dsa-compositor`) used to load gfxstream itself, so a crash in the renderer
-//! or in the GPU driver under it ended every task window. Now the compositor starts `dsa-gfx`
+//! The compositor (`pixel-compositor`) used to load gfxstream itself, so a crash in the renderer
+//! or in the GPU driver under it ended every task window. Now the compositor starts `pixel-gfx`
 //! from beside itself ([`client`]), and the renderer process ([`process`]) loads
 //! `libgfxstream_backend.so`, takes the guest's graphics streams on vsock (or the Unix sockets
 //! a virtual machine monitor proxies them to), and puts each task's frames into dmabufs it
@@ -11,20 +11,20 @@
 //! crosses the same way.
 //!
 //! When the renderer ends, the compositor and its windows stay with their last frame, and the
-//! compositor starts the renderer again (see [`dsa_host_core::renderer::supervise`]); the
+//! compositor starts the renderer again (see [`pixel_host_core::renderer::supervise`]); the
 //! guest's streams drop with the old process and the guest connects again.
 //!
 //! This file holds what both sides share.
 
-use dsa_host_core::render_gpu::RenderGpu;
-use dsa_protocol::renderer::types::{GpuRule, Start};
+use pixel_host_core::render_gpu::RenderGpu;
+use pixel_protocol::renderer::types::{GpuRule, Start};
 
 use crate::compositor::gfxstream::{GpuChoice, COMMAND_PORT, PROCESS_PIPE_PORT};
 
 pub mod client;
 pub mod process;
 
-/// The backend's GPU rules (`DSA_GFX_GPU_*`).
+/// The backend's GPU rules (`PIXEL_GFX_GPU_*`).
 const GPU_INTEGRATED: u32 = 2;
 const GPU_DISCRETE: u32 = 3;
 const GPU_NAME: u32 = 4;

@@ -8,20 +8,20 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use dsa_host_core::video::{
+use pixel_host_core::video::{
     serve_connection_idle, Codec, CodecSupport, Packet, Picture, VideoDecoder, VideoDecoders,
     VideoEnd,
 };
-use dsa_host_core::video_keyframe::Access;
-use dsa_host_core::video_restore::{Restore, MAX_RESTORE_BYTES, MAX_RESTORE_PACKETS};
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::{
+use pixel_host_core::video_keyframe::Access;
+use pixel_host_core::video_restore::{Restore, MAX_RESTORE_BYTES, MAX_RESTORE_PACKETS};
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::{
     Envelope, Role, VideoCodec, VideoDecoderOpen, VideoFlush, VideoFrame, VideoPacket,
 };
-use dsa_protocol::handshake::local_hello;
-use dsa_protocol::{decode, encode};
-use dsa_transport::memory;
-use dsa_transport::{Connection, Connector, Listener};
+use pixel_protocol::handshake::local_hello;
+use pixel_protocol::{decode, encode};
+use pixel_transport::memory;
+use pixel_transport::{Connection, Connector, Listener};
 
 const WAIT: Duration = Duration::from_secs(5);
 const IDLE: Duration = Duration::from_millis(100);
@@ -172,7 +172,7 @@ fn stream_refusing(hold: bool, refused: u32) -> Stream {
             serve_connection_idle(
                 connection,
                 &decoders,
-                "dsa-host test",
+                "pixel-host test",
                 &|line: &str| lines.lock().unwrap().push(line.to_string()),
                 IDLE,
             )

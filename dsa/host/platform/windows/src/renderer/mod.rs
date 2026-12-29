@@ -1,10 +1,10 @@
-//! The graphics renderer in a process of its own: `dsa-gfx.exe`, which Task Manager shows as
+//! The graphics renderer in a process of its own: `pixel-gfx.exe`, which Task Manager shows as
 //! "Graphics renderer for Android" ("Android용 그래픽 렌더러" on a Korean desktop, and in the
-//! display language in each of DSA's interface languages).
+//! display language in each of Pixel's interface languages).
 //!
-//! The window manager (`dsa-wm.exe`) used to load gfxstream itself, so a crash in the
+//! The window manager (`pixel-wm.exe`) used to load gfxstream itself, so a crash in the
 //! renderer or in the GPU driver under it ended the window manager and every app window with
-//! it. Now the window manager starts `dsa-gfx.exe` beside itself ([`client`]), and the renderer
+//! it. Now the window manager starts `pixel-gfx.exe` beside itself ([`client`]), and the renderer
 //! process ([`process`]) loads `gfxstream_backend.dll`, runs on the render GPU the window
 //! manager asks for, takes the guest's graphics streams on the VM's Hyper-V sockets, and
 //! copies each task's frames on the GPU into the Direct3D 11 textures the window manager
@@ -16,7 +16,7 @@
 //! waiting on the GPU for each copy before it says the frame is there; nothing crosses the
 //! CPU. When the renderer ends, the window manager and the app windows stay with their last
 //! frame, and the window manager starts the renderer again (see
-//! [`dsa_host_core::renderer::supervise`]); the guest's streams drop with the old process and
+//! [`pixel_host_core::renderer::supervise`]); the guest's streams drop with the old process and
 //! the guest connects again to the new one. When the window manager ends without stopping the
 //! renderer, the renderer waits for the next window manager, which takes it over
 //! ([`adoption_pipe`]).
@@ -24,8 +24,8 @@
 //! This file turns the render GPU request and the renderer's report into the messages and
 //! back, which every build tests.
 
-use dsa_host_core::graphics_state::GraphicsState;
-use dsa_protocol::renderer::types::{
+use pixel_host_core::graphics_state::GraphicsState;
+use pixel_protocol::renderer::types::{
     FramePath, GpuMatch, GpuRule, Start, Started, VulkanDriverKind, VulkanDriverRule,
 };
 
@@ -38,14 +38,14 @@ pub mod client;
 pub mod process;
 
 /// The renderer's program file, installed beside the window manager.
-pub const RENDERER_EXE: &str = "dsa-gfx.exe";
+pub const RENDERER_EXE: &str = "pixel-gfx.exe";
 
 /// The pipe a renderer whose window manager ended without stopping it waits on, for the next
 /// window manager in this session to take it over. One per session: one window manager runs
 /// in each.
 #[cfg(windows)]
 pub fn adoption_pipe() -> String {
-    format!("dsa-gfx-adopt-{}", crate::compositor::current_session())
+    format!("pixel-gfx-adopt-{}", crate::compositor::current_session())
 }
 
 /// The `Start` that asks for `request`, with the guest's streams on the vsock ports

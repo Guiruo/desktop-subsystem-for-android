@@ -2,10 +2,10 @@
 
 use std::time::{Duration, Instant};
 
-use dsa_host_core::power_hints::{
+use pixel_host_core::power_hints::{
     boost, mode, Performance, PowerHint, PowerHints, DEFAULT_BOOST, HOST_INPUT_BOOST, MAX_BOOST,
 };
-use dsa_protocol::control::{self, PowerHintKind};
+use pixel_protocol::control::{self, PowerHintKind};
 
 fn on(id: i32) -> PowerHint {
     PowerHint::Mode { id, enabled: true }

@@ -4,7 +4,7 @@
 //! the window manager, which runs in the user's session, gives Android the location. Windows
 //! applies the user's settings to it as to any desktop app, and shows that location is in use
 //! while it runs. It runs `Windows.Devices.Geolocation.Geolocator` only while the user's
-//! Android wants a location ([`dsa_host_core::location::follow`]), and stops it as soon as
+//! Android wants a location ([`pixel_host_core::location::follow`]), and stops it as soon as
 //! Android wants none.
 
 use std::sync::atomic::AtomicBool;
@@ -12,8 +12,8 @@ use std::sync::mpsc::Sender;
 use std::sync::Arc;
 use std::time::Duration;
 
-use dsa_host_core::location::{self, Access, Fix, LocationEvent, LocationProvider};
-use dsa_transport::Connector;
+use pixel_host_core::location::{self, Access, Fix, LocationEvent, LocationProvider};
+use pixel_transport::Connector;
 use windows::Devices::Geolocation::{
     AltitudeReferenceSystem, GeolocationAccessStatus, Geolocator, Geoposition, PositionAccuracy,
     PositionChangedEventArgs, PositionStatus, StatusChangedEventArgs,
@@ -23,7 +23,7 @@ use windows::Foundation::{IReference, TypedEventHandler};
 use crate::compositor::log::{note, CompositorLogger};
 
 /// The build the window manager names itself by when it gives the location.
-const BUILD: &str = "dsa-wm location";
+const BUILD: &str = "pixel-wm location";
 
 /// Windows' clock counts 100 ns ticks from 1601; this many of them lie before 1970.
 const UNIX_EPOCH_TICKS: i64 = 116_444_736_000_000_000;
@@ -121,7 +121,7 @@ fn open(interval: Duration, events: Sender<LocationEvent>) -> Result<Running, (A
         return Err((Access::Denied, why.to_string()));
     }
     if access != GeolocationAccessStatus::Allowed {
-        let why = "Windows did not say whether DSA may use the location";
+        let why = "Windows did not say whether Pixel may use the location";
         return Err((Access::Unavailable, why.to_string()));
     }
     let geolocator =

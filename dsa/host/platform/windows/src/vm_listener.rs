@@ -12,7 +12,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_transport::{Connection, Listener, TransportError};
+use pixel_transport::{Connection, Listener, TransportError};
 
 use crate::guid::Guid;
 

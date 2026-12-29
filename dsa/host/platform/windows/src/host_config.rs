@@ -1,65 +1,65 @@
 //! The host's configuration file: where the Android VM's files are and how it runs.
 //!
-//! JSON, read by `dsa-hostd`. Unknown keys are an error, so a misspelt setting is reported
+//! JSON, read by `pixel-hostd`. Unknown keys are an error, so a misspelt setting is reported
 //! rather than silently ignored.
 //!
 //! ```json
 //! {
-//!   "kernel": "C:\\Program Files\\DSA\\vm\\bzImage",
-//!   "system_image": "C:\\Program Files\\DSA\\vm\\system.vhdx",
+//!   "kernel": "C:\\Program Files\\Pixel\\vm\\bzImage",
+//!   "system_image": "C:\\Program Files\\Pixel\\vm\\system.vhdx",
 //!   "memory_mb": 2048
 //! }
 //! ```
 //!
 //! Without `memory_mb`, which an installation leaves out, the VM starts at 1.5 GiB and grows to the
-//! limit the user set (`dsa settings set memory-limit <MiB>`), or with none to the computer's
+//! limit the user set (`pixel settings set memory-limit <MiB>`), or with none to the computer's
 //! memory less what Windows keeps. It holds only what Android uses.
 //!
 //! The service runs one VM per user. Each user's VM is named after the user's SID and lets
 //! only that user (and SYSTEM) use its Hyper-V sockets. Its disk is in the user's own
-//! profile, `%LOCALAPPDATA%\DSA\android.vhdx`, as WSL keeps each user's distributions in
+//! profile, `%LOCALAPPDATA%\Pixel\android.vhdx`, as WSL keeps each user's distributions in
 //! theirs. `data_dir` keeps every user's disk in one protected folder instead, as
 //! `<data_dir>\<SID>\data.vhdx`, and `data_disk` names a single disk, for running one VM
 //! by hand. Both are for tests and development: an installation names neither, and the
-//! service moves a disk the first releases kept in `%ProgramData%\DSA\users` into the
+//! service moves a disk the first releases kept in `%ProgramData%\Pixel\users` into the
 //! user's profile.
 //!
 //! With `images_dir`, the Android image comes from the update store there instead of
 //! `system_image`: `first_image` names the image the installer put in it, and `update`
 //! says where the signed release list is and which keys may sign it.
 //!
-//! `update.program_list_url` and `update.program_dir` let the service update DSA itself
+//! `update.program_list_url` and `update.program_dir` let the service update Pixel itself
 //! from the signed program list, downloading setup files into that folder;
 //! `"program": false` turns that off. `update.program_list_url` is the stable channel's list
 //! and `update.prerelease_program_list_url` the pre-release channel's; `update.channel` is the
 //! channel the installer was published on, which a computer starts on.
 //!
 //! `settings_dir` is where the service keeps the settings users change from the settings
-//! app (`%ProgramData%\DSA\settings` when absent). The settings can turn either kind of
+//! app (`%ProgramData%\Pixel\settings` when absent). The settings can turn either kind of
 //! update off; they cannot turn on what this file leaves out.
 //!
 //! The defaults, the update settings and the rules every host shares are in
-//! `dsa_host_core::host_config`; this module adds the keys only Windows has and resolves
+//! `pixel_host_core::host_config`; this module adds the keys only Windows has and resolves
 //! the user's profile from the registry.
 
 use std::path::PathBuf;
 use std::time::Duration;
 
-use dsa_host_core::image_files::{GuestArch, ImageFiles, ImageRulesOwned};
+use pixel_host_core::image_files::{GuestArch, ImageFiles, ImageRulesOwned};
 use serde::Deserialize;
 
-use dsa_host_core::host_config::{
+use pixel_host_core::host_config::{
     check_image_sources, default_connect_timeout_secs, default_control_port,
     default_data_disk_size_gb, default_doze_delay_secs, default_log_port, default_processors,
     default_ready_timeout_secs, default_stop_timeout_secs, default_true, default_vm_name,
     HostConfigFile,
 };
-pub use dsa_host_core::host_config::{
+pub use pixel_host_core::host_config::{
     expand_locations, HostConfigError, UpdateSettings, DEFAULT_MEMORY_MB,
 };
-use dsa_host_core::memory::start_mb;
-use dsa_host_core::update::policy::InstalledImage;
-use dsa_host_core::update::program_service::ProgramSettings;
+use pixel_host_core::memory::start_mb;
+use pixel_host_core::update::policy::InstalledImage;
+use pixel_host_core::update::program_service::ProgramSettings;
 
 use crate::vm::{console_pipe_path, is_sid, AndroidVmConfig};
 
@@ -145,7 +145,7 @@ fn windows_build() -> Option<(u32, u32)> {
 
 /// The local API's named pipe when the configuration names none. The compositor and the
 /// CLI connect to it too.
-pub const DEFAULT_PIPE_NAME: &str = "dsa-host";
+pub const DEFAULT_PIPE_NAME: &str = "pixel-host";
 
 fn default_pipe_name() -> String {
     DEFAULT_PIPE_NAME.into()
@@ -213,7 +213,7 @@ pub struct HostConfig {
     #[serde(default)]
     pub settings_dir: Option<PathBuf>,
     /// The user allowed to use the VM's Hyper-V sockets besides SYSTEM. When absent, the
-    /// user running `dsa-hostd`.
+    /// user running `pixel-hostd`.
     #[serde(default)]
     pub user_sid: Option<String>,
     /// Free page reporting granularity as a page order: 9 (2 MiB) works on every Windows
@@ -250,13 +250,13 @@ pub struct HostConfig {
     /// How long Android stays in Doze before it is frozen, for a user who turned freezing on
     /// in their settings (30 minutes when absent). The service freezes only such a user's
     /// Android: a frozen Android gets no notifications, alarms or widget updates. Run by hand
-    /// (`dsa-hostd <config.json>`), the setting alone turns freezing on.
+    /// (`pixel-hostd <config.json>`), the setting alone turns freezing on.
     #[serde(default)]
     pub freeze_after_minutes: Option<u64>,
     /// The direct-mapped mode: each boot attaches the image's system disk and the user's
     /// add-on disk as virtual persistent memory, mapped from their files, instead of SCSI
     /// disks, so the guest maps the read-only partitions' files rather than keeping a page
-    /// cache of them on top of Windows' (`dsa_host_core::direct_mapped`). Off until its saving
+    /// cache of them on top of Windows' (`pixel_host_core::direct_mapped`). Off until its saving
     /// is measured; on x86_64 hosts only, and only for images that describe the mode's system
     /// disk. The service makes that disk (an uncompressed copy of the image's) in the background
     /// after each image is installed or downloaded, checks it against the image's hash, and keeps
@@ -287,7 +287,7 @@ pub struct HostConfig {
     /// without it, which the service logs.
     #[serde(default)]
     pub gpu_paravirtualization: bool,
-    /// The machine's DSA folder: the folder the configuration file is in, which `dsa-hostd`
+    /// The machine's Pixel folder: the folder the configuration file is in, which `pixel-hostd`
     /// fills in when it reads the file. Not a key of the file.
     #[serde(skip)]
     pub machine_root: Option<PathBuf>,
@@ -353,7 +353,7 @@ impl HostConfig {
     /// store's current one), whether it is a test package, and its release lists when the
     /// configuration's are not web addresses (a test package's local mirror, left behind by
     /// an earlier installation). The user's own choices in the configuration (how often to
-    /// check, how long a first boot may take, updating DSA itself or not) stay. Returns what
+    /// check, how long a first boot may take, updating Pixel itself or not) stay. Returns what
     /// it changed or found, one line each, also kept in `package_notes`.
     pub fn apply_package(&mut self, package: &InstalledPackage) -> Vec<String> {
         let mut notes = Vec::new();
@@ -438,7 +438,7 @@ impl HostConfig {
         notes
     }
 
-    /// The machine's DSA folder: where the configuration file is, or `%ProgramData%\DSA` for
+    /// The machine's Pixel folder: where the configuration file is, or `%ProgramData%\Pixel` for
     /// a configuration that was not read from a file.
     pub fn machine_root(&self) -> crate::paths::MachineRoot {
         match &self.machine_root {
@@ -454,8 +454,8 @@ impl HostConfig {
             .unwrap_or_else(|| self.machine_root().settings())
     }
 
-    /// How the service updates DSA itself, running version `running`. `None` when the
-    /// file names no folder for setup files, so DSA does not update itself.
+    /// How the service updates Pixel itself, running version `running`. `None` when the
+    /// file names no folder for setup files, so Pixel does not update itself.
     pub fn program_settings(
         &self,
         running: &str,
@@ -481,7 +481,7 @@ impl HostConfig {
         }))
     }
 
-    /// Whether this installation updates DSA itself at all.
+    /// Whether this installation updates Pixel itself at all.
     pub fn program_updates_available(&self) -> bool {
         self.update.as_ref().is_some_and(|update| {
             update.program && update.has_program_list() && update.program_dir.is_some()
@@ -658,7 +658,7 @@ impl HostConfig {
             self.graphics_shared_memory_mb,
         );
         Ok(AndroidVmConfig {
-            owner: format!("DSA ({vm_name})"),
+            owner: format!("Pixel ({vm_name})"),
             kernel: files.kernel,
             initrd: files.initrd,
             kernel_cmdline: files.kernel_cmdline,

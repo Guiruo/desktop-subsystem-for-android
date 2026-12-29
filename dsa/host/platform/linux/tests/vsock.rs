@@ -8,9 +8,9 @@ use std::io::{Read, Write};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
 
-use dsa_host_linux::vsock::{VsockHub, VsockStream, VMADDR_CID_ANY, VMADDR_CID_LOCAL};
-use dsa_transport::stream::FramedConnection;
-use dsa_transport::{Connection, Connector, Listener, TransportError};
+use pixel_host_linux::vsock::{VsockHub, VsockStream, VMADDR_CID_ANY, VMADDR_CID_LOCAL};
+use pixel_transport::stream::FramedConnection;
+use pixel_transport::{Connection, Connector, Listener, TransportError};
 
 fn fresh_port() -> u32 {
     static NEXT: AtomicU32 = AtomicU32::new(0);
@@ -37,7 +37,7 @@ fn vsock_loopback() -> (Box<dyn Listener>, Box<dyn Connector>) {
     (Box::new(listener), Box::new(LoopbackGuest { port }))
 }
 
-dsa_transport::transport_conformance!(vsock_loopback());
+pixel_transport::transport_conformance!(vsock_loopback());
 
 #[test]
 fn pr1_a_connection_from_a_guest_no_session_runs_is_closed() {

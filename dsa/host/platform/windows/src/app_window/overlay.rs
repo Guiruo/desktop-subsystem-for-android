@@ -6,7 +6,7 @@
 //! when it goes), stays above every other window, is in neither the taskbar nor Alt+Tab, and
 //! shows the desktop through whatever its app left clear, since its frames keep their own
 //! transparency ([`WindowPresenter::new_see_through`]). The rules it follows name no window
-//! system and live in [`dsa_host_core::compositor::overlay_windows`]; this file carries them
+//! system and live in [`pixel_host_core::compositor::overlay_windows`]; this file carries them
 //! out.
 //!
 //! - **Where it is.** All of the app's overlays share one [`OverlayPlane`]. The window manager
@@ -19,13 +19,13 @@
 //!   overlay may take the focus in Android; then the click activates it, and keys and text go
 //!   to the overlay. An overlay that takes no input lets the pointer through to what is under
 //!   it.
-//! - **Moving it.** DSA adds nothing to move an overlay by: it moves the way its app lets the
+//! - **Moving it.** Pixel adds nothing to move an overlay by: it moves the way its app lets the
 //!   user move it, by a drag inside the overlay. While a press lasts, each axis its app drags
 //!   the overlay along with the pointer is followed by the window itself ([`OverlayDrag`]), so
 //!   the drag carries the overlay onto any monitor, past where Android keeps it inside its
 //!   display, and the app keeps hearing the pointer as the press found it. When the press
 //!   ends the app's plane is put where the drag left the window and remembered for the app in
-//!   the user's DSA folder (`apps\<package>.overlay.json`); the next time, the overlay's
+//!   the user's Pixel folder (`apps\<package>.overlay.json`); the next time, the overlay's
 //!   window opens on that monitor. The window tells the window manager when such a drag
 //!   begins and ends (`FromHost::Dragging`), which asks Android for the overlay's density on
 //!   the monitor the drag ended on, for an app set to System (forced) scaling.
@@ -38,13 +38,13 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use dsa_host_core::compositor::overlay_windows::{
+use pixel_host_core::compositor::overlay_windows::{
     click_activates, first_place, kept_on, remember, remembered, shown_size, Area, InputRemap,
     OverlayDrag, OverlayPlane, PUSH_SLOP_DIP,
 };
-use dsa_host_core::compositor::window_hosts::{FromHost, ToHost};
-use dsa_host_core::compositor::window_sizing::{dip_to_px, to_window_size, Scale};
-use dsa_host_core::tasks::OVERLAY_ID_BASE;
+use pixel_host_core::compositor::window_hosts::{FromHost, ToHost};
+use pixel_host_core::compositor::window_sizing::{dip_to_px, to_window_size, Scale};
+use pixel_host_core::tasks::OVERLAY_ID_BASE;
 use windows_sys::Win32::Foundation::{
     GetLastError, ERROR_CLASS_ALREADY_EXISTS, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM,
 };
@@ -76,7 +76,7 @@ use super::keys::KeyWindow;
 use super::pointer::{made_from_touch_or_pen, message_point, PointerWindow};
 use super::window::{Report, UiSetup};
 
-const OVERLAY_CLASS: &str = "DsaOverlayWindow";
+const OVERLAY_CLASS: &str = "PixelOverlayWindow";
 
 /// Whether `task_id` names an app overlay window rather than a task.
 pub(super) fn is_overlay(task_id: i32) -> bool {

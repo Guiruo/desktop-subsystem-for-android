@@ -1,6 +1,6 @@
 //! The window manager's end of the app window hosts' connections.
 //!
-//! The window hosts dial the window manager's socket (`window-manager.sock` in the user's DSA
+//! The window hosts dial the window manager's socket (`window-manager.sock` in the user's Pixel
 //! folder, mode 0600). A thread takes each connection, runs the handshake and the `Attach`,
 //! and reads what the window host says from then on: what the user did to its windows goes
 //! to the manager, and each frame it showed to the presenter. A malformed message is logged
@@ -14,23 +14,23 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::compositor::window_hosts::{
+use pixel_host_core::compositor::window_hosts::{
     accept_window_host, answer_attached, report_from_wire, HostId,
 };
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_unix::socket::{current_uid, UnixLocalConnector, UnixLocalListener};
-use dsa_protocol::window_host::types::envelope::Body;
-use dsa_protocol::window_host::HandshakeError;
-use dsa_protocol::window_host::{decode, encode_body};
-use dsa_transport::local::LocalListener;
-use dsa_transport::{Connection, FrameSender, TransportError};
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_unix::socket::{current_uid, UnixLocalConnector, UnixLocalListener};
+use pixel_protocol::window_host::types::envelope::Body;
+use pixel_protocol::window_host::HandshakeError;
+use pixel_protocol::window_host::{decode, encode_body};
+use pixel_transport::local::LocalListener;
+use pixel_transport::{Connection, FrameSender, TransportError};
 
 use super::log;
 use super::manager::ManagerEvent;
 use super::present::Presenter;
 
 /// The build the window manager names itself by to the window hosts.
-pub const BUILD: &str = concat!("dsa-wm ", env!("CARGO_PKG_VERSION"));
+pub const BUILD: &str = concat!("pixel-wm ", env!("CARGO_PKG_VERSION"));
 
 /// How long one call to the service may take.
 const CALL_TIMEOUT: Duration = Duration::from_secs(5);
@@ -121,7 +121,7 @@ pub fn listen(
     let mut listener = UnixLocalListener::bind(socket, 0o600)
         .map_err(|e| format!("listening on {}: {e}", socket.display()))?;
     thread::Builder::new()
-        .name("dsa-wm-hosts".into())
+        .name("pixel-wm-hosts".into())
         .spawn(move || {
             let own = format!("uid:{}", current_uid());
             let mut next = 1u64;
@@ -154,7 +154,7 @@ pub fn listen(
                     Arc::clone(&stop),
                 );
                 let _ = thread::Builder::new()
-                    .name("dsa-wm-host".into())
+                    .name("pixel-wm-host".into())
                     .spawn(move || serve(connection, id, links, events, presenter, stop));
             }
         })
@@ -264,7 +264,7 @@ fn read(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_protocol::window_host::HandshakeError;
+    use pixel_protocol::window_host::HandshakeError;
 
     #[test]
     fn a_liveness_probe_that_closes_without_a_hello_is_not_logged_as_a_refusal() {

@@ -45,14 +45,14 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::{
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::{
     Envelope, Role, VideoCapabilities, VideoCodec, VideoCodecSupport, VideoDecoderOpened,
     VideoError, VideoFlushed, VideoFrame,
 };
-use dsa_protocol::handshake::{host_accept_open, local_hello};
-use dsa_protocol::{decode, encode};
-use dsa_transport::{Connection, FrameSender, Listener, TransportError};
+use pixel_protocol::handshake::{host_accept_open, local_hello};
+use pixel_protocol::{decode, encode};
+use pixel_transport::{Connection, FrameSender, Listener, TransportError};
 
 use crate::video_keyframe::{Admit, KeyframeGate, MAX_SKIPPED};
 use crate::video_layout::nv12_holds_no_picture;
@@ -705,7 +705,7 @@ impl Outgoing {
         };
         let (queue, waiting) = sync_channel::<(Vec<u8>, bool)>(PICTURES_IN_FLIGHT);
         let spawned = thread::Builder::new()
-            .name("dsa-video-send".into())
+            .name("pixel-video-send".into())
             .spawn(move || Outgoing::run(sender, waiting, failed, stats));
         if let Ok(thread) = spawned {
             outgoing.queue = Some(queue);
@@ -1506,7 +1506,7 @@ pub fn serve(
             Arc::clone(&log),
         );
         let spawned = thread::Builder::new()
-            .name("dsa-video".into())
+            .name("pixel-video".into())
             .spawn(move || {
                 let end = serve_connection_logged(
                     connection,

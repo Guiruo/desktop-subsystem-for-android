@@ -188,7 +188,7 @@ jobs:
       # Deletes the compiler cache a new one replaces.
       actions: write
     env:
-      DSA_GUEST_ARCH: ${{ matrix.arch }}
+      PIXEL_GUEST_ARCH: ${{ matrix.arch }}
       # What readelf calls the guest's machine.
       GUEST_MACHINE: ${{ matrix.arch == 'arm64' && 'AArch64' || 'Advanced Micro Devices X86-64' }}
       # CMake (and the graphics build's Meson) compile through ccache, whose cache is kept
@@ -230,7 +230,7 @@ jobs:
       - name: Keep the Rust build between runs
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: dsa -> target
+          workspaces: pixel -> target
           key: guest-programs-${{ matrix.arch }}
           save-if: ${{ github.ref == 'refs/heads/develop' }}
 
@@ -534,13 +534,13 @@ jobs:
         if: ${{ !cancelled() && steps.agent.outcome == 'success' }}
         run: |
           mkdir -p .scratch/agent
-          cp dsa/guest/agent/build/outputs/apk/release/dsa-agent-release-unsigned.apk .scratch/agent/DsaAgent.apk
+          cp dsa/guest/agent/build/outputs/apk/release/dsa-agent-release-unsigned.apk .scratch/agent/PixelAgent.apk
 
       - if: ${{ !cancelled() && steps.agent.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: guest-agent
-          path: .scratch/agent/DsaAgent.apk
+          path: .scratch/agent/PixelAgent.apk
           if-no-files-found: error
 
       - name: Build the media probe
@@ -597,7 +597,7 @@ jobs:
           if-no-files-found: error
 
   # The default apps (dsa/apps), as the guest agent is built above: each LineageOS app fetched
-  # at its pinned commit, patched with DSA's design and package name, and built with its own
+  # at its pinned commit, patched with Pixel's design and package name, and built with its own
   # Gradle build into an unsigned release APK that make-image.py signs. DocumentsUI builds only
   # in an Android tree, so the image job takes it from the Framework build instead.
   default-apps:
@@ -676,7 +676,7 @@ jobs:
       - name: Keep the Rust build between runs
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: dsa -> target
+          workspaces: pixel -> target
           key: image-boot-check
           save-if: ${{ github.ref == 'refs/heads/develop' }}
 
@@ -684,11 +684,11 @@ jobs:
       # (CARGO_BIN_EXE_<name>), so each program is listed with that path and put back there on
       # the runner that boots.
       - name: Build the widget boot check
-        working-directory: dsa
+        working-directory: pixel
         run: |
-          cargo test -p dsa-host-linux --test widgets --test system_screens --test media --test graphics --test resize --test dns --test overlays --no-run \
+          cargo test -p pixel-host-linux --test widgets --test system_screens --test media --test graphics --test resize --test dns --test overlays --no-run \
             --message-format=json-render-diagnostics > "$RUNNER_TEMP/boot-checks.json"
-          cargo build -p dsa-host-linux --bin dsa-compositor --message-format=json-render-diagnostics >> "$RUNNER_TEMP/boot-checks.json"
+          cargo build -p pixel-host-linux --bin pixel-compositor --message-format=json-render-diagnostics >> "$RUNNER_TEMP/boot-checks.json"
           out="$GITHUB_WORKSPACE/.scratch/boot-checks"
           mkdir -p "$out/tests" "$out/bin"
           jq -r 'select(.reason == "compiler-artifact" and .executable != null and (.target.kind | index("test")) and .profile.test)
@@ -704,7 +704,7 @@ jobs:
           for check in widgets system_screens media graphics resize overlays dns; do
             test -x "$out/tests/$check" || { echo "cargo built no $check boot check"; exit 1; }
           done
-          for program in dsa-linux-hostd dsa-compositor dsa-devices dsa-gfx; do
+          for program in pixel-linux-hostd pixel-compositor pixel-devices pixel-gfx; do
             grep -q "^$program"$'\t' "$out/bin/programs.tsv" || { echo "cargo built no $program"; exit 1; }
           done
           ls -l "$out/tests" "$out/bin"
@@ -952,7 +952,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          repo=thisisthepy/desktop-subsystem-for-android
+          repo=Guiruo/desktop-subsystem-for-android
           for tag in $(gh release list -R "$repo" -L 50 --json tagName -q '.[] | select(.tagName | startswith("android-17") and (endswith("-arm64") | not)) | .tagName'); do
             if gh release view "$tag" -R "$repo" --json assets -q '.assets[].name' | grep -qx 'arm-translation.zip'; then
               echo "default ARM translator from: $tag"
@@ -988,7 +988,7 @@ jobs:
           args+=(--camera .scratch/camera/dsa-camera)
           args+=(--power-hal .scratch/power-hal)
           args+=(--gnss-hal .scratch/gnss-hal/dsa-gnss)
-          args+=(--agent .scratch/agent/DsaAgent.apk)
+          args+=(--agent .scratch/agent/PixelAgent.apk)
           args+=(--default-apps .scratch/default-apps)
           args+=(--aapt2 .scratch/build-tools/aapt2)
           args+=(${{ steps.translator.outputs.args }})
@@ -1007,7 +1007,7 @@ jobs:
           inputs="$(sha256sum < "$RUNNER_TEMP/image-inputs.txt" | cut -c1-16)"
           prefix="guest-image-android-${{ matrix.android }}-${{ matrix.arch }}-"
           # Braces: the hash is hex, so "$prefix<hash>" would name one unset variable.
-          key="${prefix}${{ hashFiles('dsa/android-versions.json', 'dsa/guest/image/**', 'dsa/guest/framework/**', 'dsa/apps/**', 'dsa/guest/*/*.rc', 'dsa/guest/*/*.xml', '!dsa/guest/**/__pycache__/**') }}-$inputs"
+          key="${prefix}${{ hashFiles('pixel/android-versions.json', 'dsa/guest/image/**', 'dsa/guest/framework/**', 'dsa/apps/**', 'dsa/guest/*/*.rc', 'dsa/guest/*/*.xml', '!dsa/guest/**/__pycache__/**') }}-$inputs"
           echo "the image's key: $key"
           echo "key=$key" >> "$GITHUB_OUTPUT"
           echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
@@ -1046,21 +1046,21 @@ jobs:
       # without the mode.
       - name: Record the hashes of the system disk the host makes
         if: env.BOOT_IMAGE == 'true'
-        working-directory: dsa
+        working-directory: pixel
         run: |
-          cargo build -q --release -p dsa-host-core --bin dsa-release
+          cargo build -q --release -p pixel-host-core --bin pixel-release
           dir="$(echo target/image/*/)"
           if ! jq -e 'has("direct_mapped")' "$dir/image.json" > /dev/null; then
             echo "::notice::the image declares no direct-mapped mode, so it has no system disk for it"
             exit 0
           fi
-          if ! target/release/dsa-release direct-mapped "$dir"; then
+          if ! target/release/pixel-release direct-mapped "$dir"; then
             echo "::error::the image declares the direct-mapped mode, but its system disk could not be described, so it would boot without the mode"
             exit 1
           fi
           jq '{direct_mapped, system_disk_raw}' "$dir/image.json"
           if ! jq -e '.direct_mapped.system_disk and .system_disk_raw' "$dir/image.json" > /dev/null; then
-            echo "::error::image.json lacks direct_mapped.system_disk or system_disk_raw after dsa-release direct-mapped"
+            echo "::error::image.json lacks direct_mapped.system_disk or system_disk_raw after pixel-release direct-mapped"
             exit 1
           fi
 
@@ -1308,7 +1308,7 @@ jobs:
               /tmp/widget-test-*/devices.log
               /tmp/widget-test-*/guest.log
               /tmp/widget-test-*/first.png
-              ~/.local/share/dsa/**/*.log
+              ~/.local/share/pixel/**/*.log
           - check: Check Android's system screens on the booted image
             test: system_screens
             timeout: 14
@@ -1338,7 +1338,7 @@ jobs:
             logs: |
               .scratch/root-*/*.log
               .scratch/root-*/*.txt
-              ~/.local/share/dsa/logs/android-console.log*
+              ~/.local/share/pixel/logs/android-console.log*
           - check: Trust a root certificate the host added in an app on the booted image
             test: media
             timeout: 18
@@ -1348,7 +1348,7 @@ jobs:
             logs: |
               .scratch/certs-*/*.log
               .scratch/certs-*/*.txt
-              ~/.local/share/dsa/logs/android-console.log*
+              ~/.local/share/pixel/logs/android-console.log*
           - check: Offer Widevine to an app only while it is installed on the booted image
             test: media
             timeout: 27
@@ -1358,7 +1358,7 @@ jobs:
             logs: |
               .scratch/drm-*/*.log
               .scratch/drm-*/*.txt
-              ~/.local/share/dsa/logs/android-console.log*
+              ~/.local/share/pixel/logs/android-console.log*
           - check: Resolve a name only the host knows on the booted image
             test: dns
             timeout: 14
@@ -1366,7 +1366,7 @@ jobs:
             artifact: dns-check-logs
             logs: |
               /tmp/dns-test-*/*.log
-              ~/.local/share/dsa/logs/android-console.log*
+              ~/.local/share/pixel/logs/android-console.log*
           - check: Run the Vulkan CTS subset and the graphics test apps on the booted image
             test: graphics
             timeout: 28
@@ -1452,11 +1452,11 @@ jobs:
       # make their sandboxes' user namespaces, as on an installed system.
       - name: Install the VM programs as the package does
         run: |
-          sudo install -d /usr/lib/dsa/bin
-          sudo install -m 0755 .scratch/vm-programs/crosvm .scratch/vm-programs/passt .scratch/vm-programs/libgfxstream_backend.so /usr/lib/dsa/bin/
-          sudo install -m 0644 dsa/host/platform/linux/packaging/apparmor/dsa-vm /etc/apparmor.d/dsa-vm
-          sudo apparmor_parser -r -W /etc/apparmor.d/dsa-vm
-          echo "DSA_CROSVM=/usr/lib/dsa/bin/crosvm" >> "$GITHUB_ENV"
+          sudo install -d /usr/lib/pixel/bin
+          sudo install -m 0755 .scratch/vm-programs/crosvm .scratch/vm-programs/passt .scratch/vm-programs/libgfxstream_backend.so /usr/lib/pixel/bin/
+          sudo install -m 0644 dsa/host/platform/linux/packaging/apparmor/dsa-vm /etc/apparmor.d/pixel-vm
+          sudo apparmor_parser -r -W /etc/apparmor.d/pixel-vm
+          echo "PIXEL_CROSVM=/usr/lib/pixel/bin/crosvm" >> "$GITHUB_ENV"
 
       - name: Load KVM and vhost-vsock
         run: |
@@ -1480,11 +1480,11 @@ jobs:
       - name: Select the boot check image and kernel
         run: |
           test -f .scratch/boot-kernel/bzImage || { echo "the boot-kernel job left no bzImage"; exit 1; }
-          echo "DSA_WIDGET_TEST_KERNEL=$PWD/.scratch/boot-kernel/bzImage" >> "$GITHUB_ENV"
+          echo "PIXEL_WIDGET_TEST_KERNEL=$PWD/.scratch/boot-kernel/bzImage" >> "$GITHUB_ENV"
           image="$(ls -d "$PWD"/.scratch/boot-image/*/ | head -1)"
           test -f "$image/system.vhdx" || { echo "the downloaded image has no system.vhdx"; exit 1; }
           ls -l "$image"
-          echo "DSA_WIDGET_TEST_IMAGE=$image" >> "$GITHUB_ENV"
+          echo "PIXEL_WIDGET_TEST_IMAGE=$image" >> "$GITHUB_ENV"
 
       # The host's programs go back to the paths the check was built to start them from.
       - name: Download the boot checks
@@ -1563,7 +1563,7 @@ jobs:
         if: matrix.test == 'graphics'
         run: uv run dsa/graphics/verify/verify.py fetch-cts
 
-      # Android's renderer runs in the window manager (dsa-compositor), which needs a desktop
+      # Android's renderer runs in the window manager (pixel-compositor), which needs a desktop
       # session: a headless Wayland compositor stands in for it, with Mesa's software Vulkan
       # driver in place of a GPU.
       - name: Install a headless Wayland compositor and a software Vulkan driver
@@ -1588,37 +1588,37 @@ jobs:
           sudo mkdir -p "$XDG_RUNTIME_DIR"
           sudo chown "$(id -u):$(id -g)" "$XDG_RUNTIME_DIR"
           chmod 0700 "$XDG_RUNTIME_DIR"
-          export GFXSTREAM_BACKEND_PATH=/usr/lib/dsa/bin/libgfxstream_backend.so
+          export GFXSTREAM_BACKEND_PATH=/usr/lib/pixel/bin/libgfxstream_backend.so
           # A session bus at the place a desktop has it.
           dbus-daemon --session --address="unix:path=$XDG_RUNTIME_DIR/bus" --fork
           export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
-          weston --backend=headless --socket=wayland-dsa --idle-time=0 --width=1920 --height=1080 &
+          weston --backend=headless --socket=wayland-pixel --idle-time=0 --width=1920 --height=1080 &
           for _ in $(seq 50); do
-            [[ -S "$XDG_RUNTIME_DIR/wayland-dsa" ]] && break
+            [[ -S "$XDG_RUNTIME_DIR/wayland-pixel" ]] && break
             sleep 0.2
           done
-          export WAYLAND_DISPLAY=wayland-dsa
-          export DSA_ADB="$GITHUB_WORKSPACE/.scratch/platform-tools/adb"
+          export WAYLAND_DISPLAY=wayland-pixel
+          export PIXEL_ADB="$GITHUB_WORKSPACE/.scratch/platform-tools/adb"
           if [[ "${{ matrix.test }}" == media ]]; then
-            export DSA_MEDIA_PROBE="$GITHUB_WORKSPACE/.scratch/media-probe/dsa-media-probe.apk"
+            export PIXEL_MEDIA_PROBE="$GITHUB_WORKSPACE/.scratch/media-probe/dsa-media-probe.apk"
           fi
           if [[ "${{ matrix.test }}" == widgets ]]; then
-            export DSA_WIDGET_PROBE="$GITHUB_WORKSPACE/.scratch/widget-probe/dsa-widget-probe.apk"
+            export PIXEL_WIDGET_PROBE="$GITHUB_WORKSPACE/.scratch/widget-probe/dsa-widget-probe.apk"
           fi
           if [[ "${{ matrix.test }}" == overlays ]]; then
-            export DSA_ARM_PROBE="$GITHUB_WORKSPACE/.scratch/arm-probe/dsa-arm-probe.apk"
-            export DSA_GMS_PROBE="$GITHUB_WORKSPACE/.scratch/gms-probe/dsa-gms-probe.apk"
+            export PIXEL_ARM_PROBE="$GITHUB_WORKSPACE/.scratch/arm-probe/dsa-arm-probe.apk"
+            export PIXEL_GMS_PROBE="$GITHUB_WORKSPACE/.scratch/gms-probe/dsa-gms-probe.apk"
           fi
           if [[ "${{ matrix.test }}" == graphics || "${{ matrix.test }}" == resize ]]; then
             # Lavapipe is the only Vulkan driver on the runner; naming it keeps it so.
             icd="$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -n 1)"
             export VK_ICD_FILENAMES="$icd" VK_DRIVER_FILES="$icd"
-            export DSA_GRAPHICS_TEST_APPS="$GITHUB_WORKSPACE/.scratch/graphics-test-apps"
+            export PIXEL_GRAPHICS_TEST_APPS="$GITHUB_WORKSPACE/.scratch/graphics-test-apps"
           fi
           set -o pipefail
           "$GITHUB_WORKSPACE/.scratch/boot-checks/tests/${{ matrix.test }}" --nocapture --test-threads 1 ${{ matrix.filter }} 2>&1 |
             tee "$RUNNER_TEMP/check.log"
-          if grep -q 'skipped: DSA_' "$RUNNER_TEMP/check.log"; then
+          if grep -q 'skipped: Pixel_' "$RUNNER_TEMP/check.log"; then
             echo "::error::the ${{ matrix.test }} boot check found nothing to boot and skipped"
             exit 1
           fi

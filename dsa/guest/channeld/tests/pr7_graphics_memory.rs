@@ -1,10 +1,10 @@
 //! Where the graphics memory the host shares is, handed to the kernel once both of its regions
 //! are known.
 
-use dsa_guest_channeld::shared_memory::{
+use pixel_guest_channeld::shared_memory::{
     property_value, GraphicsRegions, GRAPHICS_GRANTS, GRAPHICS_MEMORY, GRAPHICS_PROPERTY,
 };
-use dsa_protocol::control::GuestSharedMemory;
+use pixel_protocol::control::GuestSharedMemory;
 
 fn region(name: &str, address: u64, length: u64) -> GuestSharedMemory {
     GuestSharedMemory {

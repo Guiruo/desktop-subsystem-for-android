@@ -17,8 +17,8 @@
 
 use std::path::{Path, PathBuf};
 
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::ArmTranslationState;
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::ArmTranslationState;
 
 pub use crate::image_store::IMAGE;
 use crate::image_store::{ImageStore, Part};

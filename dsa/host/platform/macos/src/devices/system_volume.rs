@@ -8,19 +8,19 @@
 //! volume or mute, every app in Android takes it as its own volume
 //! ([`OneVolume::seen`]), which is what apps there read.
 //!
-//! The device's volume is read every half second ([`follow`]): a change DSA made itself is
+//! The device's volume is read every half second ([`follow`]): a change Pixel made itself is
 //! known, and goes no further.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use dsa_host_core::app_audio::{same_volume, AppStream, AppVolumes};
+use pixel_host_core::app_audio::{same_volume, AppStream, AppVolumes};
 
 /// How often the Mac's volume is read.
 pub const POLL: Duration = Duration::from_millis(500);
 
-/// The Mac's volume and mute, as DSA last saw or set them.
+/// The Mac's volume and mute, as Pixel last saw or set them.
 #[derive(Debug, Default)]
 pub struct OneVolume {
     last: Option<(f32, bool)>,
@@ -43,7 +43,7 @@ impl OneVolume {
         Some(wanted)
     }
 
-    /// The Mac's volume and mute read now. True when the user changed them since DSA last saw
+    /// The Mac's volume and mute read now. True when the user changed them since Pixel last saw
     /// or set them; the first reading is where things stand, not a change.
     pub fn seen(&mut self, now: (f32, bool)) -> bool {
         match self.last {
@@ -257,7 +257,7 @@ mod tests {
         // An app set its volume: the Mac takes it, once.
         assert_eq!(one.guest_changed(&[app(0.6, false)]), Some((0.6, false)));
         assert_eq!(one.guest_changed(&[app(0.6, false)]), None);
-        // DSA's own change, read back, is no change of the user's.
+        // Pixel's own change, read back, is no change of the user's.
         assert!(!one.seen((0.6, false)));
         // The user turned the Mac down: every app in Android takes it.
         assert!(one.seen((0.2, false)));

@@ -20,7 +20,7 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use dsa_host_core::boot_signs::{BootSigns, BootWords};
+use pixel_host_core::boot_signs::{BootSigns, BootWords};
 
 /// A log over this size at the start of a boot is moved aside to `<name>.1`.
 pub const ROTATE_AT_BYTES: u64 = 4 * 1024 * 1024;
@@ -33,11 +33,11 @@ const MAX_LINE_CHARS: usize = 300;
 /// A "line" that never ends is kept in pieces of this size, so memory stays bounded.
 const MAX_PARTIAL_BYTES: usize = 4096;
 
-pub use dsa_host_core::console_log::{old_copy_path, rotate_if_large, utc_timestamp};
+pub use pixel_host_core::console_log::{old_copy_path, rotate_if_large, utc_timestamp};
 
 /// The line that opens a boot in the log.
 pub fn boot_header(time: SystemTime, image_version: Option<&str>, cmdline: &str) -> String {
-    dsa_host_core::console_log::boot_header(crate::VERSION, time, image_version, cmdline)
+    pixel_host_core::console_log::boot_header(crate::VERSION, time, image_version, cmdline)
 }
 
 /// One console line as it is shown to a person: UTF-8 (invalid bytes replaced), without
@@ -78,9 +78,9 @@ pub fn clean_line(raw: &[u8]) -> String {
 /// What the Windows host tells the user about a late boot that no other host would: where the
 /// renderer runs, and how to start over.
 pub const BOOT_WORDS: BootWords<'static> = BootWords {
-    renderer_note: "The renderer is in the DSA Window Manager (dsa-wm.exe), which must run in \
-                    your Windows session; its log is %LOCALAPPDATA%\\DSA\\logs\\dsa-wm.log.",
-    start_over: "run `dsa stop` and move",
+    renderer_note: "The renderer is in the Pixel Window Manager (pixel-wm.exe), which must run in \
+                    your Windows session; its log is %LOCALAPPDATA%\\Pixel\\logs\\pixel-wm.log.",
+    start_over: "run `pixel stop` and move",
 };
 
 /// The last non-empty lines of a byte stream that arrives in pieces of any size.
@@ -240,7 +240,7 @@ impl ConsoleLog {
                 written = file.write_all(
                     format!(
                         "\n==== the rest of this boot's console is not kept: it passed {} MiB. \
-                         Android's log is read with `dsa logcat`.\n",
+                         Android's log is read with `pixel logcat`.\n",
                         self.limit / (1024 * 1024)
                     )
                     .as_bytes(),

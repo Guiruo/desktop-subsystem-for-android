@@ -1,39 +1,39 @@
 //! The system services the user's session serves their Android on macOS: app data backups in
-//! `~/DSA Backup`, the passkey check, and the root key of the guest's KeyMint.
+//! `~/Pixel Backup`, the passkey check, and the root key of the guest's KeyMint.
 //!
-//! - Backup is off until the user turns it on; the choice is kept in the user's DSA settings
-//!   folder (`users/<user>.backup.json`), and until then neither `~/DSA Backup` nor the backup
+//! - Backup is off until the user turns it on; the choice is kept in the user's Pixel settings
+//!   folder (`users/<user>.backup.json`), and until then neither `~/Pixel Backup` nor the backup
 //!   key is made.
 //! - The backup key is kept in the user's login keychain ([`crate::keychain`]).
 //! - The KeyMint root key is sealed by the Mac's Secure Enclave ([`crate::secure_enclave`]) in
-//!   a file of the user's DSA folder (`keys/`), and kept by the login keychain only where the
-//!   Secure Enclave cannot be used (a Mac without one, a copy of DSA not signed for it), with
+//!   a file of the user's Pixel folder (`keys/`), and kept by the login keychain only where the
+//!   Secure Enclave cannot be used (a Mac without one, a copy of Pixel not signed for it), with
 //!   the reason; once it can, the next start seals the same key with it and removes it from the
 //!   keychain.
 //! - The agent runs as the user, so the backup folder is the user's own; it is kept to them
 //!   alone (mode `0700`).
 //! - A passkey request is checked (the app's signature against the site's Digital Asset
 //!   Links, read with `/usr/bin/curl`, no redirect followed) and handed to the user's device
-//!   lender (`dsa-devices`), which performs it with the Mac's passkeys
+//!   lender (`pixel-devices`), which performs it with the Mac's passkeys
 //!   (`crate::devices::passkeys`). With no device lender running, it is unavailable.
 //! - The KeyMint root key is given once per boot on its own vsock port, which the VM listens
 //!   on with the others ([`listen_ports`]).
 //! - The guest's DNS queries come on a vsock port of their own, which the VM listens on too, and
-//!   are answered by the system's resolver ([`dsa_host_unix::dns_resolver`]): mDNSResponder,
+//!   are answered by the system's resolver ([`pixel_host_unix::dns_resolver`]): mDNSResponder,
 //!   with the hosts file, a VPN's scoped resolvers and encrypted DNS.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use dsa_host_core::backup::{folder_in, BackupService, BackupSwitch, FileSwitch, MemorySwitch};
-use dsa_host_core::dns::DNS_PORT;
-use dsa_host_core::host_keys::{HardwareOrStore, HostKeyStore, SealedKeys, StoredSealer};
-use dsa_host_core::keymint_root::KEYMINT_PORT;
-use dsa_host_core::passkeys::PasskeyService;
-use dsa_host_core::session::Session;
-use dsa_host_unix::backup_folder::own_rights;
-use dsa_host_unix::https_get::CurlHttpsGet;
-use dsa_transport::Listener;
+use pixel_host_core::backup::{folder_in, BackupService, BackupSwitch, FileSwitch, MemorySwitch};
+use pixel_host_core::dns::DNS_PORT;
+use pixel_host_core::host_keys::{HardwareOrStore, HostKeyStore, SealedKeys, StoredSealer};
+use pixel_host_core::keymint_root::KEYMINT_PORT;
+use pixel_host_core::passkeys::PasskeyService;
+use pixel_host_core::session::Session;
+use pixel_host_unix::backup_folder::own_rights;
+use pixel_host_unix::https_get::CurlHttpsGet;
+use pixel_transport::Listener;
 
 use crate::keychain::KeychainKeys;
 use crate::secure_enclave::SecureEnclaveSealer;
@@ -44,15 +44,15 @@ pub fn listen_ports() -> [u32; 2] {
 }
 
 /// What a checked passkey request is told when no device lender performs it.
-pub const NO_DEVICE_LENDER: &str = "this Mac's passkeys are used through DSA's device lender \
-     (dsa-devices), which is not running; sign in to the Mac's desktop, or start DSA again";
+pub const NO_DEVICE_LENDER: &str = "this Mac's passkeys are used through Pixel's device lender \
+     (pixel-devices), which is not running; sign in to the Mac's desktop, or start Pixel again";
 
 /// What a person reads of the login keychain as a sealer.
 pub const KEYCHAIN: &str = "your login keychain";
 
 /// The folder the user's sealed keys are kept in, beside their settings folder.
 pub fn keys_dir(settings_dir: &Path) -> PathBuf {
-    dsa_host_core::host_paths::keys_dir_beside(settings_dir)
+    pixel_host_core::host_paths::keys_dir_beside(settings_dir)
 }
 
 /// Gives `session` the user's backup, the passkey check and KeyMint's root key. `home` is the
@@ -112,9 +112,9 @@ mod tests {
     fn fr36_the_sealed_keys_are_kept_beside_the_users_settings() {
         assert_eq!(
             keys_dir(Path::new(
-                "/Users/ada/Library/Application Support/DSA/settings"
+                "/Users/ada/Library/Application Support/Pixel/settings"
             )),
-            PathBuf::from("/Users/ada/Library/Application Support/DSA/keys")
+            PathBuf::from("/Users/ada/Library/Application Support/Pixel/keys")
         );
     }
 }

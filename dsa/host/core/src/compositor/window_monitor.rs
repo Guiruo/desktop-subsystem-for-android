@@ -9,7 +9,7 @@
 //!
 //! The monitor an app's last window closed on is remembered for it, in a small file of its own
 //! beside the places of its overlay windows ([`remember_monitor`], [`remembered_monitor`]), so
-//! the app opens there again the next time, also after DSA or Windows started again. A monitor
+//! the app opens there again the next time, also after Pixel or Windows started again. A monitor
 //! that is not connected any more is passed over for the main one.
 //!
 //! The size the window closed at is remembered with it, in its task's pixels and at the
@@ -253,7 +253,7 @@ mod tests {
     #[test]
     fn fr4_the_monitor_an_apps_last_window_closed_on_is_remembered_for_it() {
         let dir = std::env::temp_dir().join(format!(
-            "dsa-window-monitor-{}-{:?}",
+            "pixel-window-monitor-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));
@@ -282,7 +282,7 @@ mod tests {
     #[test]
     fn fr4_the_size_an_apps_last_window_closed_at_is_remembered_with_its_monitor() {
         let dir = std::env::temp_dir().join(format!(
-            "dsa-window-closed-size-{}-{:?}",
+            "pixel-window-closed-size-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));

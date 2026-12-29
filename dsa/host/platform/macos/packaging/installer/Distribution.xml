@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The product archive around DSA.app's component package. build-app.sh fills in
+<!-- The product archive around Pixel.app's component package. build-app.sh fills in
      @VERSION@ and passes the resources folder, which holds the artwork from make-art.swift,
      a welcome and a conclusion page for each language, and LICENSE, copied in at build time. -->
 <installer-gui-script minSpecVersion="2">
-    <title>DSA</title>
+    <title>Pixel</title>
     <options customize="never" require-scripts="false" hostArchitectures="arm64" rootVolumeOnly="true" />
     <volume-check>
         <allowed-os-versions>
@@ -17,12 +17,12 @@
     <conclusion file="conclusion.html" mime-type="text/html" />
     <choices-outline>
         <line choice="default">
-            <line choice="org.thisisthepy.dsa" />
+            <line choice="org.guiruo.pixel" />
         </line>
     </choices-outline>
     <choice id="default" />
-    <choice id="org.thisisthepy.dsa" visible="false">
-        <pkg-ref id="org.thisisthepy.dsa" />
+    <choice id="org.guiruo.pixel" visible="false">
+        <pkg-ref id="org.guiruo.pixel" />
     </choice>
-    <pkg-ref id="org.thisisthepy.dsa" version="@VERSION@" onConclusion="none">DSA-component.pkg</pkg-ref>
+    <pkg-ref id="org.guiruo.pixel" version="@VERSION@" onConclusion="none">Pixel-component.pkg</pkg-ref>
 </installer-gui-script>

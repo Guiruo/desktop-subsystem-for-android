@@ -4,10 +4,10 @@
 //!
 //! The service runs as SYSTEM in session 0, where no prompt can be seen. For each request it
 //! [`UacPrompt`]:
-//! 1. creates a one-off pipe, `\\.\pipe\dsa-root-approval-<random>`, that only SYSTEM and an
+//! 1. creates a one-off pipe, `\\.\pipe\pixel-root-approval-<random>`, that only SYSTEM and an
 //!    elevated administrator may open (a token UAC filtered has the Administrators group for
 //!    deny only, so it is refused);
-//! 2. starts the app's window program (`%LOCALAPPDATA%\DSA\apps\<package>\<Label>.exe`, whose
+//! 2. starts the app's window program (`%LOCALAPPDATA%\Pixel\apps\<package>\<Label>.exe`, whose
 //!    version information names the app and whose icon is the app's) in the user's session, as
 //!    the user, with [`APPROVAL_ARGUMENT`] and the pipe's name. The developer shell
 //!    (`adb shell`), Android's own services and apps that share a user ID ask under a program
@@ -45,17 +45,17 @@
 //! [`wait_for_answer`] and the argument and exit code handling are platform neutral, so they are
 //! tested without a real prompt.
 
-use dsa_host_core::hex::encode as hex;
+use pixel_host_core::hex::encode as hex;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::root_approval::{ApprovalRequest, PromptAnswer, PromptIcon};
-use dsa_host_core::root_requester::{GenericIcon, Requester};
-use dsa_host_core::tasks::AppInfo;
-use dsa_host_core::ui_language::UiLanguage;
-use dsa_transport::local::LocalListener;
+use pixel_host_core::root_approval::{ApprovalRequest, PromptAnswer, PromptIcon};
+use pixel_host_core::root_requester::{GenericIcon, Requester};
+use pixel_host_core::tasks::AppInfo;
+use pixel_host_core::ui_language::UiLanguage;
+use pixel_transport::local::LocalListener;
 
-use dsa_host_core::ui_text::root_approval::AskedWords;
-use dsa_transport::TransportError;
+use pixel_host_core::ui_text::root_approval::AskedWords;
+use pixel_transport::TransportError;
 
 /// The argument the service starts an app's window program with to ask for approval. The
 /// pipe's name follows.
@@ -90,13 +90,13 @@ pub const SCREEN_READER_ARGUMENT: &str = "--screen-reader-query";
 
 /// The folder, among the apps' own, of the program the developer shell (`adb shell`) asks
 /// under. It is not an Android package's, so no app's program is ever replaced by it.
-pub const SHELL_PROGRAM_KEY: &str = "io.github.thisisthepy.dsa.root.shell";
+pub const SHELL_PROGRAM_KEY: &str = "io.github.guiruo.pixel.root.shell";
 
 /// The folder of the program Android's own services ask under.
-pub const SYSTEM_PROGRAM_KEY: &str = "io.github.thisisthepy.dsa.root.system";
+pub const SYSTEM_PROGRAM_KEY: &str = "io.github.guiruo.pixel.root.system";
 
 /// The folder of the program apps that share one user ID ask under, named after all of them.
-pub const SHARED_PROGRAM_KEY: &str = "io.github.thisisthepy.dsa.root.shared";
+pub const SHARED_PROGRAM_KEY: &str = "io.github.guiruo.pixel.root.shared";
 
 /// What the UAC prompt is shown under for `request`: the folder of the program it runs, and
 /// the app that program is made for, whose name is the program's name in the prompt and
@@ -144,7 +144,7 @@ pub fn prompt_program(request: &ApprovalRequest) -> (String, AppInfo) {
 }
 
 /// What the start of every approval pipe's name is.
-pub const PIPE_PREFIX: &str = "dsa-root-approval-";
+pub const PIPE_PREFIX: &str = "pixel-root-approval-";
 
 /// Only SYSTEM and an elevated administrator may open an approval pipe.
 pub const APPROVAL_PIPE_SDDL: &str = "D:P(A;;GA;;;SY)(A;;GA;;;BA)";
@@ -196,7 +196,7 @@ pub fn answer_of_exit(code: u32) -> PromptAnswer {
             PromptAnswer::Unavailable("the approval prompt ended without an answer".to_string())
         }
         exit::NOT_DELIVERED => {
-            PromptAnswer::Unavailable("the approval could not reach the DSA service".to_string())
+            PromptAnswer::Unavailable("the approval could not reach the Pixel service".to_string())
         }
         exit::ELEVATION_FAILED => PromptAnswer::Unavailable(
             "Windows could not show the User Account Control prompt".to_string(),
@@ -270,7 +270,7 @@ pub fn helper_mode(args: &[String]) -> Option<HelperMode> {
     };
     let text = |flag: &str| {
         value(flag)
-            .and_then(|hex| dsa_host_core::hex::decode(&hex))
+            .and_then(|hex| pixel_host_core::hex::decode(&hex))
             .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
             .unwrap_or_default()
     };
@@ -364,8 +364,8 @@ mod os {
     use std::path::{Path, PathBuf};
     use std::time::Duration;
 
-    use dsa_host_core::root_approval::{ApprovalPrompt, ApprovalRequest, PromptAnswer};
-    use dsa_transport::Connector;
+    use pixel_host_core::root_approval::{ApprovalPrompt, ApprovalRequest, PromptAnswer};
+    use pixel_transport::Connector;
     use windows_sys::Win32::Foundation::{ERROR_CANCELLED, WAIT_OBJECT_0};
     use windows_sys::Win32::System::Threading::{
         GetExitCodeProcess, TerminateProcess, WaitForSingleObject,
@@ -377,7 +377,7 @@ mod os {
         APPROVED_ARGUMENT, RECEIVED, SCREEN_READER_ARGUMENT,
     };
     use crate::pipe::{wide, NamedPipeConnector, NamedPipeListener, OwnedHandle};
-    use dsa_host_core::ui_text::root_approval::confirm_text_for;
+    use pixel_host_core::ui_text::root_approval::confirm_text_for;
 
     /// How long the elevated copy tries to reach the service.
     const DELIVER_WAIT: Duration = Duration::from_secs(5);
@@ -473,7 +473,7 @@ mod os {
         /// The program the prompt is shown under ([`prompt_program`]): the app's own window
         /// program, or the program of the developer shell, Android's services or a shared user
         /// ID, made when it is missing; the installed window host when it cannot be, which
-        /// still brings up the prompt, under DSA's own name and icon.
+        /// still brings up the prompt, under Pixel's own name and icon.
         fn program(&self, request: &ApprovalRequest) -> Result<PathBuf, String> {
             let template = window_host()?;
             let (package, app) = prompt_program(request);
@@ -483,7 +483,7 @@ mod os {
             let apps_dir = match apps_dir {
                 Ok(dir) => dir,
                 Err(why) => {
-                    eprintln!("root: asking under DSA's own name, as {package}'s program has no folder: {why}");
+                    eprintln!("root: asking under Pixel's own name, as {package}'s program has no folder: {why}");
                     return Ok(template);
                 }
             };
@@ -505,7 +505,7 @@ mod os {
                 Ok(Ok(program)) => Ok(program),
                 Ok(Err(why)) | Err(why) => {
                     eprintln!(
-                        "root: asking under DSA's own name, as {package}'s program cannot be \
+                        "root: asking under Pixel's own name, as {package}'s program cannot be \
                          made: {why}"
                     );
                     Ok(template)
@@ -516,7 +516,7 @@ mod os {
 
     impl ApprovalPrompt for UacPrompt {
         fn ask(&self, request: &ApprovalRequest, timeout: Duration) -> PromptAnswer {
-            let secret = match dsa_protocol::auth::nonce() {
+            let secret = match pixel_protocol::auth::nonce() {
                 Ok(secret) => secret,
                 Err(why) => return PromptAnswer::Unavailable(why),
             };
@@ -716,7 +716,7 @@ mod os {
         params.lpszCaption = caption.as_ptr();
         params.dwStyle = MB_YESNO | MB_DEFBUTTON2 | MB_USERICON | MB_SETFOREGROUND | MB_TOPMOST;
         // The icon group by its resource number, as MAKEINTRESOURCE gives it.
-        params.lpszIcon = dsa_exe_resources::ICON_GROUP_ID as usize as *const u16;
+        params.lpszIcon = pixel_exe_resources::ICON_GROUP_ID as usize as *const u16;
         // SAFETY: a filled structure whose strings outlive the call.
         unsafe { MessageBoxIndirectW(&params) == IDYES }
     }

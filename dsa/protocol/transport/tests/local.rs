@@ -2,8 +2,8 @@
 
 use std::time::Duration;
 
-use dsa_transport::local::{self, LocalListener, Peer, PeerIgnoringListener};
-use dsa_transport::{Connector, Listener};
+use pixel_transport::local::{self, LocalListener, Peer, PeerIgnoringListener};
+use pixel_transport::{Connector, Listener};
 
 fn local_pair() -> (Box<dyn Listener>, Box<dyn Connector>) {
     let (listener, connector) = local::pair();
@@ -13,7 +13,7 @@ fn local_pair() -> (Box<dyn Listener>, Box<dyn Connector>) {
     )
 }
 
-dsa_transport::transport_conformance!(local_pair());
+pixel_transport::transport_conformance!(local_pair());
 
 #[test]
 fn pr5_each_connection_comes_with_the_peer_that_made_it() {

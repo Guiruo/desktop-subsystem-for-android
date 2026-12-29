@@ -5,7 +5,7 @@
 //! the Notification Center. Clicking a banner opens the notification in the guest; clearing
 //! it dismisses it there.
 //!
-//! The same watch carries DSA's own news about updates: that an update is ready, was applied,
+//! The same watch carries Pixel's own news about updates: that an update is ready, was applied,
 //! or failed. One kind of update has one identifier ([`thread_of`]), so the news that an
 //! update was applied replaces the news that it was ready, and a click on it opens the
 //! settings app's Updates page ([`UPDATES_URL`]); nothing about it goes to the guest.
@@ -22,31 +22,31 @@
 
 use std::hash::{Hash, Hasher};
 
-use dsa_host_core::notifications::{
+use pixel_host_core::notifications::{
     Notification, NotificationAction, NotificationButton, SEMANTIC_ACTION_DELETE,
 };
-use dsa_host_core::update::alerts::{buttons_of, thread_of};
+use pixel_host_core::update::alerts::{buttons_of, thread_of};
 
 /// The link that opens the settings app on its Updates page.
-pub const UPDATES_URL: &str = "dsa-settings://updates";
+pub const UPDATES_URL: &str = "pixel-settings://updates";
 
-/// The category every DSA notification has, which asks macOS to report dismissals.
-pub const CATEGORY: &str = "org.thisisthepy.dsa.notification";
+/// The category every Pixel notification has, which asks macOS to report dismissals.
+pub const CATEGORY: &str = "org.guiruo.pixel.notification";
 
-/// The category of DSA's question whether Android restarts into a downloaded image, whose
-/// actions are [Restart now] ([`RESTART_NOW`](dsa_host_core::update::alerts::RESTART_NOW)) and
+/// The category of Pixel's question whether Android restarts into a downloaded image, whose
+/// actions are [Restart now] ([`RESTART_NOW`](pixel_host_core::update::alerts::RESTART_NOW)) and
 /// [Later].
-pub const RESTART_CATEGORY: &str = "org.thisisthepy.dsa.update-restart";
+pub const RESTART_CATEGORY: &str = "org.guiruo.pixel.update-restart";
 
 /// What the category of a set of buttons is called: this, then a hash of the buttons.
-pub const BUTTONS_CATEGORY: &str = "org.thisisthepy.dsa.buttons.";
+pub const BUTTONS_CATEGORY: &str = "org.guiruo.pixel.buttons.";
 
 /// What the action of a button is called: this, then the button's place.
-pub const BUTTON_ACTION: &str = "org.thisisthepy.dsa.button.";
+pub const BUTTON_ACTION: &str = "org.guiruo.pixel.button.";
 
 /// What the action of one choice of a button is called: this, then the button's place, a dot
 /// and the choice's place.
-pub const CHOICE_ACTION: &str = "org.thisisthepy.dsa.choice.";
+pub const CHOICE_ACTION: &str = "org.guiruo.pixel.choice.";
 
 /// The most actions a banner is given; the rest are left out.
 pub const MAX_ACTIONS: usize = 10;
@@ -71,7 +71,7 @@ pub fn button_actions(buttons: &[NotificationButton]) -> Vec<ActionSpec> {
     for (place, button) in buttons
         .iter()
         .enumerate()
-        .take(dsa_host_core::notifications::MAX_BUTTONS)
+        .take(pixel_host_core::notifications::MAX_BUTTONS)
     {
         if button.title.trim().is_empty() {
             continue;
@@ -147,7 +147,7 @@ pub fn button_response(
         key: key.to_string(),
         button: place as u32,
         title: buttons.get(place)?.title.clone(),
-        reply: dsa_host_core::notifications::cut_reply(reply),
+        reply: pixel_host_core::notifications::cut_reply(reply),
     })
 }
 
@@ -156,7 +156,7 @@ pub fn button_response(
 pub enum Response {
     /// Clicked or cleared it.
     Notification(NotificationAction),
-    /// Chose [Restart now] on DSA's question: the service restarts Android into the new image.
+    /// Chose [Restart now] on Pixel's question: the service restarts Android into the new image.
     RestartForUpdate,
     /// Answered an app's request to pin a shortcut: [Add to desktop] (`accepted`), or
     /// [Cancel] or a dismissal.
@@ -213,7 +213,7 @@ pub fn content(notification: &Notification) -> Content {
     };
     let category = if !buttons_of(
         &notification.key,
-        dsa_host_core::ui_language::UiLanguage::English,
+        pixel_host_core::ui_language::UiLanguage::English,
     )
     .is_empty()
     {
@@ -253,9 +253,9 @@ mod center {
     use std::sync::{Mutex, OnceLock};
 
     use block2::{Block, RcBlock};
-    use dsa_host_core::notifications::{Notification, NotificationAction, NotificationButton};
-    use dsa_host_core::update::alerts::RESTART_NOW;
-    use dsa_host_core::update::alerts::{
+    use pixel_host_core::notifications::{Notification, NotificationAction, NotificationButton};
+    use pixel_host_core::update::alerts::RESTART_NOW;
+    use pixel_host_core::update::alerts::{
         buttons_of, is_update_key, AlertKind, Subject, UpdateAlert,
     };
     use objc2::msg_send;
@@ -269,7 +269,7 @@ mod center {
     };
     use crate::objc::{class, file_url, ns_string, string_of};
     use crate::shell::pin_shortcuts::{self, PIN_CATEGORY};
-    use dsa_host_core::tasks::PinShortcutRequest;
+    use pixel_host_core::tasks::PinShortcutRequest;
 
     #[link(name = "UserNotifications", kind = "framework")]
     extern "C" {}
@@ -280,7 +280,7 @@ mod center {
     const CUSTOM_DISMISS: usize = 1;
     /// `UNAuthorizationOptionBadge | Sound | Alert`.
     const AUTHORIZE: usize = 1 | 2 | 4;
-    /// `UNNotificationPresentationOptionSound | List | Banner`: shown even while a DSA window
+    /// `UNNotificationPresentationOptionSound | List | Banner`: shown even while a Pixel window
     /// is in front, as the guest's own notifications would be.
     const PRESENT: usize = 2 | 8 | 16;
 
@@ -434,7 +434,7 @@ mod center {
         static CLASS: OnceLock<Result<&'static AnyClass, String>> = OnceLock::new();
         CLASS
             .get_or_init(|| unsafe {
-                let mut b = ClassBuilder::new(c"DSANotificationDelegate", class(c"NSObject")?)
+                let mut b = ClassBuilder::new(c"PixelNotificationDelegate", class(c"NSObject")?)
                     .ok_or("the notification delegate class is already defined")?;
                 b.add_method(
                     sel!(userNotificationCenter:didReceiveNotificationResponse:withCompletionHandler:),
@@ -454,34 +454,34 @@ mod center {
             .clone()
     }
 
-    /// The Notification Center, as DSA posts to it.
+    /// The Notification Center, as Pixel posts to it.
     pub struct NotificationCenter {
         center: Retained<AnyObject>,
         _delegate: Retained<AnyObject>,
         /// Where icons are written for macOS to read as attachments.
         icons: PathBuf,
-        /// DSA's own categories: every banner's, the question to restart and the request to
+        /// Pixel's own categories: every banner's, the question to restart and the request to
         /// pin a shortcut.
         base: Retained<AnyObject>,
     }
 
     impl NotificationCenter {
         /// Connects to the Notification Center and asks the user, the first time, to allow
-        /// DSA's notifications. What the user does with them goes to `actions`. `icons` is a
-        /// folder for the icons attached to notifications. The buttons of DSA's questions are
+        /// Pixel's notifications. What the user does with them goes to `actions`. `icons` is a
+        /// folder for the icons attached to notifications. The buttons of Pixel's questions are
         /// labelled in `lang`. Fails when this process is not an application bundle, which
         /// the Notification Center serves only.
         pub fn new(
             actions: Sender<Response>,
             icons: PathBuf,
-            lang: dsa_host_core::ui_language::UiLanguage,
+            lang: pixel_host_core::ui_language::UiLanguage,
         ) -> Result<NotificationCenter, String> {
             unsafe {
                 let bundle_class = class(c"NSBundle")?;
                 let bundle: *mut AnyObject = msg_send![bundle_class, mainBundle];
                 let identifier: *mut AnyObject = msg_send![bundle, bundleIdentifier];
                 if identifier.is_null() {
-                    return Err("notifications need DSA to run from its application bundle".into());
+                    return Err("notifications need Pixel to run from its application bundle".into());
                 }
                 let center_class = class(c"UNUserNotificationCenter")?;
                 let center: Option<Retained<AnyObject>> =
@@ -505,7 +505,7 @@ mod center {
                     intentIdentifiers: empty,
                     options: CUSTOM_DISMISS
                 ];
-                // DSA's question has [Restart now] and [Later], which run in the background:
+                // Pixel's question has [Restart now] and [Later], which run in the background:
                 // neither brings an app to the front.
                 let action_class = class(c"UNNotificationAction")?;
                 let asked = UpdateAlert::new(Subject::Android, AlertKind::Restart, "0").key();
@@ -590,7 +590,7 @@ mod center {
 
         /// Registers the category `id` of the buttons `buttons`, unless it is already, so a
         /// banner of that category shows them. macOS takes the whole set of categories at
-        /// once, so DSA's own and every category of buttons kept are set again.
+        /// once, so Pixel's own and every category of buttons kept are set again.
         fn register(&self, id: &str, buttons: &[NotificationButton]) -> Result<(), String> {
             let mut known = BUTTON_CATEGORIES
                 .lock()
@@ -707,7 +707,7 @@ mod center {
         pub fn ask_pin(
             &self,
             request: &PinShortcutRequest,
-            lang: dsa_host_core::ui_language::UiLanguage,
+            lang: pixel_host_core::ui_language::UiLanguage,
         ) -> Result<(), String> {
             let (title, body) = pin_shortcuts::texts(request, lang);
             let identifier = pin_shortcuts::identifier(request.request_id);
@@ -761,7 +761,7 @@ mod center {
             }
         }
 
-        /// Takes every DSA notification out of the Notification Center, as when the guest
+        /// Takes every Pixel notification out of the Notification Center, as when the guest
         /// stops.
         pub fn clear(&self) {
             unsafe {
@@ -832,17 +832,17 @@ mod tests {
         assert_eq!(
             ids,
             [
-                "org.thisisthepy.dsa.button.0",
-                "org.thisisthepy.dsa.button.2",
-                "org.thisisthepy.dsa.choice.3.0",
-                "org.thisisthepy.dsa.choice.3.1"
+                "org.guiruo.pixel.button.0",
+                "org.guiruo.pixel.button.2",
+                "org.guiruo.pixel.choice.3.0",
+                "org.guiruo.pixel.choice.3.1"
             ]
         );
         assert_eq!(actions[0].text_input.as_deref(), Some("Reply to Ann"));
         assert_eq!(actions[1].text_input, None);
         assert!(actions[1].destructive && !actions[0].destructive);
         assert_eq!(actions[2].title, "Yes");
-        // The same buttons have one category; other buttons another; none, DSA's own.
+        // The same buttons have one category; other buttons another; none, Pixel's own.
         let with = Notification {
             buttons: chat_buttons(),
             ..note("t", 3)
@@ -863,7 +863,7 @@ mod tests {
             button_response(
                 key,
                 &buttons,
-                "org.thisisthepy.dsa.button.0",
+                "org.guiruo.pixel.button.0",
                 Some("on my way")
             ),
             Some(NotificationAction::Button {
@@ -874,7 +874,7 @@ mod tests {
             })
         );
         assert_eq!(
-            button_response(key, &buttons, "org.thisisthepy.dsa.button.2", None),
+            button_response(key, &buttons, "org.guiruo.pixel.button.2", None),
             Some(NotificationAction::Button {
                 key: key.into(),
                 button: 2,
@@ -883,7 +883,7 @@ mod tests {
             })
         );
         assert_eq!(
-            button_response(key, &buttons, "org.thisisthepy.dsa.choice.3.1", None),
+            button_response(key, &buttons, "org.guiruo.pixel.choice.3.1", None),
             Some(NotificationAction::Button {
                 key: key.into(),
                 button: 3,
@@ -893,14 +893,14 @@ mod tests {
         );
         // An empty reply, and actions that name no button, do nothing.
         assert_eq!(
-            button_response(key, &buttons, "org.thisisthepy.dsa.button.0", Some(" ")),
+            button_response(key, &buttons, "org.guiruo.pixel.button.0", Some(" ")),
             None
         );
         for action in [
-            "org.thisisthepy.dsa.button.9",
-            "org.thisisthepy.dsa.button.x",
-            "org.thisisthepy.dsa.choice.3.7",
-            "org.thisisthepy.dsa.choice.3",
+            "org.guiruo.pixel.button.9",
+            "org.guiruo.pixel.button.x",
+            "org.guiruo.pixel.choice.3.7",
+            "org.guiruo.pixel.choice.3",
             "com.apple.UNNotificationDefaultActionIdentifier",
         ] {
             assert_eq!(
@@ -935,30 +935,30 @@ mod tests {
 
     #[test]
     fn fr14_update_news_has_one_identifier_per_kind_of_update() {
-        use dsa_host_core::update::alerts::{is_update_key, AlertKind, Subject, UpdateAlert};
+        use pixel_host_core::update::alerts::{is_update_key, AlertKind, Subject, UpdateAlert};
         let ready = UpdateAlert::new(Subject::Android, AlertKind::Ready, "16.0.3").notification();
         let applied =
             UpdateAlert::new(Subject::Android, AlertKind::Applied, "16.0.3").notification();
         let (ready, applied) = (content(&ready), content(&applied));
-        assert_eq!(ready.identifier, "dsa:update:android");
+        assert_eq!(ready.identifier, "pixel:update:android");
         assert_eq!(applied.identifier, ready.identifier);
-        assert_eq!(ready.subtitle, "DSA");
+        assert_eq!(ready.subtitle, "Pixel");
         assert_eq!(ready.interruption, Interruption::Active);
         // A click names the identifier, which is the host's to act on.
         assert!(is_update_key(&applied.identifier));
-        assert_eq!(UPDATES_URL, "dsa-settings://updates");
+        assert_eq!(UPDATES_URL, "pixel-settings://updates");
         assert_eq!(ready.category, CATEGORY);
     }
 
     #[test]
     fn fr14_the_question_to_restart_has_the_category_with_its_buttons() {
-        use dsa_host_core::update::alerts::{AlertKind, Subject, UpdateAlert};
+        use pixel_host_core::update::alerts::{AlertKind, Subject, UpdateAlert};
         let asked = content(
             &UpdateAlert::new(Subject::Android, AlertKind::Restart, "16.0.3").notification(),
         );
         assert_eq!(asked.category, RESTART_CATEGORY);
         assert_eq!(
-            asked.identifier, "dsa:update:android",
+            asked.identifier, "pixel:update:android",
             "the news that it was applied replaces it"
         );
         assert_eq!(content(&note("t", 3)).category, CATEGORY);

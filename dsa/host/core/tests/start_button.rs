@@ -1,7 +1,7 @@
 //! The status card's first button: Start while Android is stopped, Restart while it runs.
 
-use dsa_host_core::session::SessionState;
-use dsa_host_core::start_button::{start_button, StartAction, StartButton};
+use pixel_host_core::session::SessionState;
+use pixel_host_core::start_button::{start_button, StartAction, StartButton};
 
 #[test]
 fn fr17_the_start_button_becomes_restart_while_android_runs() {
@@ -43,7 +43,7 @@ fn fr17_the_start_button_becomes_restart_while_android_runs() {
         assert!(!button.enabled() && button.in_progress() && !button.is_restart());
     }
 
-    // The names the settings apps read from `dsa status --json` round-trip.
+    // The names the settings apps read from `pixel status --json` round-trip.
     for button in [
         StartButton::Start,
         StartButton::Restart,

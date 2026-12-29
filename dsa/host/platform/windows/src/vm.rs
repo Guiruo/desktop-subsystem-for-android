@@ -90,20 +90,20 @@ impl GuestArch {
     }
 
     /// The same architecture as the host core names it.
-    pub fn core(self) -> dsa_host_core::image_files::GuestArch {
+    pub fn core(self) -> pixel_host_core::image_files::GuestArch {
         match self {
-            GuestArch::X86_64 => dsa_host_core::image_files::GuestArch::X86_64,
-            GuestArch::Arm64 => dsa_host_core::image_files::GuestArch::Arm64,
+            GuestArch::X86_64 => pixel_host_core::image_files::GuestArch::X86_64,
+            GuestArch::Arm64 => pixel_host_core::image_files::GuestArch::Arm64,
         }
     }
 }
 
 const PIPE_PREFIX: &str = r"\\.\pipe\";
 
-/// The pipe the console of VM `vm_name` is served on: `\\.\pipe\dsa-console-<vm_name>`.
+/// The pipe the console of VM `vm_name` is served on: `\\.\pipe\pixel-console-<vm_name>`.
 /// Each user's VM has its own name, so each has its own pipe.
 pub fn console_pipe_path(vm_name: &str) -> String {
-    format!("{PIPE_PREFIX}dsa-console-{vm_name}")
+    format!("{PIPE_PREFIX}pixel-console-{vm_name}")
 }
 
 /// Everything needed to describe the Android VM.
@@ -133,14 +133,14 @@ pub struct AndroidVmConfig {
     /// attached read only after the pstore disk. With none the guest has no add-ons.
     pub addon_disk: Option<PathBuf>,
     /// The disk the guest's zram writes its coldest pages to (a dynamic VHD the host makes new
-    /// at each start, `dsa_host_core::disk::zram_backing`), attached writable after every other
+    /// at each start, `pixel_host_core::disk::zram_backing`), attached writable after every other
     /// disk. With none zram keeps all it holds in memory.
     pub zram_disk: Option<PathBuf>,
     /// SIDs, besides SYSTEM, allowed to bind and connect Hyper-V sockets to this VM: the user
     /// the VM runs for.
     pub socket_sids: Vec<String>,
     /// Free page reporting granularity, as a page order (0 is 4 KiB, 5 is 128 KiB, 9 is
-    /// 2 MiB). DSA uses 0 on Windows builds with small backing pages and 9 on older ones.
+    /// 2 MiB). Pixel uses 0 on Windows builds with small backing pages and 9 on older ones.
     pub page_reporting_order: u8,
     /// The named pipe (`\\.\pipe\...`) HCS connects the guest's serial console to. The
     /// host must serve it before the VM starts; without it the VM has no serial port.
@@ -148,7 +148,7 @@ pub struct AndroidVmConfig {
     /// The version of the image booted, for the console log. It does not change the VM.
     pub image_version: Option<String>,
     /// Appended to the name of the process that holds the VM's memory, so Task Manager
-    /// shows `vmmem` followed by it (`VmmemDSA` for `DSA`). `None` leaves the name plain
+    /// shows `vmmem` followed by it (`VmmemPixel` for `Pixel`). `None` leaves the name plain
     /// `vmmem`, which is what Windows builds without the setting need: they reject a
     /// document that names it. See [`hosting_process_name_suffix_supported`].
     pub hosting_process_name_suffix: Option<String>,
@@ -218,7 +218,7 @@ pub fn gpu_assignment_request() -> String {
 }
 
 /// How a direct-mapped boot attaches the read-only disks (see
-/// [`AndroidVmConfig::direct_mapped`] and `dsa_host_core::direct_mapped`).
+/// [`AndroidVmConfig::direct_mapped`] and `pixel_host_core::direct_mapped`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DirectMapped {
     /// The system disk as a fixed VHD: the uncompressed copy the service made of
@@ -231,7 +231,7 @@ pub struct DirectMapped {
     /// fixed VHD already. `None` attaches no add-on disk as persistent memory.
     pub addon_bytes: Option<u64>,
     /// The image's support for the mode: the mount table it boots with.
-    pub support: dsa_host_core::direct_mapped::ImageSupport,
+    pub support: pixel_host_core::direct_mapped::ImageSupport,
 }
 
 /// The platform device the guest kernel puts Hyper-V's persistent memory bus (ACPI NFIT)
@@ -388,8 +388,8 @@ fn refused_start(reasons: &[String]) -> String {
     }
 }
 
-/// The suffix DSA gives its memory process, which Task Manager then shows as `VmmemDSA`.
-pub const HOSTING_PROCESS_NAME_SUFFIX: &str = "DSA";
+/// The suffix Pixel gives its memory process, which Task Manager then shows as `VmmemPixel`.
+pub const HOSTING_PROCESS_NAME_SUFFIX: &str = "Pixel";
 
 /// Whether HCS on this Windows build accepts `HostingProcessNameSuffix`. The setting came
 /// with Windows 11 21H2 update 22000.71, the 22138 to 22349 refresh builds, and 22420 and
@@ -462,7 +462,7 @@ impl AndroidVmConfig {
             // hcsshim, Microsoft's own client of these devices, turns them off on ARM64.
             if arch != GuestArch::X86_64 {
                 return Err(ConfigError(
-                    "the direct-mapped mode needs virtual persistent memory, which DSA uses on \
+                    "the direct-mapped mode needs virtual persistent memory, which Pixel uses on \
                      x86_64 hosts only"
                         .into(),
                 ));
@@ -557,17 +557,17 @@ impl AndroidVmConfig {
         let mut cmdline = format!(
             "{} panic=-1 {}",
             arch.console_cmdline(),
-            dsa_host_core::memory::page_reporting_cmdline(self.page_reporting_order, fault_cluster)
+            pixel_host_core::memory::page_reporting_cmdline(self.page_reporting_order, fault_cluster)
         );
         // What the guest kernel sets aside at boot, kept small as on every host
         // (`guest_boot_memory_cmdline` says what each setting saves).
         cmdline.push(' ');
-        cmdline.push_str(&dsa_host_core::memory::guest_boot_memory_cmdline(
+        cmdline.push_str(&pixel_host_core::memory::guest_boot_memory_cmdline(
             arch.core(),
         ));
         if self.pstore_disk.is_some() {
             cmdline.push(' ');
-            cmdline.push_str(dsa_host_core::disk::pstore::KERNEL_CMDLINE);
+            cmdline.push_str(pixel_host_core::disk::pstore::KERNEL_CMDLINE);
         }
         // Before the configured command line, so a developer's own `androidboot.dsa.vulkan`
         // there wins: Android takes the last value of a repeated `androidboot` key.
@@ -576,7 +576,7 @@ impl AndroidVmConfig {
             cmdline.push_str(GPU_PARAVIRTUALIZATION_CMDLINE);
         }
         let image = match &self.direct_mapped {
-            Some(mapped) => dsa_host_core::direct_mapped::kernel_cmdline(
+            Some(mapped) => pixel_host_core::direct_mapped::kernel_cmdline(
                 self.kernel_cmdline.trim(),
                 PERSISTENT_MEMORY_BOOT_DEVICE,
                 &mapped.support,

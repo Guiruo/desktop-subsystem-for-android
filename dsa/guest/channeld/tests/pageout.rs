@@ -4,13 +4,13 @@ use std::collections::BTreeSet;
 use std::sync::mpsc;
 use std::time::Duration;
 
-use dsa_guest_channeld::pageout::{
+use pixel_guest_channeld::pageout::{
     anonymous_ranges, cpu_ticks, eligible, has_window, is_exiting, is_google_play, skip_reason,
     state, Pageout, PageoutPolicy, ProcessSample, Recheck, Status, QUIET_AFTER_WAKE,
 };
-use dsa_guest_channeld::router::{Peer, Router};
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::{Envelope, TaskRemoved, TaskUpdated};
+use pixel_guest_channeld::router::{Peer, Router};
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::{Envelope, TaskRemoved, TaskUpdated};
 
 const MIB: u64 = 1024;
 
@@ -186,7 +186,7 @@ fn nfr2_google_play_services_is_known_by_its_process_names() {
 
 #[test]
 fn nfr1_resident_services_are_paged_out_after_they_wake_like_google_play_services() {
-    use dsa_guest_channeld::pageout::{is_resident_service, NETWORK_STACK_UID};
+    use pixel_guest_channeld::pageout::{is_resident_service, NETWORK_STACK_UID};
     // The owner's PC, 1.0.1-dev.37, idle: android.ext.services (bound by the system at
     // oom_score_adj 100), the media provider (a persistent service, -700) and the network stack
     // (persistent, uid 1073, -800) held 10, 12 and 11 MiB resident, and none was ever paged out.
@@ -360,7 +360,7 @@ fn nfr2_proc_files_are_read_for_cpu_time_memory_and_anonymous_ranges() {
 }
 
 fn frame(body: Body) -> Vec<u8> {
-    dsa_protocol::encode(&Envelope { body: Some(body) })
+    pixel_protocol::encode(&Envelope { body: Some(body) })
 }
 
 #[test]

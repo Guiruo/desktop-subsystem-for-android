@@ -1,21 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  setup.exe: the DSA package behind this project's own setup screens (setup-ui\).
+  setup.exe: the Pixel package behind this project's own setup screens (setup-ui\).
 
-  Build variables (-d): Version, ProductName, MsiPath, SetupUiDir (the built setup-ui\ program),
-  Arch (x64 or arm64, the platform of the package it carries), and
+  Build variables (-d): Version, ProductName, MsiPath, SetupUiDir (the published setup-ui\
+  program), Arch (x64 or arm64, the platform of the package it carries), and
   optionally AndroidMajor (the newest Android the release supports, shown on the first
   screen) and BundledImage (1 when the package carries an Android image).
 
   The setup screens are a managed bootstrapper application: the engine starts
-  DsaSetup.exe as its own process. It runs on .NET Framework 4.7.2, which every supported
-  Windows has, so nothing is installed before it.
+  PixelSetup.exe as its own process. In this fork they are a WinUI 3 program, published
+  self-contained and unpackaged, so the whole publish folder (the .NET runtime, the
+  Windows App SDK runtime, mbanative.dll and the rest) rides inside setup.exe as
+  bootstrapper payloads and is extracted beside the exe before it starts: still nothing
+  is installed before it, on Windows 10 and 11 alike. The screens stay x64 in both
+  packages; ARM64 Windows 11 runs them under emulation. This is a new product, with its
+  own UpgradeCode: it neither upgrades nor is upgraded by the old DSA bundle. When the
+  screens find an old DSA installation they offer to migrate its data (see
+  PIXEL_MIGRATE_FROM_DSA below and pixel.wxs).
 
   The user chooses where the program goes (InstallFolder) and where the service keeps its
   configuration, settings, logs, temporary files and Android images (DataFolder, the
-  machine's DSA folder), on the first screen or on the command line. Each user's files and
-  Android disk are in their own profile, under %LOCALAPPDATA%\DSA, whatever is chosen. The
-  layout of both folders is the one in dsa.wxs.
+  machine's Pixel folder), on the first screen or on the command line. Each user's files and
+  Android disk are in their own profile, under %LOCALAPPDATA%\Pixel, whatever is chosen. The
+  layout of both folders is the one in pixel.wxs.
 -->
 <?if $(Arch) = arm64 ?>
 <!-- NativeMachine is the machine's own processor (0xAA64 is ARM64), not the one setup.exe
@@ -27,26 +34,34 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
     <Bundle Name="$(ProductName)"
-            Manufacturer="ThisIsThePy"
+            Manufacturer="归若的Pixel For Windows"
             Version="$(Version)"
-            UpgradeCode="706723c3-776c-4ab2-8402-780943fda74c"
+            UpgradeCode="6a6c7780-d565-4518-8707-30d70e1c5b30"
             IconSourceFile="setup-ui\assets\logo.ico"
             Condition="$(BundleCondition)">
-        <BootstrapperApplication SourceFile="$(SetupUiDir)\DsaSetup.exe">
-            <Payload SourceFile="$(SetupUiDir)\DsaSetup.exe.config" />
-            <Payload SourceFile="$(SetupUiDir)\mbanative.dll" />
-            <Payload SourceFile="$(SetupUiDir)\WixToolset.BootstrapperApplicationApi.dll" />
+        <BootstrapperApplication SourceFile="$(SetupUiDir)\PixelSetup.exe">
+            <!-- Everything the self-contained publish put beside the exe, harvested so a
+                 Windows App SDK update cannot leave a file behind. The exe itself is the
+                 SourceFile above, so it is excluded here. -->
+            <Payloads Include="$(SetupUiDir)\**">
+                <Exclude Files="$(SetupUiDir)\PixelSetup.exe" />
+            </Payloads>
         </BootstrapperApplication>
 
         <!-- Overridable: setup.exe InstallFolder=... DataFolder=... sets them. Persisted, so
              a later repair or uninstall shows and passes the folders that were chosen. -->
-        <Variable Name="InstallFolder" Type="formatted" Value="[ProgramFiles64Folder]DSA" Persisted="yes" bal:Overridable="yes" />
-        <Variable Name="DataFolder" Type="formatted" Value="[CommonAppDataFolder]DSA" Persisted="yes" bal:Overridable="yes" />
+        <Variable Name="InstallFolder" Type="formatted" Value="[ProgramFiles64Folder]Pixel" Persisted="yes" bal:Overridable="yes" />
+        <Variable Name="DataFolder" Type="formatted" Value="[CommonAppDataFolder]Pixel" Persisted="yes" bal:Overridable="yes" />
         <!-- Whether to turn virtualization on (Virtual Machine Platform, hypervisorlaunchtype
              Auto) where it reads as off. The setup screens set it when the user agrees, to the
              causes they approved. An unattended installation changes nothing unless the command
-             line says DSA_ENABLE_VIRTUALIZATION=1. Not persisted: a later repair asks again. -->
-        <Variable Name="DSA_ENABLE_VIRTUALIZATION" Type="string" Value="0" bal:Overridable="yes" />
+             line says PIXEL_ENABLE_VIRTUALIZATION=1. Not persisted: a later repair asks again. -->
+        <Variable Name="PIXEL_ENABLE_VIRTUALIZATION" Type="string" Value="0" bal:Overridable="yes" />
+        <!-- Whether to migrate an old DSA installation's data into Pixel's folders. The
+             setup screens set it when the user agrees on the migration screen; an
+             unattended installation migrates nothing unless the command line says
+             PIXEL_MIGRATE_FROM_DSA=1. Not persisted: it is a one-time move. -->
+        <Variable Name="PIXEL_MIGRATE_FROM_DSA" Type="string" Value="0" bal:Overridable="yes" />
         <?ifdef AndroidMajor ?>
         <Variable Name="AndroidMajor" Type="string" Value="$(AndroidMajor)" />
         <?endif?>
@@ -58,10 +73,11 @@
         <?endif?>
 
         <Chain>
-            <MsiPackage Id="DsaPackage" SourceFile="$(MsiPath)" Visible="no">
+            <MsiPackage Id="PixelPackage" SourceFile="$(MsiPath)" Visible="no">
                 <MsiProperty Name="INSTALLFOLDER" Value="[InstallFolder]" />
                 <MsiProperty Name="DATAFOLDER" Value="[DataFolder]" />
-                <MsiProperty Name="DSA_ENABLE_VIRTUALIZATION" Value="[DSA_ENABLE_VIRTUALIZATION]" />
+                <MsiProperty Name="PIXEL_ENABLE_VIRTUALIZATION" Value="[PIXEL_ENABLE_VIRTUALIZATION]" />
+                <MsiProperty Name="PIXEL_MIGRATE_FROM_DSA" Value="[PIXEL_MIGRATE_FROM_DSA]" />
             </MsiPackage>
         </Chain>
     </Bundle>

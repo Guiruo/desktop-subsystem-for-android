@@ -86,7 +86,7 @@ pub fn boot_header(
     cmdline: &str,
 ) -> String {
     format!(
-        "==== DSA {version} boot at {}, image {}, kernel command line: {cmdline}\n",
+        "==== Pixel {version} boot at {}, image {}, kernel command line: {cmdline}\n",
         utc_timestamp(time),
         image_version.unwrap_or("(unversioned)"),
     )

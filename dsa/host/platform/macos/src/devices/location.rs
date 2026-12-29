@@ -3,7 +3,7 @@
 //! The location manager lives on the main thread, whose run loop delivers its fixes and
 //! permission changes; they are passed on to the bridge's channel as they come.
 
-use dsa_host_core::location::{Access, Fix};
+use pixel_host_core::location::{Access, Fix};
 
 /// What a `CLLocation` says, before it is turned into the guest's terms.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -58,10 +58,10 @@ pub fn access(status: i32) -> Option<(Access, &'static str)> {
         )),
         2 => Some((
             Access::Denied,
-            "DSA may not use the location; allow it in System Settings, Privacy & Security, \
+            "Pixel may not use the location; allow it in System Settings, Privacy & Security, \
              Location Services",
         )),
-        3 | 4 => Some((Access::Allowed, "DSA may use the location")),
+        3 | 4 => Some((Access::Allowed, "Pixel may use the location")),
         _ => Some((
             Access::Unavailable,
             "location services report an unknown state",
@@ -78,7 +78,7 @@ mod provider {
     use std::sync::{Mutex, OnceLock};
     use std::time::Duration;
 
-    use dsa_host_core::location::{Access, LocationEvent, LocationProvider};
+    use pixel_host_core::location::{Access, LocationEvent, LocationProvider};
     use objc2::encode::{Encode, Encoding, RefEncode};
     use objc2::msg_send;
     use objc2::rc::Retained;
@@ -194,7 +194,7 @@ mod provider {
             ERROR_UNKNOWN => return,
             ERROR_DENIED => LocationEvent::Status {
                 access: Access::Denied,
-                detail: "the user did not allow DSA to use the location".into(),
+                detail: "the user did not allow Pixel to use the location".into(),
             },
             code => LocationEvent::Status {
                 access: Access::Unavailable,
@@ -208,7 +208,7 @@ mod provider {
         static CLASS: OnceLock<Result<&'static AnyClass, String>> = OnceLock::new();
         CLASS
             .get_or_init(|| unsafe {
-                let mut b = ClassBuilder::new(c"DSALocationDelegate", class(c"NSObject")?)
+                let mut b = ClassBuilder::new(c"PixelLocationDelegate", class(c"NSObject")?)
                     .ok_or("the location delegate class is already defined")?;
                 b.add_method(
                     sel!(locationManager:didUpdateLocations:),

@@ -12,8 +12,8 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use dsa_protocol::control;
-use dsa_transport::Connector;
+use pixel_protocol::control;
+use pixel_transport::Connector;
 
 use crate::host_api::HostApiClient;
 

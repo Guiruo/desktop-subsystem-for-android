@@ -4,8 +4,8 @@
 //! what an app may use, and apps decide by it: a game refuses to start under its requirement,
 //! and Google Play gives a device under 8 GB a build of Chrome whose browser is 32-bit, which
 //! this 64-bit only guest cannot start. The host passes two sizes at each start in the
-//! bootconfig: the memory the VM may grow to (`kernel.dsa_host_memory.total_kb`) and the
-//! computer's physical memory (`kernel.dsa_host_memory.store_total_kb`). Two places show them:
+//! bootconfig: the memory the VM may grow to (`kernel.pixel_host_memory.total_kb`) and the
+//! computer's physical memory (`kernel.pixel_host_memory.store_total_kb`). Two places show them:
 //!
 //! - the guest kernel, as `MemTotal` in `/proc/meminfo` and the total of `sysinfo()`, with what
 //!   the VM may still grow added to free and available memory, for every app process (an app

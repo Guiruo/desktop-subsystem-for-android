@@ -12,7 +12,7 @@
 use std::fmt;
 use std::time::Duration;
 
-use dsa_transport::{Connection, TransportError};
+use pixel_transport::{Connection, TransportError};
 
 use crate::auth::{self, BootSecret};
 use crate::control::{

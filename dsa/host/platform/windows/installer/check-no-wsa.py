@@ -2,7 +2,7 @@
 """Checks that no Microsoft Windows Subsystem for Android (WSA) binaries or
 components are present in the installer payload or image build inputs.
 
-Desktop Subsystem for Android is an independent open-source subsystem and does
+归若的Pixel For Windows is an independent open-source subsystem and does
 not include, wrap or distribute Microsoft WSA binaries.
 """
 

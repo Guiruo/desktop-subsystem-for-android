@@ -1,13 +1,13 @@
 //! The macOS host's configuration file: where the image is and how the user's VM runs.
 //!
-//! JSON, read by `dsa-hostd`, the per-user agent. Unknown keys are an error, so a misspelt
-//! setting is reported rather than ignored. The agent looks for it in the user's DSA folder
-//! (`~/Library/Application Support/DSA/dsa-hostd.json`), then in the machine's
-//! (`/Library/Application Support/DSA/dsa-hostd.json`), where the installer puts it.
+//! JSON, read by `pixel-hostd`, the per-user agent. Unknown keys are an error, so a misspelt
+//! setting is reported rather than ignored. The agent looks for it in the user's Pixel folder
+//! (`~/Library/Application Support/Pixel/pixel-hostd.json`), then in the machine's
+//! (`/Library/Application Support/Pixel/pixel-hostd.json`), where the installer puts it.
 //!
 //! ```json
 //! {
-//!   "images_dir": "/Library/Application Support/DSA",
+//!   "images_dir": "/Library/Application Support/Pixel",
 //!   "first_image": { "version": "16.0.0-13004325", "android_major": 16, "build": 1300432501 }
 //! }
 //! ```
@@ -16,28 +16,28 @@
 //! update store, whose current image is booted, with `first_image` the image the installer
 //! put there and `update` where newer ones come from. Everything the user owns (their
 //! Android disk, the raw copies of the image's disks, the logs, the socket of the local API)
-//! is in their DSA folder, `data_dir` when it is set.
+//! is in their Pixel folder, `data_dir` when it is set.
 
 use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
-use dsa_host_core::host_config::{
+use pixel_host_core::host_config::{
     default_connect_timeout_secs, default_control_port, default_data_disk_size_gb,
     default_doze_delay_secs, default_log_port, default_processors, default_ready_timeout_secs,
     default_stop_timeout_secs, default_true, HostConfigError, HostConfigFile, UpdateSettings,
 };
-use dsa_host_core::update::policy::InstalledImage;
+use pixel_host_core::update::policy::InstalledImage;
 
 /// The name of the configuration file.
-pub const FILE_NAME: &str = "dsa-hostd.json";
+pub const FILE_NAME: &str = "pixel-hostd.json";
 
-/// The machine's DSA folder on macOS.
-pub const MACHINE_ROOT: &str = "/Library/Application Support/DSA";
+/// The machine's Pixel folder on macOS.
+pub const MACHINE_ROOT: &str = "/Library/Application Support/Pixel";
 
-/// The user's DSA folder below their home.
+/// The user's Pixel folder below their home.
 pub fn user_root_in(home: &Path) -> PathBuf {
-    home.join("Library").join("Application Support").join("DSA")
+    home.join("Library").join("Application Support").join("Pixel")
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -64,17 +64,17 @@ pub struct MacHostConfig {
     pub memory_mb: Option<u32>,
     #[serde(default = "default_processors")]
     pub processors: u32,
-    /// The user's DSA folder. Unset, `~/Library/Application Support/DSA`.
+    /// The user's Pixel folder. Unset, `~/Library/Application Support/Pixel`.
     #[serde(default)]
     pub data_dir: Option<PathBuf>,
     /// How large the user's disk may grow when the image has no template for it.
     #[serde(default = "default_data_disk_size_gb")]
     pub data_disk_size_gb: u32,
-    /// The local API's socket. Unset, `host.sock` in the user's DSA folder, where `dsa`
+    /// The local API's socket. Unset, `host.sock` in the user's Pixel folder, where `pixel`
     /// looks for it.
     #[serde(default)]
     pub socket: Option<PathBuf>,
-    /// Where the user's settings are kept. Unset, `settings` in the user's DSA folder.
+    /// Where the user's settings are kept. Unset, `settings` in the user's Pixel folder.
     #[serde(default)]
     pub settings_dir: Option<PathBuf>,
     /// The vsock port the guest's channel daemon connects to.
@@ -95,7 +95,7 @@ pub struct MacHostConfig {
     pub freeze_after_minutes: Option<u64>,
     /// The window manager (the compositor that draws each Android task in a window of its
     /// own), which the agent keeps running while Android runs: Android's renderer is in it.
-    /// Unset, the `dsa-wm` installed beside `dsa-hostd` (as in DSA.app), through its launchd
+    /// Unset, the `pixel-wm` installed beside `pixel-hostd` (as in Pixel.app), through its launchd
     /// agent; where there is none, nothing is started, for running without windows.
     #[serde(default)]
     pub window_manager: Option<PathBuf>,
@@ -204,19 +204,19 @@ impl HostConfigFile for MacHostConfig {
     }
 }
 
-/// The ports of the guest the window manager (`dsa-wm`) serves: its graphics streams.
+/// The ports of the guest the window manager (`pixel-wm`) serves: its graphics streams.
 pub const GRAPHICS_PORTS: [u32; 2] = [
-    dsa_host_core::compositor::GRAPHICS_COMMAND_PORT,
-    dsa_host_core::compositor::GRAPHICS_PROCESS_PIPE_PORT,
+    pixel_host_core::compositor::GRAPHICS_COMMAND_PORT,
+    pixel_host_core::compositor::GRAPHICS_PROCESS_PIPE_PORT,
 ];
 
-/// The ports of the guest the user's device lender (`dsa-devices`) serves: sound, video,
+/// The ports of the guest the user's device lender (`pixel-devices`) serves: sound, video,
 /// the sensors and the cameras.
 pub const DEVICE_PORTS: [u32; 4] = [
-    dsa_host_core::audio::AUDIO_PORT,
-    dsa_host_core::video::VIDEO_PORT,
-    dsa_host_core::sensors::SENSOR_PORT,
-    dsa_host_core::camera::CAMERA_PORT,
+    pixel_host_core::audio::AUDIO_PORT,
+    pixel_host_core::video::VIDEO_PORT,
+    pixel_host_core::sensors::SENSOR_PORT,
+    pixel_host_core::camera::CAMERA_PORT,
 ];
 
 /// Every port the agent relays from the VM to a program of the user's.
@@ -234,7 +234,7 @@ pub fn relay_socket(user: &UserFolders, port: u32) -> PathBuf {
     user.relay_dir().join(format!("{port}.sock"))
 }
 
-/// One user's DSA folder and what is in it.
+/// One user's Pixel folder and what is in it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UserFolders {
     pub root: PathBuf,
@@ -275,7 +275,7 @@ impl UserFolders {
     }
     /// The agent's own log, where launchd sends its output.
     pub fn agent_log(&self) -> PathBuf {
-        self.logs().join("dsa-hostd.log")
+        self.logs().join("pixel-hostd.log")
     }
     pub fn socket(&self) -> PathBuf {
         self.root.join("host.sock")
@@ -286,6 +286,6 @@ impl UserFolders {
     }
     /// The device lender's own log.
     pub fn devices_log(&self) -> PathBuf {
-        self.logs().join("dsa-devices.log")
+        self.logs().join("pixel-devices.log")
     }
 }

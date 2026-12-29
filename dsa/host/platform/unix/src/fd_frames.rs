@@ -19,7 +19,7 @@ use std::os::unix::net::UnixStream;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use dsa_transport::{check_frame_len, Connection, FrameSender, TransportError};
+use pixel_transport::{check_frame_len, Connection, FrameSender, TransportError};
 
 /// The most descriptors one frame carries.
 pub const MAX_FDS: usize = 8;

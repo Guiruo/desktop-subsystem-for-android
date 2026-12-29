@@ -89,7 +89,7 @@ pub enum Found {
 pub fn locate_partition(head: &[u8], disk_size: u64, target: &str) -> Result<Found, String> {
     if u32_at(head, 0) == Some(SPARSE_MAGIC) {
         return Err(format!(
-            "the image's disk with the {target} partition is a sparse image, which DSA does not \
+            "the image's disk with the {target} partition is a sparse image, which Pixel does not \
              read"
         ));
     }

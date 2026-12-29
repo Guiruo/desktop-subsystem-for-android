@@ -123,7 +123,7 @@ pub struct Listen {
 pub enum RecognitionFailure {
     NoMatch,
     SpeechTimeout,
-    /// The host's privacy settings keep DSA from the microphone or from speech recognition.
+    /// The host's privacy settings keep Pixel from the microphone or from speech recognition.
     Denied,
     NoMicrophone,
     LanguageUnsupported,
@@ -134,8 +134,8 @@ pub enum RecognitionFailure {
 }
 
 impl RecognitionFailure {
-    pub fn to_control(self) -> dsa_protocol::control::RecognitionError {
-        use dsa_protocol::control::RecognitionError as E;
+    pub fn to_control(self) -> pixel_protocol::control::RecognitionError {
+        use pixel_protocol::control::RecognitionError as E;
         match self {
             RecognitionFailure::NoMatch => E::NoMatch,
             RecognitionFailure::SpeechTimeout => E::SpeechTimeout,

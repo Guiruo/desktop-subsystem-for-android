@@ -3,7 +3,7 @@
 #
 #   build.sh <tree> <framework libs dir>
 #
-# It adds the build's product (device/dsa/dsa_translator, from ./device) and the x86_64
+# It adds the build's product (device/pixel/dsa_translator, from ./device) and the x86_64
 # framework libraries the proxies link against, then builds exactly the install paths the
 # package takes (assemble-digitalis.py targets) and berberis_arm64_host_tests. The tree
 # holds only the projects those need, so a module elsewhere may name a dependency that is
@@ -17,7 +17,7 @@ framework_libs="$(cd "$2" && pwd)"
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/../../.." && pwd)"
 product=dsa_translator
-device="$top/device/dsa/$product"
+device="$top/device/pixel/$product"
 
 rm -rf "$device"
 mkdir -p "$device"
@@ -39,8 +39,8 @@ done < "$here/device/headers/include-dirs.txt"
 cd "$top"
 uv run "$repo/dsa/guest/arm-translation/assemble-digitalis.py" targets \
   --config-mk frameworks/libs/binary_translation/berberis_config.mk \
-  --product-out "out/target/product/$product" > "$top/.dsa-targets"
-echo "building $(wc -l < "$top/.dsa-targets") files and berberis_arm64_host_tests"
+  --product-out "out/target/product/$product" > "$top/.pixel-targets"
+echo "building $(wc -l < "$top/.pixel-targets") files and berberis_arm64_host_tests"
 
 export ALLOW_MISSING_DEPENDENCIES=true
 # An unbundled build, as AOSP builds its modules on their own from a partial tree: Soong then
@@ -58,14 +58,14 @@ export SKIP_ABI_CHECKS=true
 export UNSAFE_DISABLE_HIDDENAPI_FLAGS=true
 export DISABLE_ARTIFACT_PATH_REQUIREMENTS=true
 # Not TEMPORARY_DISABLE_PATH_RESTRICTIONS: soong_ui stops when it is set (the third run did).
-export BUILD_USERNAME=dsa-translator BUILD_HOSTNAME=github-actions
+export BUILD_USERNAME=pixel-translator BUILD_HOSTNAME=github-actions
 if command -v ccache >/dev/null; then
   export CC_WRAPPER="$(command -v ccache)"
   # soong_ui hands ninja only the environment it knows; ccache needs its own.
   export ALLOW_NINJA_ENV=true
   # Ninja runs every action in a sandbox that can write only /tmp and out/, so the cache is
   # under /tmp ($HOME is read-only there, which failed every compile of the seventh run).
-  export CCACHE_DIR="${CCACHE_DIR:-/tmp/dsa-ccache}"
+  export CCACHE_DIR="${CCACHE_DIR:-/tmp/pixel-ccache}"
   case "$CCACHE_DIR" in
     /tmp/*|"$top"/out/*) ;;
     *) echo "CCACHE_DIR must be under /tmp or out/, where the build sandbox can write" >&2; exit 1 ;;
@@ -75,7 +75,7 @@ if command -v ccache >/dev/null; then
   # rather than its time, and headers are trusted by content. The cache is restored from
   # GitHub's cache, which holds about 10 GB for the whole repository.
   ccache -o max_size=3G -o compression=true -o hash_dir=false -o base_dir="$top" \
-    -o compiler_check="string:$(jq -r '.clang | join(",")' "$top/.dsa-sources.json")" \
+    -o compiler_check="string:$(jq -r '.clang | join(",")' "$top/.pixel-sources.json")" \
     -o sloppiness=include_file_mtime,include_file_ctime,time_macros,file_stat_matches
   ccache --zero-stats >/dev/null
 fi
@@ -89,16 +89,16 @@ set -u
 status=0
 # Soong's analysis on its own first, then every file the targets are built from that the tree
 # lacks and no rule makes, listed together: ninja would stop at the first one.
-m --skip-ninja $(cat "$top/.dsa-targets") berberis_arm64_host_tests || status=$?
+m --skip-ninja $(cat "$top/.pixel-targets") berberis_arm64_host_tests || status=$?
 if (( status == 0 )); then
   uv run "$here/check-ninja-inputs.py" --top "$top" \
     --ninja "$top/prebuilts/build-tools/linux-x86/bin/ninja" \
     --file "$top/out/combined-$product.ninja" --report "$top/out/missing-inputs.txt" \
-    $(cat "$top/.dsa-targets") berberis_arm64_host_tests \
+    $(cat "$top/.pixel-targets") berberis_arm64_host_tests \
     || status=$?
 fi
 if (( status == 0 )); then
-  m -k -j"$(nproc)" $(cat "$top/.dsa-targets") berberis_arm64_host_tests || status=$?
+  m -k -j"$(nproc)" $(cat "$top/.pixel-targets") berberis_arm64_host_tests || status=$?
 fi
 
 if command -v ccache >/dev/null; then

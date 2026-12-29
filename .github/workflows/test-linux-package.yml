@@ -18,7 +18,7 @@ on:
   # push:
   #   branches: [develop]
   #   paths:
-  #     - "dsa/**"
+  #     - "pixel/**"
   #     - ".github/workflows/test-linux-package.yml"
   #     - ".github/scripts/release/build-linux-repo.sh"
   #     - ".github/scripts/linux-vm/**"
@@ -79,7 +79,7 @@ jobs:
           export GNUPGHOME="$PWD/.scratch/gnupg"
           mkdir -p "$GNUPGHOME" && chmod 0700 "$GNUPGHOME"
           gpg --batch --pinentry-mode loopback --passphrase throwaway \
-            --quick-gen-key 'DSA test repository <test@invalid>' rsa3072 sign 1d
+            --quick-gen-key 'Pixel test repository <test@invalid>' rsa3072 sign 1d
           gpg --batch --armor --export > .scratch/repo-key.asc
           gpg --batch --pinentry-mode loopback --passphrase throwaway \
             --armor --export-secret-keys > .scratch/repo-secret.asc
@@ -90,13 +90,13 @@ jobs:
       - name: Keep the Rust build between runs
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: dsa -> target
+          workspaces: pixel -> target
           key: package-${{ matrix.arch }}
           save-if: ${{ github.ref == 'refs/heads/develop' }}
 
       - name: Build the host programs
-        working-directory: dsa
-        run: cargo build --release -p dsa-cli -p dsa-host-linux -p dsa-settings-linux
+        working-directory: pixel
+        run: cargo build --release -p pixel-cli -p pixel-host-linux -p pixel-settings-linux
 
       # The lock file the build resolved, so a dependency added without one can be checked
       # in from here.
@@ -109,7 +109,7 @@ jobs:
 
       - name: Make the licence bundle with crosvm's crates
         run: |
-          uv run dsa/host/platform/windows/installer/generate-licenses.py --workspace dsa \
+          uv run dsa/host/platform/windows/installer/generate-licenses.py --workspace pixel \
             --out-dir .scratch/licenses --crosvm-crates .scratch/vm-programs/crosvm-crates.txt
           cp .scratch/vm-programs/libgfxstream_backend.so dsa/target/release/
 
@@ -138,7 +138,7 @@ jobs:
           # keeps the channel the entry has: both channels' entries are in the scripts.
           grep -q 'Suites: stable' .scratch/packages/deb/DEBIAN/postinst
           grep -q 'Suites: prerelease' .scratch/packages/deb/DEBIAN/postinst
-          grep -q '/rpm-prerelease/' .scratch/packages/rpmbuild/SPECS/dsa.spec
+          grep -q '/rpm-prerelease/' .scratch/packages/rpmbuild/SPECS/pixel.spec
           grep -q '^channel=stable$' .scratch/packages/deb/DEBIAN/postinst
 
       - name: Check the package contents
@@ -149,68 +149,68 @@ jobs:
           dpkg-deb --info "$deb"
           dpkg-deb --contents "$deb" | tee .scratch/deb-contents
           rpm -qlp "$rpm" | tee .scratch/rpm-contents
-          for path in /usr/bin/dsa /usr/lib/dsa/bin/dsa /usr/lib/dsa/bin/dsa-devices \
-              /usr/lib/dsa/bin/dsa-compositor /usr/lib/dsa/bin/dsa-gfx \
-              /usr/lib/systemd/user/dsa-devices.service /usr/lib/udev/rules.d/70-dsa.rules \
-              /usr/lib/modules-load.d/dsa.conf /usr/share/applications/dsa-open.desktop \
-              /usr/share/applications/dsa-apk.desktop /etc/geoclue/conf.d/90-dsa.conf \
-              /usr/share/mime/packages/io.github.thisisthepy.DSA.apk-bundles.xml \
-              /etc/dsa/dsa-hostd.json /usr/lib/dsa/vm/image/image.json \
-              /usr/lib/dsa/bin/crosvm /usr/lib/dsa/bin/passt /usr/lib/dsa/bin/libgfxstream_backend.so \
-              /etc/apparmor.d/dsa-vm \
-              /usr/share/polkit-1/actions/io.github.thisisthepy.DSA.policy \
+          for path in /usr/bin/pixel /usr/lib/pixel/bin/pixel /usr/lib/pixel/bin/pixel-devices \
+              /usr/lib/pixel/bin/pixel-compositor /usr/lib/pixel/bin/pixel-gfx \
+              /usr/lib/systemd/user/pixel-devices.service /usr/lib/udev/rules.d/70-pixel.rules \
+              /usr/lib/modules-load.d/pixel.conf /usr/share/applications/pixel-open.desktop \
+              /usr/share/applications/pixel-apk.desktop /etc/geoclue/conf.d/90-pixel.conf \
+              /usr/share/mime/packages/io.github.guiruo.Pixel.apk-bundles.xml \
+              /etc/pixel/pixel-hostd.json /usr/lib/pixel/vm/image/image.json \
+              /usr/lib/pixel/bin/crosvm /usr/lib/pixel/bin/passt /usr/lib/pixel/bin/libgfxstream_backend.so \
+              /etc/apparmor.d/pixel-vm \
+              /usr/share/polkit-1/actions/io.github.guiruo.Pixel.policy \
               /usr/share/doc/desktop-subsystem-for-android/crosvm-crates.txt \
               /usr/share/doc/desktop-subsystem-for-android/passt-source.tar.gz \
               /usr/share/doc/desktop-subsystem-for-android/licenses/crosvm-crates.txt \
-              /usr/share/metainfo/io.github.thisisthepy.DSA.metainfo.xml \
-              /usr/lib/dsa/bin/dsa-settings \
-              /usr/share/applications/io.github.thisisthepy.DSA.Settings.desktop \
-              /usr/share/metainfo/io.github.thisisthepy.DSA.Settings.metainfo.xml \
-              /usr/share/icons/hicolor/scalable/apps/io.github.thisisthepy.DSA.svg \
-              /usr/share/icons/hicolor/symbolic/apps/io.github.thisisthepy.DSA-symbolic.svg \
-              /usr/share/icons/hicolor/scalable/apps/io.github.thisisthepy.DSA.Settings.svg \
-              /usr/share/icons/hicolor/symbolic/apps/io.github.thisisthepy.DSA.Settings-symbolic.svg \
-              /usr/share/icons/hicolor/scalable/apps/io.github.thisisthepy.DSA.ApkInstaller.svg \
-              /usr/share/icons/hicolor/symbolic/apps/io.github.thisisthepy.DSA.ApkInstaller-symbolic.svg \
-              /usr/share/icons/hicolor/scalable/apps/io.github.thisisthepy.DSA.Files.svg \
-              /usr/share/icons/hicolor/symbolic/apps/io.github.thisisthepy.DSA.Files-symbolic.svg \
-              /usr/share/locale/ko/LC_MESSAGES/dsa-settings.mo \
-              /usr/share/locale/ja/LC_MESSAGES/dsa-settings.mo \
-              /usr/share/locale/zh_CN/LC_MESSAGES/dsa-settings.mo \
-              /usr/share/locale/zh_TW/LC_MESSAGES/dsa-settings.mo \
-              /usr/share/locale/pt_BR/LC_MESSAGES/dsa-settings.mo \
-              /usr/share/locale/tr/LC_MESSAGES/dsa-settings.mo \
-              /usr/share/locale/zh_HK/LC_MESSAGES/dsa-settings.mo \
-              /usr/share/locale/zh_MO/LC_MESSAGES/dsa-settings.mo \
-              /usr/share/locale/zh_SG/LC_MESSAGES/dsa-settings.mo \
-              /usr/share/locale/pt/LC_MESSAGES/dsa-settings.mo; do
+              /usr/share/metainfo/io.github.guiruo.Pixel.metainfo.xml \
+              /usr/lib/pixel/bin/pixel-settings \
+              /usr/share/applications/io.github.guiruo.Pixel.Settings.desktop \
+              /usr/share/metainfo/io.github.guiruo.Pixel.Settings.metainfo.xml \
+              /usr/share/icons/hicolor/scalable/apps/io.github.guiruo.Pixel.svg \
+              /usr/share/icons/hicolor/symbolic/apps/io.github.guiruo.Pixel-symbolic.svg \
+              /usr/share/icons/hicolor/scalable/apps/io.github.guiruo.Pixel.Settings.svg \
+              /usr/share/icons/hicolor/symbolic/apps/io.github.guiruo.Pixel.Settings-symbolic.svg \
+              /usr/share/icons/hicolor/scalable/apps/io.github.guiruo.Pixel.ApkInstaller.svg \
+              /usr/share/icons/hicolor/symbolic/apps/io.github.guiruo.Pixel.ApkInstaller-symbolic.svg \
+              /usr/share/icons/hicolor/scalable/apps/io.github.guiruo.Pixel.Files.svg \
+              /usr/share/icons/hicolor/symbolic/apps/io.github.guiruo.Pixel.Files-symbolic.svg \
+              /usr/share/locale/ko/LC_MESSAGES/pixel-settings.mo \
+              /usr/share/locale/ja/LC_MESSAGES/pixel-settings.mo \
+              /usr/share/locale/zh_CN/LC_MESSAGES/pixel-settings.mo \
+              /usr/share/locale/zh_TW/LC_MESSAGES/pixel-settings.mo \
+              /usr/share/locale/pt_BR/LC_MESSAGES/pixel-settings.mo \
+              /usr/share/locale/tr/LC_MESSAGES/pixel-settings.mo \
+              /usr/share/locale/zh_HK/LC_MESSAGES/pixel-settings.mo \
+              /usr/share/locale/zh_MO/LC_MESSAGES/pixel-settings.mo \
+              /usr/share/locale/zh_SG/LC_MESSAGES/pixel-settings.mo \
+              /usr/share/locale/pt/LC_MESSAGES/pixel-settings.mo; do
             grep -q "\.$path\$\|\.$path -> " .scratch/deb-contents || { echo "the .deb has no $path"; exit 1; }
             grep -qx "$path" .scratch/rpm-contents || { echo "the .rpm has no $path"; exit 1; }
           done
           case "${{ matrix.arch }}" in
-            amd64) kernel=/usr/lib/dsa/vm/bzImage ;;
-            arm64) kernel=/usr/lib/dsa/vm/Image ;;
+            amd64) kernel=/usr/lib/pixel/vm/bzImage ;;
+            arm64) kernel=/usr/lib/pixel/vm/Image ;;
           esac
           grep -qx "$kernel" .scratch/rpm-contents
-          grep -q '\./usr/share/keyrings/dsa-archive-keyring.gpg$' .scratch/deb-contents
-          grep -qx /etc/pki/rpm-gpg/RPM-GPG-KEY-dsa .scratch/rpm-contents
+          grep -q '\./usr/share/keyrings/pixel-archive-keyring.gpg$' .scratch/deb-contents
+          grep -qx /etc/pki/rpm-gpg/RPM-GPG-KEY-pixel .scratch/rpm-contents
           # The repository entry is written by the scripts, not shipped as a file, so a
           # removal cannot leave it behind as a conffile.
           ! grep -q 'sources.list.d\|yum.repos.d' .scratch/deb-contents .scratch/rpm-contents
           appstreamcli validate --no-net \
-            .scratch/packages/stage/usr/share/metainfo/io.github.thisisthepy.DSA.metainfo.xml
+            .scratch/packages/stage/usr/share/metainfo/io.github.guiruo.Pixel.metainfo.xml
           for desktop in dsa/host/platform/linux/packaging/desktop/*.desktop; do
             desktop-file-validate "$desktop"
           done
           # The polkit action is well formed, as polkit drops a file it cannot read.
           xmllint --noout \
-            .scratch/packages/stage/usr/share/polkit-1/actions/io.github.thisisthepy.DSA.policy
-          python3 -c "import json,sys; json.load(open('.scratch/packages/stage/etc/dsa/dsa-hostd.json'))"
+            .scratch/packages/stage/usr/share/polkit-1/actions/io.github.guiruo.Pixel.policy
+          python3 -c "import json,sys; json.load(open('.scratch/packages/stage/etc/pixel/pixel-hostd.json'))"
 
       - name: Build the signed repositories
         id: repos
         run: |
-          DSA_REPO_GPG_KEY="$(cat .scratch/repo-secret.asc)" DSA_REPO_GPG_PASSPHRASE=throwaway \
+          PIXEL_REPO_GPG_KEY="$(cat .scratch/repo-secret.asc)" PIXEL_REPO_GPG_PASSPHRASE=throwaway \
             .github/scripts/release/build-linux-repo.sh \
             --packages .scratch/packages --out .scratch/linux-repo
           find .scratch/linux-repo -type f | sort
@@ -218,11 +218,11 @@ jobs:
           test -f .scratch/linux-repo/apt/dists/stable/Release.gpg
           test -f .scratch/linux-repo/apt/dists/stable/main/binary-${{ matrix.arch }}/Packages.gz
           ls .scratch/linux-repo/rpm/*/repodata/repomd.xml.asc
-          gpgv --keyring "$PWD/.scratch/linux-repo/dsa-archive-keyring.gpg" \
+          gpgv --keyring "$PWD/.scratch/linux-repo/pixel-archive-keyring.gpg" \
             .scratch/linux-repo/apt/dists/stable/InRelease
           # The pre-release channel carries the stable packages too.
           test -f .scratch/linux-repo/apt/dists/prerelease/InRelease
-          gpgv --keyring "$PWD/.scratch/linux-repo/dsa-archive-keyring.gpg" \
+          gpgv --keyring "$PWD/.scratch/linux-repo/pixel-archive-keyring.gpg" \
             .scratch/linux-repo/apt/dists/prerelease/InRelease
           zgrep -q '^Package: desktop-subsystem-for-android$' \
             .scratch/linux-repo/apt/dists/prerelease/main/binary-${{ matrix.arch }}/Packages.gz
@@ -233,10 +233,10 @@ jobs:
           set -x
           (cd .scratch/linux-repo && python3 -m http.server 8080 --bind 127.0.0.1 >/dev/null 2>&1 &)
           sudo apt-get install -y "./$(ls .scratch/packages/*.deb)"
-          # The package registered DSA's repository with its key, and apt trusts it.
-          cat /etc/apt/sources.list.d/dsa.sources
-          grep -qx 'Signed-By: /usr/share/keyrings/dsa-archive-keyring.gpg' /etc/apt/sources.list.d/dsa.sources
-          test -f /usr/share/keyrings/dsa-archive-keyring.gpg
+          # The package registered Pixel's repository with its key, and apt trusts it.
+          cat /etc/apt/sources.list.d/pixel.sources
+          grep -qx 'Signed-By: /usr/share/keyrings/pixel-archive-keyring.gpg' /etc/apt/sources.list.d/pixel.sources
+          test -f /usr/share/keyrings/pixel-archive-keyring.gpg
           sudo apt-get update 2>&1 | tee .scratch/apt-update
           ! grep -qi 'NO_PUBKEY\|not signed\|BADSIG\|127.0.0.1.*Err' .scratch/apt-update
           apt-cache policy desktop-subsystem-for-android | tee .scratch/apt-policy
@@ -245,43 +245,43 @@ jobs:
           # at the pre-release suite. Editing the entry by hand would not do: the service
           # brings the entries back in line with its setting whenever it starts, and the
           # package's scripts restart it on every upgrade.
-          if [ -d /run/systemd/system ] && systemctl is-enabled dsa-hostd.service >/dev/null 2>&1; then
+          if [ -d /run/systemd/system ] && systemctl is-enabled pixel-hostd.service >/dev/null 2>&1; then
             for _ in $(seq 30); do
-              sudo dsa settings set prerelease-updates on && break
+              sudo pixel settings set prerelease-updates on && break
               sleep 1
             done
-            sudo dsa settings --json | grep -q '"prerelease_updates": *true'
+            sudo pixel settings --json | grep -q '"prerelease_updates": *true'
           else
-            sudo sed -i 's/^Suites: stable$/Suites: prerelease/' /etc/apt/sources.list.d/dsa.sources
+            sudo sed -i 's/^Suites: stable$/Suites: prerelease/' /etc/apt/sources.list.d/pixel.sources
           fi
-          grep -qx 'Suites: prerelease' /etc/apt/sources.list.d/dsa.sources
+          grep -qx 'Suites: prerelease' /etc/apt/sources.list.d/pixel.sources
           sudo apt-get update 2>&1 | tee .scratch/apt-update-prerelease
           ! grep -qi 'NO_PUBKEY\|not signed\|BADSIG\|127.0.0.1.*Err' .scratch/apt-update-prerelease
           apt-cache policy desktop-subsystem-for-android | grep -q '127.0.0.1:8080/apt prerelease/main'
           # An upgrade keeps the entry; only a removal takes it away.
           sudo apt-get install -y --reinstall "./$(ls .scratch/packages/*.deb)"
-          test -f /etc/apt/sources.list.d/dsa.sources
-          grep -qx 'Suites: prerelease' /etc/apt/sources.list.d/dsa.sources
-          dsa --version || dsa --help || true
-          test -x /usr/lib/dsa/bin/dsa-devices
-          /usr/lib/dsa/bin/dsa-devices --version
-          /usr/lib/dsa/bin/crosvm version
-          /usr/lib/dsa/bin/passt --version
+          test -f /etc/apt/sources.list.d/pixel.sources
+          grep -qx 'Suites: prerelease' /etc/apt/sources.list.d/pixel.sources
+          pixel --version || pixel --help || true
+          test -x /usr/lib/pixel/bin/pixel-devices
+          /usr/lib/pixel/bin/pixel-devices --version
+          /usr/lib/pixel/bin/crosvm version
+          /usr/lib/pixel/bin/passt --version
           # polkit reads the action the package installed, where the runner has polkit.
           if command -v pkaction >/dev/null; then
-            pkaction --action-id io.github.thisisthepy.DSA.root-elevation --verbose
+            pkaction --action-id io.github.guiruo.Pixel.root-elevation --verbose
           fi
           ! dpkg-deb --field "$(ls .scratch/packages/*.deb)" Depends | grep -qi qemu
-          systemd-analyze verify /usr/lib/systemd/user/dsa-devices.service
+          systemd-analyze verify /usr/lib/systemd/user/pixel-devices.service
           if [ -f /usr/lib/systemd/system/dsa-hostd.service ]; then
             systemd-analyze verify /usr/lib/systemd/system/dsa-hostd.service
           fi
-          udevadm verify /usr/lib/udev/rules.d/70-dsa.rules || udevadm test /dev/null >/dev/null 2>&1 || true
+          udevadm verify /usr/lib/udev/rules.d/70-pixel.rules || udevadm test /dev/null >/dev/null 2>&1 || true
           sudo apt-get remove -y desktop-subsystem-for-android
-          test ! -e /usr/lib/dsa/bin/dsa
-          test ! -e /usr/bin/dsa
-          test ! -e /etc/apt/sources.list.d/dsa.sources
-          test ! -e /usr/share/keyrings/dsa-archive-keyring.gpg
+          test ! -e /usr/lib/pixel/bin/pixel
+          test ! -e /usr/bin/pixel
+          test ! -e /etc/apt/sources.list.d/pixel.sources
+          test ! -e /usr/share/keyrings/pixel-archive-keyring.gpg
 
       - name: Keep the packages
         uses: actions/upload-artifact@v4
@@ -308,36 +308,36 @@ jobs:
           dnf install -y python3
           (cd linux-repo && python3 -m http.server 8080 --bind 127.0.0.1 >/dev/null 2>&1 &)
           dnf install -y ./packages/*.rpm
-          # The package registered DSA's repository; dnf reads it, checking the signed
+          # The package registered Pixel's repository; dnf reads it, checking the signed
           # metadata and the signed packages with the key the package installed.
-          cat /etc/yum.repos.d/dsa.repo
-          grep -qx 'gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-dsa' /etc/yum.repos.d/dsa.repo
-          grep -qx 'repo_gpgcheck=1' /etc/yum.repos.d/dsa.repo
-          dnf -y makecache --repo=dsa
-          dnf -y --repo=dsa repoquery desktop-subsystem-for-android | tee repoquery
+          cat /etc/yum.repos.d/pixel.repo
+          grep -qx 'gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-pixel' /etc/yum.repos.d/pixel.repo
+          grep -qx 'repo_gpgcheck=1' /etc/yum.repos.d/pixel.repo
+          dnf -y makecache --repo=pixel
+          dnf -y --repo=pixel repoquery desktop-subsystem-for-android | tee repoquery
           grep -q desktop-subsystem-for-android repoquery
-          rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-dsa
+          rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-pixel
           rpm -K linux-repo/rpm/*/*.rpm | tee rpm-check
           grep -q 'digests signatures OK' rpm-check
-          dnf -y reinstall --repo=dsa desktop-subsystem-for-android
-          test -f /etc/yum.repos.d/dsa.repo
+          dnf -y reinstall --repo=pixel desktop-subsystem-for-android
+          test -f /etc/yum.repos.d/pixel.repo
           # Pointed at the pre-release repository, dnf reads it, and an upgrade keeps it. The
           # container runs no service, so the package's scripts alone keep the channel here.
-          sed -i 's|/rpm/|/rpm-prerelease/|' /etc/yum.repos.d/dsa.repo
-          dnf -y makecache --repo=dsa
-          dnf -y --repo=dsa repoquery desktop-subsystem-for-android | grep -q desktop-subsystem-for-android
-          dnf -y reinstall --repo=dsa desktop-subsystem-for-android
-          grep -q '/rpm-prerelease/' /etc/yum.repos.d/dsa.repo
-          /usr/lib/dsa/bin/dsa-devices --version
-          /usr/lib/dsa/bin/crosvm version
-          /usr/lib/dsa/bin/passt --version
-          test -L /usr/bin/dsa
-          test -f /usr/lib/systemd/user/dsa-devices.service
+          sed -i 's|/rpm/|/rpm-prerelease/|' /etc/yum.repos.d/pixel.repo
+          dnf -y makecache --repo=pixel
+          dnf -y --repo=pixel repoquery desktop-subsystem-for-android | grep -q desktop-subsystem-for-android
+          dnf -y reinstall --repo=pixel desktop-subsystem-for-android
+          grep -q '/rpm-prerelease/' /etc/yum.repos.d/pixel.repo
+          /usr/lib/pixel/bin/pixel-devices --version
+          /usr/lib/pixel/bin/crosvm version
+          /usr/lib/pixel/bin/passt --version
+          test -L /usr/bin/pixel
+          test -f /usr/lib/systemd/user/pixel-devices.service
           rpm -V desktop-subsystem-for-android
           dnf remove -y desktop-subsystem-for-android
-          test ! -e /usr/lib/dsa/bin/dsa
-          test ! -e /etc/yum.repos.d/dsa.repo
-          test ! -e /etc/pki/rpm-gpg/RPM-GPG-KEY-dsa
+          test ! -e /usr/lib/pixel/bin/pixel
+          test ! -e /etc/yum.repos.d/pixel.repo
+          test ! -e /etc/pki/rpm-gpg/RPM-GPG-KEY-pixel
           SCRIPT
           # bash -e, the shell a run step in a fedora:41 job container has.
           docker run --rm -w / \

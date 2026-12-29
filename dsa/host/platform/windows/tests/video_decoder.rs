@@ -1,7 +1,7 @@
 //! The copy of a decoded picture out of the decoder's padded surface.
 
-use dsa_host_core::video::Codec;
-use dsa_host_windows::video_decoder::{parse_probe, picture_from_planes, probe_line};
+use pixel_host_core::video::Codec;
+use pixel_host_windows::video_decoder::{parse_probe, picture_from_planes, probe_line};
 
 #[test]
 fn nfr1_the_video_probe_report_round_trips_the_formats_the_gpu_decodes() {
@@ -58,8 +58,8 @@ fn nfr2_the_decoders_let_their_device_go_with_the_last_of_them() {
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::Arc;
 
-    use dsa_host_core::video::VideoDecoders;
-    use dsa_host_windows::video_decoder::MediaFoundationDecoders;
+    use pixel_host_core::video::VideoDecoders;
+    use pixel_host_windows::video_decoder::MediaFoundationDecoders;
 
     let let_go = Arc::new(AtomicUsize::new(0));
     let counted = Arc::clone(&let_go);

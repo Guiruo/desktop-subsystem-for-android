@@ -1,7 +1,7 @@
 # Registers a Vulkan driver manifest under HKLM\SOFTWARE\Khronos\Vulkan\Drivers (enabled).
 # The runner's processes run elevated, and the Vulkan loader then ignores VK_DRIVER_FILES and
 # VK_ICD_FILENAMES ("Loader is running with elevated permissions"); it lists only the drivers
-# in the registry. The jobs still set both variables: DSA reads them to take the named drivers
+# in the registry. The jobs still set both variables: Pixel reads them to take the named drivers
 # as they are, once it has checked they are registered here.
 param([Parameter(Mandatory = $true)][string]$Manifest)
 $ErrorActionPreference = 'Stop'

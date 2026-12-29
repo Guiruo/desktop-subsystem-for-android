@@ -6,11 +6,11 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
 
-use dsa_host_core::update::manifest::{self, FileEntry, ImageEntry, Manifest};
-use dsa_host_core::update::policy::{check, decide, Decision, InstalledImage};
-use dsa_host_core::update::store::{Fetch, ImageStore};
-use dsa_host_core::update::trial::{self, Boot, Outcome};
-use dsa_host_core::update::UpdateError;
+use pixel_host_core::update::manifest::{self, FileEntry, ImageEntry, Manifest};
+use pixel_host_core::update::policy::{check, decide, Decision, InstalledImage};
+use pixel_host_core::update::store::{Fetch, ImageStore};
+use pixel_host_core::update::trial::{self, Boot, Outcome};
+use pixel_host_core::update::UpdateError;
 use ed25519_dalek::{Signer, SigningKey};
 use sha2::{Digest, Sha256};
 
@@ -368,7 +368,7 @@ fn fr14_nothing_new_is_staged_while_an_image_is_on_trial() {
 }
 
 #[test]
-fn fr14_an_image_that_failed_under_another_dsa_build_is_tried_again() {
+fn fr14_an_image_that_failed_under_another_pixel_build_is_tried_again() {
     // A failure recorded before builds were recorded (0.1.0) is not held against the image.
     let (store, root, manifest) = staged_store();
     let mut guest = FakeGuest {
@@ -379,7 +379,7 @@ fn fr14_an_image_that_failed_under_another_dsa_build_is_tried_again() {
     trial::start(&store, &mut guest, Duration::from_secs(120)).unwrap();
     assert_eq!(store.state().unwrap().failed, ["16.0.2"]);
     let first = installed("ignored", 1, 1);
-    let store = ImageStore::open_as(&root, &first, "dsa-hostd 0.1.1").unwrap();
+    let store = ImageStore::open_as(&root, &first, "pixel-hostd 0.1.1").unwrap();
     let state = store.state().unwrap();
     assert!(state.failed.is_empty(), "{state:?}");
     assert_eq!(
@@ -396,9 +396,9 @@ fn fr14_an_image_that_failed_under_another_dsa_build_is_tried_again() {
         )
         .unwrap();
     trial::start(&store, &mut guest, Duration::from_secs(120)).unwrap();
-    let same = ImageStore::open_as(&root, &first, "dsa-hostd 0.1.1").unwrap();
+    let same = ImageStore::open_as(&root, &first, "pixel-hostd 0.1.1").unwrap();
     assert_eq!(same.state().unwrap().failed, ["16.0.2"]);
-    let next = ImageStore::open_as(&root, &first, "dsa-hostd 0.1.2").unwrap();
+    let next = ImageStore::open_as(&root, &first, "pixel-hostd 0.1.2").unwrap();
     assert!(next.state().unwrap().failed.is_empty());
 }
 
@@ -432,7 +432,7 @@ fn fr14_a_failed_image_keeps_why_it_failed_until_it_is_tried_again() {
 
     // A new build tries the image again, and forgets why it failed with the failure.
     let first = installed("ignored", 1, 1);
-    let next = ImageStore::open_as(&root, &first, "dsa-hostd 0.1.2").unwrap();
+    let next = ImageStore::open_as(&root, &first, "pixel-hostd 0.1.2").unwrap();
     let state = next.state().unwrap();
     assert!(
         state.failed.is_empty() && state.failed_reasons.is_empty(),
@@ -466,7 +466,7 @@ fn put_image(root: &Path, version: &str, major: u32, build: u64, real: bool) {
 
 #[test]
 fn fr14_an_image_whose_disk_is_not_a_disk_is_not_usable() {
-    use dsa_host_core::update::store::image_is_usable;
+    use pixel_host_core::update::store::image_is_usable;
     let first = installed("16.0.1", 16, 1);
     let (_store, root) = fresh_store(&first);
     put_image(&root, "16.0.2", 16, 2, true);
@@ -485,7 +485,7 @@ fn fr14_an_image_whose_disk_is_not_a_disk_is_not_usable() {
 
 #[test]
 fn fr27_an_image_of_another_architecture_is_not_usable() {
-    use dsa_host_core::update::store::{guest_arch, image_is_usable};
+    use pixel_host_core::update::store::{guest_arch, image_is_usable};
     let first = installed("16.0.1", 16, 1);
     let (_store, root) = fresh_store(&first);
     put_image(&root, "17.0.0-1", 17, 1, true);
@@ -520,7 +520,7 @@ fn fr27_an_image_of_another_architecture_is_not_usable() {
 
 #[test]
 fn fr14_a_current_image_that_cannot_boot_falls_back_to_a_usable_one() {
-    use dsa_host_core::update::store::Recovery;
+    use pixel_host_core::update::store::Recovery;
     let first = installed("none", 0, 0);
     let (store, root) = fresh_store(&first);
     put_image(&root, "16.0.2", 16, 2, true);
@@ -544,7 +544,7 @@ fn fr14_a_current_image_that_cannot_boot_falls_back_to_a_usable_one() {
 
 #[test]
 fn fr14_with_no_usable_image_the_installed_image_is_current_again() {
-    use dsa_host_core::update::store::Recovery;
+    use pixel_host_core::update::store::Recovery;
     // The real package bundles no image: the service then downloads its first one.
     let first = installed("none", 0, 0);
     let (store, root) = fresh_store(&first);

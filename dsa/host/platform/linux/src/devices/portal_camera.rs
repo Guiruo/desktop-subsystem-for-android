@@ -2,7 +2,7 @@
 //! `/dev/video*` itself: one in a sandbox (a snap, a container), or on a desktop that gives
 //! cameras only through PipeWire.
 //!
-//! The portal (`org.freedesktop.portal.Camera`) asks the user once whether DSA may use the
+//! The portal (`org.freedesktop.portal.Camera`) asks the user once whether Pixel may use the
 //! camera, and then hands over a PipeWire connection that reaches only the cameras. The
 //! pictures are read from it by GStreamer's PipeWire source in a child process, which
 //! scales and converts them to the NV12 size the guest asked for and writes them whole to a
@@ -18,7 +18,7 @@ use std::os::unix::process::CommandExt;
 use std::process::{Child, ChildStdout, Command, Stdio};
 use std::time::Instant;
 
-use dsa_host_core::camera::{Camera, CameraStream, Cameras, Facing, Frame, Mode};
+use pixel_host_core::camera::{Camera, CameraStream, Cameras, Facing, Frame, Mode};
 use zbus::blocking::Connection;
 use zbus::zvariant::{OwnedValue, Value};
 
@@ -115,7 +115,7 @@ fn portal_camera_present() -> Result<bool, String> {
 /// Asks the portal for the camera and returns the PipeWire connection it gives.
 fn open_remote() -> Result<OwnedFd, String> {
     let connection = Connection::session().map_err(|e| e.to_string())?;
-    let token = format!("dsa_camera_{}", std::process::id());
+    let token = format!("pixel_camera_{}", std::process::id());
     let mut options: HashMap<&str, Value<'_>> = HashMap::new();
     options.insert("handle_token", Value::from(token.as_str()));
     let (code, _): (u32, HashMap<String, OwnedValue>) =
@@ -123,7 +123,7 @@ fn open_remote() -> Result<OwnedFd, String> {
             camera.call("AccessCamera", &(options,))
         })?;
     if code != 0 {
-        return Err("the user did not let DSA use the camera".into());
+        return Err("the user did not let Pixel use the camera".into());
     }
     let portal = super::dbus::proxy(
         &connection,
@@ -250,7 +250,7 @@ mod tests {
     #[test]
     fn fr26_the_portals_camera_is_offered_in_sizes_the_guest_takes() {
         let camera = portal_camera();
-        let offered = dsa_host_core::camera::offered_modes(&camera.modes);
+        let offered = pixel_host_core::camera::offered_modes(&camera.modes);
         assert_eq!(offered.len(), SIZES.len());
         assert!(!camera.blocked);
         assert_eq!(camera.facing, Facing::External);

@@ -1,4 +1,4 @@
-//! The version numbers of each release channel: DSA's own (stable `X.Y.0`, pre-release
+//! The version numbers of each release channel: Pixel's own (stable `X.Y.0`, pre-release
 //! `X.Y.Z` with Z above 0, development `X.Y.Z-dev.N`) and the Android images' revisions
 //! (stable `-n`, pre-release `-n.m`, development `-n.m-dev.k`), and how a computer on each
 //! channel reads the image lists so that a stable computer never takes a pre-release image.
@@ -9,12 +9,12 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Mutex;
 
-use dsa_host_core::update::manifest::{self, FileEntry, ImageEntry, Manifest, FORMAT};
-use dsa_host_core::update::policy::{decide_on_channel, Decision, InstalledImage};
-use dsa_host_core::update::program::{self, ProgramManifest, ReleaseChannel, SetupFile, Version};
-use dsa_host_core::update::service::check_on_channel;
-use dsa_host_core::update::store::{Fetch, ImageStore};
-use dsa_host_core::update::versions::{
+use pixel_host_core::update::manifest::{self, FileEntry, ImageEntry, Manifest, FORMAT};
+use pixel_host_core::update::policy::{decide_on_channel, Decision, InstalledImage};
+use pixel_host_core::update::program::{self, ProgramManifest, ReleaseChannel, SetupFile, Version};
+use pixel_host_core::update::service::check_on_channel;
+use pixel_host_core::update::store::{Fetch, ImageStore};
+use pixel_host_core::update::versions::{
     channel_takes_image, development_build_of, image_order, image_revision_of, is_stable_image,
     prerelease_image_list_url, Channel, ImageRevision,
 };
@@ -370,7 +370,7 @@ fn program_list(version: &str) -> ProgramManifest {
         format: program::FORMAT,
         version: version.into(),
         setup: SetupFile {
-            url: format!("https://example.invalid/DSA-v{version}-win-x64-setup.exe"),
+            url: format!("https://example.invalid/Pixel-v{version}-win-x64-setup.exe"),
             size: 1,
             sha256: hex(&Sha256::digest(version.as_bytes())),
         },

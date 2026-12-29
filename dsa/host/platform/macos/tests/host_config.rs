@@ -2,11 +2,11 @@
 
 use std::time::Duration;
 
-use dsa_host_core::host_config::{updates_config, HostConfigFile};
-use dsa_host_macos::host_config::MacHostConfig;
+use pixel_host_core::host_config::{updates_config, HostConfigFile};
+use pixel_host_macos::host_config::MacHostConfig;
 
 const STORE: &str = r#"{
-  "images_dir": "/Library/Application Support/DSA",
+  "images_dir": "/Library/Application Support/Pixel",
   "first_image": { "version": "16.0.0-1", "android_major": 16, "build": 1 },
   "update": { "list_url": "https://example.invalid/images.json", "trusted_keys": [],
               "boot_timeout_secs": 90 }
@@ -30,7 +30,7 @@ fn fr15_the_update_store_is_the_files_own() {
     let store = updates_config(&config);
     assert_eq!(
         store.images_dir,
-        Some(std::path::Path::new("/Library/Application Support/DSA"))
+        Some(std::path::Path::new("/Library/Application Support/Pixel"))
     );
     assert_eq!(store.first_image.map(|i| i.build), Some(1));
     assert!(store.bundled_image.is_none());

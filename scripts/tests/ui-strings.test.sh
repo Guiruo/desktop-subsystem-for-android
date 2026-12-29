@@ -27,7 +27,7 @@ def fail(message):
 
 windows = "dsa/host/platform/windows"
 settings_catalogs = (
-    glob.glob(f"{windows}/settings/DsaSettings/Strings*.resx")
+    glob.glob(f"{windows}/settings/PixelSettings/Strings*.resx")
     + glob.glob("dsa/host/platform/linux/settings/po/*.po")
     + glob.glob("dsa/host/platform/linux/settings/src/**/*.rs", recursive=True)
     + glob.glob("dsa/host/platform/macos/settings/Resources/*.xcstrings")
@@ -41,10 +41,10 @@ for path in settings_catalogs:
 # Korean UI resources. The Linux desktop entry's Keywords[ko] keeps the transliteration on
 # purpose: it is what a Korean user types to search for the app, never shown as a name.
 korean_ui = [
-    f"{windows}/settings/DsaSettings/Strings.ko.resx",
+    f"{windows}/settings/PixelSettings/Strings.ko.resx",
     "dsa/host/platform/linux/settings/po/ko.po",
-    "dsa/host/platform/linux/settings/data/io.github.thisisthepy.DSA.Settings.metainfo.xml",
-    f"{windows}/installer/dsa.ko-kr.wxl",
+    "dsa/host/platform/linux/settings/data/io.github.guiruo.Pixel.Settings.metainfo.xml",
+    f"{windows}/installer/pixel.ko-kr.wxl",
     f"{windows}/installer/setup-ui/Text.cs",
     f"{windows}/resources/src/lib.rs",
 ]
@@ -70,33 +70,33 @@ def wxl(path):
     root = ET.parse(path).getroot()
     return {s.get("Id"): s.get("Value") for s in root.iter() if s.tag.endswith("String")}
 
-english, korean = wxl(f"{windows}/installer/dsa.en-us.wxl"), wxl(f"{windows}/installer/dsa.ko-kr.wxl")
+english, korean = wxl(f"{windows}/installer/pixel.en-us.wxl"), wxl(f"{windows}/installer/pixel.ko-kr.wxl")
 for name, value in korean.items():
     if not re.search(r"[가-힣]", value or ""):
-        fail(f"fr3_installer_has_korean_strings: {name} in dsa.ko-kr.wxl is not Korean")
-wxs = open(f"{windows}/installer/dsa.wxs", encoding="utf-8").read()
+        fail(f"fr3_installer_has_korean_strings: {name} in pixel.ko-kr.wxl is not Korean")
+wxs = open(f"{windows}/installer/pixel.wxs", encoding="utf-8").read()
 for name in english:
     if f"!(loc.{name})" not in wxs:
-        fail(f"fr3_installer_has_korean_strings: dsa.wxs does not use !(loc.{name})")
+        fail(f"fr3_installer_has_korean_strings: pixel.wxs does not use !(loc.{name})")
 # Every interface language has the package's words, with the same ids as English, and the build
 # passes each file.
 build = open(f"{windows}/installer/build.ps1", encoding="utf-8").read()
 for culture in ["ko-kr", "ja-jp", "zh-cn", "zh-tw", "es-es", "fr-fr", "de-de", "pt-br", "ru-ru", "it-it", "vi-vn", "id-id", "tr-tr"]:
-    path = f"{windows}/installer/dsa.{culture}.wxl"
+    path = f"{windows}/installer/pixel.{culture}.wxl"
     try:
         words = wxl(path)
     except FileNotFoundError:
         fail(f"fr17_installer_has_every_language: {path} is missing")
         continue
     if set(words) != set(english):
-        fail(f"fr17_installer_has_every_language: dsa.{culture}.wxl ids {sorted(words)} differ from {sorted(english)}")
+        fail(f"fr17_installer_has_every_language: pixel.{culture}.wxl ids {sorted(words)} differ from {sorted(english)}")
     for name, value in words.items():
         if not (value or "").strip() or chr(0x2014) in value:
-            fail(f"fr17_installer_has_every_language: {name} in dsa.{culture}.wxl is empty or has an em dash")
-    if f"dsa.{culture}.wxl" not in build:
-        fail(f"fr17_installer_has_every_language: build.ps1 does not pass dsa.{culture}.wxl")
+            fail(f"fr17_installer_has_every_language: {name} in pixel.{culture}.wxl is empty or has an em dash")
+    if f"pixel.{culture}.wxl" not in build:
+        fail(f"fr17_installer_has_every_language: build.ps1 does not pass pixel.{culture}.wxl")
 
-# The shell words: each one dsa.wxs points at is in the string table with Korean.
+# The shell words: each one pixel.wxs points at is in the string table with Korean.
 lib = open(f"{windows}/resources/src/lib.rs", encoding="utf-8").read()
 ids = dict(re.findall(r"pub const (\w+): u16 = (\d+);", lib.split("pub mod shell", 1)[1].split("pub const STRINGS", 1)[0]))
 string = r'"((?:[^"\\]|\\.)*)"'
@@ -118,13 +118,13 @@ for id_ in ids.values():
     if id_ not in korean_by_id or (id_ != ids.get("NAVIGATION_NAME") and not re.search(r"[가-힣]", korean_by_id[id_])):
         fail(f"fr3_shell_words_have_korean: string {id_} has no Korean")
 # A string is named "@file,-id"; "file,-id" without the @ is an icon (DefaultIcon), not a string.
-used = set(re.findall(r"@\[INSTALLFOLDER\]dsa-app-window\.exe,-(\d+)", wxs)) | set(re.findall(r'(?:Description|Display)ResourceId="(\d+)"', wxs))
+used = set(re.findall(r"@\[INSTALLFOLDER\]pixel-app-window\.exe,-(\d+)", wxs)) | set(re.findall(r'(?:Description|Display)ResourceId="(\d+)"', wxs))
 for id_ in sorted(used):
     if id_ not in korean_by_id:
-        fail(f"fr3_shell_words_have_korean: dsa.wxs points at string {id_}, which the table lacks")
+        fail(f"fr3_shell_words_have_korean: pixel.wxs points at string {id_}, which the table lacks")
 for verb in ["Open in an Android app", "Share with an Android app", "Install in Android"]:
     if f'Value="{verb}"' in wxs:
-        fail(f"fr3_shell_words_have_korean: dsa.wxs writes \"{verb}\" in English only")
+        fail(f"fr3_shell_words_have_korean: pixel.wxs writes \"{verb}\" in English only")
 for needed in ["Android 앱에서 열기", "Android 앱으로 공유"]:
     if needed not in lib:
         fail(f"fr3_shell_words_have_korean: the shell string table has no \"{needed}\"")

@@ -4,9 +4,9 @@
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
 
-use dsa_host_windows::pipe::{NamedPipeConnector, NamedPipeListener, DEFAULT_PIPE_SDDL};
-use dsa_transport::local::{LocalListener, PeerIgnoringListener};
-use dsa_transport::{Connector, Listener};
+use pixel_host_windows::pipe::{NamedPipeConnector, NamedPipeListener, DEFAULT_PIPE_SDDL};
+use pixel_transport::local::{LocalListener, PeerIgnoringListener};
+use pixel_transport::{Connector, Listener};
 
 /// Grants the current user too, since CI runs tests in a service session, not
 /// interactively, and IU would not match.
@@ -15,7 +15,7 @@ const TEST_SDDL: &str = "D:P(A;;GA;;;SY)(A;;GRGW;;;IU)(A;;GRGW;;;OW)(A;;GRGW;;;A
 fn fresh_name() -> String {
     static NEXT: AtomicU32 = AtomicU32::new(0);
     format!(
-        "dsa-test-{}-{}",
+        "pixel-test-{}-{}",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     )
@@ -30,22 +30,22 @@ fn pipe_pair() -> (Box<dyn Listener>, Box<dyn Connector>) {
     )
 }
 
-dsa_transport::transport_conformance!(pipe_pair());
+pixel_transport::transport_conformance!(pipe_pair());
 
-fn pipe_local_pair() -> dsa_host_core::host_api_conformance::LocalPair {
+fn pipe_local_pair() -> pixel_host_core::host_api_conformance::LocalPair {
     let name = fresh_name();
     let listener = NamedPipeListener::bind(&name, TEST_SDDL).expect("creating the pipe");
     (
         Box::new(listener),
         Box::new(NamedPipeConnector { name }),
-        dsa_host_windows::pipe::current_user_sid().unwrap(),
+        pixel_host_windows::pipe::current_user_sid().unwrap(),
     )
 }
 
 /// The local API itself over a real named pipe.
 mod host_api {
     use super::*;
-    dsa_host_core::host_api_conformance!(pipe_local_pair());
+    pixel_host_core::host_api_conformance!(pipe_local_pair());
 }
 
 #[test]
@@ -56,7 +56,7 @@ fn pr5_the_service_learns_the_clients_user_from_windows() {
         .connect(Duration::from_secs(5))
         .unwrap();
     let (_, peer) = listener.accept(Duration::from_secs(5)).unwrap();
-    let expected = dsa_host_windows::pipe::current_user_sid().unwrap();
+    let expected = pixel_host_windows::pipe::current_user_sid().unwrap();
     assert_eq!(peer.user, expected);
 }
 
@@ -70,7 +70,7 @@ fn fr17_the_service_learns_whether_the_client_is_an_administrator() {
     let (_, peer) = listener.accept(Duration::from_secs(5)).unwrap();
     assert_eq!(
         peer.administrator,
-        dsa_host_windows::pipe::current_process_is_administrator()
+        pixel_host_windows::pipe::current_process_is_administrator()
     );
 }
 

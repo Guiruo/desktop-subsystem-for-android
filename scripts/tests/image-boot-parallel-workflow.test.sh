@@ -35,7 +35,7 @@ grep -Fq 'summary: /tmp/resize-test-*/resize.md' <<<"$boot" || { echo "the resiz
 grep -Fq 'timeout-minutes: ${{ matrix.timeout }}' <<<"$boot"
 grep -Fq 'fail-fast: false' <<<"$boot"
 grep -Fq '"$GITHUB_WORKSPACE/.scratch/boot-checks/tests/${{ matrix.test }}" --nocapture --test-threads 1' <<<"$boot"
-grep -Fq "grep -q 'skipped: DSA_'" <<<"$boot"
+grep -Fq "grep -q 'skipped: Pixel_'" <<<"$boot"
 grep -Fq 'if: always()' <<<"$boot"
 
 # The boot checks wait for the one image they boot and for their programs, not for every image.
@@ -52,9 +52,9 @@ grep -Fq 'exclude:' <<<"$(job image)"
 # Each boot runner gets what the image job's runner had: KVM and vhost-vsock, the VM programs
 # where the package puts them, the headless compositor, the session bus, Mesa's software
 # Vulkan driver and adb.
-for needed in 'sudo modprobe vhost_vsock' 'name: boot-check-vm-programs' '/etc/apparmor.d/dsa-vm' \
+for needed in 'sudo modprobe vhost_vsock' 'name: boot-check-vm-programs' '/etc/apparmor.d/pixel-vm' \
     'weston libxkbcommon0 mesa-vulkan-drivers libvulkan1 dbus-daemon' 'dbus-daemon --session' \
-    'weston --backend=headless' 'DSA_ADB="$GITHUB_WORKSPACE/.scratch/platform-tools/adb"' \
+    'weston --backend=headless' 'PIXEL_ADB="$GITHUB_WORKSPACE/.scratch/platform-tools/adb"' \
     'name: boot-check-programs' 'name: boot-image' 'name: boot-kernel'; do
   grep -Fq -- "$needed" <<<"$boot" || { echo "the boot checks lack: $needed"; exit 1; }
 done

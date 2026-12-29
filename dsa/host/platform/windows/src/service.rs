@@ -1,6 +1,6 @@
-//! The DSA service: the local API on a named pipe, and one Android VM per user behind it.
+//! The Pixel service: the local API on a named pipe, and one Android VM per user behind it.
 //!
-//! `dsa-hostd` runs this in the foreground (`serve`) or as a Windows service (`service`).
+//! `pixel-hostd` runs this in the foreground (`serve`) or as a Windows service (`service`).
 //! Each caller's SID, as Windows reports it for the pipe connection, picks the VM: the
 //! first request of a user creates their data disk and their session, and every later one
 //! reaches the same session.
@@ -12,7 +12,7 @@
 //!
 //! With `update.program_list_url`, another thread checks the signed program list and
 //! downloads a newer setup file, and runs it once no user's Android is running, or at
-//! once on `dsa update`. Setup stops this service and starts the new one, which tells the
+//! once on `pixel update`. Setup stops this service and starts the new one, which tells the
 //! users how the update went.
 //!
 //! Android cannot boot without the renderer in the user's window manager, so with
@@ -29,31 +29,31 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::device_identity::{BootIdentity, FileDeviceIdentities, ImageBuild};
-use dsa_host_core::diagnostics::HostFile;
-use dsa_host_core::direct_mapped_disk::DirectMappedImages;
-use dsa_host_core::guest_display::{display_or_smallest, with_display_density, with_display_size};
-use dsa_host_core::handshake::ControlHandshake;
-use dsa_host_core::host_api::{HostApiService, PerUser, ServiceFacts, UserAndroid, UserAndroids};
-use dsa_host_core::host_config::{updates_config, HostConfigFile};
-use dsa_host_core::input_trace::guest_traces_input;
-use dsa_host_core::memory::GrowthCeiling;
-use dsa_host_core::memory::{log_memory, HostMemory};
-use dsa_host_core::power::PowerHub;
-use dsa_host_core::session::Session;
-use dsa_host_core::settings::SettingsStore;
-use dsa_host_core::update::current::current_image;
-use dsa_host_core::update::program_service::{
+use pixel_host_core::device_identity::{BootIdentity, FileDeviceIdentities, ImageBuild};
+use pixel_host_core::diagnostics::HostFile;
+use pixel_host_core::direct_mapped_disk::DirectMappedImages;
+use pixel_host_core::guest_display::{display_or_smallest, with_display_density, with_display_size};
+use pixel_host_core::handshake::ControlHandshake;
+use pixel_host_core::host_api::{HostApiService, PerUser, ServiceFacts, UserAndroid, UserAndroids};
+use pixel_host_core::host_config::{updates_config, HostConfigFile};
+use pixel_host_core::input_trace::guest_traces_input;
+use pixel_host_core::memory::GrowthCeiling;
+use pixel_host_core::memory::{log_memory, HostMemory};
+use pixel_host_core::power::PowerHub;
+use pixel_host_core::session::Session;
+use pixel_host_core::settings::SettingsStore;
+use pixel_host_core::update::current::current_image;
+use pixel_host_core::update::program_service::{
     ProgramStatus, ProgramUpdates, Timing, WithProgramStatus,
 };
-pub use dsa_host_core::update::service::Updates;
-use dsa_host_core::update::service::{
+pub use pixel_host_core::update::service::Updates;
+use pixel_host_core::update::service::{
     follow_waiting_image, open_updates_or_disable, run_update_checks, StoreVersions, UpdateCheck,
     UpdatingAndroid, WAITING_IMAGE_CHECK,
 };
-use dsa_host_core::update::store::ImageStore;
-use dsa_host_core::window_manager::WindowManagerKeeper;
-use dsa_transport::Listener;
+use pixel_host_core::update::store::ImageStore;
+use pixel_host_core::window_manager::WindowManagerKeeper;
+use pixel_transport::Listener;
 
 use crate::android_vm::AndroidVmLauncher;
 use crate::compositor::log::PerformanceCounterClock;
@@ -71,18 +71,18 @@ use crate::user_disk::{prepare_user_data_disk, prepare_user_disk_folder};
 use crate::vm::AndroidVmConfig;
 use crate::vm_listener::VmBoundListener;
 use crate::window_manager::UserWindowManager;
-use dsa_host_core::boot::{BootPlanner, MemoryInputs};
-use dsa_host_core::boot_signs::{watch_boot_signs, BootSigns};
-use dsa_host_core::clock_trace::ClockTrace;
+use pixel_host_core::boot::{BootPlanner, MemoryInputs};
+use pixel_host_core::boot_signs::{watch_boot_signs, BootSigns};
+use pixel_host_core::clock_trace::ClockTrace;
 
 /// Gives back the service's free heap memory and empties its working set once each time the
 /// user's Android settles stopped (as [`Presence`] says), until the session is gone. What the
 /// service needs again faults back in; nothing a running Android uses is touched, since none
 /// runs.
 ///
-/// [`Presence`]: dsa_host_core::android_presence::Presence
+/// [`Presence`]: pixel_host_core::android_presence::Presence
 fn trim_while_stopped(session: std::sync::Weak<Session>) {
-    let mut presence = dsa_host_core::android_presence::Presence::new();
+    let mut presence = pixel_host_core::android_presence::Presence::new();
     loop {
         let Some(session) = session.upgrade() else {
             return;
@@ -107,7 +107,7 @@ fn follow_monitors(vm: &mut AndroidVmConfig, sid: &str) {
     vm.kernel_cmdline = with_display_size(&vm.kernel_cmdline, size);
     let density = match dir.as_deref() {
         Some(dir) => recorded_density(dir),
-        None => dsa_host_core::guest_display::boot_density(None),
+        None => pixel_host_core::guest_display::boot_density(None),
     };
     vm.kernel_cmdline = with_display_density(&vm.kernel_cmdline, density);
 }
@@ -118,18 +118,18 @@ fn follow_monitors(vm: &mut AndroidVmConfig, sid: &str) {
 pub fn host_logs_of(config: &HostConfig, sid: &str) -> Vec<HostFile> {
     let mut files = Vec::new();
     // Each host log with the older copy it moved aside to when it grew too large
-    // (dsa_host_core::log_file).
+    // (pixel_host_core::log_file).
     let with_old_copy = |name: &str, path: PathBuf| {
         [
             (name.to_string(), path.clone()),
             (
-                dsa_host_core::log_file::old_copy_name(name),
-                dsa_host_core::console_log::old_copy_path(&path),
+                pixel_host_core::log_file::old_copy_name(name),
+                pixel_host_core::console_log::old_copy_path(&path),
             ),
         ]
     };
     if let Some(log) = &config.log_file {
-        for (name, path) in with_old_copy("host/dsa-hostd.log", log.clone()) {
+        for (name, path) in with_old_copy("host/pixel-hostd.log", log.clone()) {
             files.push(HostFile {
                 name,
                 path,
@@ -166,7 +166,7 @@ pub fn host_logs_of(config: &HostConfig, sid: &str) -> Vec<HostFile> {
         crate::safe_fs::as_user(sid, check).unwrap_or_else(|_| check())
     };
     if let Ok(user) = config.user_vm(sid) {
-        for (name, path) in dsa_host_core::console_log::diagnostic_files(&user.console_log) {
+        for (name, path) in pixel_host_core::console_log::diagnostic_files(&user.console_log) {
             if plain_in_user_root(&path) {
                 files.push(HostFile {
                     name: name.into(),
@@ -177,10 +177,10 @@ pub fn host_logs_of(config: &HostConfig, sid: &str) -> Vec<HostFile> {
         }
     }
     if let Some(root) = &user_root {
-        let logs = with_old_copy("host/dsa-wm.log", root.window_manager_log())
+        let logs = with_old_copy("host/pixel-wm.log", root.window_manager_log())
             .into_iter()
             .chain(with_old_copy(
-                "host/dsa-app-window.log",
+                "host/pixel-app-window.log",
                 root.app_window_log(),
             ))
             .chain([(
@@ -213,10 +213,10 @@ fn user_network(sid: &str) -> crate::hcn::SharedNetwork {
 }
 
 /// The system services the host gives the user's Android: the backup of its apps' data in
-/// `<profile>\DSA Backup`, passkeys (checked here, made and used by Windows Hello in the user's
+/// `<profile>\Pixel Backup`, passkeys (checked here, made and used by Windows Hello in the user's
 /// desktop session, which watches for them) and the root key of its KeyMint on its own port.
-/// The backup key and the KeyMint root key are sealed in the user's DSA folder
-/// (`%LOCALAPPDATA%\DSA\keys`), never on the guest's disk; the KeyMint root key by the
+/// The backup key and the KeyMint root key are sealed in the user's Pixel folder
+/// (`%LOCALAPPDATA%\Pixel\keys`), never on the guest's disk; the KeyMint root key by the
 /// computer's TPM first. Backup is off until the user turns it on, which the service keeps in
 /// its own settings folder (`settings_dir`); until then neither the backup folder nor its key
 /// is made. A part that cannot be set up is logged and left unavailable, which Android reports
@@ -228,9 +228,9 @@ fn serve_host_services(
     keymint: VmBoundListener,
     settings_dir: &Path,
 ) {
-    use dsa_host_core::backup::{BackupService, BackupSwitch, FileSwitch, MemorySwitch};
-    use dsa_host_core::host_keys::{HostKeyStore, NoKeyStore};
-    use dsa_host_core::passkeys::PasskeyService;
+    use pixel_host_core::backup::{BackupService, BackupSwitch, FileSwitch, MemorySwitch};
+    use pixel_host_core::host_keys::{HostKeyStore, NoKeyStore};
+    use pixel_host_core::passkeys::PasskeyService;
 
     let keys: Arc<dyn HostKeyStore> = match local_app_data(sid) {
         Ok(local) => Arc::new(crate::credential_store::for_user(
@@ -239,7 +239,7 @@ fn serve_host_services(
         )),
         Err(why) => {
             eprintln!(
-                "{sid}: keys: the user's DSA folder cannot be found, so no key is kept: {why}"
+                "{sid}: keys: the user's Pixel folder cannot be found, so no key is kept: {why}"
             );
             Arc::new(NoKeyStore(format!(
                 "the folder this user's keys are kept in cannot be found ({why})"
@@ -250,7 +250,7 @@ fn serve_host_services(
     session.serve_keymint_port(Box::new(keymint), build);
     match crate::profile::profile_folder(sid) {
         Ok(home) => {
-            let folder = dsa_host_core::backup::folder_in(&home);
+            let folder = pixel_host_core::backup::folder_in(&home);
             let switch: Arc<dyn BackupSwitch> = match FileSwitch::for_user(settings_dir, sid) {
                 Ok(switch) => Arc::new(switch),
                 Err(why) => {
@@ -265,7 +265,7 @@ fn serve_host_services(
                 crate::user_disk::prepare_backup_folder(folder, &owner)
             });
             let access_owner = sid.to_string();
-            let access: dsa_host_core::backup::FileAccess =
+            let access: pixel_host_core::backup::FileAccess =
                 Arc::new(move |work: &mut dyn FnMut()| {
                     crate::safe_fs::as_user(&access_owner, work)
                 });
@@ -328,6 +328,24 @@ pub fn create_user_android(
         })
         .flatten();
     prepare_user_disk_folder(&user.config.data_disk, !user.disk_in_profile)?;
+    if let Some(root) = &user_root {
+        // First run after the rename: bring the user's old DSA disk and keys into the
+        // Pixel folder. A failed migration stops here rather than creating a fresh disk
+        // while the old one still holds the user's Android.
+        let report = crate::paths::migrate_legacy_user_data(
+            &crate::paths::UserRoot::from_dir(root),
+        );
+        for note in &report.notes {
+            eprintln!("{build}: {note}");
+        }
+        if !report.problems.is_empty() {
+            return Err(format!(
+                "the old DSA data could not be migrated into {}: {}",
+                root.display(),
+                report.problems.join("; ")
+            ));
+        }
+    }
     if let Some(root) = &user_root {
         {
             let _guard = crate::safe_fs::guard_below(root, root)?;
@@ -465,7 +483,7 @@ pub fn create_user_android(
         let user = sid.to_string();
         let grows_to = memory_max.clone();
         Box::new(move |vm: &AndroidVmConfig| {
-            use dsa_host_core::addon_disk::{AddonDisk, Format};
+            use pixel_host_core::addon_disk::{AddonDisk, Format};
             let image = vm.initrd.as_deref().and_then(std::path::Path::parent);
             let attached = vm
                 .addon_disk
@@ -478,7 +496,7 @@ pub fn create_user_android(
                 .lock()
                 .unwrap_or_else(|e| e.into_inner())
                 .unwrap_or(u64::from(vm.memory_mb));
-            dsa_host_core::bootconfig::for_boot(
+            pixel_host_core::bootconfig::for_boot(
                 &*store,
                 &user,
                 image,
@@ -522,7 +540,7 @@ pub fn create_user_android(
     );
     // The file server of the user's shared folders: a plain byte stream, which the guest's
     // kernel speaks 9P on.
-    let share_service = Guid::vsock_service(dsa_host_core::file_share::SHARE_PORT);
+    let share_service = Guid::vsock_service(pixel_host_core::file_share::SHARE_PORT);
     let share_listener = VmBoundListener::new(
         launcher.vm_id_slot(),
         Box::new(move |vm_id| {
@@ -531,7 +549,7 @@ pub fn create_user_android(
         }),
     );
     // The port the guest's control daemon asks for KeyMint's root key on, each boot.
-    let keymint_service = Guid::vsock_service(dsa_host_core::keymint_root::KEYMINT_PORT);
+    let keymint_service = Guid::vsock_service(pixel_host_core::keymint_root::KEYMINT_PORT);
     let keymint_listener = VmBoundListener::new(
         launcher.vm_id_slot(),
         Box::new(move |vm_id| {
@@ -541,7 +559,7 @@ pub fn create_user_android(
     // The port the guest's control daemon hands its DNS queries to, which Windows' DNS client
     // answers, so the hosts file, the NRPT, a VPN's split DNS and DNS filters apply to
     // Android's apps. It serves the NAT network and advanced networking alike.
-    let dns_service = Guid::vsock_service(dsa_host_core::dns::DNS_PORT);
+    let dns_service = Guid::vsock_service(pixel_host_core::dns::DNS_PORT);
     let dns_listener = VmBoundListener::new(
         launcher.vm_id_slot(),
         Box::new(move |vm_id| {
@@ -563,7 +581,7 @@ pub fn create_user_android(
         })?;
         crate::hvsocket::connect_stream(
             vm,
-            Guid::vsock_service(dsa_host_core::adb_bridge::GUEST_ADB_PORT),
+            Guid::vsock_service(pixel_host_core::adb_bridge::GUEST_ADB_PORT),
             Duration::from_secs(5),
         )
     }));
@@ -587,7 +605,7 @@ pub fn create_user_android(
         })?;
         crate::hvsocket::connect_stream(
             vm,
-            Guid::vsock_service(dsa_host_core::file_share::ANDROID_FILES_PORT),
+            Guid::vsock_service(pixel_host_core::file_share::ANDROID_FILES_PORT),
             Duration::from_secs(5),
         )
     }));
@@ -604,11 +622,11 @@ pub fn create_user_android(
     // it read out takes longer than reading it; that is asked as each prompt opens.
     let reader_sid = sid.to_string();
     session.set_root_approval(Arc::new(
-        dsa_host_core::root_approval::RootApproval::new(
+        pixel_host_core::root_approval::RootApproval::new(
             sid,
             settings_store(config),
             Arc::new(crate::root_approval::UacPrompt::new(sid)),
-            dsa_host_core::root_approval::service_log(),
+            pixel_host_core::root_approval::service_log(),
         )
         .with_screen_reader(Arc::new(move || {
             crate::root_approval::screen_reader_running(&reader_sid)
@@ -630,9 +648,9 @@ pub fn create_user_android(
     // how to turn virtualization on, before the user's first start is refused for it. Once the
     // service has read what keeps the hypervisor off, it names only that.
     if hypervisor_present() == Some(false) {
-        let why = dsa_host_core::start_failure::HYPERVISOR_NOT_RUNNING;
+        let why = pixel_host_core::start_failure::HYPERVISOR_NOT_RUNNING;
         session.report_host_unready(&match crate::host_virtualization::reading_at_start() {
-            Some(reading) => dsa_host_core::host_virtualization::with_reading(why, &reading),
+            Some(reading) => pixel_host_core::host_virtualization::with_reading(why, &reading),
             None => why.to_string(),
         });
     }
@@ -640,7 +658,7 @@ pub fn create_user_android(
     {
         let (watched, user_name) = (Arc::downgrade(&session), sid.to_string());
         if let Err(error) = std::thread::Builder::new()
-            .name("dsa-boot-signs".into())
+            .name("pixel-boot-signs".into())
             .spawn(move || watch_boot_signs(watched, boot_signs))
         {
             eprintln!(
@@ -657,7 +675,7 @@ pub fn create_user_android(
     {
         let (watched, user_name) = (Arc::downgrade(&session), sid.to_string());
         if let Err(error) = std::thread::Builder::new()
-            .name("dsa-idle-trim".into())
+            .name("pixel-idle-trim".into())
             .spawn(move || trim_while_stopped(watched))
         {
             eprintln!(
@@ -669,16 +687,16 @@ pub fn create_user_android(
     // records; energy saver, which comes with the power, caps it at 60 Hz.
     let (watched, owner) = (Arc::downgrade(&session), sid.to_string());
     if let Err(error) = std::thread::Builder::new()
-        .name("dsa-monitor-refresh".into())
+        .name("pixel-monitor-refresh".into())
         .spawn(move || {
-            dsa_host_core::guest_refresh::follow_monitors(
+            pixel_host_core::guest_refresh::follow_monitors(
                 watched,
                 || {
                     local_app_data(&owner)
                         .ok()
                         .and_then(|dir| crate::monitors::recorded_refresh(&dir))
                 },
-                dsa_host_core::guest_refresh::MONITOR_POLL,
+                pixel_host_core::guest_refresh::MONITOR_POLL,
             )
         })
     {
@@ -696,7 +714,7 @@ pub fn create_user_android(
     let hints = session.watch_power_hints();
     let (watched, user_name) = (Arc::downgrade(&session), sid.to_string());
     if let Err(error) = std::thread::Builder::new()
-        .name("dsa-guest-power".into())
+        .name("pixel-guest-power".into())
         .spawn(move || crate::guest_performance::follow(hints, watched, user_name))
     {
         eprintln!("{sid}: power: cannot follow Android's power hints: {error}");
@@ -760,7 +778,7 @@ fn prepare_machine_tmp(config: &HostConfig, build: &str) {
 }
 
 /// Earlier releases turned the traces on with empty files named `input-trace` and
-/// `resize-trace` in the machine's DSA folder and in each user's. A file that is there turns
+/// `resize-trace` in the machine's Pixel folder and in each user's. A file that is there turns
 /// its trace setting on, and goes once the setting is saved; if it cannot be saved the files
 /// stay, to be taken over at the next start.
 fn take_old_trace_markers(config: &HostConfig, store: &dyn SettingsStore, build: &str) {
@@ -810,7 +828,7 @@ fn move_user_disks(config: &HostConfig, build: &str) {
     let config = config.clone();
     let worker_build = build.to_string();
     let spawned = thread::Builder::new()
-        .name("dsa-addon-check".into())
+        .name("pixel-addon-check".into())
         .spawn(move || {
             use windows_sys::Win32::System::Threading::{
                 GetCurrentThread, SetThreadPriority, THREAD_MODE_BACKGROUND_BEGIN,
@@ -819,9 +837,9 @@ fn move_user_disks(config: &HostConfig, build: &str) {
             unsafe { SetThreadPriority(GetCurrentThread(), THREAD_MODE_BACKGROUND_BEGIN) };
             for sid in users {
                 if let Some(path) = config.user_vm(&sid).ok().and_then(|u| u.config.addon_disk) {
-                    let disk = dsa_host_core::addon_disk::AddonDisk::new(
+                    let disk = pixel_host_core::addon_disk::AddonDisk::new(
                         path,
-                        dsa_host_core::addon_disk::Format::Vhd,
+                        pixel_host_core::addon_disk::Format::Vhd,
                     );
                     if disk.path().exists() {
                         let intact = disk.verify();
@@ -870,7 +888,7 @@ fn current_image_build(config: &HostConfig, images: Option<&ImageStore>) -> Opti
 
 /// The render GPU a user chose in their own `compositor.json` before they first saved
 /// settings, found by their SID.
-fn previous_gpu_of_sid() -> dsa_host_core::settings::PreviousRenderGpu {
+fn previous_gpu_of_sid() -> pixel_host_core::settings::PreviousRenderGpu {
     Box::new(|sid: &str| {
         crate::profile::local_app_data(sid)
             .ok()
@@ -881,9 +899,9 @@ fn previous_gpu_of_sid() -> dsa_host_core::settings::PreviousRenderGpu {
 /// The settings in the service's own folder. A user who has never saved settings starts
 /// from the render GPU in their own `compositor.json`, if they chose one there. A computer
 /// whose settings record no release channel yet is on the channel of the installer that put
-/// DSA here.
+/// Pixel here.
 fn settings_store(config: &HostConfig) -> Arc<dyn SettingsStore> {
-    dsa_host_core::host_config::settings_store(
+    pixel_host_core::host_config::settings_store(
         config.settings_dir(),
         Some(config.installer_channel(crate::VERSION)),
         Some(previous_gpu_of_sid()),
@@ -893,7 +911,7 @@ fn settings_store(config: &HostConfig) -> Arc<dyn SettingsStore> {
 /// [`settings_store`], with the release channel recorded first when the settings record none
 /// yet: the installer's, so that every later upgrade keeps it.
 fn service_settings_store(config: &HostConfig, build: &str) -> Arc<dyn SettingsStore> {
-    dsa_host_core::host_config::service_settings_store(
+    pixel_host_core::host_config::service_settings_store(
         config.settings_dir(),
         config.installer_channel(crate::VERSION),
         Some(previous_gpu_of_sid()),
@@ -907,14 +925,14 @@ fn service_settings_store(config: &HostConfig, build: &str) -> Arc<dyn SettingsS
 /// Windows ran short of memory (see [`crate::mapped_pages`]). Only the views of the
 /// machine's direct-mapped disks and of the user's add-on disk are touched.
 ///
-/// [`MappedPagesTrim`]: dsa_host_core::direct_mapped::MappedPagesTrim
+/// [`MappedPagesTrim`]: pixel_host_core::direct_mapped::MappedPagesTrim
 fn give_back_mapped_pages(
     androids: &dyn UserAndroids,
     root: &crate::paths::MachineRoot,
     build: &str,
     stop: &AtomicBool,
 ) {
-    use dsa_host_core::direct_mapped::{MappedPagesTrim, MAPPED_PAGES_CHECK};
+    use pixel_host_core::direct_mapped::{MappedPagesTrim, MAPPED_PAGES_CHECK};
     let mut trims: std::collections::HashMap<(String, String), MappedPagesTrim> =
         std::collections::HashMap::new();
     let mut failed: std::collections::HashSet<(String, String)> = std::collections::HashSet::new();
@@ -927,7 +945,7 @@ fn give_back_mapped_pages(
         next = Instant::now() + MAPPED_PAGES_CHECK;
         let mut running = std::collections::HashSet::new();
         for (user, state) in androids.running() {
-            if state == dsa_host_core::session::SessionState::Stopped {
+            if state == pixel_host_core::session::SessionState::Stopped {
                 continue;
             }
             let Some(vm_id) = androids.android(&user).ok().and_then(|a| a.vm_id()) else {
@@ -1043,7 +1061,7 @@ where
     // image it has, and the reason is shown with the Android version.
     let preset_dir = installer_preset_dir();
     let (updates, updates_disabled) = match open_updates_or_disable(
-        dsa_host_core::update::service::UpdatesConfig {
+        pixel_host_core::update::service::UpdatesConfig {
             preset_dir: preset_dir.as_deref(),
             ..updates_config(&config)
         },
@@ -1061,7 +1079,7 @@ where
              computer's firmware, the Windows feature Virtual Machine Platform is on, and the \
              boot configuration does not turn the hypervisor off (hypervisorlaunchtype); \
              reading which of them it is",
-            dsa_host_core::start_failure::HYPERVISOR_NOT_RUNNING
+            pixel_host_core::start_failure::HYPERVISOR_NOT_RUNNING
         );
         // Without waiting: WMI can take seconds, and the service answers meanwhile.
         crate::host_virtualization::read_in_background();
@@ -1069,7 +1087,7 @@ where
     // Images an older build blamed for this computer's fault are tried again once it can run
     // VMs.
     if let Some(line) = updates.as_ref().and_then(|updates| {
-        dsa_host_core::update::service::retry_host_failures(
+        pixel_host_core::update::service::retry_host_failures(
             &updates.store,
             hypervisor != Some(false),
         )
@@ -1092,7 +1110,7 @@ where
         };
         let stop = Arc::clone(&stop);
         if let Err(error) = thread::Builder::new()
-            .name("dsa-updates".into())
+            .name("pixel-updates".into())
             .spawn(move || run_update_checks(check, &WinHttpFetch::default(), stop))
         {
             eprintln!("{build}: starting the update check failed: {error}");
@@ -1121,11 +1139,11 @@ where
     };
     // With an update store the image the next start boots is the store's current one, which
     // an update changes while the service runs.
-    let android_version: Option<dsa_host_core::host_api::AndroidVersionSource> =
+    let android_version: Option<pixel_host_core::host_api::AndroidVersionSource> =
         updates.as_ref().map(|updates| {
             let store = Arc::clone(&updates.store);
             Arc::new(move || store.installed_version())
-                as dsa_host_core::host_api::AndroidVersionSource
+                as pixel_host_core::host_api::AndroidVersionSource
         });
     let program_status = Arc::new(ProgramStatus::default());
     // Every user's Android follows the computer's power.
@@ -1133,7 +1151,7 @@ where
     {
         let (power, stop) = (Arc::clone(&power), Arc::clone(&stop));
         if let Err(error) = thread::Builder::new()
-            .name("dsa-power".into())
+            .name("pixel-power".into())
             .spawn(move || crate::power::follow(power, stop))
         {
             eprintln!("{build}: following the computer's power failed: {error}");
@@ -1206,7 +1224,7 @@ where
                     settings.as_ref().is_none_or(|s| s.file_sharing),
                     settings
                         .as_ref()
-                        .map_or_else(dsa_host_core::file_share::all_folders, |s| {
+                        .map_or_else(pixel_host_core::file_share::all_folders, |s| {
                             s.shared_folders.clone()
                         }),
                 );
@@ -1220,11 +1238,11 @@ where
                     }
                 }
                 // Root elevation: the computer's switch, and the level of each of their apps.
-                dsa_host_core::root_elevation::apply(android.as_ref(), factory_store.as_ref(), sid);
+                pixel_host_core::root_elevation::apply(android.as_ref(), factory_store.as_ref(), sid);
             }
             Err(why) => eprintln!("{factory_build}: no Android for {sid}: {why}"),
         }
-        // Tells about updates of DSA itself, and holds starts back while setup runs.
+        // Tells about updates of Pixel itself, and holds starts back while setup runs.
         match &factory_status {
             Some(status) => android.map(|android| {
                 Arc::new(WithProgramStatus {
@@ -1237,18 +1255,18 @@ where
     }));
     // Android's files at the address Explorer's navigation pane keeps: open for as long as the
     // service runs, whether or not anyone's Android is.
-    let _files_door = match dsa_host_core::files_door::FilesDoor::start(
-        dsa_host_core::files_door::DOOR_PORT,
+    let _files_door = match pixel_host_core::files_door::FilesDoor::start(
+        pixel_host_core::files_door::DOOR_PORT,
         Arc::new(crate::android_files::owner_of_key),
         androids.clone(),
-        dsa_host_core::files_door::START_WAIT,
+        pixel_host_core::files_door::START_WAIT,
     ) {
         Ok(door) => Some(door),
         Err(why) => {
             eprintln!(
                 "{build}: Android's files cannot be shown in Explorer's navigation pane: \
                  loopback port {} is taken: {why}",
-                dsa_host_core::files_door::DOOR_PORT
+                pixel_host_core::files_door::DOOR_PORT
             );
             None
         }
@@ -1265,11 +1283,11 @@ where
         .with_host_memory(Arc::clone(&host_memory))
         // The network of each user's running Android: its mode, addresses and DNS servers.
         .with_network(Arc::new(
-            |sid: &str, _: &dsa_host_core::settings::Settings| {
+            |sid: &str, _: &pixel_host_core::settings::Settings| {
                 crate::hcn::shared_status(&user_network(sid))
             },
         ))
-        .with_widget_placements(Arc::new(dsa_host_core::widgets::FileWidgetPlacements::new(
+        .with_widget_placements(Arc::new(pixel_host_core::widgets::FileWidgetPlacements::new(
             config.settings_dir(),
         )))
         .with_host_logs({
@@ -1291,14 +1309,14 @@ where
             let config = config.clone();
             Arc::new(move |_: &str| {
                 current_image_dir(&config, translator_images.as_deref())
-                    .and_then(|dir| dsa_host_core::arm_translation::default_package(&dir))
+                    .and_then(|dir| pixel_host_core::arm_translation::default_package(&dir))
             })
         });
     {
         let androids = androids.clone();
         let (worker_build, stop) = (build.to_string(), Arc::clone(&stop));
         if let Err(error) = thread::Builder::new()
-            .name("dsa-memory-log".into())
+            .name("pixel-memory-log".into())
             .spawn(move || log_memory(&*androids, &*host_memory, &worker_build, &stop))
         {
             eprintln!("{build}: starting the memory log failed: {error}");
@@ -1310,10 +1328,10 @@ where
         let androids = androids.clone();
         let (worker_build, stop) = (build.to_string(), Arc::clone(&stop));
         if let Err(error) = thread::Builder::new()
-            .name("dsa-idle-vm-trim".into())
+            .name("pixel-idle-vm-trim".into())
             .spawn(move || {
                 let vm = crate::vm_working_set::WindowsVmWorkingSet::new();
-                dsa_host_core::idle_vm_trim::run(&*androids, &vm, &worker_build, &stop)
+                pixel_host_core::idle_vm_trim::run(&*androids, &vm, &worker_build, &stop)
             })
         {
             eprintln!("{build}: starting the idle VM trim failed: {error}");
@@ -1324,7 +1342,7 @@ where
         let (worker_build, stop, root) =
             (build.to_string(), Arc::clone(&stop), config.machine_root());
         if let Err(error) = thread::Builder::new()
-            .name("dsa-mapped-pages".into())
+            .name("pixel-mapped-pages".into())
             .spawn(move || give_back_mapped_pages(&*androids, &root, &worker_build, &stop))
         {
             eprintln!("{build}: starting the give-back of the mapped disks' pages failed: {error}");
@@ -1334,10 +1352,10 @@ where
         service = service.with_android_version(source);
     }
     // Google Play, for a user who asks: downloaded from LiteGapps and made ready in the
-    // service's own temporary folder, and the installed package kept in the machine's DSA
+    // service's own temporary folder, and the installed package kept in the machine's Pixel
     // folder, which outlasts the service's restarts and updates.
     service = service.with_gapps(
-        dsa_host_core::gapps::Source::new(
+        pixel_host_core::gapps::Source::new(
             Arc::new(UrlFetch::default()),
             config.machine_root().tmp().join("gapps"),
         )
@@ -1356,9 +1374,9 @@ where
                 .config
                 .addon_disk
                 .ok_or_else(|| format!("{sid}'s VM has no add-on disk"))?;
-            Ok(dsa_host_core::addon_disk::AddonDisk::new(
+            Ok(pixel_host_core::addon_disk::AddonDisk::new(
                 path,
-                dsa_host_core::addon_disk::Format::Vhd,
+                pixel_host_core::addon_disk::Format::Vhd,
             ))
         })
     });
@@ -1397,7 +1415,7 @@ where
         service = service.with_program_updates(updates.clone());
         let stop = Arc::clone(&stop);
         if let Err(error) = thread::Builder::new()
-            .name("dsa-program-updates".into())
+            .name("pixel-program-updates".into())
             .spawn(move || {
                 updates.run(
                     &stop,

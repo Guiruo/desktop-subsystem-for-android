@@ -10,8 +10,8 @@
 use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
 
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_unix::socket::UnixLocalConnector;
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_unix::socket::UnixLocalConnector;
 use objc2::msg_send;
 use objc2::rc::{Allocated, Retained};
 use objc2::runtime::{AnyClass, AnyObject, ClassBuilder, Sel};
@@ -62,14 +62,14 @@ fn start(id: String) {
     };
     let (package, host_api) = (place.package.clone(), place.host_api.clone());
     let _ = std::thread::Builder::new()
-        .name("dsa-app-window-shortcut".into())
+        .name("pixel-app-window-shortcut".into())
         .spawn(move || {
             let mut connector = UnixLocalConnector { path: host_api };
             let started = HostApiClient::connect(&mut connector, BUILD, TIMEOUT)
                 .and_then(|mut client| client.launch_shortcut(&package, &id))
                 .map_err(|e| e.to_string());
             if let Err(why) = started {
-                eprintln!("dsa-app-window: the shortcut {id:?} of {package} did not start: {why}");
+                eprintln!("pixel-app-window: the shortcut {id:?} of {package} did not start: {why}");
             }
         });
 }
@@ -134,7 +134,7 @@ fn delegate_class() -> Result<&'static AnyClass, String> {
     static CLASS: OnceLock<Result<&'static AnyClass, String>> = OnceLock::new();
     CLASS
         .get_or_init(|| unsafe {
-            let mut builder = ClassBuilder::new(c"DSAAppWindowDelegate", class(c"NSObject")?)
+            let mut builder = ClassBuilder::new(c"PixelAppWindowDelegate", class(c"NSObject")?)
                 .ok_or("the window host's application delegate class is already defined")?;
             builder.add_method(
                 sel!(applicationDockMenu:),

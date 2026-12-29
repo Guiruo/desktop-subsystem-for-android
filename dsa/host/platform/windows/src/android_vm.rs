@@ -13,13 +13,13 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
 
-use dsa_host_core::boot_signs::{explain_unfinished_boot, explain_unreachable_agent, BootSigns};
-use dsa_host_core::bootconfig;
-use dsa_host_core::device_identity::{append_overlay, ramdisk_overlay};
-use dsa_host_core::direct_mapped_disk::DirectMappedImages;
-use dsa_host_core::memory::growth_failed_line;
-use dsa_host_core::session::{GuestLauncher, GuestStall, MemoryResizer};
-use dsa_protocol::auth::{bootconfig_entry, BootSecret};
+use pixel_host_core::boot_signs::{explain_unfinished_boot, explain_unreachable_agent, BootSigns};
+use pixel_host_core::bootconfig;
+use pixel_host_core::device_identity::{append_overlay, ramdisk_overlay};
+use pixel_host_core::direct_mapped_disk::DirectMappedImages;
+use pixel_host_core::memory::growth_failed_line;
+use pixel_host_core::session::{GuestLauncher, GuestStall, MemoryResizer};
+use pixel_protocol::auth::{bootconfig_entry, BootSecret};
 
 use crate::console_log::{boot_header, ConsoleLog, BOOT_WORDS};
 use crate::console_pipe::ConsoleCapture;
@@ -29,7 +29,7 @@ use crate::vm::{
     gpu_assignment_request, start_dropping_shared_memory, AndroidVmConfig, GuestArch, StartAttempt,
 };
 use crate::vm_listener::VmIdSlot;
-use dsa_host_core::start_failure::FailureSide;
+use pixel_host_core::start_failure::FailureSide;
 
 /// How long a single HCS call (create, start, terminate) may take.
 const CALL_TIMEOUT: Duration = Duration::from_secs(60);
@@ -92,7 +92,7 @@ pub struct AndroidVmLauncher {
     graphics_sections: Option<crate::graphics_region::GraphicsSections>,
     /// Where that memory is in the running VM, as HCS said once it started, for the guest's
     /// control daemon.
-    shared_memory: Vec<dsa_protocol::control::GuestSharedMemory>,
+    shared_memory: Vec<pixel_protocol::control::GuestSharedMemory>,
 }
 
 /// How the boot `config` describes maps its read-only disks in the host's direct-mapped mode:
@@ -119,9 +119,9 @@ pub fn direct_mapped_disks(
     let addon_bytes = match &config.addon_disk {
         None => None,
         Some(path) => {
-            let disk = dsa_host_core::addon_disk::AddonDisk::new(
+            let disk = pixel_host_core::addon_disk::AddonDisk::new(
                 path,
-                dsa_host_core::addon_disk::Format::Vhd,
+                pixel_host_core::addon_disk::Format::Vhd,
             );
             match disk.bring_to_mappable_layout() {
                 Ok(()) if disk.is_mappable() => crate::pmem_disk::fixed_vhd_disk_bytes(path).ok(),
@@ -367,14 +367,14 @@ impl AndroidVmLauncher {
                     region.data_length >> 20
                 );
                 self.shared_memory
-                    .push(dsa_protocol::control::GuestSharedMemory {
-                        name: dsa_host_core::graphics_memory::GRANTS_NAME.into(),
+                    .push(pixel_protocol::control::GuestSharedMemory {
+                        name: pixel_host_core::graphics_memory::GRANTS_NAME.into(),
                         guest_physical_address: grants,
                         length: region.grants_length,
                     });
                 self.shared_memory
-                    .push(dsa_protocol::control::GuestSharedMemory {
-                        name: dsa_host_core::graphics_memory::DATA_NAME.into(),
+                    .push(pixel_protocol::control::GuestSharedMemory {
+                        name: pixel_host_core::graphics_memory::DATA_NAME.into(),
                         guest_physical_address: data,
                         length: region.data_length,
                     });
@@ -439,8 +439,8 @@ impl AndroidVmLauncher {
                         region.length >> 20
                     );
                     self.shared_memory
-                        .push(dsa_protocol::control::GuestSharedMemory {
-                            name: dsa_host_core::video_slots::REGION_NAME.into(),
+                        .push(pixel_protocol::control::GuestSharedMemory {
+                            name: pixel_host_core::video_slots::REGION_NAME.into(),
                             guest_physical_address: address,
                             length: region.length,
                         });
@@ -532,7 +532,7 @@ impl AndroidVmLauncher {
     }
 
     /// Writes each boot's initrd into `dir` instead of the machine's `tmp` folder in
-    /// `%ProgramData%\DSA`.
+    /// `%ProgramData%\Pixel`.
     pub fn with_boot_dir(mut self, dir: PathBuf) -> AndroidVmLauncher {
         self.boot_dir = dir;
         self
@@ -700,9 +700,9 @@ impl GuestLauncher for AndroidVmLauncher {
         // The add-on disk this start attaches: a change the user made while Android ran takes
         // the place of the disk before now, and a disk without add-ons is not attached.
         if let Some(path) = config.addon_disk.clone() {
-            let disk = dsa_host_core::addon_disk::AddonDisk::new(
+            let disk = pixel_host_core::addon_disk::AddonDisk::new(
                 path,
-                dsa_host_core::addon_disk::Format::Vhd,
+                pixel_host_core::addon_disk::Format::Vhd,
             );
             if disk.prepare_for_boot().is_empty() {
                 config.addon_disk = None;
@@ -720,7 +720,7 @@ impl GuestLauncher for AndroidVmLauncher {
         // zram's backing disk, made new for this boot and sized from the memory it starts with.
         // Android starts without it when it cannot be made: zram then keeps all it holds.
         if let Some(path) = config.zram_disk.clone() {
-            use dsa_host_core::disk::zram_backing::{make_for_boot, Format};
+            use pixel_host_core::disk::zram_backing::{make_for_boot, Format};
             match make_for_boot(&path, Format::DynamicVhd, config.memory_mb) {
                 Ok(line) => eprintln!("{}: {line}", self.id),
                 Err(why) => {
@@ -744,13 +744,13 @@ impl GuestLauncher for AndroidVmLauncher {
             // The add-on images come from their own partitions on the persistent memory, while
             // the add-on disk is mapped; the system's from the image's table for the mode.
             if mapped.addon_bytes.is_some() {
-                more = dsa_host_core::addon_disk::direct_mapped_bootconfig(&more);
+                more = pixel_host_core::addon_disk::direct_mapped_bootconfig(&more);
             } else {
-                more.push_str(dsa_host_core::addon_disk::DIRECT_MAPPED_BOOTCONFIG);
+                more.push_str(pixel_host_core::addon_disk::DIRECT_MAPPED_BOOTCONFIG);
             }
         }
         if config.zram_disk.is_some() {
-            more.push_str(dsa_host_core::disk::zram_backing::BOOTCONFIG_ON);
+            more.push_str(pixel_host_core::disk::zram_backing::BOOTCONFIG_ON);
         }
         let properties = self
             .boot_properties
@@ -787,7 +787,7 @@ impl GuestLauncher for AndroidVmLauncher {
         // The guest kernel's last log of the boot before is on this disk; one that is missing
         // or damaged is made again, empty, and Android starts either way.
         if let Some(pstore) = &config.pstore_disk {
-            if let Err(why) = dsa_host_core::disk::pstore::ensure(pstore) {
+            if let Err(why) = pixel_host_core::disk::pstore::ensure(pstore) {
                 eprintln!("{why}; Android starts without its last log");
                 config.pstore_disk = None;
             }
@@ -923,7 +923,7 @@ impl GuestLauncher for AndroidVmLauncher {
 
     /// Read again at each refused start, not kept from the service's start: the user may have
     /// changed the boot configuration or a feature meanwhile.
-    fn host_virtualization(&mut self) -> dsa_host_core::host_virtualization::HostVirtualization {
+    fn host_virtualization(&mut self) -> pixel_host_core::host_virtualization::HostVirtualization {
         crate::host_virtualization::read()
     }
 
@@ -931,7 +931,7 @@ impl GuestLauncher for AndroidVmLauncher {
         self.runtime_id().ok().map(|g| g.to_string())
     }
 
-    fn shared_memory(&self) -> Vec<dsa_protocol::control::GuestSharedMemory> {
+    fn shared_memory(&self) -> Vec<pixel_protocol::control::GuestSharedMemory> {
         self.shared_memory.clone()
     }
 

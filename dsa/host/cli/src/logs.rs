@@ -1,4 +1,4 @@
-//! `dsa logcat` and `dsa logs collect`: Android's log as it streams, and the diagnostics
+//! `pixel logcat` and `pixel logs collect`: Android's log as it streams, and the diagnostics
 //! archive, both through the local API. Nothing is kept on disk but the archive the user
 //! asks for.
 
@@ -6,11 +6,11 @@ use std::io::Write;
 use std::path::Path;
 use std::time::Duration;
 
-use dsa_host_core::guest_log::{priority_letter, utc_time, LogEntry, LogFilter};
-use dsa_host_core::host_api::HostApiClient;
+use pixel_host_core::guest_log::{priority_letter, utc_time, LogEntry, LogFilter};
+use pixel_host_core::host_api::HostApiClient;
 use serde_json::{json, Value};
 
-/// How long `dsa logs collect` waits for each piece of the archive: the service waits up to
+/// How long `pixel logs collect` waits for each piece of the archive: the service waits up to
 /// ten minutes for Android's part before it writes the rest.
 pub const COLLECT_IDLE: Duration = Duration::from_secs(11 * 60);
 
@@ -32,7 +32,7 @@ pub fn entry_json(entry: &LogEntry) -> Value {
     })
 }
 
-/// Writes records as `dsa logcat` prints them. Returns false once the output is closed, as
+/// Writes records as `pixel logcat` prints them. Returns false once the output is closed, as
 /// when a pipe's reader has gone.
 pub fn write_entries(out: &mut dyn Write, entries: &[LogEntry], as_json: bool) -> bool {
     for entry in entries {
@@ -74,7 +74,7 @@ pub fn logcat(
                     };
                 }
                 if let Some(why) = batch.error {
-                    eprintln!("dsa: {why}");
+                    eprintln!("pixel: {why}");
                 }
             }
             Err(error) => return Err(format!("the log ended: {error}")),
@@ -82,7 +82,7 @@ pub fn logcat(
     }
 }
 
-/// Saves the diagnostics of the caller's Android and of DSA on this computer to `path`, as one
+/// Saves the diagnostics of the caller's Android and of Pixel on this computer to `path`, as one
 /// zip archive. A file that could not be finished is removed.
 pub fn collect(client: HostApiClient, path: &Path) -> Result<String, String> {
     let mut reader = client

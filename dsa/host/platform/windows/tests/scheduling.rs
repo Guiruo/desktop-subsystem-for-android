@@ -1,7 +1,7 @@
 //! How a process and a thread on a touch's path are scheduled.
 #![cfg(windows)]
 
-use dsa_host_windows::scheduling::{raise_this_process, raise_this_thread};
+use pixel_host_windows::scheduling::{raise_this_process, raise_this_thread};
 use windows_sys::Win32::System::Threading::{
     GetCurrentProcess, GetCurrentThread, GetPriorityClass, GetThreadPriority,
     ABOVE_NORMAL_PRIORITY_CLASS, THREAD_PRIORITY_HIGHEST,

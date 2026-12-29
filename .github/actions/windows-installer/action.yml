@@ -1,4 +1,4 @@
-# Builds the Windows x64 installer (dsa/host/platform/windows/installer/build.ps1): the DSA
+# Builds the Windows x64 installer (dsa/host/platform/windows/installer/build.ps1): the Pixel
 # package and setup.exe, into dsa\target\installer\setup-<version>.exe. The image release
 # (release-image.yml) publishes what it builds; the Development build builds the same thing
 # through this action and keeps it as a workflow artifact, so the two cannot drift apart.
@@ -49,7 +49,7 @@ runs:
     - name: Keep the Rust build between runs
       uses: Swatinem/rust-cache@v2.9.3
       with:
-        workspaces: dsa -> target
+        workspaces: pixel -> target
         key: release-installer
         save-if: ${{ github.ref == 'refs/heads/develop' }}
 

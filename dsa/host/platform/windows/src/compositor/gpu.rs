@@ -11,14 +11,14 @@
 //! next window has them made again, ahead of its first frame when it can
 //! ([`Gpu::prepare`]), and the log says how long that took.
 //!
-//! [`IdleDevice`]: dsa_host_core::compositor::idle_device::IdleDevice
+//! [`IdleDevice`]: pixel_host_core::compositor::idle_device::IdleDevice
 
 use std::cell::Cell;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-use dsa_host_core::compositor::idle_device::remade_line;
+use pixel_host_core::compositor::idle_device::remade_line;
 
 use windows::core::{Interface, PCWSTR};
 use windows::Win32::Foundation::{CloseHandle, E_FAIL, HANDLE, HMODULE, LUID};

@@ -18,9 +18,9 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError, SyncSender};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
-use dsa_host_core::adb_bridge::BridgeStream;
-use dsa_transport::stream::{FramedConnection, RawStreamConnection, StreamSocket};
-use dsa_transport::{Connection, Listener, TransportError};
+use pixel_host_core::adb_bridge::BridgeStream;
+use pixel_transport::stream::{FramedConnection, RawStreamConnection, StreamSocket};
+use pixel_transport::{Connection, Listener, TransportError};
 
 /// Any CID: a listener bound to it accepts from every guest.
 pub const VMADDR_CID_ANY: u32 = libc::VMADDR_CID_ANY;
@@ -250,7 +250,7 @@ impl VsockHub {
         });
         let routing = Arc::clone(&hub);
         std::thread::Builder::new()
-            .name(format!("dsa-vsock-{port}"))
+            .name(format!("pixel-vsock-{port}"))
             .spawn(move || routing.route(fd))
             .map_err(TransportError::from)?;
         Ok(hub)

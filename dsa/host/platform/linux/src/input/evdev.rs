@@ -12,7 +12,7 @@ use std::os::fd::AsRawFd;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use dsa_host_core::gamepads::{GamepadInfo, GamepadSource, GamepadState, MAX_NAME, MAX_PADS};
+use pixel_host_core::gamepads::{GamepadInfo, GamepadSource, GamepadState, MAX_NAME, MAX_PADS};
 
 use super::gamepad::{codes, is_gamepad, state, AxisRange, RawPad};
 
@@ -251,7 +251,7 @@ impl Pad {
     }
 }
 
-/// The controllers under `/dev/input`, for `dsa_host_core::gamepads::follow`.
+/// The controllers under `/dev/input`, for `pixel_host_core::gamepads::follow`.
 pub struct EvdevGamepads {
     pads: BTreeMap<u32, Pad>,
     scanned: Option<Instant>,

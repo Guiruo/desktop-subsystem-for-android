@@ -1,33 +1,33 @@
 //! Gives each program its name, version and icon, so Task Manager and the taskbar show
-//! "Desktop Subsystem for Android Service", "DSA Window Manager" and "Graphics renderer for
+//! "归若的Pixel For Windows Service", "Pixel Window Manager" and "Graphics renderer for
 //! Android" rather than a file name.
 
-use dsa_exe_resources::{
+use pixel_exe_resources::{
     embed, embed_with, icon_resources, names, shell_string_tables, FILES_ICON_FIRST_IMAGE_ID,
     FILES_ICON_GROUP_ID,
 };
 
 const ICON: &str = "installer/setup-ui/assets/logo.ico";
-/// The icon of Android's entry in Explorer's navigation pane (DSA Files).
+/// The icon of Android's entry in Explorer's navigation pane (Pixel Files).
 const FILES_ICON: &str = "resources/icons/files.ico";
 
 fn main() {
-    embed("dsa-hostd", names::SERVICE, None, ICON);
+    embed("pixel-hostd", names::SERVICE, None, ICON);
     // The window manager and the renderer are named in every interface language.
     embed(
-        "dsa-wm",
+        "pixel-wm",
         names::WINDOW_MANAGER,
         Some(&names::WINDOW_MANAGER_NAMES),
         ICON,
     );
     embed(
-        "dsa-gfx",
+        "pixel-gfx",
         names::RENDERER,
         Some(&names::RENDERER_NAMES),
         ICON,
     );
     // Each app's copy of the window host gets the app's name and icon instead. The installed
-    // one also carries the words Explorer and the Start menu show for DSA, in every interface
+    // one also carries the words Explorer and the Start menu show for Pixel, in every interface
     // language, which the installer points at as indirect strings, and the icon of Android's
     // entry in Explorer's navigation pane as its second icon.
     println!("cargo:rerun-if-changed={FILES_ICON}");
@@ -37,5 +37,5 @@ fn main() {
         .and_then(|file| icon_resources(&file, FILES_ICON_GROUP_ID, FILES_ICON_FIRST_IMAGE_ID))
         .unwrap_or_else(|why| panic!("reading the icon {FILES_ICON}: {why}"));
     extra.extend(files);
-    embed_with("dsa-app-window", names::APP_WINDOW, None, ICON, extra);
+    embed_with("pixel-app-window", names::APP_WINDOW, None, ICON, extra);
 }

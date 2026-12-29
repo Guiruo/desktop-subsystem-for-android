@@ -61,7 +61,7 @@ pub fn sized_memory_mb(limit_mb: u32, total_mb: Option<u64>) -> u32 {
 }
 
 pub fn default_vm_name() -> String {
-    "dsa-android".into()
+    "pixel-android".into()
 }
 pub fn default_processors() -> u32 {
     4
@@ -114,9 +114,9 @@ pub struct UpdateSettings {
     /// How long a new image may take to finish its first boot before it is undone.
     #[serde(default = "default_boot_timeout_secs")]
     pub boot_timeout_secs: u64,
-    /// The signed program list of the stable channel, for updating DSA itself. Its signature
+    /// The signed program list of the stable channel, for updating Pixel itself. Its signature
     /// is at the same URL plus `.sig`, and the same keys may sign it. Without it (and without
-    /// `prerelease_program_list_url`) DSA is not updated.
+    /// `prerelease_program_list_url`) Pixel is not updated.
     #[serde(default)]
     pub program_list_url: Option<String>,
     /// The signed program list of the pre-release channel, which a computer that takes
@@ -129,7 +129,7 @@ pub struct UpdateSettings {
     /// below 1.0 every release is a pre-release.
     #[serde(default)]
     pub channel: Option<ReleaseChannel>,
-    /// False turns updating DSA itself off; the program list is then never fetched.
+    /// False turns updating Pixel itself off; the program list is then never fetched.
     #[serde(default = "default_true")]
     pub program: bool,
     /// The service's own folder for downloaded setup files.
@@ -172,7 +172,7 @@ impl std::error::Error for HostConfigError {}
 
 /// Checks the keys that decide where the Android image comes from and how it is updated: an
 /// image or an update store, the first image in that store, and a folder for setup files
-/// when DSA updates itself.
+/// when Pixel updates itself.
 pub fn check_image_sources(
     system_image: Option<&Path>,
     images_dir: Option<&Path>,

@@ -1,4 +1,4 @@
-//! Updating DSA itself as the service runs it: the check of the program list, the
+//! Updating Pixel itself as the service runs it: the check of the program list, the
 //! download of the new setup file, and running it once no user's Android is running.
 //!
 //! ```text
@@ -16,7 +16,7 @@
 //! installed past it (exit code "installed" or "installed, restart to finish") restarts into
 //! the new program files; so does one that finds the files newer than itself. A failed
 //! version is not installed again on its own, since it would most likely fail the same way;
-//! `dsa update` tries it again, and a newer version replaces it.
+//! `pixel update` tries it again, and a newer version replaces it.
 //!
 //! The service follows one release channel ([`ReleaseChannel`]): on the stable channel it
 //! reads the stable program list alone, and on the pre-release channel it reads the
@@ -164,7 +164,7 @@ pub fn after_setup(
     let disk = on_disk.and_then(|disk| Version::parse(disk).ok().map(|v| (disk, v)));
     match (disk, Version::parse(wanted)) {
         (Some((text, disk)), Ok(wanted)) if disk < wanted => AfterSetup::Failed(format!(
-            "setup ended with exit code {code}, yet the program files are still DSA {text}"
+            "setup ended with exit code {code}, yet the program files are still Pixel {text}"
         )),
         _ => AfterSetup::RestartIntoInstalled,
     }
@@ -215,9 +215,9 @@ pub struct ProgramSettings {
     pub dir: PathBuf,
     /// Where setup writes its log.
     pub log_dir: PathBuf,
-    /// The version of DSA that is running.
+    /// The version of Pixel that is running.
     pub running: String,
-    /// How long `dsa update` waits for every Android to stop before it gives up.
+    /// How long `pixel update` waits for every Android to stop before it gives up.
     pub stop_timeout: Duration,
     /// How long the service may still be running after setup has ended before the update
     /// counts as failed. A successful setup stops the service before it ends.
@@ -248,7 +248,7 @@ pub struct ProgramStatus {
 }
 
 impl ProgramStatus {
-    /// Where an update of DSA stands: under way, just installed, or failed. `None` when no
+    /// Where an update of Pixel stands: under way, just installed, or failed. `None` when no
     /// update has run since the service started.
     pub fn progress(&self) -> Option<ProgramProgress> {
         self.progress
@@ -338,7 +338,7 @@ pub struct ProgramUpdates {
     status: Arc<ProgramStatus>,
     /// One check or installation at a time.
     busy: Mutex<()>,
-    /// Prefixes the log lines, such as "dsa-hostd 0.1.0".
+    /// Prefixes the log lines, such as "pixel-hostd 0.1.0".
     name: String,
     /// This, for the thread that watches setup.
     me: Weak<ProgramUpdates>,
@@ -501,7 +501,7 @@ impl ProgramUpdates {
         let (version, log) = (version.to_string(), log.to_path_buf());
         let watch = move || updates.watch_setup(running, &version, &log);
         thread::Builder::new()
-            .name("dsa-setup".into())
+            .name("pixel-setup".into())
             .spawn(watch)
             .map(|_| ())
             .map_err(|e| ProgramError::Install(format!("watching setup: {e}")))
@@ -528,7 +528,7 @@ impl ProgramUpdates {
 
     fn failure_notice(&self, version: &str, detail: &str) -> String {
         format!(
-            "updating DSA to {version} failed ({detail}); DSA {} is still installed",
+            "updating Pixel to {version} failed ({detail}); Pixel {} is still installed",
             self.settings.running
         )
     }
@@ -564,7 +564,7 @@ impl ProgramUpdates {
                 // done, so nothing has failed yet. Android waits, as it does while setup
                 // runs, and the service decides once setup has ended.
                 self.log(&format!(
-                    "setup is still installing DSA {}; this service waits for it to end",
+                    "setup is still installing Pixel {}; this service waits for it to end",
                     pending.version
                 ));
                 self.status.set_installing(Some(pending.version.clone()));
@@ -612,7 +612,7 @@ impl ProgramUpdates {
     fn tell_applied(&self) {
         self.status
             .set_progress(ProgramPhase::Applied, &self.settings.running);
-        self.tell(format!("DSA was updated to {}", self.settings.running));
+        self.tell(format!("Pixel was updated to {}", self.settings.running));
         self.status.notices.raise(UpdateAlert::new(
             Subject::Program,
             AlertKind::Applied,
@@ -635,7 +635,7 @@ impl ProgramUpdates {
         }
         let new_version = on_disk.clone().unwrap_or_default();
         self.log(&format!(
-            "the program files are DSA {}, newer than this service (DSA {}): setup replaced \
+            "the program files are Pixel {}, newer than this service (Pixel {}): setup replaced \
              them while it ran; restarting into them",
             on_disk.unwrap_or_default(),
             self.settings.running
@@ -646,7 +646,7 @@ impl ProgramUpdates {
         if let Err(why) = self.installer.restart_into_installed() {
             self.status.clear_progress_if(ProgramPhase::Restarting);
             self.log(&format!(
-                "restarting the service failed: {why}; restart the DSA service or the computer"
+                "restarting the service failed: {why}; restart the Pixel service or the computer"
             ));
             return false;
         }
@@ -748,7 +748,7 @@ impl ProgramUpdates {
             return Ok(());
         }
         self.log(&format!(
-            "DSA {} came from the {} program list, so it is not installed on the {channel} \
+            "Pixel {} came from the {} program list, so it is not installed on the {channel} \
              channel",
             pending.version, pending.list
         ));
@@ -759,7 +759,7 @@ impl ProgramUpdates {
     }
 
     /// [`check`](Self::check) with `busy` held. `retry_failed` downloads a version that
-    /// failed here before, as `dsa update` asks.
+    /// failed here before, as `pixel update` asks.
     fn check_locked(&self, retry_failed: bool) -> Result<CheckOutcome, ProgramError> {
         let channel = self.channel();
         let (from, list) = self.chosen_list(channel)?;
@@ -775,8 +775,8 @@ impl ProgramUpdates {
         let mut state = self.state()?;
         if !retry_failed && state.failed.as_deref() == Some(list.version.as_str()) {
             return Ok(CheckOutcome::FailedBefore(format!(
-                "DSA {} failed to install here before, so it is not installed again on its \
-                 own; run `dsa update` to try again",
+                "Pixel {} failed to install here before, so it is not installed again on its \
+                 own; run `pixel update` to try again",
                 list.version
             )));
         }
@@ -803,11 +803,11 @@ impl ProgramUpdates {
         self.write_state(&state)?;
         self.remove_downloads(Some(&list.version));
         self.tell(format!(
-            "DSA {} is downloaded and installs when Android is not running (`dsa update` \
+            "Pixel {} is downloaded and installs when Android is not running (`pixel update` \
              installs it now)",
             list.version
         ));
-        // `dsa update` installs what it downloads at once, so only the service's own check
+        // `pixel update` installs what it downloads at once, so only the service's own check
         // tells the desktop that an update waits.
         if !retry_failed {
             self.status.notices.raise(UpdateAlert::new(
@@ -942,7 +942,7 @@ impl ProgramUpdates {
         self.install(pending).map(Some)
     }
 
-    /// Installs now, as `dsa update` asks: checks first when nothing is downloaded, then
+    /// Installs now, as `pixel update` asks: checks first when nothing is downloaded, then
     /// stops every user's Android and runs setup without waiting for them to stop on
     /// their own.
     pub fn install_now(&self) -> Result<ProgramUpdate, ProgramError> {
@@ -951,7 +951,7 @@ impl ProgramUpdates {
         if let Some(version) = self.status.installing() {
             return Ok(ProgramUpdate {
                 installing: Some(version.clone()),
-                detail: format!("DSA {version} is being installed already"),
+                detail: format!("Pixel {version} is being installed already"),
             });
         }
         let pending = match self.installable(true)? {
@@ -960,7 +960,7 @@ impl ProgramUpdates {
                 CheckOutcome::NotNewer(why) => {
                     return Ok(ProgramUpdate {
                         installing: None,
-                        detail: format!("DSA {} is up to date: {why}", self.settings.running),
+                        detail: format!("Pixel {} is up to date: {why}", self.settings.running),
                     })
                 }
                 _ => self.installable(true)?.ok_or_else(|| {
@@ -988,7 +988,7 @@ impl ProgramUpdates {
         Ok(ProgramUpdate {
             installing: Some(version.clone()),
             detail: format!(
-                "installing DSA {version}; every Android was stopped, and the service \
+                "installing Pixel {version}; every Android was stopped, and the service \
                  restarts when setup is done"
             ),
         })
@@ -1024,7 +1024,7 @@ impl ProgramUpdates {
         self.status
             .set_progress(ProgramPhase::Installing, &pending.version);
         self.tell(format!(
-            "installing DSA {}; the service restarts when it is done",
+            "installing Pixel {}; the service restarts when it is done",
             pending.version
         ));
         let setup = self.setup_path(&pending);
@@ -1075,8 +1075,8 @@ impl ProgramUpdates {
                     ""
                 };
                 self.log(&format!(
-                    "setup installed DSA {version} with exit code {code}{restart}, and this \
-                     service is still DSA {}; restarting into the new version",
+                    "setup installed Pixel {version} with exit code {code}{restart}, and this \
+                     service is still Pixel {}; restarting into the new version",
                     self.settings.running
                 ));
                 // The record stays as it is, installing, so the new service reports the
@@ -1087,7 +1087,7 @@ impl ProgramUpdates {
                     Ok(()) => return,
                     Err(why) => format!(
                         "setup installed it, but the service could not restart into it: {why}; \
-                         restart the DSA service or the computer"
+                         restart the Pixel service or the computer"
                     ),
                 }
             }
@@ -1141,7 +1141,7 @@ impl ProgramUpdates {
                             self.log(&why)
                         }
                         Ok(CheckOutcome::AlreadyDownloaded(version)) => self.log(&format!(
-                            "DSA {version} is downloaded and waits for no Android to be running"
+                            "Pixel {version} is downloaded and waits for no Android to be running"
                         )),
                         Err(error) => self.log(&format!("checking for a new version: {error}")),
                     }
@@ -1183,7 +1183,7 @@ impl UserAndroid for WithProgramStatus {
     fn last_reason(&self) -> Option<String> {
         match self.status.installing() {
             Some(version) if self.android.state() == SessionState::Stopped => Some(format!(
-                "DSA {version} is being installed; start Android again when the service has \
+                "Pixel {version} is being installed; start Android again when the service has \
                  restarted"
             )),
             _ => self.android.last_reason(),
@@ -1235,7 +1235,7 @@ impl UserAndroid for WithProgramStatus {
         // newest image afterwards anyway.
         if let Some(version) = self.status.installing() {
             return Err(format!(
-                "DSA {version} is being installed; Android starts with the newest image once \
+                "Pixel {version} is being installed; Android starts with the newest image once \
                  the service has restarted"
             ));
         }
@@ -1408,7 +1408,7 @@ impl UserAndroid for WithProgramStatus {
     fn backup(&self) -> Option<std::sync::Arc<crate::backup::BackupService>> {
         UserAndroid::backup(&*self.android)
     }
-    fn backup_now(&self) -> Result<dsa_protocol::control::BackupRunResult, TaskRequestError> {
+    fn backup_now(&self) -> Result<pixel_protocol::control::BackupRunResult, TaskRequestError> {
         UserAndroid::backup_now(&*self.android)
     }
     fn restore_backup(&self) -> Result<crate::session::RestoreOutcome, TaskRequestError> {
@@ -1463,7 +1463,7 @@ impl UserAndroid for WithProgramStatus {
     fn language_answer(
         &self,
         server: u64,
-        envelope: dsa_protocol::control::Envelope,
+        envelope: pixel_protocol::control::Envelope,
     ) -> Result<(), String> {
         UserAndroid::language_answer(&*self.android, server, envelope)
     }
@@ -1517,7 +1517,7 @@ impl UserAndroid for WithProgramStatus {
     }
     fn widget_pointer(
         &self,
-        pointer: dsa_protocol::control::WidgetPointer,
+        pointer: pixel_protocol::control::WidgetPointer,
     ) -> Result<(), TaskRequestError> {
         UserAndroid::widget_pointer(&*self.android, pointer)
     }

@@ -4,12 +4,12 @@
 
 use std::path::PathBuf;
 
-use dsa_host_core::console_log::old_copy_path;
-use dsa_host_core::log_file::{RotatingLog, ROTATE_AT_BYTES};
+use pixel_host_core::console_log::old_copy_path;
+use pixel_host_core::log_file::{RotatingLog, ROTATE_AT_BYTES};
 
 fn scratch(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "dsa-log-file-{name}-{}-{}",
+        "pixel-log-file-{name}-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -34,7 +34,7 @@ fn fr21_the_host_logs_are_bounded_like_the_console_log() {
 #[test]
 fn fr21_a_log_over_the_limit_when_it_opens_moves_aside_first() {
     let dir = scratch("open");
-    let log = dir.join("dsa-wm.log");
+    let log = dir.join("pixel-wm.log");
     std::fs::write(&log, "an old session, too long\n").unwrap();
     let mut file = RotatingLog::open_with_limits(&log, 10, 1).unwrap();
     file.write_line("new").unwrap();
@@ -51,7 +51,7 @@ fn fr21_a_log_over_the_limit_when_it_opens_moves_aside_first() {
 #[test]
 fn fr21_a_log_that_grows_past_the_limit_while_written_moves_aside_and_starts_again() {
     let dir = scratch("grow");
-    let log = dir.join("dsa-hostd.log");
+    let log = dir.join("pixel-hostd.log");
     let mut file = RotatingLog::open_with_limits(&log, 20, 1).unwrap();
     for line in ["first line", "second line", "third line"] {
         file.write_line(line).unwrap();
@@ -72,7 +72,7 @@ fn fr21_a_log_that_grows_past_the_limit_while_written_moves_aside_and_starts_aga
 fn fr21_a_writer_whose_file_another_process_moved_follows_to_the_new_file() {
     // Every app window is a process of its own, and they share one log.
     let dir = scratch("shared");
-    let log = dir.join("dsa-app-window.log");
+    let log = dir.join("pixel-app-window.log");
     let mut one = RotatingLog::open_with_limits(&log, 20, 1).unwrap();
     let mut two = RotatingLog::open_with_limits(&log, 1000, 1).unwrap();
     one.write_line("one: a long line").unwrap();
@@ -88,7 +88,7 @@ fn fr21_a_writer_whose_file_another_process_moved_follows_to_the_new_file() {
 #[test]
 fn fr21_a_log_in_a_folder_that_does_not_exist_yet_is_made() {
     let dir = scratch("folder");
-    let log = dir.join("logs").join("dsa-wm.log");
+    let log = dir.join("logs").join("pixel-wm.log");
     let mut file = RotatingLog::open(&log).unwrap();
     file.write_line("started").unwrap();
     assert_eq!(read(&log), "started\n");
@@ -98,8 +98,8 @@ fn fr21_a_log_in_a_folder_that_does_not_exist_yet_is_made() {
 
 #[test]
 fn fr21_the_diagnostics_carry_each_host_logs_older_copy_under_its_own_name() {
-    use dsa_host_core::log_file::old_copy_name;
-    assert_eq!(old_copy_name("host/dsa-wm.log"), "host/dsa-wm.1.log");
-    assert_eq!(old_copy_name("host/dsa-hostd.log"), "host/dsa-hostd.1.log");
+    use pixel_host_core::log_file::old_copy_name;
+    assert_eq!(old_copy_name("host/pixel-wm.log"), "host/pixel-wm.1.log");
+    assert_eq!(old_copy_name("host/pixel-hostd.log"), "host/pixel-hostd.1.log");
     assert_eq!(old_copy_name("host/notes"), "host/notes.1");
 }

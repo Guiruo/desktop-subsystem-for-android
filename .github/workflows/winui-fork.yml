@@ -1,0 +1,146 @@
+# 归若的Pixel For Windows: the three WinUI 3 programs (Pixel Settings, the APK Installer
+# and the setup screens) and the core tests, built on Windows.
+#
+# Each program is published unpackaged and self-contained (the .NET runtime and the
+# Windows App SDK runtime in its own folder), Release x64, the way the installer carries
+# them: the settings app and the APK Installer share one folder in the package, and the
+# setup screens ride inside setup.exe. The publish folders are zipped as one artifact.
+#
+# The installer job builds the placeholder-kernel test package with the installer's own
+# build.ps1. That is as far as this fork's CI can go: a real setup.exe needs the signed
+# program/image lists (the release signing key), a released kernel and the graphics
+# backend, none of which live in this repository. The test package is never a release.
+# Its failure does not block the WinUI artifact.
+
+name: Pixel WinUI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [winui-native-zh]
+    paths:
+      - "dsa/host/platform/windows/settings/**"
+      - "dsa/host/platform/windows/installer/**"
+      - ".github/workflows/winui-fork.yml"
+
+concurrency:
+  group: pixel-winui-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  VERSION: 1.7.71-fork
+  PACKAGE_VERSION: 1.7.71
+
+jobs:
+  winui:
+    name: WinUI programs and tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      # dotnet publish, not msbuild: the projects are SDK-style and carry no packaging
+      # project, and windows-latest has the Windows SDK the XAML compiler needs. The
+      # Windows App SDK comes from NuGet on restore. Platform=x64 is stated because the
+      # projects build x64 only; without it publish defaults to AnyCPU and the Windows
+      # App SDK's native files do not land.
+      - name: Publish Pixel Settings
+        shell: pwsh
+        run: |
+          dotnet publish dsa/host/platform/windows/settings/PixelSettings/PixelSettings.csproj `
+            -c Release -r win-x64 -p:Platform=x64 --self-contained true `
+            -p:Version=$env:PACKAGE_VERSION -p:InformationalVersion=$env:VERSION `
+            -o publish/PixelSettings
+          if (-not (Test-Path publish/PixelSettings/PixelSettings.exe)) { throw "no PixelSettings.exe" }
+
+      - name: Publish the APK Installer
+        shell: pwsh
+        run: |
+          dotnet publish dsa/host/platform/windows/settings/PixelApkInstaller/PixelApkInstaller.csproj `
+            -c Release -r win-x64 -p:Platform=x64 --self-contained true `
+            -p:Version=$env:PACKAGE_VERSION -p:InformationalVersion=$env:VERSION `
+            -o publish/PixelApkInstaller
+          if (-not (Test-Path publish/PixelApkInstaller/PixelApkInstaller.exe)) { throw "no PixelApkInstaller.exe" }
+
+      - name: Publish the setup screens
+        shell: pwsh
+        run: |
+          dotnet publish dsa/host/platform/windows/installer/setup-ui/PixelSetup.csproj `
+            -c Release -r win-x64 -p:Platform=x64 --self-contained true `
+            -p:Version=$env:PACKAGE_VERSION -p:InformationalVersion=$env:VERSION `
+            -o publish/PixelSetup
+          foreach ($file in @("PixelSetup.exe", "mbanative.dll", "Microsoft.UI.Xaml.dll")) {
+            if (-not (Test-Path "publish/PixelSetup/$file")) { throw "the setup screens have no $file" }
+          }
+
+      - name: Core tests
+        shell: pwsh
+        run: |
+          dotnet test dsa/host/platform/windows/settings/PixelSettings.Core.Tests/PixelSettings.Core.Tests.csproj `
+            -c Release -p:Platform=x64
+
+      - name: Zip the publish folders
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          foreach ($name in @("PixelSettings", "PixelApkInstaller", "PixelSetup")) {
+            Compress-Archive -Path "publish/$name/*" -DestinationPath "dist/$name-$env:VERSION-win-x64.zip"
+          }
+          Get-ChildItem dist/*.zip | ForEach-Object {
+            "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name
+          } | Set-Content -Encoding ascii dist/SHA256SUMS.txt
+          Get-Content dist/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pixel-winui-${{ env.VERSION }}-win-x64
+          path: dist/*
+          if-no-files-found: error
+
+  installer-test-package:
+    name: Installer test package (placeholder kernel)
+    runs-on: windows-latest
+    needs: winui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Install WiX
+        shell: pwsh
+        run: dotnet tool install --global wix --version 5.0.2
+
+      # The placeholder-kernel test package: empty kernel and graphics backend, a
+      # stand-in image, a throwaway signing key. It proves the package and setup.exe
+      # build and install; it is not a usable Pixel. A real package needs the release
+      # signing key, a released kernel and the graphics backend (see the header), so
+      # this job's failure is reported, never allowed to block the WinUI artifact.
+      - name: Build the test package
+        id: build
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          dsa/host/platform/windows/installer/build.ps1 -Arch x64 -Version $env:VERSION -PlaceholderKernel
+          if ($LASTEXITCODE -ne 0) { throw "build.ps1 failed" }
+
+      - name: Report a failed test package
+        if: steps.build.outcome == 'failure'
+        shell: pwsh
+        run: |
+          "The installer test package did not build; the WinUI artifact above is unaffected. See the build step's log." |
+            Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          Write-Warning "the installer test package did not build"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.build.outcome == 'success'
+        with:
+          name: pixel-installer-test-${{ env.VERSION }}-win-x64
+          path: |
+            dsa/target/installer/setup-test-*.exe
+            dsa/target/installer/pixel-test-*.msi
+          if-no-files-found: warn

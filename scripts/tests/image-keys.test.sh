@@ -18,7 +18,7 @@ fail() { echo "error: $*" >&2; exit 1; }
 "$image/make-keys.sh" "$work/keys" >/dev/null
 "$image/pack-keys.sh" "$work/keys" "$work/parts" >/dev/null
 
-parts=("$work"/parts/DSA_ANDROID_KEYS_*)
+parts=("$work"/parts/PIXEL_ANDROID_KEYS_*)
 (( ${#parts[@]} >= 1 && ${#parts[@]} <= 3 )) || fail "expected 1 to 3 parts, got ${#parts[@]}"
 for part in "${parts[@]}"; do
     size="$(wc -c < "$part")"
@@ -41,7 +41,7 @@ for name in avb apex; do
 done
 
 # A missing part is reported, not turned into a broken key set.
-unset DSA_ANDROID_KEYS_1
+unset PIXEL_ANDROID_KEYS_1
 if "$image/unpack-keys.sh" "$work/missing" >/dev/null 2>&1; then
     fail "unpack-keys.sh accepted a key set with its first part missing"
 fi

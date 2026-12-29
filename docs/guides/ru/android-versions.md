@@ -2,19 +2,19 @@
 
 [English](../android-versions.md) · [한국어](../ko/android-versions.md) · [日本語](../ja/android-versions.md) · [简体中文](../zh-CN/android-versions.md) · [繁體中文](../zh-TW/android-versions.md) · [Español](../es/android-versions.md) · [Français](../fr/android-versions.md) · [Deutsch](../de/android-versions.md) · [Português (Brasil)](../pt-BR/android-versions.md) · **Русский** · [Italiano](../it/android-versions.md) · [Tiếng Việt](../vi/android-versions.md) · [Bahasa Indonesia](../id/android-versions.md) · [Türkçe](../tr/android-versions.md)
 
-Desktop Subsystem for Android™ (DSA) поддерживает две новейшие основные версии Android: сейчас
+Pixel for Windows (Pixel) поддерживает две новейшие основные версии Android: сейчас
 это Android 16 и Android 17. По умолчанию запускается самая новая. Некоторые приложения работают
 только на одной из них, поэтому версию можно выбрать.
 
 ## Какая версия запущена
 
-Откройте страницу **Updates** (обновления) в DSA Settings. В разделе **Android** показаны
+Откройте страницу **Updates** (обновления) в Pixel Settings. В разделе **Android** показаны
 версия, её сборка, уровень исправлений безопасности, версия, которой она следует, и состояние
 обновления с ходом загрузки. **Check now** просит службу сразу проверить наличие обновления.
 Или выполните:
 
 ```
-dsa android version   # запущенная версия и версии, которые можно выбрать
+pixel android version   # запущенная версия и версии, которые можно выбрать
 ```
 
 ## Смена версии
@@ -22,7 +22,7 @@ dsa android version   # запущенная версия и версии, ко�
 Все пользователи ПК работают с одной и той же версией Android, поэтому менять её может только
 администратор.
 
-1. Откройте страницу **Updates** в DSA Settings.
+1. Откройте страницу **Updates** в Pixel Settings.
 2. В разделе **Version to use** выберите версию или **Always the newest**.
 3. Выберите **Change** и подтвердите запрос администратора.
 
@@ -30,21 +30,21 @@ dsa android version   # запущенная версия и версии, ко�
 администратора:
 
 ```
-dsa android use 16
-dsa android use latest
+pixel android use 16
+pixel android use latest
 ```
 
 ### Переход на более старую версию стирает данные
 
 Android не может читать данные, записанные более новой версией. Поэтому переход на более старую
 основную версию стирает данные Android всех пользователей ПК: установленные ими приложения, их
-аккаунты и все данные приложений. Параметры DSA сохраняются. Это действие нельзя отменить.
+аккаунты и все данные приложений. Параметры Pixel сохраняются. Это действие нельзя отменить.
 
-DSA Settings просит подтвердить это кнопкой **Erase data and change**. В командной строке
+Pixel Settings просит подтвердить это кнопкой **Erase data and change**. В командной строке
 добавьте `--erase-data`:
 
 ```
-dsa android use 16 --erase-data
+pixel android use 16 --erase-data
 ```
 
 Переход на более новую версию сохраняет ваши приложения и данные.
@@ -52,16 +52,16 @@ dsa android use 16 --erase-data
 ## Обновления
 
 - Выбранная версия продолжает получать обновления безопасности.
-- Когда версия перестаёт поддерживаться, DSA переходит на следующую и сохраняет ваши приложения.
-- DSA никогда сам не переходит на более старую основную версию.
+- Когда версия перестаёт поддерживаться, Pixel переходит на следующую и сохраняет ваши приложения.
+- Pixel никогда сам не переходит на более старую основную версию.
 - Перед использованием каждый образ сверяется с подписанным списком. Образ, который не
   загружается, заменяется предыдущим.
 
 Администратор может выключить обновления образа параметром **Update the Android image
-automatically** на странице **Updates** в DSA Settings или командой
-`dsa settings set image-updates off`.
+automatically** на странице **Updates** в Pixel Settings или командой
+`pixel settings set image-updates off`.
 
 ---
 
 Android является товарным знаком Google LLC. Windows является товарным знаком группы компаний
-Microsoft. DSA не связан с Google или Microsoft, не одобрен и не спонсируется ими.
+Microsoft. Pixel не связан с Google или Microsoft, не одобрен и не спонсируется ими.

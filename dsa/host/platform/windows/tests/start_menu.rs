@@ -9,22 +9,22 @@ use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::compositor::FakeRenderer;
-use dsa_host_core::host_api_conformance::{FakeAndroids, RunningService};
-use dsa_host_core::tasks::{AppInfo, TaskEvent};
-use dsa_host_windows::app_window::launch::{ensure_window_manager, prepare_app};
-use dsa_host_windows::app_window::{
+use pixel_host_core::compositor::FakeRenderer;
+use pixel_host_core::host_api_conformance::{FakeAndroids, RunningService};
+use pixel_host_core::tasks::{AppInfo, TaskEvent};
+use pixel_host_windows::app_window::launch::{ensure_window_manager, prepare_app};
+use pixel_host_windows::app_window::{
     this_process_app_user_model_id, use_app_user_model_id, PACKAGE_ARGUMENT,
 };
-use dsa_host_windows::compositor::{Compositor, CompositorConfig};
-use dsa_host_windows::desktop_shortcuts::Desktop;
-use dsa_host_windows::start_menu::{
+use pixel_host_windows::compositor::{Compositor, CompositorConfig};
+use pixel_host_windows::desktop_shortcuts::Desktop;
+use pixel_host_windows::start_menu::{
     app_user_model_id, ComApartment, ShellLinks, Shortcut, Shortcuts, StartMenu, StartMenuSetup,
 };
-use dsa_transport::local::{self, MemoryLocalConnector, Peer};
-use dsa_transport::{Connection, Connector, Listener, TransportError};
+use pixel_transport::local::{self, MemoryLocalConnector, Peer};
+use pixel_transport::{Connection, Connector, Listener, TransportError};
 
-const TEMPLATE: &str = env!("CARGO_BIN_EXE_dsa-app-window");
+const TEMPLATE: &str = env!("CARGO_BIN_EXE_pixel-app-window");
 const WAIT: Duration = Duration::from_secs(20);
 const USER: &str = "test-user";
 
@@ -53,10 +53,10 @@ fn setup(name: &str) -> StartMenuSetup {
     }
 }
 
-/// The 256-pixel PNG of the DSA icon, standing in for an app's launcher icon.
+/// The 256-pixel PNG of the Pixel icon, standing in for an app's launcher icon.
 fn png() -> Vec<u8> {
     let icon = include_bytes!("../installer/setup-ui/assets/logo.ico");
-    dsa_exe_resources::parse_ico(icon)
+    pixel_exe_resources::parse_ico(icon)
         .unwrap()
         .into_iter()
         .find(|image| image.width == 0)
@@ -118,7 +118,7 @@ fn fr7_each_installed_app_gets_a_shortcut_that_opens_it_under_its_own_app_id() {
         format!("{PACKAGE_ARGUMENT} com.example.clock")
     );
     assert_eq!(clock.icon, (program.clone(), 0));
-    assert_eq!(clock.app_user_model_id, "Thisisthepy.DSA.com.example.clock");
+    assert_eq!(clock.app_user_model_id, "Guiruo.PixelForWindows.com.example.clock");
     assert_eq!(
         clock.app_user_model_id,
         app_user_model_id("com.example.clock")
@@ -167,7 +167,7 @@ fn fr7_a_renamed_app_has_its_shortcut_renamed() {
     ShellLinks.write(&pin, &pinned).unwrap();
     ShellLinks.write(&implicit, &pinned).unwrap();
     let desktop = setup.desktop.as_ref().unwrap();
-    let entry = dsa_host_windows::start_menu::MenuEntry {
+    let entry = pixel_host_windows::start_menu::MenuEntry {
         package: "com.example.clock".into(),
         label: "Clock".into(),
         program: clock.clone(),
@@ -206,7 +206,7 @@ fn fr7_a_renamed_app_has_its_shortcut_renamed() {
 fn fr7_a_shortcut_whose_program_is_gone_is_pointed_at_the_apps_program_again() {
     // An earlier release left the Start menu shortcut, the desktop shortcuts and the taskbar
     // pin pointing at a program of an older name, and a program of another name beside it.
-    use dsa_host_windows::start_menu::{menu_entries, repair_pins};
+    use pixel_host_windows::start_menu::{menu_entries, repair_pins};
     let _com = ComApartment::enter();
     let setup = setup("repair");
     let package = "com.android.vending";
@@ -220,7 +220,7 @@ fn fr7_a_shortcut_whose_program_is_gone_is_pointed_at_the_apps_program_again() {
         arguments: format!("{PACKAGE_ARGUMENT} {package}"),
         icon: (gone.clone(), 0),
         working_dir: folder.clone(),
-        description: "Play Store (Desktop Subsystem for Android)".into(),
+        description: "Play Store (归若的Pixel For Windows)".into(),
         app_user_model_id: app_user_model_id(package),
     };
     std::fs::create_dir_all(&setup.menu.dir).unwrap();
@@ -269,7 +269,7 @@ fn fr7_a_shortcut_whose_program_is_gone_is_pointed_at_the_apps_program_again() {
     )
     .unwrap();
 
-    // DSA starts and Android lists the app: its program takes the listed name, and every
+    // Pixel starts and Android lists the app: its program takes the listed name, and every
     // shortcut to the app follows it before the program of the other name goes.
     let apps = [app(package, "Play Store")];
     let problems = setup.sync(&apps, &ShellLinks);
@@ -307,7 +307,7 @@ fn fr7_a_shortcut_whose_program_is_gone_is_pointed_at_the_apps_program_again() {
 }
 
 #[test]
-fn fr7_a_shortcut_dsa_did_not_make_is_never_touched() {
+fn fr7_a_shortcut_pixel_did_not_make_is_never_touched() {
     let _com = ComApartment::enter();
     let setup = setup("foreign");
     std::fs::create_dir_all(&setup.menu.dir).unwrap();
@@ -343,7 +343,7 @@ fn fr7_the_app_window_program_takes_its_apps_own_id() {
     use_app_user_model_id("com.example.clock").unwrap();
     assert_eq!(
         this_process_app_user_model_id().as_deref(),
-        Some("Thisisthepy.DSA.com.example.clock")
+        Some("Guiruo.PixelForWindows.com.example.clock")
     );
 }
 
@@ -452,7 +452,7 @@ fn fr7_the_window_manager_keeps_the_start_menu_in_step_with_androids_apps() {
     )
     .with_window_hosts(
         Box::new(|| {
-            let (listener, _) = dsa_transport::memory::pair();
+            let (listener, _) = pixel_transport::memory::pair();
             Ok(Box::new(listener) as Box<dyn Listener>)
         }),
         Box::new(NoHosts),
@@ -487,7 +487,7 @@ fn fr7_the_window_manager_keeps_the_start_menu_in_step_with_androids_apps() {
 /// Starts no window host: this test has no tasks.
 struct NoHosts;
 
-impl dsa_host_windows::compositor::hosts::HostLauncher for NoHosts {
+impl pixel_host_windows::compositor::hosts::HostLauncher for NoHosts {
     fn start(&mut self, _: &str, _: Option<&AppInfo>) -> Result<(), String> {
         Ok(())
     }

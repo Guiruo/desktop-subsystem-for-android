@@ -28,10 +28,10 @@
 //! A change to any of these keys wakes the watcher (`RegNotifyChangeKeyValue` on the key, or on
 //! its nearest existing parent while it does not exist yet).
 
-use dsa_host_core::hex::encode as hex;
+use pixel_host_core::hex::encode as hex;
 use std::time::Duration;
 
-use dsa_host_core::host_certificates::{self, source, FoundCertificate, HostRootStore};
+use pixel_host_core::host_certificates::{self, source, FoundCertificate, HostRootStore};
 use windows_sys::Win32::Foundation::{CloseHandle, ERROR_SUCCESS, HANDLE, WAIT_FAILED};
 use windows_sys::Win32::Security::Cryptography::{
     CertCloseStore, CertCreateCTLContext, CertEnumCertificatesInStore, CertFreeCTLContext,

@@ -18,14 +18,14 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-use dsa_host_core::compositor::caption::{BandSample, CaptionBand, CaptionTone};
-use dsa_host_core::compositor::frame_follow::{Arrival, FrameFollow};
-use dsa_host_core::compositor::window_sizing::{
+use pixel_host_core::compositor::caption::{BandSample, CaptionBand, CaptionTone};
+use pixel_host_core::compositor::frame_follow::{Arrival, FrameFollow};
+use pixel_host_core::compositor::window_sizing::{
     frame_rect, kept_frame_action, shown_frame_placement, to_task_size, to_window_size,
     FrameRectRequest, KeptFrame, MoveLoop,
 };
-use dsa_host_core::tasks::Bounds;
-use dsa_host_core::ui_text::caption::back_name;
+use pixel_host_core::tasks::Bounds;
+use pixel_host_core::ui_text::caption::back_name;
 use objc2::msg_send;
 use objc2::rc::{Allocated, Retained};
 use objc2::runtime::{AnyClass, AnyObject, Bool, ClassBuilder, Sel};
@@ -390,7 +390,7 @@ fn back_target_class() -> Result<&'static AnyClass, String> {
     CLASS
         .get_or_init(|| unsafe {
             let superclass = class(c"NSObject")?;
-            let mut builder = ClassBuilder::new(c"DSABackButtonTarget", superclass)
+            let mut builder = ClassBuilder::new(c"PixelBackButtonTarget", superclass)
                 .ok_or("the back button's target class is already defined")?;
             builder.add_method(
                 sel!(goBack:),
@@ -688,7 +688,7 @@ fn delegate_class() -> Result<&'static AnyClass, String> {
     CLASS
         .get_or_init(|| unsafe {
             let superclass = class(c"NSObject")?;
-            let mut builder = ClassBuilder::new(c"DSATaskWindowDelegate", superclass)
+            let mut builder = ClassBuilder::new(c"PixelTaskWindowDelegate", superclass)
                 .ok_or("the window delegate class is already defined")?;
             builder.add_method(
                 sel!(windowDidResize:),
@@ -786,7 +786,7 @@ pub struct TaskWindow {
 
 thread_local! {
     /// Where this app's overlay windows lie on the desktop: one plane for all of them.
-    static OVERLAY_PLANE: RefCell<dsa_host_core::compositor::overlay_windows::OverlayPlane> =
+    static OVERLAY_PLANE: RefCell<pixel_host_core::compositor::overlay_windows::OverlayPlane> =
         RefCell::new(Default::default());
 }
 
@@ -862,7 +862,7 @@ impl TaskWindow {
             let back = match add_back_button(&window, title) {
                 Ok(back) => Some(back),
                 Err(why) => {
-                    eprintln!("dsa-app-window: task {task_id}'s window has no back button: {why}");
+                    eprintln!("pixel-app-window: task {task_id}'s window has no back button: {why}");
                     None
                 }
             };
@@ -997,7 +997,7 @@ impl TaskWindow {
             if let Some((texture_id, content)) = self.kept.take() {
                 if let Some(found) = surface(texture_id) {
                     if let Err(why) = self.show_surface(texture_id, found, content) {
-                        eprintln!("dsa-app-window: a kept frame was not shown: {why}");
+                        eprintln!("pixel-app-window: a kept frame was not shown: {why}");
                     }
                 }
             }
@@ -1293,7 +1293,7 @@ impl TaskWindow {
     /// guest's display, and a move by the app moves the window the same distance at its
     /// scale. The pointer passes through the window of an overlay that takes no input.
     pub fn place_overlay(&mut self, guest: (i32, i32), display: (u32, u32), touchable: bool) {
-        use dsa_host_core::compositor::overlay_windows::{first_place, kept_on};
+        use pixel_host_core::compositor::overlay_windows::{first_place, kept_on};
         unsafe {
             let _: () = msg_send![&*self.window, setIgnoresMouseEvents: !touchable];
             let mut screen: *mut AnyObject = msg_send![&*self.window, screen];

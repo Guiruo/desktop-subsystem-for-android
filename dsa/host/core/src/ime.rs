@@ -22,8 +22,8 @@
 //! changes with each event exactly as the agent's input method changes the editor, so a host
 //! can tell its own edits coming back from a change the app or the user made in the guest.
 
-use dsa_protocol::control;
-use dsa_protocol::host_api::types as wire;
+use pixel_protocol::control;
+use pixel_protocol::host_api::types as wire;
 
 /// The longest text one message carries, in UTF-16 code units. A composition is a few
 /// characters; a commit longer than this is what a paste through the input method would be,

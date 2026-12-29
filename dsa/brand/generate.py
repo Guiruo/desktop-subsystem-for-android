@@ -2,14 +2,14 @@
 # requires-python = ">=3.10"
 # dependencies = ["resvg-py==0.5.0"]
 # ///
-"""Renders DSA's icons from the master SVGs in this folder.
+"""Renders Pixel's icons from the master SVGs in this folder.
 
     uv run dsa/brand/generate.py           # writes every icon where it ships
     uv run dsa/brand/generate.py --out D   # writes them under D instead, same layout
 
 It writes the Windows .ico files (16 to 256 px, the small sizes from the small masters),
 the notification area icons, the Linux colour and symbolic SVGs, the macOS .icns (16 to
-1024 px) of DSA and of each companion app, its layered Icon Composer source and menu bar
+1024 px) of Pixel and of each companion app, its layered Icon Composer source and menu bar
 template, and the README logo. No icon carries a badge: Settings and Files are the plain
 symbol and the APK Installer is its own open box drawing.
 """
@@ -29,7 +29,7 @@ def master(name):
 
 
 def drawings(app, large, small):
-    """The large and small drawings of `app` (None for DSA itself): a companion app's own
+    """The large and small drawings of `app` (None for Pixel itself): a companion app's own
     master, or the plain symbol. No icon is drawn with a badge."""
     if app in icons.OWN_MASTERS:
         own = master(icons.OWN_MASTERS[app])

@@ -66,7 +66,7 @@ impl Packet {
     }
 
     pub fn send(&self, bytes: &[u8]) -> io::Result<()> {
-        if bytes.is_empty() || bytes.len() > dsa_transport::MAX_FRAME_LEN {
+        if bytes.is_empty() || bytes.len() > pixel_transport::MAX_FRAME_LEN {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
                 "invalid packet size",
@@ -130,7 +130,7 @@ impl Packet {
             let total = u32::from_be_bytes(packet[..4].try_into().unwrap()) as usize;
             let offset = u32::from_be_bytes(packet[4..8].try_into().unwrap()) as usize;
             if total == 0
-                || total > dsa_transport::MAX_FRAME_LEN
+                || total > pixel_transport::MAX_FRAME_LEN
                 || offset != result.len()
                 || offset + n - 8 > total
                 || expected.is_some_and(|value| value != total)

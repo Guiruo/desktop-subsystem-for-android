@@ -1,22 +1,22 @@
-//! The agents registered through `SMAppService`, from property lists inside DSA.app.
+//! The agents registered through `SMAppService`, from property lists inside Pixel.app.
 //!
 //! An agent whose property list sits in `~/Library/LaunchAgents` is a legacy agent to macOS:
-//! the notice of a new background item names it by its program's file name (`dsa-hostd`,
-//! `dsa-wm`) whatever bundle it names, unless the app has a Developer ID. An agent that DSA.app
+//! the notice of a new background item names it by its program's file name (`pixel-hostd`,
+//! `pixel-wm`) whatever bundle it names, unless the app has a Developer ID. An agent that Pixel.app
 //! registers itself, from `Contents/Library/LaunchAgents/<label>.plist` in its own bundle, is
-//! the app's own item: macOS shows it as DSA, with DSA's icon, and lists it under DSA in Login
+//! the app's own item: macOS shows it as Pixel, with Pixel's icon, and lists it under Pixel in Login
 //! Items settings.
 //!
 //! The property lists ship inside the app, so they cannot hold a path below the user's home.
 //! Each names its program relative to the bundle (`BundleProgram`), and instead of
 //! `StandardOutPath` it sets [`LOG_ENV`] to the log's file name: the program opens that file in
 //! the user's `logs` folder itself ([`log_to_agent_file`]), so the logs stay where the legacy
-//! agents wrote them. `dsa-hostd serve` is given no configuration argument and finds the
+//! agents wrote them. `pixel-hostd serve` is given no configuration argument and finds the
 //! configuration where it always looks (the user's, then the machine's).
 //!
-//! Registration runs in `dsa-hostd install-agent`, from DSA.app's `Contents/MacOS`, so the
-//! process's main bundle is DSA.app, as `SMAppService` requires. Where that cannot work (a
-//! development build outside DSA.app, a configuration named on the command line, a macOS
+//! Registration runs in `pixel-hostd install-agent`, from Pixel.app's `Contents/MacOS`, so the
+//! process's main bundle is Pixel.app, as `SMAppService` requires. Where that cannot work (a
+//! development build outside Pixel.app, a configuration named on the command line, a macOS
 //! without `SMAppService`, or a registration that fails) the legacy agents are installed
 //! instead ([`choose_path`]).
 
@@ -26,17 +26,17 @@ use crate::launchd::{APP_BUNDLE_ID, DEVICES_LABEL, LABEL, WM_LABEL};
 
 /// The environment variable a bundled agent sets to the file name of its log, which the
 /// program opens itself in the user's `logs` folder.
-pub const LOG_ENV: &str = "DSA_AGENT_LOG";
+pub const LOG_ENV: &str = "PIXEL_AGENT_LOG";
 
-/// Where the bundled property lists are, inside DSA.app's `Contents`.
+/// Where the bundled property lists are, inside Pixel.app's `Contents`.
 pub const BUNDLED_DIR: &str = "Library/LaunchAgents";
 
-/// One of DSA's three agents, as DSA.app ships it.
+/// One of Pixel's three agents, as Pixel.app ships it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BundledAgent {
     /// The launchd label, also the property list's file name without `.plist`.
     pub label: &'static str,
-    /// The program, relative to the bundle (DSA.app).
+    /// The program, relative to the bundle (Pixel.app).
     pub program: &'static str,
     /// The program's arguments after its name.
     pub arguments: &'static [&'static str],
@@ -53,31 +53,31 @@ impl BundledAgent {
     }
 }
 
-/// The service: `dsa-hostd serve`.
+/// The service: `pixel-hostd serve`.
 pub const HOSTD: BundledAgent = BundledAgent {
     label: LABEL,
-    program: "Contents/MacOS/dsa-hostd",
+    program: "Contents/MacOS/pixel-hostd",
     arguments: &["serve"],
     mach_service: None,
-    log: "dsa-hostd.log",
+    log: "pixel-hostd.log",
 };
 
 /// The window manager, with its Mach service.
 pub const WINDOW_MANAGER: BundledAgent = BundledAgent {
     label: WM_LABEL,
-    program: "Contents/Helpers/DSA Window Manager.app/Contents/MacOS/dsa-wm",
+    program: "Contents/Helpers/Pixel Window Manager.app/Contents/MacOS/pixel-wm",
     arguments: &[],
     mach_service: Some(WM_LABEL),
-    log: "dsa-wm.log",
+    log: "pixel-wm.log",
 };
 
 /// The device lender.
 pub const DEVICES: BundledAgent = BundledAgent {
     label: DEVICES_LABEL,
-    program: "Contents/Helpers/DSA Devices.app/Contents/MacOS/dsa-devices",
+    program: "Contents/Helpers/Pixel Devices.app/Contents/MacOS/pixel-devices",
     arguments: &[],
     mach_service: None,
-    log: "dsa-devices.log",
+    log: "pixel-devices.log",
 };
 
 /// The three agents, in the order they are registered.
@@ -90,7 +90,7 @@ fn xml_escape(text: &str) -> String {
         .replace('"', "&quot;")
 }
 
-/// The bundled property list of `agent` for DSA `version`. The packaging keeps a copy of each
+/// The bundled property list of `agent` for Pixel `version`. The packaging keeps a copy of each
 /// with `@VERSION@` in place of the version, which a test holds equal to this.
 pub fn bundled_plist(agent: &BundledAgent, version: &str) -> String {
     let name = agent.program.rsplit('/').next().unwrap_or(agent.program);
@@ -113,7 +113,7 @@ pub fn bundled_plist(agent: &BundledAgent, version: &str) -> String {
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
          <!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \
          \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n\
-         <!-- DSA {version} -->\n\
+         <!-- Pixel {version} -->\n\
          <plist version=\"1.0\">\n\
          <dict>\n\
          \t<key>Label</key>\n\
@@ -167,7 +167,7 @@ pub fn agent_log_path(home: &Path, file: &str) -> Option<PathBuf> {
 pub struct Situation {
     /// This macOS has the `SMAppService` class (13 and later).
     pub service_management: bool,
-    /// The program runs from DSA.app, which holds every bundled property list.
+    /// The program runs from Pixel.app, which holds every bundled property list.
     pub bundled_plists: bool,
     /// A configuration was named on the command line, which a bundled property list cannot
     /// carry.
@@ -177,7 +177,7 @@ pub struct Situation {
 /// How the agents are installed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InstallPath {
-    /// Registered by DSA.app through `SMAppService`.
+    /// Registered by Pixel.app through `SMAppService`.
     AppService,
     /// Written to `~/Library/LaunchAgents` and loaded with `launchctl`, for the reason given.
     Legacy(LegacyReason),
@@ -198,10 +198,10 @@ impl LegacyReason {
         match self {
             Self::NoServiceManagement => "this macOS has no SMAppService",
             Self::NotInApp => {
-                "this program does not run from DSA.app with its agent property lists"
+                "this program does not run from Pixel.app with its agent property lists"
             }
             Self::ConfigArgument => {
-                "a configuration was named, which the agents inside DSA.app cannot pass on"
+                "a configuration was named, which the agents inside Pixel.app cannot pass on"
             }
             Self::RegistrationFailed => "SMAppService did not register the agents",
         }
@@ -257,7 +257,7 @@ impl Status {
             Self::RequiresApproval => {
                 "requires approval in System Settings > General > Login Items".into()
             }
-            Self::NotFound => "not found in DSA.app".into(),
+            Self::NotFound => "not found in Pixel.app".into(),
             Self::Unknown(raw) => format!("unknown status {raw}"),
         }
     }
@@ -309,7 +309,7 @@ pub fn bundled_plists_in(contents: &Path) -> bool {
     })
 }
 
-/// Whether the program at `program` runs from DSA.app (`Contents/MacOS`) with every bundled
+/// Whether the program at `program` runs from Pixel.app (`Contents/MacOS`) with every bundled
 /// property list beside it.
 pub fn runs_from_app(program: &Path) -> bool {
     let Some(folder) = program.parent() else {
@@ -496,7 +496,7 @@ pub fn register_all(home: &Path, uid: u32) -> Result<Vec<(BundledAgent, Status)>
 }
 
 /// Installs the agents for the user whose home is `home`: through `SMAppService` when this
-/// program runs from DSA.app, else (or when that fails) as legacy agents. Says which path was
+/// program runs from Pixel.app, else (or when that fails) as legacy agents. Says which path was
 /// taken and each agent's status.
 #[cfg(target_os = "macos")]
 pub fn install(
@@ -519,7 +519,7 @@ pub fn install(
                     println!("{}: {}", agent.label, status.describe());
                 }
                 if ok {
-                    println!("registered the agents with SMAppService from DSA.app");
+                    println!("registered the agents with SMAppService from Pixel.app");
                     return Ok(InstallPath::AppService);
                 }
                 for agent in AGENTS {
@@ -547,7 +547,7 @@ pub fn install(
     Ok(InstallPath::Legacy(reason))
 }
 
-/// Unregisters the bundled agents (where `SMAppService` exists and this is DSA.app) and
+/// Unregisters the bundled agents (where `SMAppService` exists and this is Pixel.app) and
 /// removes any legacy ones.
 #[cfg(target_os = "macos")]
 pub fn uninstall(home: &Path, uid: u32) -> Result<(), String> {

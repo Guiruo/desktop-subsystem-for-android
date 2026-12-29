@@ -1,12 +1,13 @@
+using System;
 using System.Globalization;
-using Dsa.Settings.Core;
+using Pixel.Settings.Core;
 
-namespace Dsa.Setup
+namespace Pixel.Setup
 {
-    /// <summary>The words on the setup screens, in the user's display language: one of DSA's
+    /// <summary>The words on the setup screens, in the user's display language: one of Pixel's
     /// fourteen interface languages, picked as the settings app picks it (Traditional Chinese
     /// for zh-Hant, zh-TW, zh-HK and zh-MO, Simplified for the rest of Chinese, Brazilian
-    /// Portuguese for every Portuguese), and English for any other. Android, DSA, the product
+    /// Portuguese for every Portuguese), and English for any other. Android, Pixel, the product
     /// name and the commands are never translated.
     ///
     /// Each text is given in every language, in this order: English, Korean, Japanese,
@@ -14,8 +15,23 @@ namespace Dsa.Setup
     /// Russian, Italian, Vietnamese, Indonesian, Turkish.</summary>
     internal static class Text
     {
-        /// <summary>The language the screens are in, from the user's display language.</summary>
-        internal static UiLanguage Language { get; set; } = UiLanguage.Resolve(CultureInfo.CurrentUICulture);
+        /// <summary>The language the screens are in, from the user's display language.
+        /// This fork defaults to Simplified Chinese: a display language Pixel has no texts
+        /// for gets Chinese instead of English. English itself stays English, and every
+        /// other supported language is shown as before.</summary>
+        internal static UiLanguage Language { get; set; } = DefaultLanguage();
+
+        private static UiLanguage DefaultLanguage()
+        {
+            var resolved = UiLanguage.Resolve(CultureInfo.CurrentUICulture);
+            if (resolved == UiLanguage.English &&
+                !CultureInfo.CurrentUICulture.Name.StartsWith("en", StringComparison.OrdinalIgnoreCase))
+            {
+                return UiLanguage.ChineseSimplified;
+            }
+
+            return resolved;
+        }
 
         private static string Pick(string en, string ko, string ja, string zhCN, string zhTW, string es, string fr,
             string de, string ptBR, string ru, string it, string vi, string id, string tr)
@@ -38,22 +54,31 @@ namespace Dsa.Setup
         }
 
         public static string Caption => Pick(
-            "Desktop Subsystem for Android™ Setup",
-            "Desktop Subsystem for Android™ 설치",
-            "Desktop Subsystem for Android™ セットアップ",
-            "Desktop Subsystem for Android™ 安装程序",
-            "Desktop Subsystem for Android™ 安裝程式",
-            "Instalación de Desktop Subsystem for Android™",
-            "Installation de Desktop Subsystem for Android™",
-            "Desktop Subsystem for Android™ Setup",
-            "Instalação do Desktop Subsystem for Android™",
-            "Установка Desktop Subsystem for Android™",
-            "Installazione di Desktop Subsystem for Android™",
-            "Cài đặt Desktop Subsystem for Android™",
-            "Penyiapan Desktop Subsystem for Android™",
-            "Desktop Subsystem for Android™ Kurulumu");
-        public const string Title = "Desktop Subsystem for Android™";
-        public const string Publisher = "ThisIsThePy";
+            "归若的Pixel For Windows Setup",
+            "归若的Pixel For Windows 설치",
+            "归若的Pixel For Windows セットアップ",
+            "归若的Pixel For Windows 安装程序",
+            "归若的Pixel For Windows 安裝程式",
+            "Instalación de 归若的Pixel For Windows",
+            "Installation de 归若的Pixel For Windows",
+            "归若的Pixel For Windows Setup",
+            "Instalação do 归若的Pixel For Windows",
+            "Установка 归若的Pixel For Windows",
+            "Installazione di 归若的Pixel For Windows",
+            "Cài đặt 归若的Pixel For Windows",
+            "Penyiapan 归若的Pixel For Windows",
+            "归若的Pixel For Windows Kurulumu");
+        public const string Title = "归若的Pixel For Windows";
+
+        /// <summary>The name the window and the hero show, in every language.</summary>
+        public static string DisplayName => Title;
+
+        /// <summary>The window's caption: the display name alone in Simplified Chinese,
+        /// the localized setup caption in every other language.</summary>
+        public static string WindowCaption =>
+            Language == UiLanguage.ChineseSimplified ? DisplayName : Caption;
+
+        public const string Publisher = "归若的Pixel For Windows";
         public const string Architecture = "x64";
         public static string VersionChip => Pick(
             "Version {0}",
@@ -88,51 +113,51 @@ namespace Dsa.Setup
             "Android {0} (tetap)",
             "Android {0} (sabit)");
         public static string Logo => Pick(
-            "Desktop Subsystem for Android™ logo",
-            "Desktop Subsystem for Android™ 로고",
-            "Desktop Subsystem for Android™ のロゴ",
-            "Desktop Subsystem for Android™ 徽标",
-            "Desktop Subsystem for Android™ 標誌",
-            "Logotipo de Desktop Subsystem for Android™",
-            "Logo de Desktop Subsystem for Android™",
-            "Logo von Desktop Subsystem for Android™",
-            "Logotipo do Desktop Subsystem for Android™",
-            "Логотип Desktop Subsystem for Android™",
-            "Logo di Desktop Subsystem for Android™",
-            "Biểu trưng Desktop Subsystem for Android™",
-            "Logo Desktop Subsystem for Android™",
-            "Desktop Subsystem for Android™ logosu");
+            "归若的Pixel For Windows logo",
+            "归若的Pixel For Windows 로고",
+            "归若的Pixel For Windows のロゴ",
+            "归若的Pixel For Windows 徽标",
+            "归若的Pixel For Windows 標誌",
+            "Logotipo de 归若的Pixel For Windows",
+            "Logo de 归若的Pixel For Windows",
+            "Logo von 归若的Pixel For Windows",
+            "Logotipo do 归若的Pixel For Windows",
+            "Логотип 归若的Pixel For Windows",
+            "Logo di 归若的Pixel For Windows",
+            "Biểu trưng 归若的Pixel For Windows",
+            "Logo 归若的Pixel For Windows",
+            "归若的Pixel For Windows logosu");
 
         public static string InstallText => Pick(
-            "Run Android apps in their own windows on your desktop. Setup installs the DSA service and downloads Android (about 1.8 GB).",
-            "Android 앱을 데스크톱에서 각자의 창으로 실행합니다. 설치 프로그램이 DSA 서비스를 설치하고 Android를 내려받습니다(약 1.8GB).",
-            "Android アプリをデスクトップ上でそれぞれのウィンドウで実行します。セットアップは DSA サービスをインストールし、Android をダウンロードします (約 1.8 GB)。",
-            "在桌面上以各自独立的窗口运行 Android 应用。安装程序会安装 DSA 服务并下载 Android（约 1.8 GB）。",
-            "在桌面上以各自的視窗執行 Android 應用程式。安裝程式會安裝 DSA 服務並下載 Android (約 1.8 GB)。",
-            "Ejecute aplicaciones de Android en sus propias ventanas en el escritorio. El programa de instalación instala el servicio DSA y descarga Android (unos 1,8 GB).",
-            "Exécutez les applications Android dans leurs propres fenêtres sur votre bureau. Le programme d'installation installe le service DSA et télécharge Android (environ 1,8 Go).",
-            "Führen Sie Android-Apps in eigenen Fenstern auf Ihrem Desktop aus. Das Setup installiert den DSA-Dienst und lädt Android herunter (etwa 1,8 GB).",
-            "Execute apps Android em janelas próprias na sua área de trabalho. A instalação instala o serviço do DSA e baixa o Android (cerca de 1,8 GB).",
-            "Запускайте приложения Android в отдельных окнах на рабочем столе. Программа установки устанавливает службу DSA и скачивает Android (около 1,8 ГБ).",
-            "Esegui le app Android nelle loro finestre sul desktop. Il programma di installazione installa il servizio DSA e scarica Android (circa 1,8 GB).",
-            "Chạy ứng dụng Android trong cửa sổ riêng trên màn hình nền. Trình cài đặt sẽ cài dịch vụ DSA và tải xuống Android (khoảng 1,8 GB).",
-            "Jalankan aplikasi Android di jendelanya sendiri di desktop Anda. Penyiapan memasang layanan DSA dan mengunduh Android (sekitar 1,8 GB).",
-            "Android uygulamalarını masaüstünüzde kendi pencerelerinde çalıştırın. Kurulum, DSA hizmetini yükler ve Android'i indirir (yaklaşık 1,8 GB).");
+            "Run Android apps in their own windows on your desktop. Setup installs the Pixel service and downloads Android (about 1.8 GB).",
+            "Android 앱을 데스크톱에서 각자의 창으로 실행합니다. 설치 프로그램이 Pixel 서비스를 설치하고 Android를 내려받습니다(약 1.8GB).",
+            "Android アプリをデスクトップ上でそれぞれのウィンドウで実行します。セットアップは Pixel サービスをインストールし、Android をダウンロードします (約 1.8 GB)。",
+            "在桌面上以各自独立的窗口运行 Android 应用。安装程序会安装 Pixel 服务并下载 Android（约 1.8 GB）。",
+            "在桌面上以各自的視窗執行 Android 應用程式。安裝程式會安裝 Pixel 服務並下載 Android (約 1.8 GB)。",
+            "Ejecute aplicaciones de Android en sus propias ventanas en el escritorio. El programa de instalación instala el servicio Pixel y descarga Android (unos 1,8 GB).",
+            "Exécutez les applications Android dans leurs propres fenêtres sur votre bureau. Le programme d'installation installe le service Pixel et télécharge Android (environ 1,8 Go).",
+            "Führen Sie Android-Apps in eigenen Fenstern auf Ihrem Desktop aus. Das Setup installiert den Pixel-Dienst und lädt Android herunter (etwa 1,8 GB).",
+            "Execute apps Android em janelas próprias na sua área de trabalho. A instalação instala o serviço do Pixel e baixa o Android (cerca de 1,8 GB).",
+            "Запускайте приложения Android в отдельных окнах на рабочем столе. Программа установки устанавливает службу Pixel и скачивает Android (около 1,8 ГБ).",
+            "Esegui le app Android nelle loro finestre sul desktop. Il programma di installazione installa il servizio Pixel e scarica Android (circa 1,8 GB).",
+            "Chạy ứng dụng Android trong cửa sổ riêng trên màn hình nền. Trình cài đặt sẽ cài dịch vụ Pixel và tải xuống Android (khoảng 1,8 GB).",
+            "Jalankan aplikasi Android di jendelanya sendiri di desktop Anda. Penyiapan memasang layanan Pixel dan mengunduh Android (sekitar 1,8 GB).",
+            "Android uygulamalarını masaüstünüzde kendi pencerelerinde çalıştırın. Kurulum, Pixel hizmetini yükler ve Android'i indirir (yaklaşık 1,8 GB).");
         public static string InstallTextBundledImage => Pick(
-            "Run Android apps in their own windows on your desktop. Setup installs the DSA service and Android.",
-            "Android 앱을 데스크톱에서 각자의 창으로 실행합니다. 설치 프로그램이 DSA 서비스와 Android를 설치합니다.",
-            "Android アプリをデスクトップ上でそれぞれのウィンドウで実行します。セットアップは DSA サービスと Android をインストールします。",
-            "在桌面上以各自独立的窗口运行 Android 应用。安装程序会安装 DSA 服务和 Android。",
-            "在桌面上以各自的視窗執行 Android 應用程式。安裝程式會安裝 DSA 服務和 Android。",
-            "Ejecute aplicaciones de Android en sus propias ventanas en el escritorio. El programa de instalación instala el servicio DSA y Android.",
-            "Exécutez les applications Android dans leurs propres fenêtres sur votre bureau. Le programme d'installation installe le service DSA et Android.",
-            "Führen Sie Android-Apps in eigenen Fenstern auf Ihrem Desktop aus. Das Setup installiert den DSA-Dienst und Android.",
-            "Execute apps Android em janelas próprias na sua área de trabalho. A instalação instala o serviço do DSA e o Android.",
-            "Запускайте приложения Android в отдельных окнах на рабочем столе. Программа установки устанавливает службу DSA и Android.",
-            "Esegui le app Android nelle loro finestre sul desktop. Il programma di installazione installa il servizio DSA e Android.",
-            "Chạy ứng dụng Android trong cửa sổ riêng trên màn hình nền. Trình cài đặt sẽ cài dịch vụ DSA và Android.",
-            "Jalankan aplikasi Android di jendelanya sendiri di desktop Anda. Penyiapan memasang layanan DSA dan Android.",
-            "Android uygulamalarını masaüstünüzde kendi pencerelerinde çalıştırın. Kurulum, DSA hizmetini ve Android'i yükler.");
+            "Run Android apps in their own windows on your desktop. Setup installs the Pixel service and Android.",
+            "Android 앱을 데스크톱에서 각자의 창으로 실행합니다. 설치 프로그램이 Pixel 서비스와 Android를 설치합니다.",
+            "Android アプリをデスクトップ上でそれぞれのウィンドウで実行します。セットアップは Pixel サービスと Android をインストールします。",
+            "在桌面上以各自独立的窗口运行 Android 应用。安装程序会安装 Pixel 服务和 Android。",
+            "在桌面上以各自的視窗執行 Android 應用程式。安裝程式會安裝 Pixel 服務和 Android。",
+            "Ejecute aplicaciones de Android en sus propias ventanas en el escritorio. El programa de instalación instala el servicio Pixel y Android.",
+            "Exécutez les applications Android dans leurs propres fenêtres sur votre bureau. Le programme d'installation installe le service Pixel et Android.",
+            "Führen Sie Android-Apps in eigenen Fenstern auf Ihrem Desktop aus. Das Setup installiert den Pixel-Dienst und Android.",
+            "Execute apps Android em janelas próprias na sua área de trabalho. A instalação instala o serviço do Pixel e o Android.",
+            "Запускайте приложения Android в отдельных окнах на рабочем столе. Программа установки устанавливает службу Pixel и Android.",
+            "Esegui le app Android nelle loro finestre sul desktop. Il programma di installazione installa il servizio Pixel e Android.",
+            "Chạy ứng dụng Android trong cửa sổ riêng trên màn hình nền. Trình cài đặt sẽ cài dịch vụ Pixel và Android.",
+            "Jalankan aplikasi Android di jendelanya sendiri di desktop Anda. Penyiapan memasang layanan Pixel dan Android.",
+            "Android uygulamalarını masaüstünüzde kendi pencerelerinde çalıştırın. Kurulum, Pixel hizmetini ve Android'i yükler.");
         public static string LocationHeader => Pick(
             "Install location",
             "설치 위치",
@@ -152,7 +177,7 @@ namespace Dsa.Setup
             "Android images in {0}",
             "Android 이미지 위치: {0}",
             "Android イメージの場所: {0}",
-            "Android 映像位置：{0}",
+            "Android 镜像位置：{0}",
             "Android 映像位置：{0}",
             "Imágenes de Android en {0}",
             "Images Android dans {0}",
@@ -195,33 +220,32 @@ namespace Dsa.Setup
             "Yükleyerek ");
         public const string LegalLink = "Apache License 2.0";
         public static string LegalAfter => Pick(
-            ". DSA is an independent open-source project. It is not affiliated with, " +
+            ". Pixel is an independent open-source project. It is not affiliated with, " +
             "endorsed by or sponsored by Microsoft or Google. Android is a trademark of Google LLC.",
-            "에 동의하게 됩니다. DSA는 독립 오픈 소스 프로젝트이며 Microsoft나 Google과 " +
+            "에 동의하게 됩니다. Pixel는 독립 오픈 소스 프로젝트이며 Microsoft나 Google과 " +
             "제휴하거나 그 보증이나 후원을 받지 않습니다. Android는 Google LLC의 상표입니다.",
-            " に同意したことになります。DSA は独立したオープンソース プロジェクトです。" +
+            " に同意したことになります。Pixel は独立したオープンソース プロジェクトです。" +
             "Microsoft および Google とは提携しておらず、両社による承認や後援も受けていません。Android は Google LLC の商標です。",
-            "。DSA 是一个独立的开源项目，与 Microsoft 或 Google 没有关联，也未获得二者的认可或赞助。" +
-            "Android 是 Google LLC 的商标。",
-            "。DSA 是獨立的開放原始碼專案，與 Microsoft 或 Google 沒有任何關聯，也未獲得其背書或贊助。" +
+            "。Pixel 是一个独立的开源项目，与 Microsoft、Google 没有关联，也未获得二者的认可或赞助。Android 是 Google LLC 的商标。",
+            "。Pixel 是獨立的開放原始碼專案，與 Microsoft 或 Google 沒有任何關聯，也未獲得其背書或贊助。" +
             "Android 是 Google LLC 的商標。",
-            ". DSA es un proyecto independiente de código abierto. No está afiliado a Microsoft ni a Google, " +
+            ". Pixel es un proyecto independiente de código abierto. No está afiliado a Microsoft ni a Google, " +
             "ni cuenta con su respaldo o patrocinio. Android es una marca comercial de Google LLC.",
-            ". DSA est un projet open source indépendant. Il n'est ni affilié à Microsoft ou à Google, " +
+            ". Pixel est un projet open source indépendant. Il n'est ni affilié à Microsoft ou à Google, " +
             "ni approuvé ou parrainé par eux. Android est une marque de Google LLC.",
-            " zu. DSA ist ein unabhängiges Open-Source-Projekt. Es steht in keiner Verbindung zu Microsoft " +
+            " zu. Pixel ist ein unabhängiges Open-Source-Projekt. Es steht in keiner Verbindung zu Microsoft " +
             "oder Google und wird von ihnen weder unterstützt noch gesponsert. Android ist eine Marke von Google LLC.",
-            ". O DSA é um projeto de código aberto independente. Ele não é afiliado à Microsoft nem ao Google, " +
+            ". O Pixel é um projeto de código aberto independente. Ele não é afiliado à Microsoft nem ao Google, " +
             "nem endossado ou patrocinado por eles. Android é uma marca registrada da Google LLC.",
-            ". DSA является независимым проектом с открытым исходным кодом. Он не связан с Microsoft или Google, " +
+            ". Pixel является независимым проектом с открытым исходным кодом. Он не связан с Microsoft или Google, " +
             "не одобрен и не спонсируется ими. Android является товарным знаком Google LLC.",
-            ". DSA è un progetto open source indipendente. Non è affiliato a Microsoft o Google, " +
+            ". Pixel è un progetto open source indipendente. Non è affiliato a Microsoft o Google, " +
             "né approvato o sponsorizzato da loro. Android è un marchio di Google LLC.",
-            ". DSA là một dự án mã nguồn mở độc lập. DSA không liên kết với Microsoft hay Google, " +
+            ". Pixel là một dự án mã nguồn mở độc lập. Pixel không liên kết với Microsoft hay Google, " +
             "và không được hai công ty này xác nhận hoặc tài trợ. Android là nhãn hiệu của Google LLC.",
-            ". DSA adalah proyek sumber terbuka yang independen. DSA tidak berafiliasi dengan, tidak didukung oleh, " +
+            ". Pixel adalah proyek sumber terbuka yang independen. Pixel tidak berafiliasi dengan, tidak didukung oleh, " +
             "dan tidak disponsori oleh Microsoft maupun Google. Android adalah merek dagang Google LLC.",
-            "'ı kabul etmiş olursunuz. DSA bağımsız bir açık kaynak projesidir. Microsoft veya Google ile bağlantılı " +
+            "'ı kabul etmiş olursunuz. Pixel bağımsız bir açık kaynak projesidir. Microsoft veya Google ile bağlantılı " +
             "değildir, onlar tarafından onaylanmamış ve desteklenmemektedir. Android, Google LLC'nin ticari markasıdır.");
         public const string LicenseUrl = "https://www.apache.org/licenses/LICENSE-2.0";
 
@@ -245,7 +269,7 @@ namespace Dsa.Setup
             "Folder for the Android images, settings and logs",
             "Android 이미지, 설정, 로그를 둘 폴더",
             "Android のイメージ、設定、ログを置くフォルダー",
-            "存放 Android 映像、设置和日志的文件夹",
+            "存放 Android 镜像、设置和日志的文件夹",
             "存放 Android 映像、設定和記錄的資料夾",
             "Carpeta para las imágenes, la configuración y los registros de Android",
             "Dossier des images, des paramètres et des journaux d'Android",
@@ -257,35 +281,35 @@ namespace Dsa.Setup
             "Folder untuk image, pengaturan, dan log Android",
             "Android görüntüleri, ayarları ve günlükleri için klasör");
         public static string OptionsDataNote => Pick(
-            "Each user's Android data is kept in their own profile, under AppData\\Local\\DSA.",
-            "사용자마다 Android 데이터는 각자의 프로필 아래 AppData\\Local\\DSA에 보관됩니다.",
-            "各ユーザーの Android データは、そのユーザーのプロファイルの AppData\\Local\\DSA に保存されます。",
-            "每个用户的 Android 数据保存在其个人配置文件的 AppData\\Local\\DSA 下。",
-            "每位使用者的 Android 資料保存在其設定檔的 AppData\\Local\\DSA 下。",
-            "Los datos de Android de cada usuario se guardan en su propio perfil, en AppData\\Local\\DSA.",
-            "Les données Android de chaque utilisateur sont conservées dans son propre profil, sous AppData\\Local\\DSA.",
-            "Die Android-Daten jedes Benutzers liegen in seinem eigenen Profil unter AppData\\Local\\DSA.",
-            "Os dados do Android de cada usuário ficam no próprio perfil, em AppData\\Local\\DSA.",
-            "Данные Android каждого пользователя хранятся в его собственном профиле, в папке AppData\\Local\\DSA.",
-            "I dati di Android di ogni utente sono conservati nel suo profilo, in AppData\\Local\\DSA.",
-            "Dữ liệu Android của từng người dùng được lưu trong hồ sơ riêng của họ, tại AppData\\Local\\DSA.",
-            "Data Android setiap pengguna disimpan di profilnya sendiri, di AppData\\Local\\DSA.",
-            "Her kullanıcının Android verileri kendi profilinde, AppData\\Local\\DSA altında tutulur.");
+            "Each user's Android data is kept in their own profile, under AppData\\Local\\Pixel.",
+            "사용자마다 Android 데이터는 각자의 프로필 아래 AppData\\Local\\Pixel에 보관됩니다.",
+            "各ユーザーの Android データは、そのユーザーのプロファイルの AppData\\Local\\Pixel に保存されます。",
+            "每个用户的 Android 数据保存在各自的用户配置文件中，位于 AppData\\Local\\Pixel 下。",
+            "每位使用者的 Android 資料保存在其設定檔的 AppData\\Local\\Pixel 下。",
+            "Los datos de Android de cada usuario se guardan en su propio perfil, en AppData\\Local\\Pixel.",
+            "Les données Android de chaque utilisateur sont conservées dans son propre profil, sous AppData\\Local\\Pixel.",
+            "Die Android-Daten jedes Benutzers liegen in seinem eigenen Profil unter AppData\\Local\\Pixel.",
+            "Os dados do Android de cada usuário ficam no próprio perfil, em AppData\\Local\\Pixel.",
+            "Данные Android каждого пользователя хранятся в его собственном профиле, в папке AppData\\Local\\Pixel.",
+            "I dati di Android di ogni utente sono conservati nel suo profilo, in AppData\\Local\\Pixel.",
+            "Dữ liệu Android của từng người dùng được lưu trong hồ sơ riêng của họ, tại AppData\\Local\\Pixel.",
+            "Data Android setiap pengguna disimpan di profilnya sendiri, di AppData\\Local\\Pixel.",
+            "Her kullanıcının Android verileri kendi profilinde, AppData\\Local\\Pixel altında tutulur.");
         public static string OptionsInvalid => Pick(
-            "Choose a full path, such as C:\\Program Files\\DSA.",
-            "C:\\Program Files\\DSA처럼 전체 경로를 고르세요.",
-            "C:\\Program Files\\DSA のような完全なパスを選んでください。",
-            "请选择完整路径，例如 C:\\Program Files\\DSA。",
-            "請選擇完整路徑，例如 C:\\Program Files\\DSA。",
-            "Elija una ruta completa, como C:\\Program Files\\DSA.",
-            "Choisissez un chemin complet, par exemple C:\\Program Files\\DSA.",
-            "Wählen Sie einen vollständigen Pfad, etwa C:\\Program Files\\DSA.",
-            "Escolha um caminho completo, como C:\\Program Files\\DSA.",
-            "Выберите полный путь, например C:\\Program Files\\DSA.",
-            "Scegli un percorso completo, ad esempio C:\\Program Files\\DSA.",
-            "Hãy chọn đường dẫn đầy đủ, chẳng hạn C:\\Program Files\\DSA.",
-            "Pilih jalur lengkap, misalnya C:\\Program Files\\DSA.",
-            "C:\\Program Files\\DSA gibi tam bir yol seçin.");
+            "Choose a full path, such as C:\\Program Files\\Pixel.",
+            "C:\\Program Files\\Pixel처럼 전체 경로를 고르세요.",
+            "C:\\Program Files\\Pixel のような完全なパスを選んでください。",
+            "请选择完整路径，例如 C:\\Program Files\\Pixel。",
+            "請選擇完整路徑，例如 C:\\Program Files\\Pixel。",
+            "Elija una ruta completa, como C:\\Program Files\\Pixel.",
+            "Choisissez un chemin complet, par exemple C:\\Program Files\\Pixel.",
+            "Wählen Sie einen vollständigen Pfad, etwa C:\\Program Files\\Pixel.",
+            "Escolha um caminho completo, como C:\\Program Files\\Pixel.",
+            "Выберите полный путь, например C:\\Program Files\\Pixel.",
+            "Scegli un percorso completo, ad esempio C:\\Program Files\\Pixel.",
+            "Hãy chọn đường dẫn đầy đủ, chẳng hạn C:\\Program Files\\Pixel.",
+            "Pilih jalur lengkap, misalnya C:\\Program Files\\Pixel.",
+            "C:\\Program Files\\Pixel gibi tam bir yol seçin.");
         public static string BrowseButton => Pick(
             "Browse",
             "찾아보기",
@@ -320,7 +344,7 @@ namespace Dsa.Setup
             "Choose the folder for the Android images, settings and logs",
             "Android 이미지, 설정, 로그를 둘 폴더 선택",
             "Android のイメージ、設定、ログを置くフォルダーの選択",
-            "选择存放 Android 映像、设置和日志的文件夹",
+            "选择存放 Android 镜像、设置和日志的文件夹",
             "選擇存放 Android 映像、設定和記錄的資料夾",
             "Elija la carpeta para las imágenes, la configuración y los registros de Android",
             "Choisissez le dossier des images, des paramètres et des journaux d'Android",
@@ -333,20 +357,20 @@ namespace Dsa.Setup
             "Android görüntüleri, ayarları ve günlükleri için klasörü seçin");
 
         public static string ModifyText => Pick(
-            "Desktop Subsystem for Android is installed. Repair puts back missing or damaged files. Uninstall removes the program and the downloaded Android images, and keeps each user's Android data.",
-            "Desktop Subsystem for Android가 설치되어 있습니다. 복구하면 없어지거나 손상된 파일을 되돌립니다. 제거하면 프로그램과 내려받은 Android 이미지를 지우고, 사용자마다의 Android 데이터는 남깁니다.",
-            "Desktop Subsystem for Android はインストールされています。[修復] は、見つからないファイルや破損したファイルを元に戻します。[アンインストール] は、プログラムとダウンロードした Android イメージを削除し、各ユーザーの Android データは残します。",
-            "Desktop Subsystem for Android 已安装。“修复”会恢复缺失或损坏的文件。“卸载”会删除程序和已下载的 Android 映像，并保留每个用户的 Android 数据。",
-            "Desktop Subsystem for Android 已安裝。「修復」會還原遺失或損毀的檔案。「解除安裝」會移除程式和已下載的 Android 映像，並保留每位使用者的 Android 資料。",
-            "Desktop Subsystem for Android está instalado. Reparar restaura los archivos que faltan o están dañados. Desinstalar quita el programa y las imágenes de Android descargadas, y conserva los datos de Android de cada usuario.",
-            "Desktop Subsystem for Android est installé. Réparer remet en place les fichiers manquants ou endommagés. Désinstaller supprime le programme et les images Android téléchargées, et conserve les données Android de chaque utilisateur.",
-            "Desktop Subsystem for Android ist installiert. „Reparieren“ stellt fehlende oder beschädigte Dateien wieder her. „Deinstallieren“ entfernt das Programm und die heruntergeladenen Android-Images und behält die Android-Daten jedes Benutzers.",
-            "O Desktop Subsystem for Android está instalado. Reparar restaura arquivos ausentes ou danificados. Desinstalar remove o programa e as imagens do Android baixadas, e mantém os dados do Android de cada usuário.",
-            "Desktop Subsystem for Android установлен. «Восстановить» возвращает отсутствующие или повреждённые файлы. «Удалить» удаляет программу и скачанные образы Android, но сохраняет данные Android каждого пользователя.",
-            "Desktop Subsystem for Android è installato. Ripara ripristina i file mancanti o danneggiati. Disinstalla rimuove il programma e le immagini di Android scaricate, e mantiene i dati di Android di ogni utente.",
-            "Desktop Subsystem for Android đã được cài đặt. Sửa chữa sẽ khôi phục các tệp bị thiếu hoặc bị hỏng. Gỡ cài đặt sẽ xóa chương trình và các ảnh hệ thống Android đã tải xuống, nhưng giữ lại dữ liệu Android của từng người dùng.",
-            "Desktop Subsystem for Android sudah terpasang. Perbaiki mengembalikan file yang hilang atau rusak. Copot pemasangan menghapus program dan image Android yang diunduh, serta menyimpan data Android setiap pengguna.",
-            "Desktop Subsystem for Android yüklü. Onar, eksik veya hasarlı dosyaları geri getirir. Kaldır, programı ve indirilen Android görüntülerini kaldırır; her kullanıcının Android verilerini korur.");
+            "归若的Pixel For Windows is installed. Repair puts back missing or damaged files. Uninstall removes the program and the downloaded Android images, and keeps each user's Android data.",
+            "归若的Pixel For Windows가 설치되어 있습니다. 복구하면 없어지거나 손상된 파일을 되돌립니다. 제거하면 프로그램과 내려받은 Android 이미지를 지우고, 사용자마다의 Android 데이터는 남깁니다.",
+            "归若的Pixel For Windows はインストールされています。[修復] は、見つからないファイルや破損したファイルを元に戻します。[アンインストール] は、プログラムとダウンロードした Android イメージを削除し、各ユーザーの Android データは残します。",
+            "归若的Pixel For Windows 已安装。“修复”会恢复缺失或损坏的文件。“卸载”会删除程序和已下载的 Android 镜像，并保留每个用户的 Android 数据。",
+            "归若的Pixel For Windows 已安裝。「修復」會還原遺失或損毀的檔案。「解除安裝」會移除程式和已下載的 Android 映像，並保留每位使用者的 Android 資料。",
+            "归若的Pixel For Windows está instalado. Reparar restaura los archivos que faltan o están dañados. Desinstalar quita el programa y las imágenes de Android descargadas, y conserva los datos de Android de cada usuario.",
+            "归若的Pixel For Windows est installé. Réparer remet en place les fichiers manquants ou endommagés. Désinstaller supprime le programme et les images Android téléchargées, et conserve les données Android de chaque utilisateur.",
+            "归若的Pixel For Windows ist installiert. „Reparieren“ stellt fehlende oder beschädigte Dateien wieder her. „Deinstallieren“ entfernt das Programm und die heruntergeladenen Android-Images und behält die Android-Daten jedes Benutzers.",
+            "O 归若的Pixel For Windows está instalado. Reparar restaura arquivos ausentes ou danificados. Desinstalar remove o programa e as imagens do Android baixadas, e mantém os dados do Android de cada usuário.",
+            "归若的Pixel For Windows установлен. «Восстановить» возвращает отсутствующие или повреждённые файлы. «Удалить» удаляет программу и скачанные образы Android, но сохраняет данные Android каждого пользователя.",
+            "归若的Pixel For Windows è installato. Ripara ripristina i file mancanti o danneggiati. Disinstalla rimuove il programma e le immagini di Android scaricate, e mantiene i dati di Android di ogni utente.",
+            "归若的Pixel For Windows đã được cài đặt. Sửa chữa sẽ khôi phục các tệp bị thiếu hoặc bị hỏng. Gỡ cài đặt sẽ xóa chương trình và các ảnh hệ thống Android đã tải xuống, nhưng giữ lại dữ liệu Android của từng người dùng.",
+            "归若的Pixel For Windows sudah terpasang. Perbaiki mengembalikan file yang hilang atau rusak. Copot pemasangan menghapus program dan image Android yang diunduh, serta menyimpan data Android setiap pengguna.",
+            "归若的Pixel For Windows yüklü. Onar, eksik veya hasarlı dosyaları geri getirir. Kaldır, programı ve indirilen Android görüntülerini kaldırır; her kullanıcının Android verilerini korur.");
         public static string InstalledLocation => Pick(
             "Installed in {0}",
             "설치 위치: {0}",
@@ -362,6 +386,70 @@ namespace Dsa.Setup
             "Đã cài đặt tại {0}",
             "Terpasang di {0}",
             "Yükleme konumu: {0}");
+
+        // The migration screen, shown when an old DSA installation is found. Simplified
+        // and Traditional Chinese and English are written out; the other languages show
+        // the English until they are translated.
+        public static string MigrationHeader => Pick(
+            "Migrate your Android data",
+            "Migrate your Android data",
+            "Migrate your Android data",
+            "迁移你的 Android 数据",
+            "遷移你的 Android 資料",
+            "Migrate your Android data",
+            "Migrate your Android data",
+            "Migrate your Android data",
+            "Migrate your Android data",
+            "Migrate your Android data",
+            "Migrate your Android data",
+            "Migrate your Android data",
+            "Migrate your Android data",
+            "Migrate your Android data");
+        public static string MigrationText => Pick(
+            "An earlier DSA installation was found on this computer. Setup can move its Android images, settings and each user's Android disk into Pixel's folders, verify the copies, and stop the old service, so the two never reach for the same data. The old copy is kept until the move is verified; if anything fails, nothing is deleted and the installation stops. You can uninstall the old product afterwards.",
+            "An earlier DSA installation was found on this computer. Setup can move its Android images, settings and each user's Android disk into Pixel's folders, verify the copies, and stop the old service, so the two never reach for the same data. The old copy is kept until the move is verified; if anything fails, nothing is deleted and the installation stops. You can uninstall the old product afterwards.",
+            "An earlier DSA installation was found on this computer. Setup can move its Android images, settings and each user's Android disk into Pixel's folders, verify the copies, and stop the old service, so the two never reach for the same data. The old copy is kept until the move is verified; if anything fails, nothing is deleted and the installation stops. You can uninstall the old product afterwards.",
+            "在这台电脑上发现了旧版 DSA。安装程序可以把它的 Android 镜像、设置和每个用户的 Android 磁盘移到 Pixel 的文件夹，校验复制结果，并停用旧服务，避免两个子系统同时使用同一份数据。迁移校验完成前旧数据不会删除；任何一步失败都不会删数据，安装也会中止。之后你可以再卸载旧版。",
+            "在這台電腦上發現了舊版 DSA。安裝程式可以把它的 Android 映像、設定和每位使用者的 Android 磁碟移到 Pixel 的資料夾，校驗複製結果，並停用舊服務，避免兩個子系統同時使用同一份資料。遷移校驗完成前舊資料不會刪除；任何一步失敗都不會刪資料，安裝也會中止。之後你可以再解除安裝舊版。",
+            "An earlier DSA installation was found on this computer. Setup can move its Android images, settings and each user's Android disk into Pixel's folders, verify the copies, and stop the old service, so the two never reach for the same data. The old copy is kept until the move is verified; if anything fails, nothing is deleted and the installation stops. You can uninstall the old product afterwards.",
+            "An earlier DSA installation was found on this computer. Setup can move its Android images, settings and each user's Android disk into Pixel's folders, verify the copies, and stop the old service, so the two never reach for the same data. The old copy is kept until the move is verified; if anything fails, nothing is deleted and the installation stops. You can uninstall the old product afterwards.",
+            "An earlier DSA installation was found on this computer. Setup can move its Android images, settings and each user's Android disk into Pixel's folders, verify the copies, and stop the old service, so the two never reach for the same data. The old copy is kept until the move is verified; if anything fails, nothing is deleted and the installation stops. You can uninstall the old product afterwards.",
+            "An earlier DSA installation was found on this computer. Setup can move its Android images, settings and each user's Android disk into Pixel's folders, verify the copies, and stop the old service, so the two never reach for the same data. The old copy is kept until the move is verified; if anything fails, nothing is deleted and the installation stops. You can uninstall the old product afterwards.",
+            "An earlier DSA installation was found on this computer. Setup can move its Android images, settings and each user's Android disk into Pixel's folders, verify the copies, and stop the old service, so the two never reach for the same data. The old copy is kept until the move is verified; if anything fails, nothing is deleted and the installation stops. You can uninstall the old product afterwards.",
+            "An earlier DSA installation was found on this computer. Setup can move its Android images, settings and each user's Android disk into Pixel's folders, verify the copies, and stop the old service, so the two never reach for the same data. The old copy is kept until the move is verified; if anything fails, nothing is deleted and the installation stops. You can uninstall the old product afterwards.",
+            "An earlier DSA installation was found on this computer. Setup can move its Android images, settings and each user's Android disk into Pixel's folders, verify the copies, and stop the old service, so the two never reach for the same data. The old copy is kept until the move is verified; if anything fails, nothing is deleted and the installation stops. You can uninstall the old product afterwards.",
+            "An earlier DSA installation was found on this computer. Setup can move its Android images, settings and each user's Android disk into Pixel's folders, verify the copies, and stop the old service, so the two never reach for the same data. The old copy is kept until the move is verified; if anything fails, nothing is deleted and the installation stops. You can uninstall the old product afterwards.",
+            "An earlier DSA installation was found on this computer. Setup can move its Android images, settings and each user's Android disk into Pixel's folders, verify the copies, and stop the old service, so the two never reach for the same data. The old copy is kept until the move is verified; if anything fails, nothing is deleted and the installation stops. You can uninstall the old product afterwards.");
+        public static string MigrateButton => Pick(
+            "Migrate and install",
+            "Migrate and install",
+            "Migrate and install",
+            "迁移并安装",
+            "遷移並安裝",
+            "Migrate and install",
+            "Migrate and install",
+            "Migrate and install",
+            "Migrate and install",
+            "Migrate and install",
+            "Migrate and install",
+            "Migrate and install",
+            "Migrate and install",
+            "Migrate and install");
+        public static string SkipMigrationButton => Pick(
+            "Install without migrating",
+            "Install without migrating",
+            "Install without migrating",
+            "不迁移，直接安装",
+            "不遷移，直接安裝",
+            "Install without migrating",
+            "Install without migrating",
+            "Install without migrating",
+            "Install without migrating",
+            "Install without migrating",
+            "Install without migrating",
+            "Install without migrating",
+            "Install without migrating",
+            "Install without migrating");
 
         public static string ProgressInstall => Pick(
             "Installing",
@@ -485,35 +573,35 @@ namespace Dsa.Setup
             "Terpasang",
             "Yüklendi");
         public static string SuccessInstallText => Pick(
-            "Android is downloading in the background. Type dsa status in a terminal to follow it.",
-            "Android를 백그라운드에서 내려받고 있습니다. 진행 상황은 터미널에서 dsa status를 입력해 확인하세요.",
-            "Android をバックグラウンドでダウンロードしています。進行状況はターミナルで dsa status と入力して確認してください。",
-            "Android 正在后台下载。在终端中输入 dsa status 可查看进度。",
-            "Android 正在背景下載。在終端機中輸入 dsa status 即可查看進度。",
-            "Android se está descargando en segundo plano. Escriba dsa status en un terminal para seguir el progreso.",
-            "Android se télécharge en arrière-plan. Tapez dsa status dans un terminal pour suivre la progression.",
-            "Android wird im Hintergrund heruntergeladen. Geben Sie dsa status in einem Terminal ein, um den Fortschritt zu verfolgen.",
-            "O Android está sendo baixado em segundo plano. Digite dsa status em um terminal para acompanhar.",
-            "Android скачивается в фоновом режиме. Чтобы следить за ходом, введите dsa status в терминале.",
-            "Android viene scaricato in background. Digita dsa status in un terminale per seguire l'avanzamento.",
-            "Android đang được tải xuống trong nền. Nhập dsa status trong cửa sổ dòng lệnh để theo dõi.",
-            "Android sedang diunduh di latar belakang. Ketik dsa status di terminal untuk memantaunya.",
-            "Android arka planda indiriliyor. İlerlemeyi izlemek için bir terminale dsa status yazın.");
+            "Android is downloading in the background. Type pixel status in a terminal to follow it.",
+            "Android를 백그라운드에서 내려받고 있습니다. 진행 상황은 터미널에서 pixel status를 입력해 확인하세요.",
+            "Android をバックグラウンドでダウンロードしています。進行状況はターミナルで pixel status と入力して確認してください。",
+            "Android 正在后台下载。在终端中输入 pixel status 可查看进度。",
+            "Android 正在背景下載。在終端機中輸入 pixel status 即可查看進度。",
+            "Android se está descargando en segundo plano. Escriba pixel status en un terminal para seguir el progreso.",
+            "Android se télécharge en arrière-plan. Tapez pixel status dans un terminal pour suivre la progression.",
+            "Android wird im Hintergrund heruntergeladen. Geben Sie pixel status in einem Terminal ein, um den Fortschritt zu verfolgen.",
+            "O Android está sendo baixado em segundo plano. Digite pixel status em um terminal para acompanhar.",
+            "Android скачивается в фоновом режиме. Чтобы следить за ходом, введите pixel status в терминале.",
+            "Android viene scaricato in background. Digita pixel status in un terminale per seguire l'avanzamento.",
+            "Android đang được tải xuống trong nền. Nhập pixel status trong cửa sổ dòng lệnh để theo dõi.",
+            "Android sedang diunduh di latar belakang. Ketik pixel status di terminal untuk memantaunya.",
+            "Android arka planda indiriliyor. İlerlemeyi izlemek için bir terminale pixel status yazın.");
         public static string SuccessInstallTextBundledImage => Pick(
-            "The DSA service is running. Type dsa status in a terminal to see your Android.",
-            "DSA 서비스가 실행 중입니다. 내 Android 상태는 터미널에서 dsa status를 입력해 확인하세요.",
-            "DSA サービスが実行中です。Android の状態はターミナルで dsa status と入力して確認してください。",
-            "DSA 服务正在运行。在终端中输入 dsa status 可查看你的 Android。",
-            "DSA 服務正在執行。在終端機中輸入 dsa status 即可查看您的 Android。",
-            "El servicio DSA se está ejecutando. Escriba dsa status en un terminal para ver su Android.",
-            "Le service DSA est en cours d'exécution. Tapez dsa status dans un terminal pour voir votre Android.",
-            "Der DSA-Dienst wird ausgeführt. Geben Sie dsa status in einem Terminal ein, um Ihr Android zu sehen.",
-            "O serviço do DSA está em execução. Digite dsa status em um terminal para ver seu Android.",
-            "Служба DSA запущена. Чтобы увидеть состояние Android, введите dsa status в терминале.",
-            "Il servizio DSA è in esecuzione. Digita dsa status in un terminale per vedere il tuo Android.",
-            "Dịch vụ DSA đang chạy. Nhập dsa status trong cửa sổ dòng lệnh để xem Android của bạn.",
-            "Layanan DSA sedang berjalan. Ketik dsa status di terminal untuk melihat Android Anda.",
-            "DSA hizmeti çalışıyor. Android'inizi görmek için bir terminale dsa status yazın.");
+            "The Pixel service is running. Type pixel status in a terminal to see your Android.",
+            "Pixel 서비스가 실행 중입니다. 내 Android 상태는 터미널에서 pixel status를 입력해 확인하세요.",
+            "Pixel サービスが実行中です。Android の状態はターミナルで pixel status と入力して確認してください。",
+            "Pixel 服务正在运行。在终端中输入 pixel status 可查看你的 Android。",
+            "Pixel 服務正在執行。在終端機中輸入 pixel status 即可查看您的 Android。",
+            "El servicio Pixel se está ejecutando. Escriba pixel status en un terminal para ver su Android.",
+            "Le service Pixel est en cours d'exécution. Tapez pixel status dans un terminal pour voir votre Android.",
+            "Der Pixel-Dienst wird ausgeführt. Geben Sie pixel status in einem Terminal ein, um Ihr Android zu sehen.",
+            "O serviço do Pixel está em execução. Digite pixel status em um terminal para ver seu Android.",
+            "Служба Pixel запущена. Чтобы увидеть состояние Android, введите pixel status в терминале.",
+            "Il servizio Pixel è in esecuzione. Digita pixel status in un terminale per vedere il tuo Android.",
+            "Dịch vụ Pixel đang chạy. Nhập pixel status trong cửa sổ dòng lệnh để xem Android của bạn.",
+            "Layanan Pixel sedang berjalan. Ketik pixel status di terminal untuk melihat Android Anda.",
+            "Pixel hizmeti çalışıyor. Android'inizi görmek için bir terminale pixel status yazın.");
         public static string SuccessRepair => Pick(
             "Repaired",
             "복구됨",
@@ -545,20 +633,20 @@ namespace Dsa.Setup
             "Pemasangan dicopot",
             "Kaldırıldı");
         public static string SuccessUninstallText => Pick(
-            "Each user's Android data is kept in their profile, under AppData\\Local\\DSA, until they delete it.",
-            "사용자마다 Android 데이터는 직접 지울 때까지 각자의 프로필 아래 AppData\\Local\\DSA에 남습니다.",
-            "各ユーザーの Android データは、本人が削除するまでそのユーザーのプロファイルの AppData\\Local\\DSA に残ります。",
-            "每个用户的 Android 数据会保留在其个人配置文件的 AppData\\Local\\DSA 下，直到用户自行删除。",
-            "每位使用者的 Android 資料會保留在其設定檔的 AppData\\Local\\DSA 下，直到使用者自行刪除。",
-            "Los datos de Android de cada usuario se conservan en su perfil, en AppData\\Local\\DSA, hasta que los elimine.",
-            "Les données Android de chaque utilisateur restent dans son profil, sous AppData\\Local\\DSA, jusqu'à ce qu'il les supprime.",
-            "Die Android-Daten jedes Benutzers bleiben in seinem Profil unter AppData\\Local\\DSA, bis er sie löscht.",
-            "Os dados do Android de cada usuário ficam no perfil dele, em AppData\\Local\\DSA, até que ele os exclua.",
-            "Данные Android каждого пользователя остаются в его профиле, в папке AppData\\Local\\DSA, пока он их не удалит.",
-            "I dati di Android di ogni utente restano nel suo profilo, in AppData\\Local\\DSA, finché non li elimina.",
-            "Dữ liệu Android của từng người dùng được giữ trong hồ sơ của họ, tại AppData\\Local\\DSA, cho đến khi họ xóa.",
-            "Data Android setiap pengguna tetap disimpan di profilnya, di AppData\\Local\\DSA, sampai pengguna menghapusnya.",
-            "Her kullanıcının Android verileri, kendisi silene kadar profilinde AppData\\Local\\DSA altında kalır.");
+            "Each user's Android data is kept in their profile, under AppData\\Local\\Pixel, until they delete it.",
+            "사용자마다 Android 데이터는 직접 지울 때까지 각자의 프로필 아래 AppData\\Local\\Pixel에 남습니다.",
+            "各ユーザーの Android データは、本人が削除するまでそのユーザーのプロファイルの AppData\\Local\\Pixel に残ります。",
+            "每个用户的 Android 数据会保留在各自的用户配置文件中，位于 AppData\\Local\\Pixel 下，直到用户自行删除。",
+            "每位使用者的 Android 資料會保留在其設定檔的 AppData\\Local\\Pixel 下，直到使用者自行刪除。",
+            "Los datos de Android de cada usuario se conservan en su perfil, en AppData\\Local\\Pixel, hasta que los elimine.",
+            "Les données Android de chaque utilisateur restent dans son profil, sous AppData\\Local\\Pixel, jusqu'à ce qu'il les supprime.",
+            "Die Android-Daten jedes Benutzers bleiben in seinem Profil unter AppData\\Local\\Pixel, bis er sie löscht.",
+            "Os dados do Android de cada usuário ficam no perfil dele, em AppData\\Local\\Pixel, até que ele os exclua.",
+            "Данные Android каждого пользователя остаются в его профиле, в папке AppData\\Local\\Pixel, пока он их не удалит.",
+            "I dati di Android di ogni utente restano nel suo profilo, in AppData\\Local\\Pixel, finché non li elimina.",
+            "Dữ liệu Android của từng người dùng được giữ trong hồ sơ của họ, tại AppData\\Local\\Pixel, cho đến khi họ xóa.",
+            "Data Android setiap pengguna tetap disimpan di profilnya, di AppData\\Local\\Pixel, sampai pengguna menghapusnya.",
+            "Her kullanıcının Android verileri, kendisi silene kadar profilinde AppData\\Local\\Pixel altında kalır.");
         public static string SuccessLayout => Pick(
             "Setup files copied",
             "설치 파일 복사됨",
@@ -589,13 +677,13 @@ namespace Dsa.Setup
             "Các tệp cài đặt nằm trong {0}.",
             "File penyiapan ada di {0}.",
             "Kurulum dosyalarının konumu: {0}");
-        public const string CodeInText = "dsa status";
+        public const string CodeInText = "pixel status";
 
         public static string RestartText => Pick(
             "Restart the computer to finish.",
             "마치려면 컴퓨터를 다시 시작하세요.",
             "完了するには、コンピューターを再起動してください。",
-            "请重启计算机以完成操作。",
+            "请重启电脑以完成。",
             "請重新啟動電腦以完成作業。",
             "Reinicie el equipo para terminar.",
             "Redémarrez l'ordinateur pour terminer.",
@@ -660,7 +748,7 @@ namespace Dsa.Setup
             "The hypervisor is not running, and nothing else setup can read explains it. If the boot configuration keeps it from starting (hypervisorlaunchtype Off), setup sets it to Auto; it checks first and changes nothing else.",
             "하이퍼바이저가 돌지 않으며, 설치 프로그램이 읽을 수 있는 다른 원인은 없습니다. 부팅 구성이 하이퍼바이저를 막고 있으면(hypervisorlaunchtype Off) Auto로 바꿉니다. 먼저 확인하며 다른 것은 바꾸지 않습니다.",
             "ハイパーバイザーが動作しておらず、セットアップが読み取れる他の原因はありません。ブート構成で起動しないようになっている場合 (hypervisorlaunchtype Off)、セットアップは Auto にします。先に確認し、他には何も変更しません。",
-            "虚拟机监控程序没有运行，安装程序能读取的其他项目也无法解释原因。如果启动配置阻止了它启动（hypervisorlaunchtype Off），安装程序会将其设为 Auto；会先检查，且不更改其他任何内容。",
+            "虚拟机监控程序没有运行，安装程序能读取的其他信息也解释不了原因。如果启动配置阻止了它启动（hypervisorlaunchtype Off），安装程序会将其设为 Auto；会先检查，且不更改其他任何内容。",
             "Hypervisor 沒有執行，安裝程式能讀取的其他項目也無法說明原因。如果開機設定阻止了它啟動（hypervisorlaunchtype Off），安裝程式會將其設為 Auto；會先檢查，且不變更其他任何項目。",
             "El hipervisor no se está ejecutando y nada más que la instalación puede leer lo explica. Si la configuración de arranque impide que se inicie (hypervisorlaunchtype Off), la instalación la establece en Auto; primero lo comprueba y no cambia nada más.",
             "L'hyperviseur ne s'exécute pas, et rien d'autre de ce que l'installation peut lire ne l'explique. Si la configuration de démarrage l'empêche de démarrer (hypervisorlaunchtype Off), l'installation la met à Auto ; elle vérifie d'abord et ne modifie rien d'autre.",
@@ -672,20 +760,20 @@ namespace Dsa.Setup
             "Hypervisor tidak berjalan, dan tidak ada hal lain yang dapat dibaca penyiapan yang menjelaskannya. Jika konfigurasi boot mencegahnya berjalan (hypervisorlaunchtype Off), penyiapan menyetelnya ke Auto; penyiapan memeriksanya dulu dan tidak mengubah hal lain.",
             "Hipervizör çalışmıyor ve kurulumun okuyabildiği başka hiçbir şey bunu açıklamıyor. Önyükleme yapılandırması başlamasını engelliyorsa (hypervisorlaunchtype Off), kurulum onu Auto yapar; önce bunu denetler ve başka hiçbir şeyi değiştirmez.");
         public static string VirtualizationAsk => Pick(
-            "Turn these on now? Setup changes only what is listed, then recommends restarting the computer. If you choose No, DSA is installed anyway, and DSA Settings offers to turn them on later.",
-            "지금 켜시겠습니까? 설치 프로그램은 적힌 것만 바꾸고, 그런 다음 컴퓨터를 다시 시작하도록 권합니다. 아니요를 고르면 DSA는 그대로 설치되며, 나중에 DSA 설정에서 켤 수 있습니다.",
-            "今すぐオンにしますか? セットアップは挙げたものだけを変更し、その後コンピューターの再起動をお勧めします。[いいえ] を選んでも DSA はインストールされ、後で DSA の設定からオンにできます。",
-            "现在开启这些吗？安装程序只更改列出的项目，然后建议重新启动电脑。如果选择“否”，仍会安装 DSA，之后可以在 DSA 设置中开启。",
-            "現在要開啟這些嗎？安裝程式只會變更列出的項目，然後建議重新啟動電腦。如果選擇「否」，仍會安裝 DSA，之後可以在 DSA 設定中開啟。",
-            "¿Activarlos ahora? La instalación cambia solo lo indicado y después recomienda reiniciar el equipo. Si eliges No, DSA se instala igualmente, y la configuración de DSA ofrece activarlos más tarde.",
-            "Les activer maintenant ? L'installation ne modifie que ce qui est indiqué, puis recommande de redémarrer l'ordinateur. Si vous choisissez Non, DSA est installé quand même, et les paramètres de DSA proposent de les activer plus tard.",
-            "Jetzt einschalten? Das Setup ändert nur das Aufgeführte und empfiehlt danach einen Neustart des Computers. Wenn Sie Nein wählen, wird DSA trotzdem installiert, und die DSA-Einstellungen bieten später an, sie einzuschalten.",
-            "Ativar agora? A instalação altera somente o que está listado e depois recomenda reiniciar o computador. Se você escolher Não, o DSA é instalado mesmo assim, e as configurações do DSA oferecem ativá-los depois.",
-            "Включить сейчас? Программа установки изменит только перечисленное, а затем порекомендует перезагрузить компьютер. Если выбрать «Нет», DSA всё равно будет установлен, а настройки DSA предложат включить это позже.",
-            "Attivarli adesso? L'installazione modifica solo ciò che è elencato, poi consiglia di riavviare il computer. Se scegli No, DSA viene installato comunque, e le impostazioni di DSA propongono di attivarli più tardi.",
-            "Bật ngay bây giờ? Trình cài đặt chỉ thay đổi những gì được liệt kê, sau đó khuyên bạn khởi động lại máy tính. Nếu chọn Không, DSA vẫn được cài đặt, và Cài đặt DSA sẽ đề nghị bật chúng sau.",
-            "Aktifkan sekarang? Penyiapan hanya mengubah yang tercantum, lalu menyarankan untuk memulai ulang komputer. Jika Anda memilih Tidak, DSA tetap dipasang, dan Pengaturan DSA menawarkan untuk mengaktifkannya nanti.",
-            "Şimdi açılsın mı? Kurulum yalnızca listelenenleri değiştirir, ardından bilgisayarı yeniden başlatmanızı önerir. Hayır'ı seçerseniz DSA yine de yüklenir ve DSA Ayarları bunları daha sonra açmayı önerir.");
+            "Turn these on now? Setup changes only what is listed, then recommends restarting the computer. If you choose No, Pixel is installed anyway, and Pixel Settings offers to turn them on later.",
+            "지금 켜시겠습니까? 설치 프로그램은 적힌 것만 바꾸고, 그런 다음 컴퓨터를 다시 시작하도록 권합니다. 아니요를 고르면 Pixel는 그대로 설치되며, 나중에 Pixel 설정에서 켤 수 있습니다.",
+            "今すぐオンにしますか? セットアップは挙げたものだけを変更し、その後コンピューターの再起動をお勧めします。[いいえ] を選んでも Pixel はインストールされ、後で Pixel の設定からオンにできます。",
+            "现在开启这些吗？安装程序只更改列出的项目，然后建议重启电脑。如果选择“否”，仍会安装 Pixel，之后可以在 Pixel 设置中开启。",
+            "現在要開啟這些嗎？安裝程式只會變更列出的項目，然後建議重新啟動電腦。如果選擇「否」，仍會安裝 Pixel，之後可以在 Pixel 設定中開啟。",
+            "¿Activarlos ahora? La instalación cambia solo lo indicado y después recomienda reiniciar el equipo. Si eliges No, Pixel se instala igualmente, y la configuración de Pixel ofrece activarlos más tarde.",
+            "Les activer maintenant ? L'installation ne modifie que ce qui est indiqué, puis recommande de redémarrer l'ordinateur. Si vous choisissez Non, Pixel est installé quand même, et les paramètres de Pixel proposent de les activer plus tard.",
+            "Jetzt einschalten? Das Setup ändert nur das Aufgeführte und empfiehlt danach einen Neustart des Computers. Wenn Sie Nein wählen, wird Pixel trotzdem installiert, und die Pixel-Einstellungen bieten später an, sie einzuschalten.",
+            "Ativar agora? A instalação altera somente o que está listado e depois recomenda reiniciar o computador. Se você escolher Não, o Pixel é instalado mesmo assim, e as configurações do Pixel oferecem ativá-los depois.",
+            "Включить сейчас? Программа установки изменит только перечисленное, а затем порекомендует перезагрузить компьютер. Если выбрать «Нет», Pixel всё равно будет установлен, а настройки Pixel предложат включить это позже.",
+            "Attivarli adesso? L'installazione modifica solo ciò che è elencato, poi consiglia di riavviare il computer. Se scegli No, Pixel viene installato comunque, e le impostazioni di Pixel propongono di attivarli più tardi.",
+            "Bật ngay bây giờ? Trình cài đặt chỉ thay đổi những gì được liệt kê, sau đó khuyên bạn khởi động lại máy tính. Nếu chọn Không, Pixel vẫn được cài đặt, và Cài đặt Pixel sẽ đề nghị bật chúng sau.",
+            "Aktifkan sekarang? Penyiapan hanya mengubah yang tercantum, lalu menyarankan untuk memulai ulang komputer. Jika Anda memilih Tidak, Pixel tetap dipasang, dan Pengaturan Pixel menawarkan untuk mengaktifkannya nanti.",
+            "Şimdi açılsın mı? Kurulum yalnızca listelenenleri değiştirir, ardından bilgisayarı yeniden başlatmanızı önerir. Hayır'ı seçerseniz Pixel yine de yüklenir ve Pixel Ayarları bunları daha sonra açmayı önerir.");
 
         public static string FailureInstall => Pick(
             "Setup did not finish",
@@ -721,7 +809,7 @@ namespace Dsa.Setup
             "You cancelled setup. It undid what it had done.",
             "설치를 취소했습니다. 그때까지 한 일은 되돌렸습니다.",
             "セットアップをキャンセルしました。それまでに行った変更は元に戻しました。",
-            "你已取消安装。安装程序已撤消它所做的更改。",
+            "你已取消安装，安装程序已撤销所做的更改。",
             "您已取消安裝。安裝程式已復原它所做的變更。",
             "Canceló la instalación. Se deshizo lo que se había hecho.",
             "Vous avez annulé l'installation. Ce qu'elle avait fait a été annulé.",
@@ -796,20 +884,20 @@ namespace Dsa.Setup
             "Versi yang lebih baru sudah terpasang",
             "Daha yeni bir sürüm yüklü");
         public static string NewerText => Pick(
-            "A newer Desktop Subsystem for Android is already on this computer, so setup has nothing to do.",
-            "이 컴퓨터에 더 새 Desktop Subsystem for Android가 이미 있어 설치할 것이 없습니다.",
-            "このコンピューターには新しい Desktop Subsystem for Android が既にあるため、セットアップで行うことはありません。",
-            "这台计算机上已有更新的 Desktop Subsystem for Android，因此安装程序无需执行任何操作。",
-            "這台電腦上已有較新的 Desktop Subsystem for Android，因此安裝程式不需要執行任何動作。",
-            "Este equipo ya tiene una versión más reciente de Desktop Subsystem for Android, así que la instalación no tiene nada que hacer.",
-            "Une version plus récente de Desktop Subsystem for Android est déjà présente sur cet ordinateur, l'installation n'a donc rien à faire.",
-            "Auf diesem Computer ist bereits eine neuere Version von Desktop Subsystem for Android vorhanden, daher hat das Setup nichts zu tun.",
-            "Este computador já tem uma versão mais recente do Desktop Subsystem for Android, então a instalação não tem nada a fazer.",
-            "На этом компьютере уже есть более новая версия Desktop Subsystem for Android, поэтому установке нечего делать.",
-            "Su questo computer è già presente una versione più recente di Desktop Subsystem for Android, quindi l'installazione non ha nulla da fare.",
-            "Máy tính này đã có phiên bản Desktop Subsystem for Android mới hơn, nên trình cài đặt không cần làm gì.",
-            "Komputer ini sudah memiliki Desktop Subsystem for Android yang lebih baru, jadi penyiapan tidak perlu melakukan apa pun.",
-            "Bu bilgisayarda zaten daha yeni bir Desktop Subsystem for Android var, bu yüzden kurulumun yapacağı bir şey yok.");
+            "A newer 归若的Pixel For Windows is already on this computer, so setup has nothing to do.",
+            "이 컴퓨터에 더 새 归若的Pixel For Windows가 이미 있어 설치할 것이 없습니다.",
+            "このコンピューターには新しい 归若的Pixel For Windows が既にあるため、セットアップで行うことはありません。",
+            "这台电脑上已有更新版本的 归若的Pixel For Windows，安装程序无需再做任何事。",
+            "這台電腦上已有較新的 归若的Pixel For Windows，因此安裝程式不需要執行任何動作。",
+            "Este equipo ya tiene una versión más reciente de 归若的Pixel For Windows, así que la instalación no tiene nada que hacer.",
+            "Une version plus récente de 归若的Pixel For Windows est déjà présente sur cet ordinateur, l'installation n'a donc rien à faire.",
+            "Auf diesem Computer ist bereits eine neuere Version von 归若的Pixel For Windows vorhanden, daher hat das Setup nichts zu tun.",
+            "Este computador já tem uma versão mais recente do 归若的Pixel For Windows, então a instalação não tem nada a fazer.",
+            "На этом компьютере уже есть более новая версия 归若的Pixel For Windows, поэтому установке нечего делать.",
+            "Su questo computer è già presente una versione più recente di 归若的Pixel For Windows, quindi l'installazione non ha nulla da fare.",
+            "Máy tính này đã có phiên bản 归若的Pixel For Windows mới hơn, nên trình cài đặt không cần làm gì.",
+            "Komputer ini sudah memiliki 归若的Pixel For Windows yang lebih baru, jadi penyiapan tidak perlu melakukan apa pun.",
+            "Bu bilgisayarda zaten daha yeni bir 归若的Pixel For Windows var, bu yüzden kurulumun yapacağı bir şey yok.");
 
         public static string HelpHeader => Pick(
             "Setup help",
@@ -872,12 +960,12 @@ namespace Dsa.Setup
             "/passive | /quiet\n" +
             "    只显示进度，或完全不显示。\n" +
             "/norestart\n" +
-            "    从不重启计算机。\n" +
+            "    从不重启电脑。\n" +
             "/log log.txt\n" +
             "    将日志写入该文件。\n" +
             "InstallFolder=<文件夹> DataFolder=<文件夹>\n" +
-            "    设置程序文件夹，以及存放 Android 映像、\n" +
-            "    设置和日志的文件夹。",
+            "    设置程序文件夹，以及存放 Android\n" +
+            "    镜像、设置和日志的文件夹。",
             "/install | /repair | /uninstall | /layout [資料夾]\n" +
             "    安裝、修復、解除安裝，或將安裝檔案複製到\n" +
             "    資料夾。\n" +
@@ -1089,6 +1177,39 @@ namespace Dsa.Setup
             "OK",
             "OK",
             "Tamam");
+        // The WinUI screens ask their questions with a ContentDialog, whose buttons the
+        // screens name themselves; the WPF screens' MessageBox took these words from
+        // Windows. They are the words Windows itself uses in each language.
+        public static string YesButton => Pick(
+            "Yes",
+            "예",
+            "はい",
+            "是",
+            "是",
+            "Sí",
+            "Oui",
+            "Ja",
+            "Sim",
+            "Да",
+            "Sì",
+            "Có",
+            "Ya",
+            "Evet");
+        public static string NoButton => Pick(
+            "No",
+            "아니요",
+            "いいえ",
+            "否",
+            "否",
+            "No",
+            "Non",
+            "Nein",
+            "Não",
+            "Нет",
+            "No",
+            "Không",
+            "Tidak",
+            "Hayır");
         public static string RepairButton => Pick(
             "Repair",
             "복구",

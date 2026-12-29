@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <!-- The DSA app icon for macOS, one for every version: a deep green squircle (a
+  <!-- The Pixel app icon for macOS, one for every version: a deep green squircle (a
        superellipse of exponent 5) with a white window on it that shows its thickness. -->
   <defs>
     <linearGradient id="mac-tile" x1="0" y1="0" x2="0" y2="1">

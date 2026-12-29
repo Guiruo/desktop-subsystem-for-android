@@ -7,7 +7,7 @@
 //! (only GPU drivers map those), and the rest, which drivers allocate straight from the system
 //! or keep in heaps of their own; those heaps are only counted. Beside that go the bytes the
 //! window manager's own allocator has handed out ([`CountingAllocator`]) and the GPU memory the
-//! process uses. The graphics renderer runs in a process of its own (`dsa-gfx`), whose memory
+//! process uses. The graphics renderer runs in a process of its own (`pixel-gfx`), whose memory
 //! is logged on a line of its own. The breakdown is logged with every give-back (see `trim`),
 //! so a log from a real machine says where the memory is.
 
@@ -15,7 +15,7 @@ use std::alloc::{GlobalAlloc, Layout, System};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use dsa_host_core::memory::{CommittedMemory, FloorMemory, HeapUse};
+use pixel_host_core::memory::{CommittedMemory, FloorMemory, HeapUse};
 use windows_sys::Win32::Foundation::HANDLE;
 use windows_sys::Win32::System::LibraryLoader::GetModuleFileNameW;
 use windows_sys::Win32::System::Memory::{

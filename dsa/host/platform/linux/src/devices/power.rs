@@ -3,7 +3,7 @@
 //!
 //! The power comes from UPower's display device, the battery the desktop shows, and the power
 //! saver from power-profiles-daemon; where neither runs, from `/sys/class/power_supply`. The
-//! sleep comes from logind: DSA holds a delay inhibitor, so before the computer sleeps each
+//! sleep comes from logind: Pixel holds a delay inhibitor, so before the computer sleeps each
 //! Android is told and puts its data on disk, and the sleep waits for it (as long as logind's
 //! `InhibitDelayMaxSec` allows). The memory comes from `/proc/meminfo`.
 //!
@@ -16,7 +16,7 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-use dsa_host_core::power::{MemoryPressure, PowerHub, PowerState, SleepEvent};
+use pixel_host_core::power::{MemoryPressure, PowerHub, PowerState, SleepEvent};
 use zbus::blocking::Connection;
 
 use super::dbus::proxy;
@@ -26,7 +26,7 @@ pub const POLL: Duration = Duration::from_secs(10);
 
 /// How long the guests get to put their data on disk before the computer sleeps: the same
 /// limit on every host, well inside logind's default `InhibitDelayMaxSec`.
-pub use dsa_host_core::power::SLEEP_WAIT;
+pub use pixel_host_core::power::SLEEP_WAIT;
 
 const UPOWER: &str = "org.freedesktop.UPower";
 
@@ -228,7 +228,7 @@ pub fn watch_sleep(hub: Arc<PowerHub>) -> Result<thread::JoinHandle<()>, String>
                 "Inhibit",
                 &(
                     "sleep",
-                    "Desktop Subsystem for Android",
+                    "归若的Pixel For Windows",
                     "Android saves its data before the computer sleeps",
                     "delay",
                 ),
@@ -237,7 +237,7 @@ pub fn watch_sleep(hub: Arc<PowerHub>) -> Result<thread::JoinHandle<()>, String>
             .ok()
     };
     thread::Builder::new()
-        .name("dsa-sleep".into())
+        .name("pixel-sleep".into())
         .spawn(move || {
             let mut held = inhibit();
             for message in signals {
@@ -286,7 +286,7 @@ mod tests {
 
     #[test]
     fn fr10_battery_saver_caps_the_guest_refresh_rate_with_the_power_saver_profile() {
-        use dsa_host_core::guest_refresh::refresh_rate;
+        use pixel_host_core::guest_refresh::refresh_rate;
         assert!(is_power_saver_profile("power-saver"));
         assert!(!is_power_saver_profile("balanced"));
         assert!(!is_power_saver_profile("performance"));
@@ -320,7 +320,7 @@ mod tests {
 
     #[test]
     fn fr10_the_kernels_power_supplies_are_read_without_upower() {
-        let root = std::env::temp_dir().join(format!("dsa-psu-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("pixel-psu-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         for (dir, files) in [
             ("AC", vec![("type", "Mains"), ("online", "0")]),

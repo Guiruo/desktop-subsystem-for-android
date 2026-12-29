@@ -182,7 +182,7 @@ extern "C" fn run_boxed(context: *mut c_void) {
     // A panic in one piece of window work must not unwind into the run loop and take the
     // whole host down; it is reported and the run loop goes on.
     if std::panic::catch_unwind(std::panic::AssertUnwindSafe(work)).is_err() {
-        eprintln!("dsa: a piece of window work failed and was skipped");
+        eprintln!("pixel: a piece of window work failed and was skipped");
     }
 }
 
@@ -207,7 +207,7 @@ pub fn on_main(work: impl FnOnce() + Send + 'static) {
 /// stays an accessory app: no Dock icon and no menu bar. `app` is `NSApplication.shared`.
 /// The policy is set again around the activation, so nothing that ran in between (a privacy
 /// prompt, a framework's own activation) leaves the program a regular app, which macOS would
-/// show in the Dock as a second DSA.
+/// show in the Dock as a second Pixel.
 ///
 /// # Safety
 ///

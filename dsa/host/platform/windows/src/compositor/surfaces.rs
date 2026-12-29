@@ -26,24 +26,24 @@ use std::ffi::c_void;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::compositor::caption::{
+use pixel_host_core::compositor::caption::{
     band_points, band_reading_owed, band_sample, describe_band_sample, BandSample, BAND_SAMPLES,
 };
-use dsa_host_core::compositor::frame_buffers::{
+use pixel_host_core::compositor::frame_buffers::{
     copy_extent, image_bytes, sample_points, swapchain_change, uniform_colour, upload_problem,
     SwapchainChange, SAMPLE_GRID,
 };
-use dsa_host_core::compositor::splash;
-use dsa_host_core::compositor::surface_calls::{
+use pixel_host_core::compositor::splash;
+use pixel_host_core::compositor::surface_calls::{
     band_to_answer, known_op, read_parts, READ_PART_BYTES, SURFACE_OP_CAPTION, SURFACE_OP_FILL,
     SURFACE_OP_PRESENT_FRAME, SURFACE_OP_PRESENT_KEPT, SURFACE_OP_READ_FRAME,
     SURFACE_OP_RELEASE_ALL, SURFACE_OP_RELEASE_FRAME, SURFACE_OP_RELEASE_SPLASH, SURFACE_OP_SPLASH,
     SURFACE_OP_TICK,
 };
-use dsa_host_core::compositor::visible_change::{self, area_around, Area, PressWatch, Verdict};
-use dsa_host_core::compositor::window_buffers::{BufferReport, WindowBuffers};
-use dsa_host_core::resize_trace::millis;
-use dsa_protocol::window_host::types::{SurfaceAnswer, SurfaceCall};
+use pixel_host_core::compositor::visible_change::{self, area_around, Area, PressWatch, Verdict};
+use pixel_host_core::compositor::window_buffers::{BufferReport, WindowBuffers};
+use pixel_host_core::resize_trace::millis;
+use pixel_protocol::window_host::types::{SurfaceAnswer, SurfaceCall};
 use windows::core::{Interface, BOOL};
 use windows::Win32::Foundation::{CloseHandle, HANDLE};
 use windows::Win32::Graphics::Direct3D11::{

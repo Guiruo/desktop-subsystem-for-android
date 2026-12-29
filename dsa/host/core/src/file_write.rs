@@ -43,7 +43,7 @@ mod tests {
     use super::*;
 
     fn folder(name: &str) -> std::path::PathBuf {
-        std::env::temp_dir().join(format!("dsa-file-write-{name}-{}", std::process::id()))
+        std::env::temp_dir().join(format!("pixel-file-write-{name}-{}", std::process::id()))
     }
 
     #[test]

@@ -12,11 +12,11 @@ use std::sync::mpsc::RecvTimeoutError;
 use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime};
 
-use dsa_protocol::host_api::types::{
+use pixel_protocol::host_api::types::{
     self, envelope::Body, response, Envelope, ErrorCode, Response,
 };
-use dsa_protocol::host_api::{decode, send};
-use dsa_transport::{Connection, TransportError};
+use pixel_protocol::host_api::{decode, send};
+use pixel_transport::{Connection, TransportError};
 
 use crate::diagnostics::{memory_files, write_archive, HostFile};
 use crate::guest_log::{LogDumpEvent, LogEntry, LogFilter};
@@ -315,8 +315,8 @@ pub fn serve_collect_diagnostics(
         ));
     }
     let about = format!(
-        "DSA diagnostics, made by {build} for the Android of the user who asked, with the logs \
-         of DSA on this computer."
+        "Pixel diagnostics, made by {build} for the Android of the user who asked, with the logs \
+         of Pixel on this computer."
     );
     let mut sink = ArchiveSink {
         connection: &mut *connection,

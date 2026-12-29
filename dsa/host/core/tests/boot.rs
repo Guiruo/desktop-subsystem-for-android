@@ -7,14 +7,14 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Arc;
 
-use dsa_host_core::boot::{make_fresh_disk, BootPlanner, MemoryInputs};
-use dsa_host_core::disk::{disk_image_version, version_file, DiskBackend};
-use dsa_host_core::host_facts::HostFacts;
-use dsa_host_core::image_files::ImageRulesOwned;
-use dsa_host_core::memory::GrowthCeiling;
-use dsa_host_core::settings::FileSettings;
-use dsa_host_core::update::policy::InstalledImage;
-use dsa_host_core::update::store::ImageStore;
+use pixel_host_core::boot::{make_fresh_disk, BootPlanner, MemoryInputs};
+use pixel_host_core::disk::{disk_image_version, version_file, DiskBackend};
+use pixel_host_core::host_facts::HostFacts;
+use pixel_host_core::image_files::ImageRulesOwned;
+use pixel_host_core::memory::GrowthCeiling;
+use pixel_host_core::settings::FileSettings;
+use pixel_host_core::update::policy::InstalledImage;
+use pixel_host_core::update::store::ImageStore;
 
 #[derive(Default)]
 struct Files {
@@ -294,7 +294,7 @@ fn nfr2_boot_plan_carries_the_memory_plan() {
     let plan = boot.plan().unwrap();
     assert_eq!(
         plan.memory.start_mb,
-        dsa_host_core::host_config::DEFAULT_MEMORY_MB
+        pixel_host_core::host_config::DEFAULT_MEMORY_MB
     );
     assert!(plan.memory.max_mb.unwrap() > u64::from(plan.memory.start_mb));
 

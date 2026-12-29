@@ -2,7 +2,7 @@
 //!
 //! The installer associates `.apk` files, and the bundles `.xapk`, `.apks` and `.apkm`, with
 //! the APK Installer
-//! (`settings\DsaApkInstaller.exe`), which it runs with [`INSTALL_APK_ARGUMENT`] and the file's path when the user opens one.
+//! (`settings\PixelApkInstaller.exe`), which it runs with [`INSTALL_APK_ARGUMENT`] and the file's path when the user opens one.
 //! Earlier releases associated them with the window host instead, with the same argument; the
 //! window host hands such an APK on to the APK Installer ([`install_window`]) when it is
 //! installed. Without it, the window host opens the APK itself, makes sure the window manager
@@ -13,11 +13,11 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use dsa_host_core::apk::InstallOutcome;
-use dsa_host_core::apk_bundle::{Device, InstallFile};
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_core::ui_language::UiLanguage;
-use dsa_transport::Connector;
+use pixel_host_core::apk::InstallOutcome;
+use pixel_host_core::apk_bundle::{Device, InstallFile};
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_core::ui_language::UiLanguage;
+use pixel_transport::Connector;
 
 use super::argument;
 use super::messages::{messages, say};
@@ -26,7 +26,7 @@ use super::messages::{messages, say};
 pub const INSTALL_APK_ARGUMENT: &str = "--install-apk";
 
 /// The build the window host names itself by when it installs an APK.
-const BUILD: &str = "dsa-app-window install";
+const BUILD: &str = "pixel-app-window install";
 
 /// The APK Installer beside the window host at `program`: its own program in the
 /// program folder's `settings` folder, beside the settings app. None when it is not there.
@@ -34,7 +34,7 @@ pub fn install_window(program: &Path) -> Option<PathBuf> {
     let window = program
         .parent()?
         .join("settings")
-        .join("DsaApkInstaller.exe");
+        .join("PixelApkInstaller.exe");
     window.is_file().then_some(window)
 }
 
@@ -50,10 +50,10 @@ pub fn install_request(args: &[String]) -> Option<PathBuf> {
 
 /// Opens the APK or the split-APK bundle at `path`, refusing it before Android is started when
 /// it cannot be installed, with the reason. A bundle's compressed APKs are unpacked into the
-/// user's DSA `tmp` folder.
+/// user's Pixel `tmp` folder.
 pub fn open(path: &Path) -> Result<InstallFile, String> {
     let tmp = crate::paths::UserRoot::current()
-        .ok_or("neither LOCALAPPDATA nor USERPROFILE is set, so DSA has no folder of yours")?
+        .ok_or("neither LOCALAPPDATA nor USERPROFILE is set, so Pixel has no folder of yours")?
         .tmp();
     InstallFile::open(path, &tmp).map_err(|refusal| refusal.to_string())
 }
@@ -63,7 +63,7 @@ pub fn open(path: &Path) -> Result<InstallFile, String> {
 /// files, as one install. An error means the app did not get there.
 pub fn install(api: &mut dyn Connector, file: &mut InstallFile) -> Result<InstallOutcome, String> {
     let mut client = HostApiClient::connect(api, BUILD, Duration::from_secs(5))
-        .map_err(|e| format!("the DSA service cannot be reached: {e}"))?;
+        .map_err(|e| format!("the Pixel service cannot be reached: {e}"))?;
     // An app whose 64-bit code is for arm64-v8a only is refused, with the reason, while the
     // running Android does not translate ARM code.
     let translation = client.arm_translation().ok();
@@ -130,7 +130,7 @@ pub fn failure_text(name: &str, why: &str, language: UiLanguage) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_host_core::apk::InstallStatus;
+    use pixel_host_core::apk::InstallStatus;
 
     #[test]
     fn fr11_opening_an_apk_names_it_to_the_window_host() {
@@ -147,14 +147,14 @@ mod tests {
 
     #[test]
     fn fr11_an_apk_opened_through_the_window_host_goes_to_the_apk_installer() {
-        let dir = std::env::temp_dir().join(format!("dsa-install-window-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-install-window-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("settings")).unwrap();
-        let program = dir.join("dsa-app-window.exe");
+        let program = dir.join("pixel-app-window.exe");
         assert_eq!(install_window(&program), None);
-        std::fs::write(dir.join("settings").join("DsaApkInstaller.exe"), b"MZ").unwrap();
+        std::fs::write(dir.join("settings").join("PixelApkInstaller.exe"), b"MZ").unwrap();
         assert_eq!(
             install_window(&program),
-            Some(dir.join("settings").join("DsaApkInstaller.exe"))
+            Some(dir.join("settings").join("PixelApkInstaller.exe"))
         );
         assert_eq!(
             install_window_arguments(Path::new(r"C:\Users\me\My Notes.apk")),

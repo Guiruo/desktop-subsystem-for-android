@@ -18,8 +18,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::io::{Read, Seek};
 
-use dsa_protocol::control;
-use dsa_protocol::host_api::types;
+use pixel_protocol::control;
+use pixel_protocol::host_api::types;
 
 use crate::apk_info::axml;
 use crate::apk_info::zip::Archive;
@@ -268,7 +268,7 @@ impl TranslationOff {
 impl fmt::Display for TranslationOff {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(
-            "the app's native code is for arm64-v8a only, which DSA's Android runs through ARM \
+            "the app's native code is for arm64-v8a only, which Pixel's Android runs through ARM \
              translation, and ARM translation is not on in the running Android. Turn it on \
              under ARM apps, restart Android and install the app again",
         )
@@ -494,7 +494,7 @@ impl WontRun {
 
 impl fmt::Display for WontRun {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        const RUNS: &str = "DSA's Android runs 64-bit code only: x86_64, and arm64-v8a through \
+        const RUNS: &str = "Pixel's Android runs 64-bit code only: x86_64, and arm64-v8a through \
                             ARM translation";
         match self {
             WontRun::ThirtyTwoBitOnly { abis } => write!(
@@ -742,7 +742,7 @@ impl fmt::Display for RunAsArmOutcome {
 }
 
 /// What the keys of the notifications about running an app as ARM start with.
-pub const NOTICE_PREFIX: &str = "dsa:run-as-arm:";
+pub const NOTICE_PREFIX: &str = "pixel:run-as-arm:";
 
 /// A notification of the host's own about running an app as ARM.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -870,17 +870,17 @@ fn notice_words(lang: UiLanguage) -> NoticeWords {
             needs_erase: (
                 "{label} was not installed again",
                 "Android cannot change how it runs and keep its data. To do it anyway, turn on \
-                 Run as ARM for it in DSA Settings, Apps; that erases its data.",
+                 Run as ARM for it in Pixel Settings, Apps; that erases its data.",
             ),
             failed: (
                 "{label} was not installed again",
-                "Android did not install it again to run as ARM. DSA Settings, Apps can try \
+                "Android did not install it again to run as ARM. Pixel Settings, Apps can try \
                  again.",
             ),
             needs_64_bit: (
-                "{label} cannot run in DSA",
-                "This build runs 32-bit code, which DSA does not run. Uninstall it, then install \
-                 its x86_64 build with DSA's APK install. For Chrome: TrichromeLibrary first, \
+                "{label} cannot run in Pixel",
+                "This build runs 32-bit code, which Pixel does not run. Uninstall it, then install \
+                 its x86_64 build with Pixel's APK install. For Chrome: TrichromeLibrary first, \
                  then Chrome, with a version code ending in 38.",
             ),
         },
@@ -893,18 +893,18 @@ fn notice_words(lang: UiLanguage) -> NoticeWords {
             done: ("{label}이(가) 이제 ARM으로 실행됩니다", "누르면 엽니다."),
             needs_erase: (
                 "{label}을(를) 다시 설치하지 않았습니다",
-                "Android가 데이터를 지킨 채 실행 방식을 바꿀 수 없습니다. 그래도 바꾸려면 DSA \
+                "Android가 데이터를 지킨 채 실행 방식을 바꿀 수 없습니다. 그래도 바꾸려면 Pixel \
                  설정의 앱 화면에서 \"ARM으로 실행\"을 켜십시오. 데이터가 지워집니다.",
             ),
             failed: (
                 "{label}을(를) 다시 설치하지 않았습니다",
-                "Android가 ARM으로 실행하도록 다시 설치하지 않았습니다. DSA 설정의 앱 \
+                "Android가 ARM으로 실행하도록 다시 설치하지 않았습니다. Pixel 설정의 앱 \
                  화면에서 다시 해 볼 수 있습니다.",
             ),
             needs_64_bit: (
-                "{label}을(를) DSA에서 실행할 수 없습니다",
-                "이 빌드는 32비트 코드를 쓰는데, DSA는 이를 실행하지 않습니다. 앱을 지우고 \
-                 DSA의 APK 설치로 x86_64판을 설치하십시오. Chrome은 TrichromeLibrary를 먼저, \
+                "{label}을(를) Pixel에서 실행할 수 없습니다",
+                "이 빌드는 32비트 코드를 쓰는데, Pixel는 이를 실행하지 않습니다. 앱을 지우고 \
+                 Pixel의 APK 설치로 x86_64판을 설치하십시오. Chrome은 TrichromeLibrary를 먼저, \
                  그다음 Chrome을 설치하며, 버전 코드가 38로 끝나야 합니다.",
             ),
         },
@@ -921,17 +921,17 @@ fn notice_words(lang: UiLanguage) -> NoticeWords {
             needs_erase: (
                 "{label} は再インストールされませんでした",
                 "Android は、データを保持したまま実行方法を変更できません。それでも変更するには、\
-                 DSA の設定の [アプリ] で [ARM で実行] をオンにしてください。データは消去されます。",
+                 Pixel の設定の [アプリ] で [ARM で実行] をオンにしてください。データは消去されます。",
             ),
             failed: (
                 "{label} は再インストールされませんでした",
-                "Android は ARM で実行するための再インストールを行いませんでした。DSA の設定の \
+                "Android は ARM で実行するための再インストールを行いませんでした。Pixel の設定の \
                  [アプリ] からもう一度お試しください。",
             ),
             needs_64_bit: (
-                "{label} は DSA で実行できません",
-                "このビルドは DSA が実行しない 32 ビット コードを使っています。アプリを\
-                 アンインストールし、DSA の APK インストールで x86_64 ビルドをインストール\
+                "{label} は Pixel で実行できません",
+                "このビルドは Pixel が実行しない 32 ビット コードを使っています。アプリを\
+                 アンインストールし、Pixel の APK インストールで x86_64 ビルドをインストール\
                  してください。Chrome は TrichromeLibrary、次に Chrome の順で、バージョン \
                  コードが 38 で終わるものです。",
             ),
@@ -945,16 +945,16 @@ fn notice_words(lang: UiLanguage) -> NoticeWords {
             done: ("{label} 现在以 ARM 方式运行", "点击即可打开。"),
             needs_erase: (
                 "{label} 未重新安装",
-                "Android 无法在保留数据的同时更改其运行方式。如果仍要更改，请在 DSA 设置的\
+                "Android 无法在保留数据的同时更改其运行方式。如果仍要更改，请在 Pixel 设置的\
                  “应用”中为它打开“以 ARM 方式运行”；这会清除其数据。",
             ),
             failed: (
                 "{label} 未重新安装",
-                "Android 未能重新安装它以 ARM 方式运行。可以在 DSA 设置的“应用”中重试。",
+                "Android 未能重新安装它以 ARM 方式运行。可以在 Pixel 设置的“应用”中重试。",
             ),
             needs_64_bit: (
-                "{label} 无法在 DSA 中运行",
-                "此版本使用 DSA 不运行的 32 位代码。请卸载它，再用 DSA 的 APK 安装功能安装其 \
+                "{label} 无法在 Pixel 中运行",
+                "此版本使用 Pixel 不运行的 32 位代码。请卸载它，再用 Pixel 的 APK 安装功能安装其 \
                  x86_64 版本。Chrome 请先安装 TrichromeLibrary，再安装 Chrome，版本代码以 38 结尾。",
             ),
         },
@@ -967,17 +967,17 @@ fn notice_words(lang: UiLanguage) -> NoticeWords {
             done: ("{label} 現在以 ARM 方式執行", "按一下即可開啟。"),
             needs_erase: (
                 "{label} 未重新安裝",
-                "Android 無法在保留資料的情況下變更其執行方式。若仍要變更，請在 DSA 設定的\
+                "Android 無法在保留資料的情況下變更其執行方式。若仍要變更，請在 Pixel 設定的\
                  「應用程式」中為它開啟「以 ARM 方式執行」；這會清除其資料。",
             ),
             failed: (
                 "{label} 未重新安裝",
-                "Android 未能重新安裝它以 ARM 方式執行。您可以在 DSA 設定的「應用程式」中再試\
+                "Android 未能重新安裝它以 ARM 方式執行。您可以在 Pixel 設定的「應用程式」中再試\
                  一次。",
             ),
             needs_64_bit: (
-                "{label} 無法在 DSA 中執行",
-                "此組建使用 DSA 不執行的 32 位元程式碼。請解除安裝它，再用 DSA 的 APK 安裝功能\
+                "{label} 無法在 Pixel 中執行",
+                "此組建使用 Pixel 不執行的 32 位元程式碼。請解除安裝它，再用 Pixel 的 APK 安裝功能\
                  安裝其 x86_64 組建。Chrome 請先安裝 TrichromeLibrary，再安裝 Chrome，版本代碼\
                  以 38 結尾。",
             ),
@@ -996,17 +996,17 @@ fn notice_words(lang: UiLanguage) -> NoticeWords {
                 "{label} no se volvió a instalar",
                 "Android no puede cambiar la forma en que se ejecuta y conservar sus datos. Para \
                  hacerlo de todos modos, active Ejecutar como ARM para esta aplicación en \
-                 Configuración de DSA, Aplicaciones; eso borra sus datos.",
+                 Configuración de Pixel, Aplicaciones; eso borra sus datos.",
             ),
             failed: (
                 "{label} no se volvió a instalar",
                 "Android no la volvió a instalar para ejecutarla como ARM. Puede volver a \
-                 intentarlo en Configuración de DSA, Aplicaciones.",
+                 intentarlo en Configuración de Pixel, Aplicaciones.",
             ),
             needs_64_bit: (
-                "{label} no se puede ejecutar en DSA",
-                "Esta compilación usa código de 32 bits, que DSA no ejecuta. Desinstálela e \
-                 instale su compilación x86_64 con la instalación de APK de DSA. En Chrome: \
+                "{label} no se puede ejecutar en Pixel",
+                "Esta compilación usa código de 32 bits, que Pixel no ejecuta. Desinstálela e \
+                 instale su compilación x86_64 con la instalación de APK de Pixel. En Chrome: \
                  primero TrichromeLibrary y luego Chrome, con un código de versión que termine \
                  en 38.",
             ),
@@ -1026,17 +1026,17 @@ fn notice_words(lang: UiLanguage) -> NoticeWords {
                 "{label} n'a pas été réinstallée",
                 "Android ne peut pas changer son mode d'exécution tout en conservant ses \
                  données. Pour le faire quand même, activez Exécuter en ARM pour cette \
-                 application dans Paramètres DSA, Applications ; cela efface ses données.",
+                 application dans Paramètres Pixel, Applications ; cela efface ses données.",
             ),
             failed: (
                 "{label} n'a pas été réinstallée",
                 "Android ne l'a pas réinstallée pour l'exécuter en ARM. Vous pouvez réessayer \
-                 dans Paramètres DSA, Applications.",
+                 dans Paramètres Pixel, Applications.",
             ),
             needs_64_bit: (
-                "{label} ne peut pas s'exécuter dans DSA",
-                "Cette version utilise du code 32 bits, que DSA n'exécute pas. Désinstallez-la, \
-                 puis installez sa version x86_64 avec l'installation d'APK de DSA. Pour \
+                "{label} ne peut pas s'exécuter dans Pixel",
+                "Cette version utilise du code 32 bits, que Pixel n'exécute pas. Désinstallez-la, \
+                 puis installez sa version x86_64 avec l'installation d'APK de Pixel. Pour \
                  Chrome : TrichromeLibrary d'abord, puis Chrome, avec un code de version qui \
                  finit par 38.",
             ),
@@ -1055,18 +1055,18 @@ fn notice_words(lang: UiLanguage) -> NoticeWords {
             needs_erase: (
                 "{label} wurde nicht neu installiert",
                 "Android kann die Ausführungsart nicht ändern und dabei die Daten behalten. Um \
-                 es trotzdem zu tun, aktivieren Sie in den DSA-Einstellungen unter Apps die \
+                 es trotzdem zu tun, aktivieren Sie in den Pixel-Einstellungen unter Apps die \
                  Option Als ARM ausführen; dabei werden die Daten gelöscht.",
             ),
             failed: (
                 "{label} wurde nicht neu installiert",
                 "Android hat die App nicht für die Ausführung als ARM neu installiert. In den \
-                 DSA-Einstellungen unter Apps können Sie es erneut versuchen.",
+                 Pixel-Einstellungen unter Apps können Sie es erneut versuchen.",
             ),
             needs_64_bit: (
-                "{label} kann in DSA nicht ausgeführt werden",
-                "Dieser Build nutzt 32-Bit-Code, den DSA nicht ausführt. Deinstallieren Sie die \
-                 App und installieren Sie ihren x86_64-Build mit der APK-Installation von DSA. \
+                "{label} kann in Pixel nicht ausgeführt werden",
+                "Dieser Build nutzt 32-Bit-Code, den Pixel nicht ausführt. Deinstallieren Sie die \
+                 App und installieren Sie ihren x86_64-Build mit der APK-Installation von Pixel. \
                  Bei Chrome zuerst TrichromeLibrary, dann Chrome, mit einem Versionscode, der \
                  auf 38 endet.",
             ),
@@ -1082,17 +1082,17 @@ fn notice_words(lang: UiLanguage) -> NoticeWords {
                 "{label} não foi reinstalado",
                 "O Android não pode mudar a forma como o app é executado e manter os dados \
                  dele. Para fazer isso mesmo assim, ative Executar como ARM para ele em \
-                 Configurações do DSA, Apps; isso apaga os dados dele.",
+                 Configurações do Pixel, Apps; isso apaga os dados dele.",
             ),
             failed: (
                 "{label} não foi reinstalado",
                 "O Android não reinstalou o app para executá-lo como ARM. Você pode tentar \
-                 novamente em Configurações do DSA, Apps.",
+                 novamente em Configurações do Pixel, Apps.",
             ),
             needs_64_bit: (
-                "{label} não pode ser executado no DSA",
-                "Esta versão usa código de 32 bits, que o DSA não executa. Desinstale o app e \
-                 instale a versão x86_64 dele com a instalação de APK do DSA. No Chrome: \
+                "{label} não pode ser executado no Pixel",
+                "Esta versão usa código de 32 bits, que o Pixel não executa. Desinstale o app e \
+                 instale a versão x86_64 dele com a instalação de APK do Pixel. No Chrome: \
                  primeiro o TrichromeLibrary e depois o Chrome, com código de versão \
                  terminado em 38.",
             ),
@@ -1111,17 +1111,17 @@ fn notice_words(lang: UiLanguage) -> NoticeWords {
                 "Приложение {label} не переустановлено",
                 "Android не может изменить способ запуска приложения с сохранением его данных. \
                  Чтобы сделать это всё равно, включите для него «Запускать как ARM» в разделе \
-                 «Приложения» параметров DSA; при этом его данные будут удалены.",
+                 «Приложения» параметров Pixel; при этом его данные будут удалены.",
             ),
             failed: (
                 "Приложение {label} не переустановлено",
                 "Android не переустановил приложение для запуска как ARM. Попробовать снова \
-                 можно в разделе «Приложения» параметров DSA.",
+                 можно в разделе «Приложения» параметров Pixel.",
             ),
             needs_64_bit: (
-                "Приложение {label} нельзя запустить в DSA",
-                "Эта сборка использует 32-разрядный код, который DSA не выполняет. Удалите \
-                 приложение и установите его сборку x86_64 через установку APK в DSA. Для \
+                "Приложение {label} нельзя запустить в Pixel",
+                "Эта сборка использует 32-разрядный код, который Pixel не выполняет. Удалите \
+                 приложение и установите его сборку x86_64 через установку APK в Pixel. Для \
                  Chrome: сначала TrichromeLibrary, затем Chrome, код версии должен \
                  заканчиваться на 38.",
             ),
@@ -1139,18 +1139,18 @@ fn notice_words(lang: UiLanguage) -> NoticeWords {
             needs_erase: (
                 "L'app {label} non è stata reinstallata",
                 "Android non può cambiare il modo in cui viene eseguita mantenendone i dati. \
-                 Per farlo comunque, attiva Esegui come ARM per l'app in Impostazioni DSA, App; \
+                 Per farlo comunque, attiva Esegui come ARM per l'app in Impostazioni Pixel, App; \
                  i suoi dati verranno cancellati.",
             ),
             failed: (
                 "L'app {label} non è stata reinstallata",
                 "Android non l'ha reinstallata per eseguirla come ARM. Puoi riprovare da \
-                 Impostazioni DSA, App.",
+                 Impostazioni Pixel, App.",
             ),
             needs_64_bit: (
-                "Impossibile eseguire {label} in DSA",
-                "Questa build usa codice a 32 bit, che DSA non esegue. Disinstalla l'app e \
-                 installa la sua build x86_64 con l'installazione APK di DSA. Per Chrome: \
+                "Impossibile eseguire {label} in Pixel",
+                "Questa build usa codice a 32 bit, che Pixel non esegue. Disinstalla l'app e \
+                 installa la sua build x86_64 con l'installazione APK di Pixel. Per Chrome: \
                  prima TrichromeLibrary, poi Chrome, con un codice di versione che termina \
                  con 38.",
             ),
@@ -1165,18 +1165,18 @@ fn notice_words(lang: UiLanguage) -> NoticeWords {
             needs_erase: (
                 "Chưa cài đặt lại {label}",
                 "Android không thể thay đổi cách ứng dụng chạy mà vẫn giữ dữ liệu. Nếu vẫn muốn \
-                 thay đổi, hãy bật Chạy dưới dạng ARM cho ứng dụng trong Cài đặt DSA, Ứng \
+                 thay đổi, hãy bật Chạy dưới dạng ARM cho ứng dụng trong Cài đặt Pixel, Ứng \
                  dụng; thao tác này sẽ xóa dữ liệu của ứng dụng.",
             ),
             failed: (
                 "Chưa cài đặt lại {label}",
                 "Android chưa cài đặt lại ứng dụng để chạy dưới dạng ARM. Bạn có thể thử lại \
-                 trong Cài đặt DSA, Ứng dụng.",
+                 trong Cài đặt Pixel, Ứng dụng.",
             ),
             needs_64_bit: (
-                "Không thể chạy {label} trong DSA",
-                "Bản dựng này dùng mã 32 bit, mà DSA không chạy. Hãy gỡ cài đặt ứng dụng rồi \
-                 cài bản dựng x86_64 của nó bằng tính năng cài APK của DSA. Với Chrome: cài \
+                "Không thể chạy {label} trong Pixel",
+                "Bản dựng này dùng mã 32 bit, mà Pixel không chạy. Hãy gỡ cài đặt ứng dụng rồi \
+                 cài bản dựng x86_64 của nó bằng tính năng cài APK của Pixel. Với Chrome: cài \
                  TrichromeLibrary trước, rồi đến Chrome, mã phiên bản kết thúc bằng 38.",
             ),
         },
@@ -1191,17 +1191,17 @@ fn notice_words(lang: UiLanguage) -> NoticeWords {
                 "{label} tidak diinstal ulang",
                 "Android tidak dapat mengubah cara aplikasi ini berjalan sambil mempertahankan \
                  datanya. Untuk tetap melakukannya, aktifkan Jalankan sebagai ARM untuk \
-                 aplikasi ini di Pengaturan DSA, Aplikasi; tindakan ini menghapus datanya.",
+                 aplikasi ini di Pengaturan Pixel, Aplikasi; tindakan ini menghapus datanya.",
             ),
             failed: (
                 "{label} tidak diinstal ulang",
                 "Android tidak menginstalnya ulang agar berjalan sebagai ARM. Anda dapat \
-                 mencobanya lagi di Pengaturan DSA, Aplikasi.",
+                 mencobanya lagi di Pengaturan Pixel, Aplikasi.",
             ),
             needs_64_bit: (
-                "{label} tidak dapat berjalan di DSA",
-                "Build ini memakai kode 32-bit, yang tidak dijalankan DSA. Copot pemasangannya \
-                 lalu instal build x86_64-nya dengan instalasi APK DSA. Untuk Chrome: \
+                "{label} tidak dapat berjalan di Pixel",
+                "Build ini memakai kode 32-bit, yang tidak dijalankan Pixel. Copot pemasangannya \
+                 lalu instal build x86_64-nya dengan instalasi APK Pixel. Untuk Chrome: \
                  TrichromeLibrary dahulu, lalu Chrome, dengan kode versi berakhiran 38.",
             ),
         },
@@ -1215,18 +1215,18 @@ fn notice_words(lang: UiLanguage) -> NoticeWords {
             needs_erase: (
                 "{label} yeniden yüklenmedi",
                 "Android, verilerini koruyarak uygulamanın çalışma biçimini değiştiremez. Yine \
-                 de değiştirmek için DSA Ayarları, Uygulamalar bölümünde bu uygulama için ARM \
+                 de değiştirmek için Pixel Ayarları, Uygulamalar bölümünde bu uygulama için ARM \
                  olarak çalıştır seçeneğini açın; bu işlem verilerini siler.",
             ),
             failed: (
                 "{label} yeniden yüklenmedi",
-                "Android, uygulamayı ARM olarak çalışacak şekilde yeniden yüklemedi. DSA \
+                "Android, uygulamayı ARM olarak çalışacak şekilde yeniden yüklemedi. Pixel \
                  Ayarları, Uygulamalar bölümünden yeniden deneyebilirsiniz.",
             ),
             needs_64_bit: (
-                "{label} DSA'da çalıştırılamıyor",
-                "Bu derleme, DSA'nın çalıştırmadığı 32 bit kod kullanıyor. Uygulamayı kaldırın, \
-                 sonra x86_64 derlemesini DSA'nın APK yüklemesiyle yükleyin. Chrome için önce \
+                "{label} Pixel'da çalıştırılamıyor",
+                "Bu derleme, Pixel'nın çalıştırmadığı 32 bit kod kullanıyor. Uygulamayı kaldırın, \
+                 sonra x86_64 derlemesini Pixel'nın APK yüklemesiyle yükleyin. Chrome için önce \
                  TrichromeLibrary, sonra Chrome; sürüm kodu 38 ile bitmelidir.",
             ),
         },
@@ -1472,8 +1472,8 @@ mod tests {
             let (korean, _) = notice.text("Game", UiLanguage::Korean);
             assert!(english.contains("Game") && korean.contains("Game"));
         }
-        assert_eq!(Notice::parse("dsa:run-as-arm:offer:not a package"), None);
-        assert_eq!(Notice::parse("dsa:run-as-arm:other:com.example.game"), None);
+        assert_eq!(Notice::parse("pixel:run-as-arm:offer:not a package"), None);
+        assert_eq!(Notice::parse("pixel:run-as-arm:other:com.example.game"), None);
         assert_eq!(Notice::parse("0|com.example.game|1|null|10100"), None);
     }
 

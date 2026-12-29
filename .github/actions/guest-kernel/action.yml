@@ -56,17 +56,17 @@ runs:
     - name: Configure and check the fragments
       shell: bash
       env:
-        DSA_KERNEL_ARCH: ${{ inputs.arch }}
-        DSA_KERNEL_OUT: ${{ inputs.out }}
+        PIXEL_KERNEL_ARCH: ${{ inputs.arch }}
+        PIXEL_KERNEL_OUT: ${{ inputs.out }}
       run: dsa/kernel/build.sh --config-only
 
     - name: Test the merged configuration
       if: inputs.check-config == 'true'
       shell: bash
       env:
-        DSA_KERNEL_ARCH: ${{ inputs.arch }}
+        PIXEL_KERNEL_ARCH: ${{ inputs.arch }}
       run: |
-        DSA_KERNEL_MERGED_CONFIG="$(ls "${{ inputs.out }}"/config-*)" \
+        PIXEL_KERNEL_MERGED_CONFIG="$(ls "${{ inputs.out }}"/config-*)" \
           python3 dsa/kernel/test_android_config.py
 
     - name: Name the kernel's inputs
@@ -114,8 +114,8 @@ runs:
       if: steps.restore.outputs.cache-hit != 'true'
       shell: bash
       env:
-        DSA_KERNEL_ARCH: ${{ inputs.arch }}
-        DSA_KERNEL_OUT: ${{ inputs.out }}
+        PIXEL_KERNEL_ARCH: ${{ inputs.arch }}
+        PIXEL_KERNEL_OUT: ${{ inputs.out }}
       run: |
         dsa/kernel/build.sh
         dir="${{ steps.key.outputs.dir }}"

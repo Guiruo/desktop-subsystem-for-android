@@ -10,7 +10,7 @@ use super::common::*;
 use crate::i18n::{tr, trf};
 use crate::model::{AndroidVersion, Settings, Status};
 use crate::view;
-use dsa_host_core::start_button::{StartAction, StartButton};
+use pixel_host_core::start_button::{StartAction, StartButton};
 
 /// Start and stop, the state and its last error, freezing now, and the log folders.
 pub fn general(ctx: &Shared) -> gtk::Widget {
@@ -18,7 +18,7 @@ pub fn general(ctx: &Shared) -> gtk::Widget {
 
     let state = group(
         &tr("State"),
-        Some(&tr("Desktop Subsystem for Android™ runs Android in its own lightweight virtual machine and shows each app in its own window.")),
+        Some(&tr("归若的Pixel For Windows™ runs Android in its own lightweight virtual machine and shows each app in its own window.")),
     );
     let (state_row, state_label) = value_row(&tr("Android"), "");
     let start = button(&tr("Start"));
@@ -55,12 +55,12 @@ pub fn general(ctx: &Shared) -> gtk::Widget {
     more.add(&logs);
     let service_logs = link_row(
         &tr("Open the service's log folder (administrators)"),
-        &tr("The logs of the DSA service and of Android itself."),
+        &tr("The logs of the Pixel service and of Android itself."),
     );
     more.add(&service_logs);
     let (refresh_row, refresh) = button_row(
         &tr("Refresh"),
-        &tr("Ask the DSA service for the state again."),
+        &tr("Ask the Pixel service for the state again."),
         &tr("Refresh"),
     );
     more.add(&refresh_row);
@@ -554,7 +554,7 @@ fn android_groups(ctx: &Shared, page: &Rc<Page>, image: &adw::PreferencesGroup) 
         let (ctx, page) = (ctx.clone(), page.clone());
         Switch::new(
             &tr("Restart Android into updates by itself"),
-            &tr("On by default. With no app window open, Android restarts into a downloaded update at once.\nWith windows open, DSA asks first or waits until you close them.\nOff, an update is used the next time you start Android."),
+            &tr("On by default. With no app window open, Android restarts into a downloaded update at once.\nWith windows open, Pixel asks first or waits until you close them.\nOff, an update is used the next time you start Android."),
             move |on| {
                 let page = page.clone();
                 request(
@@ -585,7 +585,7 @@ fn android_groups(ctx: &Shared, page: &Rc<Page>, image: &adw::PreferencesGroup) 
 
     let choose = group(
         &tr("Android version"),
-        Some(&tr("Every user of this computer runs the same Android version, so changing it needs an administrator.\nThe chosen version keeps getting security updates.\nWhen its support ends, DSA moves to the next version and keeps your apps.")),
+        Some(&tr("Every user of this computer runs the same Android version, so changing it needs an administrator.\nThe chosen version keeps getting security updates.\nWhen its support ends, Pixel moves to the next version and keeps your apps.")),
     );
     let info: Rc<RefCell<Option<AndroidVersion>>> = Rc::default();
     let picked = Rc::new(std::cell::Cell::new(0u32));
@@ -593,7 +593,7 @@ fn android_groups(ctx: &Shared, page: &Rc<Page>, image: &adw::PreferencesGroup) 
         let picked = picked.clone();
         Combo::new(
             &tr("Version to use"),
-            &tr("DSA supports the latest two Android versions. Some apps run on only one of them."),
+            &tr("Pixel supports the latest two Android versions. Some apps run on only one of them."),
             move |index| picked.set(index),
         )
     };
@@ -737,7 +737,7 @@ fn android_groups(ctx: &Shared, page: &Rc<Page>, image: &adw::PreferencesGroup) 
                     &ctx,
                     &tr("Erase Android data to move to an older version?"),
                     &trf(
-                        "Android {0} is older than the Android {1} that runs now. Android cannot read data a newer version wrote.\n\nMoving erases the Android data of every user of this computer:\n• every app they installed\n• the accounts they signed in to\n• the data of every app\n\nEach user's Android then starts as it was first installed. DSA's settings stay.\n\nThis cannot be undone.",
+                        "Android {0} is older than the Android {1} that runs now. Android cannot read data a newer version wrote.\n\nMoving erases the Android data of every user of this computer:\n• every app they installed\n• the accounts they signed in to\n• the data of every app\n\nEach user's Android then starts as it was first installed. Pixel's settings stay.\n\nThis cannot be undone.",
                         &[&choice.major.to_string(), &version.major.to_string()],
                     ),
                     &tr("Erase data and change"),
@@ -782,25 +782,25 @@ fn android_groups(ctx: &Shared, page: &Rc<Page>, image: &adw::PreferencesGroup) 
 }
 
 /// The update settings: the Android image (what runs, the version it follows, its update and the
-/// version choice) and DSA itself, which comes through the system's package manager on Linux.
+/// version choice) and Pixel itself, which comes through the system's package manager on Linux.
 pub fn updates(ctx: &Shared) -> gtk::Widget {
     let page = Rc::new(Page::new());
     let program = group(
-        &tr("DSA"),
-        Some(&tr("New versions of DSA come through the system's package manager and software center, with the other updates.\nInstalling DSA added its signed package repository.")),
+        &tr("Pixel"),
+        Some(&tr("New versions of Pixel come through the system's package manager and software center, with the other updates.\nInstalling Pixel added its signed package repository.")),
     );
     let software = link_row(
         &tr("Open software updates"),
-        &tr("Shows the updates the system has for DSA and the other installed programs."),
+        &tr("Shows the updates the system has for Pixel and the other installed programs."),
     );
     program.add(&software);
-    // The release channel: which of DSA's package repositories the system reads.
+    // The release channel: which of Pixel's package repositories the system reads.
     let channel_switch: Rc<RefCell<Option<Switch>>> = Rc::default();
     let switch = {
         let (ctx, page, cell) = (ctx.clone(), page.clone(), channel_switch.clone());
         Switch::new(
             &tr("Get pre-release versions"),
-            &tr("Also install versions that are still being finished. Every release before 1.0 is a pre-release.\nThe package manager then reads DSA's pre-release repository.\nTurning this off never moves DSA back: it waits for a stable release newer than the one installed."),
+            &tr("Also install versions that are still being finished. Every release before 1.0 is a pre-release.\nThe package manager then reads Pixel's pre-release repository.\nTurning this off never moves Pixel back: it waits for a stable release newer than the one installed."),
             move |on| {
                 let page = page.clone();
                 let cell = cell.clone();
@@ -831,7 +831,7 @@ pub fn updates(ctx: &Shared) -> gtk::Widget {
                 tell(
                     &ctx,
                     &tr("No software center was found"),
-                    &tr("Update DSA with the system's package manager, such as apt or dnf."),
+                    &tr("Update Pixel with the system's package manager, such as apt or dnf."),
                 );
             }
         });
@@ -867,7 +867,7 @@ pub fn updates(ctx: &Shared) -> gtk::Widget {
         needs_administrator(&switch.row, &switch.row.subtitle().unwrap_or_default());
         image.add(&switch.row);
     }
-    // Android first (what runs, its update, the version choice), then DSA itself.
+    // Android first (what runs, its update, the version choice), then Pixel itself.
     android_groups(ctx, &page, &image);
     page.add(&program);
     program_progress(ctx, &program);
@@ -903,8 +903,8 @@ pub fn updates(ctx: &Shared) -> gtk::Widget {
     page.root.clone().upcast()
 }
 
-/// An update of DSA while it runs, in `program`: the phase, the version and a line asking not
-/// to close DSA or start Android apps, with a moving progress bar, across the service's
+/// An update of Pixel while it runs, in `program`: the phase, the version and a line asking not
+/// to close Pixel or start Android apps, with a moving progress bar, across the service's
 /// restart; then how it ended. The running service is asked every 1.5 seconds while the page
 /// is shown, never starting the service, so a service being replaced is not started again.
 fn program_progress(ctx: &Shared, program: &adw::PreferencesGroup) {
@@ -913,12 +913,12 @@ fn program_progress(ctx: &Shared, program: &adw::PreferencesGroup) {
     let bar = gtk::ProgressBar::builder()
         .valign(gtk::Align::Center)
         .width_request(120)
-        .tooltip_text(tr("Updating DSA"))
+        .tooltip_text(tr("Updating Pixel"))
         .build();
-    accessible_name(&bar, &tr("Updating DSA"));
+    accessible_name(&bar, &tr("Updating Pixel"));
     progress_row.add_suffix(&bar);
     progress_row.set_visible(false);
-    let (ended_row, ended_label) = value_row(&tr("Update of DSA"), "");
+    let (ended_row, ended_label) = value_row(&tr("Update of Pixel"), "");
     ended_row.set_visible(false);
     program.add(&progress_row);
     program.add(&ended_row);
@@ -1000,16 +1000,16 @@ fn program_progress(ctx: &Shared, program: &adw::PreferencesGroup) {
 pub fn about(ctx: &Shared) -> gtk::Widget {
     let page = Rc::new(Page::new());
     let product = group("", None);
-    let header = action_row("Desktop Subsystem for Android™", "Thisisthepy");
+    let header = action_row("归若的Pixel For Windows™", "Guiruo");
     header.add_prefix(&{
         let image = gtk::Image::from_icon_name(crate::APP_ID);
         image.set_pixel_size(48);
         image
     });
     product.add(&header);
-    let (app_row, _) = value_row(&tr("DSA Settings version"), env!("CARGO_PKG_VERSION"));
+    let (app_row, _) = value_row(&tr("Pixel Settings version"), env!("CARGO_PKG_VERSION"));
     product.add(&app_row);
-    let (service_row, service_label) = value_row(&tr("DSA service version"), "");
+    let (service_row, service_label) = value_row(&tr("Pixel service version"), "");
     product.add(&service_row);
     let (image_row, image_label) = value_row(&tr("Android image version"), "");
     image_row.set_subtitle(&tr(
@@ -1021,7 +1021,7 @@ pub fn about(ctx: &Shared) -> gtk::Widget {
     let links = group("", None);
     let licenses = link_row(
         &tr("Licences"),
-        &tr("DSA is licensed under the Apache License 2.0. Open the licences of every component it ships."),
+        &tr("Pixel is licensed under the Apache License 2.0. Open the licences of every component it ships."),
     );
     links.add(&licenses);
     let source = link_row(&tr("Source code"), view::SOURCE_URL);
@@ -1042,7 +1042,7 @@ pub fn about(ctx: &Shared) -> gtk::Widget {
         "",
         Some(&format!(
             "{}\n{}",
-            tr("Desktop Subsystem for Android is an independent open source project.\nIt is not affiliated with, endorsed by or sponsored by Microsoft or Google."),
+            tr("归若的Pixel For Windows is an independent open source project.\nIt is not affiliated with, endorsed by or sponsored by Microsoft or Google."),
             "Android is a trademark of Google LLC."
         )),
     );

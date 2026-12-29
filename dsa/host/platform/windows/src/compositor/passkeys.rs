@@ -24,22 +24,22 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-pub use dsa_host_core::passkeys::follower::Cancel;
-use dsa_host_core::passkeys::follower::{
+pub use pixel_host_core::passkeys::follower::Cancel;
+use pixel_host_core::passkeys::follower::{
     follow_passkeys, perform_guarded, PasskeyFollowing, PasskeyLog, PasskeyRun,
 };
-use dsa_host_core::passkeys::{Ceremony, CeremonyResult};
-use dsa_transport::Connector;
+use pixel_host_core::passkeys::{Ceremony, CeremonyResult};
+use pixel_transport::Connector;
 
 use crate::compositor::log::{note, CompositorLogger};
 
 /// How the follower talks to the service.
 const FOLLOWING: PasskeyFollowing = PasskeyFollowing {
-    build: "dsa-wm passkeys",
+    build: "pixel-wm passkeys",
     answer: Duration::from_secs(5),
     retry: Duration::from_secs(1),
     poll: Duration::from_millis(100),
-    thread_name: "dsa-wm-passkey",
+    thread_name: "pixel-wm-passkey",
 };
 
 /// Performs one ceremony. The window manager's is Windows Hello ([`WindowsHello`]); a test's
@@ -282,7 +282,7 @@ pub use self::hello::WindowsHello;
 mod hello {
     use std::sync::OnceLock;
 
-    use dsa_host_core::passkeys::{Ceremony, CeremonyResult};
+    use pixel_host_core::passkeys::{Ceremony, CeremonyResult};
     use windows_sys::core::{BOOL, GUID, HRESULT, PCWSTR};
     use windows_sys::Win32::Foundation::HWND;
     use windows_sys::Win32::Networking::WindowsWebServices::{

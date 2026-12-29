@@ -23,10 +23,10 @@ apps and screens Android shows.
 - An app's window program no longer makes a GPU device of its own, and a minimized window
   gives its memory back.
 - Desktop widgets that draw the same either way are drawn without the GPU.
-- DSA holds next to nothing while Android is stopped.
-- The DSA settings app and the APK installer use much less memory.
-- `dsa memory` counts every DSA process once and names more of Android's memory,
-  `dsa memory snapshot -o <file.zip>` saves one moment's memory for a report, and every row
+- Pixel holds next to nothing while Android is stopped.
+- The Pixel settings app and the APK installer use much less memory.
+- `pixel memory` counts every Pixel process once and names more of Android's memory,
+  `pixel memory snapshot -o <file.zip>` saves one moment's memory for a report, and every row
   of the settings app's memory page says what it is.
 
 ### Windows
@@ -34,7 +34,7 @@ apps and screens Android shows.
   scales, and shows its next frame at once after the move.
 - With App scaling, a task takes the new monitor's density once the move ends, keeping the
   window's size.
-- System (forced) scaling (`dsa app-window <package> --dpi-scaling system-forced`) gives
+- System (forced) scaling (`pixel app-window <package> --dpi-scaling system-forced`) gives
   the app the new monitor's density without relaunching it: its views are rebuilt at the new
   density and its state is kept. Its overlays are drawn at the density of the monitor they
   are on.
@@ -54,13 +54,13 @@ apps and screens Android shows.
   through the window.
 - The window shown while Android starts plays a drawn boot animation in a 16:9 window, then
   fades into the app.
-- App windows stay open and keep drawing text and images when DSA's window manager restarts.
+- App windows stay open and keep drawing text and images when Pixel's window manager restarts.
 - Android's own screens, such as the Android version logo, open in a window.
 
 ### Default apps and system screens
-- Clock, Calculator, Gallery, Camera, Music, Recorder and Files ship with DSA's design.
-- Android's Settings, permission dialogs, package installer and share sheet follow DSA's
-  design: cards, large titles and a full Material 3 colour scheme from DSA's blue.
+- Clock, Calculator, Gallery, Camera, Music, Recorder and Files ship with Pixel's design.
+- Android's Settings, permission dialogs, package installer and share sheet follow Pixel's
+  design: cards, large titles and a full Material 3 colour scheme from Pixel's blue.
 - System Tracing in developer options and the Android version easter egg are back.
 
 ### Graphics, video and camera
@@ -86,17 +86,17 @@ apps and screens Android shows.
   device now run, and Google Play sees the PC's installed memory.
 - The settings app shows the Google device ID again, and says why when it is missing.
 - Alternative stores: ONE store, Aurora Store and F-Droid install from the settings app
-  (Advanced, Google Play) or with `dsa stores install onestore|aurora|fdroid`.
+  (Advanced, Google Play) or with `pixel stores install onestore|aurora|fdroid`.
 
 ### ARM apps
 - Google's ARM translator works again: its API 37 packages left out the library its
   translated code runs in, so ARM apps aborted at launch. If you fetched Google's translator
-  before, run `dsa arm-translation fetch google` again.
+  before, run `pixel arm-translation fetch google` again.
 - The notice about a 32-bit app shows every time such an app fails, and says what to
   install.
 
 ### Settings and command line
-- The Start button becomes Restart while Android runs, and `dsa android restart --wait`
+- The Start button becomes Restart while Android runs, and `pixel android restart --wait`
   restarts a running Android and returns once it runs again.
 - When the hypervisor is not running because of a setting Windows can change (Virtual
   Machine Platform or the hypervisor launch type), the settings app and setup offer to fix
@@ -109,8 +109,8 @@ apps and screens Android shows.
 
 ### Linux and macOS
 - macOS: the arm64 guest boots on Apple's Virtualization framework, the installer and disk
-  image carry DSA's design, opening DSA starts the settings app, macOS names DSA's background
-  items DSA, task windows share the Windows window rules, and opening an app starts a
+  image carry Pixel's design, opening Pixel starts the settings app, macOS names Pixel's background
+  items Pixel, task windows share the Windows window rules, and opening an app starts a
   stopped Android.
 - Linux: the window shown while Android starts is named for screen readers and fades into
   the app's first frame.
@@ -120,29 +120,29 @@ apps and screens Android shows.
 - Fixed what kept Android from starting on Windows 10 (reported on Windows 10 LTSC 21H2), and
   a failure of the host no longer marks an Android image as failed. An image marked failed
   before is tried again, and the reason is shown.
-- Right after DSA is updated, apps opened from the Start menu run the updated window program
+- Right after Pixel is updated, apps opened from the Start menu run the updated window program
   from their first launch, even before Android has started.
-- DSA never stops an app that is still in use, and a task stays its app's when a permission
+- Pixel never stops an app that is still in use, and a task stays its app's when a permission
   dialog becomes its first screen.
-- A still app's window shows its content again after DSA's agent in Android restarts,
+- A still app's window shows its content again after Pixel's agent in Android restarts,
   instead of the starting screen.
 - A stopped Android stays stopped when File Explorer looks at Android's files.
 - Screen reader focus reaches Windows at once.
 - The settings app no longer hangs the desktop while its memory page is open with an
   accessibility tool running.
-- DSA's agent in Android no longer freezes when an app closes while the agent asks it about
+- Pixel's agent in Android no longer freezes when an app closes while the agent asks it about
   an accessibility event.
 
 ## v1.0.0 (2026-11-16)
 
-The first stable release of Desktop Subsystem for Android™ (DSA) on Windows 11, x64 and ARM64.
+The first stable release of Pixel for Windows (Pixel) on Windows 11, x64 and ARM64.
 
 ### Android in its own VM
 - Android 16 and 17 run in a dedicated lightweight VM created through the Host Compute
-  Service, with DSA's own kernel (binder built in). The user's WSL is never touched.
+  Service, with Pixel's own kernel (binder built in). The user's WSL is never touched.
 - Idle memory goes back to Windows: Android dozes when no window is open, free pages are
   reported to the host, and closed apps' memory is reclaimed.
-- Signed Android image and DSA updates; DSA updates have a stable and a pre-release channel.
+- Signed Android image and Pixel updates; Pixel updates have a stable and a pre-release channel.
 
 ### One window per Android task
 - Every Android task is a native window with its own taskbar entry, icon and title bar,
@@ -158,11 +158,11 @@ The first stable release of Desktop Subsystem for Android™ (DSA) on Windows 11
 ### Desktop integration
 - Start menu entries, notifications in the Windows notification center, drag and drop of
   files, an APK installer, desktop widgets, networking with the host's DNS.
-- Optional ARM translation and an optional Google Play installer; DSA ships neither Google
+- Optional ARM translation and an optional Google Play installer; Pixel ships neither Google
   software nor a store.
 
 ### Settings and command line
-- The DSA settings app in 14 languages, and the `dsa` command for everything it does.
+- The Pixel settings app in 14 languages, and the `pixel` command for everything it does.
 
 ### Not yet released
 - Linux and macOS hosts are in development.

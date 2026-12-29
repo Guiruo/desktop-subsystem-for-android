@@ -41,8 +41,8 @@ class InputTraceTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         root = Path(self.tmp.name)
-        (root / "dsa-app-window.log").write_text(HOST_LOG)
-        (root / "dsa-hostd.log").write_text(SERVICE_LOG)
+        (root / "pixel-app-window.log").write_text(HOST_LOG)
+        (root / "pixel-hostd.log").write_text(SERVICE_LOG)
         (root / "android-S-1-5-21.log").write_text(GUEST_LOG)
         self.root = root
 
@@ -118,7 +118,7 @@ class InputTraceTest(unittest.TestCase):
         self.assertTrue(paths[1].startswith(r"C:\ProgramData"))
 
     def test_fr21_the_guest_stages_come_from_dsa_logcat_not_a_log_file(self):
-        self.assertEqual(trace.guest_command(), ["dsa", "logcat", "-d", "-b", "all"])
+        self.assertEqual(trace.guest_command(), ["pixel", "logcat", "-d", "-b", "all"])
         asked = []
 
         class Done:
@@ -137,7 +137,7 @@ class InputTraceTest(unittest.TestCase):
         lines = trace.guest_lines(run)
         self.assertEqual(asked, [trace.guest_command()])
         self.assertEqual([line.stage for line in lines], ["agent.inject"])
-        self.assertEqual(lines[0].source, "dsa logcat")
+        self.assertEqual(lines[0].source, "pixel logcat")
 
 
 class ClickLatencyTest(unittest.TestCase):
@@ -220,7 +220,7 @@ class ClickLatencyTest(unittest.TestCase):
     def test_fr5_a_press_injected_by_dsa_tap_is_a_press(self):
         line = trace.parse_line(
             "input-trace stage=app.pointer task=7 utc=2026-11-05T01:00:00.000Z mono=1.0 "
-            "host=100.000 phase=Down source=dsa-tap x=200 y=300"
+            "host=100.000 phase=Down source=pixel-tap x=200 y=300"
         )
         self.assertIs(trace.is_press(line), True)
 

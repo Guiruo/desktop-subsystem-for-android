@@ -44,7 +44,7 @@ impl Process {
             .stdout(out.try_clone().unwrap())
             .stderr(out)
             .spawn()
-            .expect("starting a DSA program");
+            .expect("starting a Pixel program");
         groups().push(child.id() as libc::pid_t);
         Process { child, log }
     }

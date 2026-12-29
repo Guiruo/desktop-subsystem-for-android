@@ -17,7 +17,7 @@ use std::sync::mpsc;
 use std::sync::{Arc, Mutex, Weak};
 use std::time::{Duration, Instant, SystemTime};
 
-use dsa_protocol::control;
+use pixel_protocol::control;
 
 use crate::session::Session;
 

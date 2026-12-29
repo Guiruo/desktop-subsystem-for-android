@@ -7,19 +7,19 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::video::{
+use pixel_host_core::video::{
     serve_connection, Codec, CodecSupport, Packet, Picture, StreamStats, VideoDecoder,
     VideoDecoders, VideoEnd, STATS_INTERVAL,
 };
-use dsa_host_core::video_keyframe::{access, Access, Admit, KeyframeGate, MAX_SKIPPED};
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::{
+use pixel_host_core::video_keyframe::{access, Access, Admit, KeyframeGate, MAX_SKIPPED};
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::{
     Envelope, Role, VideoCodec, VideoDecoderOpen, VideoFlush, VideoFrame, VideoPacket,
 };
-use dsa_protocol::handshake::local_hello;
-use dsa_protocol::{decode, encode};
-use dsa_transport::memory;
-use dsa_transport::{Connection, Connector, Listener};
+use pixel_protocol::handshake::local_hello;
+use pixel_protocol::{decode, encode};
+use pixel_transport::memory;
+use pixel_transport::{Connection, Connector, Listener};
 
 const WAIT: Duration = Duration::from_secs(5);
 
@@ -329,7 +329,7 @@ fn opened(codec: VideoCodec) -> Opened {
     };
     let host = thread::spawn(move || {
         let connection = listener.accept(WAIT).expect("accepts");
-        serve_connection(connection, &decoders, "dsa-host test")
+        serve_connection(connection, &decoders, "pixel-host test")
     });
     let mut guest = connector.connect(WAIT).expect("connects");
     send(

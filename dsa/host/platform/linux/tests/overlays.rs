@@ -9,7 +9,7 @@
 //! Google apps, a translation package they installed) are files on their add-on disk, which
 //! the host attaches read only and init mounts at `/mnt/dsa-addons` from its partition: never
 //! from `/data`, which is encrypted and so gives the image file no direct I/O, and with nothing
-//! of them left there (the guest says whether an image an older DSA sent is still in `/data`). A `context=` mount is checked
+//! of them left there (the guest says whether an image an older Pixel sent is still in `/data`). A `context=` mount is checked
 //! against the type it names as well as the filesystem's own, and when the policy allowed only
 //! the latter every boot refused both mounts
 //! ("avc: denied { relabelfrom } ... tclass=filesystem"): Android started with no translator and
@@ -90,7 +90,7 @@
 //!
 //! A third boot check measures the memory with Google Play installed the same way and one app
 //! window (Settings) open, so every release shows the number: it leaves the window untouched
-//! for a minute and reads the memory six times, ten seconds apart, as `dsa memory` reads it
+//! for a minute and reads the memory six times, ten seconds apart, as `pixel memory` reads it
 //! (the host's processes, the service's own, and the guest's report), plus the guest's PSS by
 //! process from `dumpsys meminfo`. The medians go to `memory.md` and `memory.json`
 //! (`memory_check`), with every reading beside them, and how much more the VM holds than the
@@ -104,12 +104,12 @@
 //! window open and closed. It fails on a large regression against the baseline recorded in
 //! `memory_check/baseline.json`, and when the guest's zram has no backing file.
 //!
-//! Runs when CI gives it what it needs: `DSA_CROSVM` names the crosvm to run,
-//! `DSA_WIDGET_TEST_IMAGE` the image folder built from the commit under test (made with a
-//! default ARM translation package), `DSA_ARM_PROBE` the ARM probe APK
-//! (`dsa/guest/arm-probe/build.sh`), `DSA_GMS_PROBE` the Play services probe APK
-//! (`dsa/guest/gms-probe/build.sh`), `DSA_WIDGET_TEST_KERNEL` the kernel to boot it with when
-//! the folder carries none, and `DSA_ADB` the adb to reach the guest with (`adb` on the path
+//! Runs when CI gives it what it needs: `PIXEL_CROSVM` names the crosvm to run,
+//! `PIXEL_WIDGET_TEST_IMAGE` the image folder built from the commit under test (made with a
+//! default ARM translation package), `PIXEL_ARM_PROBE` the ARM probe APK
+//! (`dsa/guest/arm-probe/build.sh`), `PIXEL_GMS_PROBE` the Play services probe APK
+//! (`dsa/guest/gms-probe/build.sh`), `PIXEL_WIDGET_TEST_KERNEL` the kernel to boot it with when
+//! the folder carries none, and `PIXEL_ADB` the adb to reach the guest with (`adb` on the path
 //! when not set). It needs `/dev/kvm` and `/dev/vhost-vsock`. What it read stays in its folder
 //! (`/tmp/overlays-test-<pid>`) for the job to keep.
 #![cfg(target_os = "linux")]
@@ -125,12 +125,12 @@ use std::time::{Duration, Instant};
 
 use boot_check::{lock, run_bounded, Process as Service, Watchdog};
 
-use dsa_host_core::gapps::listing::fixture as feed;
-use dsa_host_core::gapps::md5::{hex, Md5};
-use dsa_host_core::gapps::package::fixture as build;
-use dsa_host_core::guest_log::LogFilter;
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_unix::socket::UnixLocalConnector;
+use pixel_host_core::gapps::listing::fixture as feed;
+use pixel_host_core::gapps::md5::{hex, Md5};
+use pixel_host_core::gapps::package::fixture as build;
+use pixel_host_core::guest_log::LogFilter;
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_unix::socket::UnixLocalConnector;
 
 /// The init scripts that put the images in the system, and the add-on disk they come from.
 const SCRIPTS: &[&str] = &["dsa-arm-translation.rc", "dsa-gapps.rc", "dsa-addons.rc"];
@@ -226,14 +226,14 @@ const GAPPS_FILES: &[&str] = &[
     "/product/priv-app/GmsCore/GmsCore.apk",
     "/product/priv-app/Phonesky/Phonesky.apk",
     "/system_ext/priv-app/GoogleServicesFramework/GoogleServicesFramework.apk",
-    "/product/etc/permissions/dsa-gapps-privapp-permissions.xml",
-    "/system_ext/etc/permissions/dsa-gapps-privapp-permissions.xml",
+    "/product/etc/permissions/pixel-gapps-privapp-permissions.xml",
+    "/system_ext/etc/permissions/pixel-gapps-privapp-permissions.xml",
 ];
 /// Where the host's allowlist for the small build's Google Play services is, and the privileged
 /// permission it must grant that LiteGapps' list in the build leaves out, as the Android 17
 /// build left out `ACCESS_COMPANION_INFO`.
 const GAPPS_ALLOWLIST: (&str, &str) = (
-    "/product/etc/permissions/dsa-gapps-privapp-permissions.xml",
+    "/product/etc/permissions/pixel-gapps-privapp-permissions.xml",
     build::GMS_PERMISSIONS[1],
 );
 /// What system_server says when a privileged app asks for a privileged permission no list
@@ -255,8 +255,8 @@ const OVERLAY_TYPES: &[&str] = &[
 /// logs with, and the line its ARM64 code logs once it ran.
 const PROBE_PACKAGE: &str = "io.github.thisisthepy.dsa.armprobe";
 const PROBE_ACTIVITY: &str = "io.github.thisisthepy.dsa.armprobe/android.app.NativeActivity";
-const PROBE_TAG: &str = "DsaArmProbe";
-const PROBE_LINE: &str = "DSA ARM probe ran as arm64";
+const PROBE_TAG: &str = "PixelArmProbe";
+const PROBE_LINE: &str = "Pixel ARM probe ran as arm64";
 /// How long the probe may take from its start to its line: a first translation is slow.
 const PROBE_WAIT: Duration = Duration::from_secs(60);
 /// How long the probe keeps running after its line before the log is read, so a crash just
@@ -346,7 +346,7 @@ fn console_logs() -> String {
     // The service acts for the user whose socket connection reaches it: this test's.
     // SAFETY: no preconditions.
     let uid = unsafe { libc::getuid() };
-    let mut files = dsa_host_linux::service::host_logs_of(&format!("uid:{uid}"));
+    let mut files = pixel_host_linux::service::host_logs_of(&format!("uid:{uid}"));
     // The older log first.
     files.reverse();
     files
@@ -711,7 +711,7 @@ fn adr(rd: u32, offset: u32) -> u32 {
 
 /// What the ARM64 program for `rule` writes when it runs.
 fn program_output(rule: &str) -> String {
-    format!("DSA ran an ARM64 program through {rule}\n")
+    format!("Pixel ran an ARM64 program through {rule}\n")
 }
 
 /// A small ARM64 Linux program of ELF type `e_type` (2, a fixed-address executable, or 3, a
@@ -1090,7 +1090,7 @@ fn nfr2_fr25_fr32_an_image_mounted_through_a_loop_device_is_found_in_the_mount_t
         "/mnt/dsa-addons/arm-translation.img",
     );
     assert_eq!(translation_mount_problems(&installed), Vec::<String>::new());
-    // One left where an older DSA kept it, in the encrypted /data, is not.
+    // One left where an older Pixel kept it, in the encrypted /data, is not.
     let on_data = BOUND.replace(
         "/system/etc/dsa/arm-translation/default.img",
         "/data/vendor/dsa/arm-translation/system.img",
@@ -1216,17 +1216,17 @@ fn fr25_an_arm64_program_that_did_not_run_is_found() {
     assert!(run_problems("arm64_exe", &ran).is_empty());
     // No rule took it: the kernel found no handler for an AArch64 file.
     let unregistered =
-        "/system/bin/sh: /data/local/tmp/dsa-arm64_exe: can't execute: Exec format error\nexit 126\n";
+        "/system/bin/sh: /data/local/tmp/pixel-arm64_exe: can't execute: Exec format error\nexit 126\n";
     assert_eq!(run_problems("arm64_exe", unregistered).len(), 1);
     // The rule names a runner that is not there.
     let no_runner =
-        "/system/bin/sh: /data/local/tmp/dsa-arm64_dyn: No such file or directory\nexit 127\n";
+        "/system/bin/sh: /data/local/tmp/pixel-arm64_dyn: No such file or directory\nexit 127\n";
     assert_eq!(run_problems("arm64_dyn", no_runner).len(), 1);
     // The translator failed it after the message, or refused to load it.
     let crashed = format!("{}exit 139\n", program_output("arm64_dyn"));
     assert_eq!(run_problems("arm64_dyn", &crashed).len(), 1);
     let refused =
-        "Error running /data/local/tmp/dsa-arm64_dyn: \"x\" has invalid e_shstrndx\nexit 255\n";
+        "Error running /data/local/tmp/pixel-arm64_dyn: \"x\" has invalid e_shstrndx\nexit 255\n";
     assert_eq!(run_problems("arm64_dyn", refused).len(), 1);
     // The other rule's message does not count.
     assert_eq!(run_problems("arm64_dyn", &ran).len(), 1);
@@ -1304,13 +1304,13 @@ fn arm_app_problems(dump: &str, log: &str) -> Vec<String> {
 fn fr25_an_arm_app_the_translator_aborts_as_it_starts_is_found() {
     let dump = "Packages:\n  Package [io.github.thisisthepy.dsa.armprobe] (1a2b3c):\n    primaryCpuAbi=arm64-v8a\n    secondaryCpuAbi=null\n";
     assert_eq!(primary_abi(dump), Some("arm64-v8a"));
-    let ran = "11-10 10:00:01.000  2001  2001 I DsaArmProbe: DSA ARM probe ran as arm64 in process 2001 (333328333350000)\n";
+    let ran = "11-10 10:00:01.000  2001  2001 I PixelArmProbe: Pixel ARM probe ran as arm64 in process 2001 (333328333350000)\n";
     assert_eq!(arm_app_problems(dump, ran), Vec::<String>::new());
 
     // What v0.2.1 did to every ARM app, APKPure's here: the exec region library was not at
     // the path Berberis opens it by.
     let aborted = "11-10 10:00:01.000  2001  2001 F libc    : frameworks/libs/binary_translation/runtime_primitives/exec_region_elf_backed.cc:48: CHECK failed: 0 != 0\n\
-                   11-10 10:00:01.001  2001  2001 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 2001 (thisisthepy.dsa.armprobe), pid 2001 (armprobe)\n\
+                   11-10 10:00:01.001  2001  2001 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 2001 (guiruo.pixel.armprobe), pid 2001 (armprobe)\n\
                    11-10 10:00:01.200  2050  2050 F DEBUG   : Abort message: 'frameworks/libs/binary_translation/runtime_primitives/exec_region_elf_backed.cc:48: CHECK failed: 0 != 0'\n";
     let problems = arm_app_problems(dump, aborted);
     assert_eq!(problems.len(), 4, "{problems:?}");
@@ -1360,11 +1360,11 @@ fn fr25_a_denial_of_the_translator_or_an_overlayfs_failure_is_found_in_the_log()
 fn fr25_a_refused_translation_mount_is_found_in_the_log() {
     // What 0.1.9 logged at every boot.
     let log = "11-08 21:00:08.700     1     1 I init    : type=1400 audit(0.0:4): avc:  denied  { relabelfrom } for  comm=\"init\" scontext=u:r:init:s0 tcontext=u:object_r:system_lib_file:s0 tclass=filesystem permissive=0\n\
-               11-08 21:00:08.701     1     1 E init    : Command 'mount erofs loop@/system/etc/dsa/arm-translation/default.img /mnt/dsa-arm-translation ro nodev nosuid context=u:object_r:system_lib_file:s0' action=post-fs-data && property:ro.boot.dsa.arm_translation=default (/system/etc/init/dsa-arm-translation.rc:30) took 2ms and failed: mount() failed: Permission denied\n\
+               11-08 21:00:08.701     1     1 E init    : Command 'mount erofs loop@/system/etc/dsa/arm-translation/default.img /mnt/dsa-arm-translation ro nodev nosuid context=u:object_r:system_lib_file:s0' action=post-fs-data && property:ro.boot.dsa.arm_translation=default (/system/etc/init/pixel-arm-translation.rc:30) took 2ms and failed: mount() failed: Permission denied\n\
                11-08 21:00:09.000   500   500 I zygote64: Starting\n\
                11-08 21:00:09.100   600   600 I auditd  : avc:  denied  { read } for  comm=\"uiautomator\" scontext=u:r:shell:s0 tcontext=u:object_r:qemu_sf_lcd_density_prop:s0 tclass=file permissive=0\n";
     assert_eq!(failed_commands(log).len(), 1);
-    assert!(failed_commands(log)[0].contains("dsa-arm-translation.rc:30"));
+    assert!(failed_commands(log)[0].contains("pixel-arm-translation.rc:30"));
     assert_eq!(mount_denials(log).len(), 1);
     assert!(mount_denials(log)[0].contains("system_lib_file"));
 
@@ -1375,8 +1375,8 @@ fn fr25_a_refused_translation_mount_is_found_in_the_log() {
 
 #[test]
 fn fr32_a_refused_google_apps_mount_is_found_in_the_log_and_the_mount_table() {
-    let log = "E init    : Command 'mount erofs loop@/data/vendor/dsa/gapps/system.img /mnt/dsa-gapps ro nodev nosuid context=u:object_r:system_file:s0' action=post-fs-data && property:ro.boot.dsa.gapps=on (/system/etc/init/dsa-gapps.rc:15) took 3ms and failed: mount() failed: Permission denied\n\
-               E init    : Command 'mount overlay overlay /product ro nodev nosuid lowerdir=/mnt/dsa-gapps/product:/product' action=post-fs-data && property:ro.boot.dsa.gapps=on (/system/etc/init/dsa-gapps.rc:16) took 0ms and failed: mount() failed: No such file or directory\n\
+    let log = "E init    : Command 'mount erofs loop@/data/vendor/dsa/gapps/system.img /mnt/dsa-gapps ro nodev nosuid context=u:object_r:system_file:s0' action=post-fs-data && property:ro.boot.dsa.gapps=on (/system/etc/init/pixel-gapps.rc:15) took 3ms and failed: mount() failed: Permission denied\n\
+               E init    : Command 'mount overlay overlay /product ro nodev nosuid lowerdir=/mnt/dsa-gapps/product:/product' action=post-fs-data && property:ro.boot.dsa.gapps=on (/system/etc/init/pixel-gapps.rc:16) took 0ms and failed: mount() failed: No such file or directory\n\
                I init    : avc:  denied  { relabelfrom } for  comm=\"init\" scontext=u:r:init:s0 tcontext=u:object_r:system_file:s0 tclass=filesystem permissive=0\n\
                E init    : Command 'start foo' action=boot (/system/etc/init/other.rc:3) took 0ms and failed: service foo not found\n";
     assert_eq!(failed_commands(log).len(), 2);
@@ -1452,14 +1452,14 @@ fn fr32_the_mirror_holds_a_build_the_service_takes() {
     write_mirror(&dir, "x86_64").unwrap();
     for (sdk, android) in MIRROR_SDKS {
         let listing = dir.join(format!("rss?path=/litegapps/x86_64/{sdk}/core"));
-        let target = dsa_host_core::gapps::Target::for_guest(*sdk, "x86_64").unwrap();
-        let builds = dsa_host_core::gapps::listing::builds(
+        let target = pixel_host_core::gapps::Target::for_guest(*sdk, "x86_64").unwrap();
+        let builds = pixel_host_core::gapps::listing::builds(
             &std::fs::read_to_string(listing).unwrap(),
             &target,
         );
         assert_eq!(builds.len(), 1, "API level {sdk}");
         assert_eq!(builds[0].android_version, *android);
-        let url = dsa_host_core::gapps::listing::download_url(
+        let url = pixel_host_core::gapps::listing::download_url(
             &format!("file://{}", dir.display()),
             &target,
             &builds[0],
@@ -1495,8 +1495,8 @@ fn translation_problems(adb: &Adb, dir: &Path, table: &str, problems: &mut Vec<S
     // Each rule is judged by an ARM64 program it takes running through the translator: the
     // shell may not read binfmt_misc.
     for (rule, e_type) in TRANSLATION_RULES {
-        let program = dir.join(format!("dsa-{rule}"));
-        let guest = format!("{PROGRAM_DIR}/dsa-{rule}");
+        let program = dir.join(format!("pixel-{rule}"));
+        let guest = format!("{PROGRAM_DIR}/pixel-{rule}");
         let shown = std::fs::write(&program, arm64_program(rule, *e_type))
             .map_err(|why| format!("writing {}: {why}", program.display()))
             .and_then(|()| adb.run(&["push", &program.to_string_lossy(), &guest]))
@@ -1731,8 +1731,8 @@ fn nfr1_the_files_the_pinner_service_locks_are_read_from_its_dump() {
     let dump = "Pinner Configs:\n   Total Pinner quota: 10% of total device memory\n   \
                 Max Home App Pin Bytes (without deps): 62914560 (60.00 MB)\n\nPinned Files:\n\
                 Home uid=10109 active=true\n  \
-                /system_ext/priv-app/DsaAgent/DsaAgent.apk pinned:4194304 bytes (4.00 MB) pinlist:false\n  \
-                /system_ext/priv-app/DsaAgent/oat/x86_64/DsaAgent.odex pinned:2097152 bytes (2.00 MB) pinlist:false (Dependency)\n\
+                /system_ext/priv-app/PixelAgent/PixelAgent.apk pinned:4194304 bytes (4.00 MB) pinlist:false\n  \
+                /system_ext/priv-app/PixelAgent/oat/x86_64/PixelAgent.odex pinned:2097152 bytes (2.00 MB) pinlist:false (Dependency)\n\
                 Total Pinned = 6291456 (6.00 MB) [App=4194304 (4.00 MB), Dependencies=2097152 (2.00 MB)]\n\n\
                 \nGroup:webview\n  /product/app/webview/webview.apk pinned: 20971520 bytes (20.00 MB) pinlist:false\n\
                 Total Pinned = 20971520 (20.00 MB) [Main=20971520 (20.00 MB), Dependencies=0 (0.00 MB)]\n";
@@ -1740,11 +1740,11 @@ fn nfr1_the_files_the_pinner_service_locks_are_read_from_its_dump() {
         pinned_files(dump),
         vec![
             (
-                "/system_ext/priv-app/DsaAgent/DsaAgent.apk".to_string(),
+                "/system_ext/priv-app/PixelAgent/PixelAgent.apk".to_string(),
                 4194304
             ),
             (
-                "/system_ext/priv-app/DsaAgent/oat/x86_64/DsaAgent.odex".to_string(),
+                "/system_ext/priv-app/PixelAgent/oat/x86_64/PixelAgent.odex".to_string(),
                 2097152
             ),
             ("/product/app/webview/webview.apk".to_string(), 20971520),
@@ -1935,7 +1935,7 @@ fn play_services_problems(adb: &Adb, apk: &Path, dir: &Path, problems: &mut Vec<
     for problem in play_services_component_problems(&dump, "after an update") {
         problems.push(format!("Google Play services: {problem}"));
     }
-    let log = adb.shell("logcat -d -s DsaAgent").unwrap_or_default();
+    let log = adb.shell("logcat -d -s PixelAgent").unwrap_or_default();
     let _ = std::fs::write(dir.join("gms-probe-agent-log.txt"), &log);
     if !log.contains("turned off Google Play services components a desktop does not use") {
         problems.push(
@@ -2066,7 +2066,7 @@ fn gapps_boot_problems(adb: &Adb, dir: &Path, problems: &mut Vec<String>) {
             .shell("getprop init.svc.dsa_gapps_compile")
             .unwrap_or_default();
         let logged = adb
-            .shell("logcat -d -s DsaGappsCompile")
+            .shell("logcat -d -s PixelGappsCompile")
             .unwrap_or_default();
         if state.trim() == "stopped" && logged.contains("checked ") {
             let _ = std::fs::write(dir.join("gapps-compile.txt"), &logged);
@@ -2140,26 +2140,26 @@ fn log_problems(adb: &Adb, dir: &Path, boot: &str, problems: &mut Vec<String>) {
 #[test]
 fn fr25_fr32_the_translation_and_google_apps_images_are_laid_over_the_booted_system() {
     let (Some(crosvm), Some(image)) = (
-        std::env::var_os("DSA_CROSVM").map(PathBuf::from),
-        std::env::var_os("DSA_WIDGET_TEST_IMAGE").map(PathBuf::from),
+        std::env::var_os("PIXEL_CROSVM").map(PathBuf::from),
+        std::env::var_os("PIXEL_WIDGET_TEST_IMAGE").map(PathBuf::from),
     ) else {
-        eprintln!("skipped: DSA_CROSVM and DSA_WIDGET_TEST_IMAGE name no crosvm and image");
+        eprintln!("skipped: PIXEL_CROSVM and PIXEL_WIDGET_TEST_IMAGE name no crosvm and image");
         return;
     };
-    let kernel = std::env::var_os("DSA_WIDGET_TEST_KERNEL").map(PathBuf::from);
-    let probe = std::env::var_os("DSA_ARM_PROBE")
+    let kernel = std::env::var_os("PIXEL_WIDGET_TEST_KERNEL").map(PathBuf::from);
+    let probe = std::env::var_os("PIXEL_ARM_PROBE")
         .map(PathBuf::from)
         .filter(|apk| apk.is_file())
         .expect(
-            "DSA_ARM_PROBE names no ARM probe APK (dsa/guest/arm-probe/build.sh), so no ARM app can be started",
+            "PIXEL_ARM_PROBE names no ARM probe APK (dsa/guest/arm-probe/build.sh), so no ARM app can be started",
         );
-    let gms_probe = std::env::var_os("DSA_GMS_PROBE")
+    let gms_probe = std::env::var_os("PIXEL_GMS_PROBE")
         .map(PathBuf::from)
         .filter(|apk| apk.is_file())
         .expect(
-            "DSA_GMS_PROBE names no Play services probe APK (dsa/guest/gms-probe/build.sh), so the agent's handling of Play services cannot be checked",
+            "PIXEL_GMS_PROBE names no Play services probe APK (dsa/guest/gms-probe/build.sh), so the agent's handling of Play services cannot be checked",
         );
-    let adb_program = std::env::var_os("DSA_ADB")
+    let adb_program = std::env::var_os("PIXEL_ADB")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("adb"));
     let manifest: serde_json::Value = serde_json::from_str(
@@ -2183,7 +2183,7 @@ fn fr25_fr32_the_translation_and_google_apps_images_are_laid_over_the_booted_sys
     let mirror = dir.join("mirror");
     write_mirror(&mirror, &arch).unwrap();
     let socket = dir.join("host.sock");
-    let config = dir.join("dsa-hostd.json");
+    let config = dir.join("pixel-hostd.json");
     let settings = serde_json::json!({
         "image_dir": image,
         "kernel": kernel,
@@ -2198,13 +2198,13 @@ fn fr25_fr32_the_translation_and_google_apps_images_are_laid_over_the_booted_sys
     });
     std::fs::write(&config, settings.to_string()).unwrap();
     let service = Service::spawn(
-        Command::new(env!("CARGO_BIN_EXE_dsa-linux-hostd"))
+        Command::new(env!("CARGO_BIN_EXE_pixel-linux-hostd"))
             .arg("--config")
             .arg(&config),
         dir.join("hostd.log"),
     );
     let _compositor = Service::spawn(
-        Command::new(env!("CARGO_BIN_EXE_dsa-compositor")).env("DSA_SOCKET", &socket),
+        Command::new(env!("CARGO_BIN_EXE_pixel-compositor")).env("PIXEL_SOCKET", &socket),
         dir.join("compositor.log"),
     );
     let mut api = client(&socket, Duration::from_secs(30));
@@ -2299,7 +2299,7 @@ fn fr25_fr32_the_translation_and_google_apps_images_are_laid_over_the_booted_sys
         }
     }
 
-    // Google apps from the mirror, through the local API as `dsa gapps install` does. The
+    // Google apps from the mirror, through the local API as `pixel gapps install` does. The
     // guest reports its API level a moment after it is ready, so the install is tried again
     // until it does.
     let install_until = Instant::now() + Duration::from_secs(90);
@@ -2339,7 +2339,7 @@ fn fr25_fr32_the_translation_and_google_apps_images_are_laid_over_the_booted_sys
     let stop_until = Instant::now() + Duration::from_secs(120);
     let mut left = false;
     loop {
-        use dsa_host_core::session::SessionState;
+        use pixel_host_core::session::SessionState;
         match api.status() {
             Ok(status) if status.state == SessionState::Stopped => break,
             Ok(status) if left && status.state == SessionState::Starting => break,
@@ -2490,7 +2490,7 @@ const IDLE_BUDGET: Duration = Duration::from_secs(1320);
 /// How long LiteGapps' build (120 to 260 MiB) may take to download.
 const LITEGAPPS_DOWNLOAD: Duration = Duration::from_secs(420);
 /// Where the sampler is put in the guest: the one place the shell may run a file it wrote.
-const SAMPLER_GUEST: &str = "/data/local/tmp/dsa-idle-sampler.sh";
+const SAMPLER_GUEST: &str = "/data/local/tmp/pixel-idle-sampler.sh";
 /// The guest's memory and processors while the idle reclaim is measured.
 const IDLE_MEMORY_MB: u64 = 4096;
 const IDLE_PROCESSORS: u64 = 2;
@@ -2499,14 +2499,14 @@ const IDLE_PROCESSORS: u64 = 2;
 /// in place of the small stand-in build, so the service installs the build a user gets.
 /// Returns its file name.
 fn mirror_litegapps(mirror: &Path, arch: &str, sdk: u32) -> Result<String, String> {
-    use dsa_host_core::gapps::{listing, Target};
+    use pixel_host_core::gapps::{listing, Target};
     let abi = if arch == "x86_64" {
         "x86_64"
     } else {
         "arm64-v8a"
     };
     let target = Target::for_guest(sdk, abi)?;
-    let build = listing::newest(&dsa_host_linux::fetch::CurlFetch, listing::PROJECT, &target)?;
+    let build = listing::newest(&pixel_host_linux::fetch::CurlFetch, listing::PROJECT, &target)?;
     let folder = format!("/litegapps/{}/{}/core", target.arch, target.sdk);
     let path = format!("{folder}/{}/{}", build.folder, build.file);
     let download = mirror.join(format!("files{path}/download"));
@@ -2618,14 +2618,14 @@ fn boot_with_google_play(
     direct_mapped: bool,
 ) -> Option<GooglePlayBoot> {
     let (Some(crosvm), Some(image)) = (
-        std::env::var_os("DSA_CROSVM").map(PathBuf::from),
-        std::env::var_os("DSA_WIDGET_TEST_IMAGE").map(PathBuf::from),
+        std::env::var_os("PIXEL_CROSVM").map(PathBuf::from),
+        std::env::var_os("PIXEL_WIDGET_TEST_IMAGE").map(PathBuf::from),
     ) else {
-        eprintln!("skipped: DSA_CROSVM and DSA_WIDGET_TEST_IMAGE name no crosvm and image");
+        eprintln!("skipped: PIXEL_CROSVM and PIXEL_WIDGET_TEST_IMAGE name no crosvm and image");
         return None;
     };
-    let kernel = std::env::var_os("DSA_WIDGET_TEST_KERNEL").map(PathBuf::from);
-    let adb_program = std::env::var_os("DSA_ADB")
+    let kernel = std::env::var_os("PIXEL_WIDGET_TEST_KERNEL").map(PathBuf::from);
+    let adb_program = std::env::var_os("PIXEL_ADB")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("adb"));
     let manifest: serde_json::Value = serde_json::from_str(
@@ -2639,7 +2639,7 @@ fn boot_with_google_play(
     let mirror = dir.join("mirror");
     write_mirror(&mirror, &arch).unwrap();
     let socket = dir.join("host.sock");
-    let config = dir.join("dsa-hostd.json");
+    let config = dir.join("pixel-hostd.json");
     let settings = serde_json::json!({
         "image_dir": image,
         "kernel": kernel,
@@ -2656,13 +2656,13 @@ fn boot_with_google_play(
     });
     std::fs::write(&config, settings.to_string()).unwrap();
     let service = Service::spawn(
-        Command::new(env!("CARGO_BIN_EXE_dsa-linux-hostd"))
+        Command::new(env!("CARGO_BIN_EXE_pixel-linux-hostd"))
             .arg("--config")
             .arg(&config),
         dir.join("hostd.log"),
     );
     let compositor = Service::spawn(
-        Command::new(env!("CARGO_BIN_EXE_dsa-compositor")).env("DSA_SOCKET", &socket),
+        Command::new(env!("CARGO_BIN_EXE_pixel-compositor")).env("PIXEL_SOCKET", &socket),
         dir.join("compositor.log"),
     );
     let mut api = client(&socket, Duration::from_secs(30));
@@ -2758,7 +2758,7 @@ fn boot_with_google_play(
     let stop_until = Instant::now() + Duration::from_secs(120);
     let mut left = false;
     loop {
-        use dsa_host_core::session::SessionState;
+        use pixel_host_core::session::SessionState;
         match api.status() {
             Ok(status) if status.state == SessionState::Stopped => break,
             Ok(status) if left && status.state == SessionState::Starting => break,
@@ -2941,7 +2941,7 @@ const MEMORY_SETTLE: Duration = Duration::from_secs(60);
 const MEMORY_READINGS: u32 = 6;
 const MEMORY_EVERY: Duration = Duration::from_secs(10);
 
-/// The service's own process (`dsa-linux-hostd`), which the host's snapshot does not list.
+/// The service's own process (`pixel-linux-hostd`), which the host's snapshot does not list.
 fn service_memory() -> memory_check::ServiceMemory {
     let Ok(entries) = std::fs::read_dir("/proc") else {
         return memory_check::ServiceMemory::default();
@@ -2949,15 +2949,15 @@ fn service_memory() -> memory_check::ServiceMemory {
     for entry in entries.flatten() {
         let path = entry.path();
         let named = std::fs::read_to_string(path.join("comm"))
-            .is_ok_and(|name| name.trim() == "dsa-linux-hostd");
+            .is_ok_and(|name| name.trim() == "pixel-linux-hostd");
         if !named {
             continue;
         }
         let status = std::fs::read_to_string(path.join("status")).unwrap_or_default();
-        let resident_kb = dsa_host_linux::memory::resident_kb(&status).unwrap_or(0);
+        let resident_kb = pixel_host_linux::memory::resident_kb(&status).unwrap_or(0);
         let private_kb = std::fs::read_to_string(path.join("smaps_rollup"))
             .ok()
-            .and_then(|text| dsa_host_linux::memory::private_kb(&text))
+            .and_then(|text| pixel_host_linux::memory::private_kb(&text))
             .unwrap_or(resident_kb);
         return memory_check::ServiceMemory {
             resident_kb,
@@ -2991,8 +2991,8 @@ fn kernel_memory_report(adb: &Adb, dir: &Path) -> Result<Vec<String>, String> {
             let _ = std::fs::write(dir.join("memory-kernel-log.txt"), &log);
             return Err(format!(
                 "the guest wrote no whole report to the kernel log within {} s of {property} \
-                 set to 1 (dsa_memory_report in dsa-channeld.rc; look in memory-kernel-log.txt \
-                 for its lines and for an avc denial of dsa_memory_report)",
+                 set to 1 (pixel_memory_report in dsa-channeld.rc; look in memory-kernel-log.txt \
+                 for its lines and for an avc denial of pixel_memory_report)",
                 KERNEL_REPORT_WAIT.as_secs()
             ));
         }
@@ -3104,7 +3104,7 @@ fn runner_environment() -> String {
 }
 
 /// Opens one window of [`MEMORY_APP`], as a user does, leaves it untouched for a minute and
-/// reads the memory [`MEMORY_READINGS`] times as `dsa memory` reads it. What each reading said
+/// reads the memory [`MEMORY_READINGS`] times as `pixel memory` reads it. What each reading said
 /// goes to `<name>-readings.txt` in the boot's folder.
 fn one_window_readings(boot: &mut GooglePlayBoot, name: &str) -> Vec<memory_check::Reading> {
     eprintln!(
@@ -3130,7 +3130,7 @@ fn one_window_readings(boot: &mut GooglePlayBoot, name: &str) -> Vec<memory_chec
         }
     }
 
-    // A minute untouched, then the readings, as `dsa memory` reads them.
+    // A minute untouched, then the readings, as `pixel memory` reads them.
     std::thread::sleep(MEMORY_SETTLE);
     let mut readings = Vec::new();
     let mut raw = Vec::new();
@@ -3183,7 +3183,7 @@ const DIRECT_MAPPED_DISK_WAIT: Duration = Duration::from_secs(900);
 
 /// Stops Android and starts it again in the same service, and connects adb again.
 fn restart_android(boot: &mut GooglePlayBoot, within: Duration, why: &str) {
-    use dsa_host_core::session::SessionState;
+    use pixel_host_core::session::SessionState;
     eprintln!(
         "{} s: starting Android again {why}",
         boot.started.elapsed().as_secs()
@@ -3258,12 +3258,12 @@ fn nfr1_nfr2_the_direct_mapped_disks_are_measured_against_the_cached_ones_on_the
     // The image is the published one, compressed: the service makes its uncompressed system
     // disk in the background while Android runs from the image's own, and the next start of
     // Android maps it.
-    let image = PathBuf::from(std::env::var_os("DSA_WIDGET_TEST_IMAGE").expect("named above"));
+    let image = PathBuf::from(std::env::var_os("PIXEL_WIDGET_TEST_IMAGE").expect("named above"));
     let manifest: serde_json::Value =
         serde_json::from_slice(&std::fs::read(image.join("image.json")).unwrap()).unwrap();
     if manifest["direct_mapped"]["system_disk"].is_null() {
         boot.fail(
-            "the image's image.json describes no direct-mapped system disk (dsa-release \
+            "the image's image.json describes no direct-mapped system disk (pixel-release \
              direct-mapped did not record one)"
                 .into(),
         );
@@ -3287,7 +3287,7 @@ fn nfr1_nfr2_the_direct_mapped_disks_are_measured_against_the_cached_ones_on_the
         std::thread::sleep(Duration::from_secs(5));
     }
     let made_in = waited.elapsed();
-    let (_, before) = dsa_host_core::direct_mapped_disk::file_sha256(&copy).unwrap();
+    let (_, before) = pixel_host_core::direct_mapped_disk::file_sha256(&copy).unwrap();
     let made = format!(
         "{} bytes, ready {} s after Android first booted with Google Play; SHA-256 {before}",
         std::fs::metadata(&copy).map(|m| m.len()).unwrap_or(0),
@@ -3387,7 +3387,7 @@ fn nfr1_nfr2_the_direct_mapped_disks_are_measured_against_the_cached_ones_on_the
     }
     let mapped = one_window_readings(&mut boot, "direct-mapped");
     let mapped_crosvm = crosvm_resident();
-    let (_, after_boot) = dsa_host_core::direct_mapped_disk::file_sha256(&copy).unwrap();
+    let (_, after_boot) = pixel_host_core::direct_mapped_disk::file_sha256(&copy).unwrap();
     if after_boot != before {
         boot.fail(format!(
             "the direct-mapped system disk changed while the guest mapped it: SHA-256 {before} \
@@ -3405,7 +3405,7 @@ fn nfr1_nfr2_the_direct_mapped_disks_are_measured_against_the_cached_ones_on_the
     }
     let stop_until = Instant::now() + Duration::from_secs(120);
     loop {
-        use dsa_host_core::session::SessionState;
+        use pixel_host_core::session::SessionState;
         match boot.api.status() {
             Ok(status) if status.state == SessionState::Stopped => break,
             Ok(_) if Instant::now() < stop_until => std::thread::sleep(Duration::from_secs(1)),
@@ -3420,7 +3420,7 @@ fn nfr1_nfr2_the_direct_mapped_disks_are_measured_against_the_cached_ones_on_the
     boot.service = Service::spawn(&mut Command::new("true"), boot.dir.join("between.log"));
     let _ = std::fs::remove_file(&boot.socket);
     boot.service = Service::spawn(
-        Command::new(env!("CARGO_BIN_EXE_dsa-linux-hostd"))
+        Command::new(env!("CARGO_BIN_EXE_pixel-linux-hostd"))
             .arg("--config")
             .arg(&boot.config),
         boot.dir.join("hostd-cached.log"),

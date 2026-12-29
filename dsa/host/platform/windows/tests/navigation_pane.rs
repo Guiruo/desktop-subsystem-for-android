@@ -3,9 +3,9 @@
 //! and point at the files door the service opens.
 #![cfg(windows)]
 
-use dsa_host_windows::android_files::{NAVIGATION_CLSID, NAVIGATION_NAME, NAVIGATION_SORT_ORDER};
+use pixel_host_windows::android_files::{NAVIGATION_CLSID, NAVIGATION_NAME, NAVIGATION_SORT_ORDER};
 
-const INSTALLER: &str = include_str!("../installer/dsa.wxs");
+const INSTALLER: &str = include_str!("../installer/pixel.wxs");
 
 /// Whether a line holding `first` is followed by one holding `second`.
 fn follows(first: &str, second: &str) -> bool {
@@ -36,7 +36,7 @@ fn fr29_the_installer_puts_android_in_explorers_navigation_pane() {
     assert!(
         INSTALLER.contains(&format!(
             r#"Name="TargetFolderPath" Type="string" Value="\\127.0.0.1@{}\DavWWWRoot""#,
-            dsa_host_core::files_door::DOOR_PORT
+            pixel_host_core::files_door::DOOR_PORT
         )),
         "the machine's entry does not open the files door"
     );
@@ -60,13 +60,13 @@ fn fr29_the_machines_entry_sorts_where_each_users_does() {
 }
 
 #[test]
-fn fr29_dsa_files_has_no_start_menu_shortcut_and_an_old_one_is_removed() {
+fn fr29_pixel_files_has_no_start_menu_shortcut_and_an_old_one_is_removed() {
     assert!(
-        !INSTALLER.contains(r#"Name="DSA Files""#),
-        "a Start menu shortcut would let Windows search find DSA Files"
+        !INSTALLER.contains(r#"Name="Pixel Files""#),
+        "a Start menu shortcut would let Windows search find Pixel Files"
     );
     assert!(
-        INSTALLER.contains(r#"Name="DSA Files.lnk""#),
+        INSTALLER.contains(r#"Name="Pixel Files.lnk""#),
         "the shortcut an earlier version made would stay after an upgrade"
     );
 }

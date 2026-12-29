@@ -262,7 +262,7 @@ impl SurfacePorts {
         });
         let listening = Arc::clone(&ports);
         std::thread::Builder::new()
-            .name("dsa-wm-surface-ports".into())
+            .name("pixel-wm-surface-ports".into())
             .spawn(move || listening.listen(service))
             .map_err(|e| format!("the surface service could not start: {e}"))?;
         Ok(ports)
@@ -393,7 +393,7 @@ pub fn receive_surfaces(
         return Err("the window manager's Mach service did not take the hello".into());
     }
     std::thread::Builder::new()
-        .name("dsa-app-window-surfaces".into())
+        .name("pixel-app-window-surfaces".into())
         .spawn(move || loop {
             let Some(received) = receive(own) else {
                 std::thread::sleep(Duration::from_millis(100));
@@ -410,7 +410,7 @@ pub fn receive_surfaces(
             deallocate(received.port);
             match surface {
                 Ok(surface) => arrived(received.value, surface),
-                Err(why) => eprintln!("dsa-app-window: {why}"),
+                Err(why) => eprintln!("pixel-app-window: {why}"),
             }
         })
         .map_err(|e| format!("the frame surfaces cannot be received: {e}"))?;

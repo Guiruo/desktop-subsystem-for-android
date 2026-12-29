@@ -3,7 +3,7 @@
 //! The service runs as the machine and has none of the user's voices, dictionaries or
 //! privacy settings, so the window manager, which runs in the user's session, answers the
 //! Android's text-to-speech engine, speech recognition service and spell checker
-//! ([`dsa_host_core::language::server::serve`]) with:
+//! ([`pixel_host_core::language::server::serve`]) with:
 //!
 //! - speech synthesis: `Windows.Media.SpeechSynthesis`, with every voice it offers programs,
 //!   the natural ones too when Windows has them, each sentence synthesised to a WAV stream
@@ -21,13 +21,13 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
-use dsa_host_core::language::server::{self, Backends, Log};
-use dsa_host_core::language::text::{normalize_tag, pick_voice, primary_language, wav_pcm};
-use dsa_host_core::language::{
+use pixel_host_core::language::server::{self, Backends, Log};
+use pixel_host_core::language::text::{normalize_tag, pick_voice, primary_language, wav_pcm};
+use pixel_host_core::language::{
     Heard, HeardSink, Listen, Listening, Mistake, Pcm, RecognitionFailure, SpeakError, Speech,
     SpeechRecognizer, SpeechSynthesizer, SpellChecker, Voice, Voices,
 };
-use dsa_transport::Connector;
+use pixel_transport::Connector;
 use windows::core::{Interface, HSTRING, PWSTR};
 use windows::Foundation::{TimeSpan, TypedEventHandler};
 use windows::Media::SpeechRecognition::{
@@ -48,7 +48,7 @@ use windows::Win32::System::Com::{CoCreateInstance, CoTaskMemFree, IEnumString, 
 use crate::compositor::log::{note, CompositorLogger};
 
 /// The build the window manager names itself by when it serves speech and spelling.
-const BUILD: &str = "dsa-wm speech and spelling";
+const BUILD: &str = "pixel-wm speech and spelling";
 
 /// How long Windows waits for the user to start speaking, and for the end of what they say.
 const INITIAL_SILENCE: Duration = Duration::from_secs(6);
@@ -310,7 +310,7 @@ fn registry_dword(key: &str, value: &str) -> Option<u32> {
 const MICROPHONE_CONSENT: &str =
     r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone";
 
-/// Why Windows keeps DSA from the microphone, from its consent values: the computer's, the
+/// Why Windows keeps Pixel from the microphone, from its consent values: the computer's, the
 /// user's, and the user's for desktop apps, each "Allow", "Deny" or unset. `None` when it
 /// does not.
 pub fn microphone_blocked(
@@ -344,7 +344,7 @@ pub fn failure_of_code(code: u32) -> (RecognitionFailure, String) {
         ),
         ACCESS_DENIED => (
             RecognitionFailure::Denied,
-            "Windows keeps DSA from the microphone".into(),
+            "Windows keeps Pixel from the microphone".into(),
         ),
         NOT_FOUND | NO_CAPTURE_DEVICES => (
             RecognitionFailure::NoMicrophone,
@@ -389,7 +389,7 @@ pub fn failure_of_status(status: SpeechRecognitionResultStatus) -> (RecognitionF
     (failure, why.to_string())
 }
 
-/// Why Windows keeps DSA from recognising speech now, if it does.
+/// Why Windows keeps Pixel from recognising speech now, if it does.
 fn recognition_blocked() -> Option<(RecognitionFailure, String)> {
     let desktop_key = format!(r"{MICROPHONE_CONSENT}\NonPackaged");
     let machine = registry_string(true, MICROPHONE_CONSENT, "Value");
@@ -572,7 +572,7 @@ impl SpeechRecognizer for WindowsRecognition {
         let waiting = operation.clone();
         let ended = Arc::clone(&heard);
         let waiter = std::thread::Builder::new()
-            .name("dsa-recognition-wait".into())
+            .name("pixel-recognition-wait".into())
             .spawn(move || {
                 let _com = Apartment::enter();
                 match waiting.join() {

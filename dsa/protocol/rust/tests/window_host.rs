@@ -5,13 +5,13 @@ use std::path::PathBuf;
 use std::thread;
 use std::time::Duration;
 
-use dsa_protocol::window_host::types::{envelope::Body, Envelope, RejectReason, Role};
-use dsa_protocol::window_host::{
+use pixel_protocol::window_host::types::{envelope::Body, Envelope, RejectReason, Role};
+use pixel_protocol::window_host::{
     decode, local_hello, window_host_connect, window_manager_accept, HandshakeError, SCHEMA_HASH,
     SCHEMA_HASH_HEX,
 };
-use dsa_protocol_schema::{schema_hash, to_hex};
-use dsa_transport::{memory, Connection, Connector, Listener};
+use pixel_protocol_schema::{schema_hash, to_hex};
+use pixel_transport::{memory, Connection, Connector, Listener};
 
 const WAIT: Duration = Duration::from_secs(5);
 
@@ -24,10 +24,10 @@ fn connected() -> (Box<dyn Connection>, Box<dyn Connection>) {
 
 /// Runs the window manager's side of the handshake on a thread, the window host's on this one.
 fn handshake(
-    client_hello: dsa_protocol::window_host::types::Hello,
+    client_hello: pixel_protocol::window_host::types::Hello,
 ) -> (
-    Result<dsa_protocol::window_host::types::Hello, HandshakeError>,
-    Result<dsa_protocol::window_host::types::Hello, HandshakeError>,
+    Result<pixel_protocol::window_host::types::Hello, HandshakeError>,
+    Result<pixel_protocol::window_host::types::Hello, HandshakeError>,
 ) {
     let (mut service, mut client) = connected();
     let service = thread::spawn(move || {
@@ -51,7 +51,7 @@ fn pr2_the_window_host_hash_matches_its_definition() {
     assert_eq!(
         schema_hash(&definition),
         SCHEMA_HASH,
-        "window_host.proto changed without regenerating; run dsa-protocol-codegen"
+        "window_host.proto changed without regenerating; run pixel-protocol-codegen"
     );
     assert_eq!(to_hex(&SCHEMA_HASH), SCHEMA_HASH_HEX);
     let file = std::fs::read_to_string(protocol_dir().join("window_host.sha256")).unwrap();

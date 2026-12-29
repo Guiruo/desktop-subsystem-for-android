@@ -99,10 +99,10 @@ mod tests {
 
     #[test]
     fn nfr2_resizing_sets_the_virtio_mem_request_through_the_control_socket() {
-        let socket = Path::new("/run/user/1000/dsa/crosvm.sock");
+        let socket = Path::new("/run/user/1000/pixel/crosvm.sock");
         assert_eq!(
             args(Request::VirtioMem { bytes: 1 << 30 }, socket),
-            ["virtio-mem", "1073741824", "/run/user/1000/dsa/crosvm.sock"]
+            ["virtio-mem", "1073741824", "/run/user/1000/pixel/crosvm.sock"]
         );
         assert_eq!(args(Request::Suspend, socket)[0], "suspend");
         assert_eq!(args(Request::Resume, socket)[0], "resume");
@@ -128,7 +128,7 @@ mod tests {
 
     #[test]
     fn fr10_control_commands_reach_crosvm_and_its_refusals_are_reported() {
-        let dir = std::env::temp_dir().join(format!("dsa-crosvm-control-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-crosvm-control-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let control = Control::new(fake_crosvm(&dir), dir.join("vm.sock"));
         control.send(Request::VirtioMem { bytes: 4096 }).unwrap();

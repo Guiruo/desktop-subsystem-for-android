@@ -1,4 +1,4 @@
-//! The graphics memory the Android VM shares with the renderer (`dsa_host_core::graphics_memory`):
+//! The graphics memory the Android VM shares with the renderer (`pixel_host_core::graphics_memory`):
 //! Vulkan host-visible memory and gralloc buffers' staging copies, which then cross no socket.
 //!
 //! The service makes two named sections backed by the page file before it creates the VM, and
@@ -29,18 +29,18 @@
 //! making the sections is Windows only.
 
 use crate::picture_region::hcs_section_name;
-use dsa_host_core::graphics_memory;
+use pixel_host_core::graphics_memory;
 use serde_json::{json, Value};
 
 /// The data section's name for the VM of the user `user_sid`, in the global namespace: the
 /// service runs in session 0 and the renderer in the user's session.
 pub fn data_section_name(user_sid: &str) -> String {
-    format!(r"Global\DSA-GraphicsMemory-{user_sid}")
+    format!(r"Global\Pixel-GraphicsMemory-{user_sid}")
 }
 
 /// The grants table's section name for the VM of the user `user_sid`.
 pub fn grants_section_name(user_sid: &str) -> String {
-    format!(r"Global\DSA-GraphicsGrants-{user_sid}")
+    format!(r"Global\Pixel-GraphicsGrants-{user_sid}")
 }
 
 /// The two regions a VM's document names.
@@ -117,8 +117,8 @@ mod system {
     use std::io;
     use std::sync::Arc;
 
-    use dsa_host_core::graphics_memory::{ack_bytes, write_grants_header, GRANTS_MAGIC};
-    use dsa_host_core::video_slots::{new_region_id, SharedRegion};
+    use pixel_host_core::graphics_memory::{ack_bytes, write_grants_header, GRANTS_MAGIC};
+    use pixel_host_core::video_slots::{new_region_id, SharedRegion};
     use windows_sys::Win32::Foundation::{
         CloseHandle, GetLastError, LocalFree, ERROR_ALREADY_EXISTS, HANDLE, HLOCAL,
         INVALID_HANDLE_VALUE,

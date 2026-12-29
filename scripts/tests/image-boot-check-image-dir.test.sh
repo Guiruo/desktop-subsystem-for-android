@@ -15,7 +15,7 @@ test -n "$boot" && test -n "$build" && test -n "$(job image)"
 # The boot checks take the image outside the target folder and read it from there.
 grep -Fq 'path: .scratch/boot-image' <<<"$boot"
 grep -Fq 'image="$(ls -d "$PWD"/.scratch/boot-image/*/ | head -1)"' <<<"$boot"
-if grep -q 'DSA_WIDGET_TEST_IMAGE=.*dsa/target' "$workflow" \
+if grep -q 'PIXEL_WIDGET_TEST_IMAGE=.*dsa/target' "$workflow" \
   || grep -Fq 'ls -d "$PWD"/dsa/target/image' "$workflow"; then
   echo "the boot checks read the image from Cargo's target folder, which rust-cache cleans"
   exit 1

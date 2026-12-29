@@ -1,5 +1,5 @@
 //! What the title bar and the loading state of a task window say to a screen reader, in each
-//! of the languages DSA's own interface is shown in.
+//! of the languages Pixel's own interface is shown in.
 //!
 //! The names follow the words the desktops use for their own caption buttons, so a user
 //! hears what they hear everywhere else. The hosts read them for their accessibility

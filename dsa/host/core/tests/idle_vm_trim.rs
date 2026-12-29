@@ -5,16 +5,16 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use dsa_host_core::host_api::{PerUser, UserAndroid, UserAndroids};
-use dsa_host_core::idle_vm_trim::{
+use pixel_host_core::host_api::{PerUser, UserAndroid, UserAndroids};
+use pixel_host_core::idle_vm_trim::{
     EmptyRefused, IdleVmTrim, IdleVmTrims, VmActivity, VmMemoryLook, VmWorkingSet,
     IDLE_VM_SUMMARY_INTERVAL, IDLE_VM_TRIM_INTERVAL, IDLE_VM_TRIM_SETTLE,
 };
-use dsa_host_core::ime::ImeEvent;
-use dsa_host_core::input::PointerEvent;
-use dsa_host_core::keys::KeyEvent;
-use dsa_host_core::session::SessionState;
-use dsa_host_core::tasks::{Task, TaskEvent, TaskRequestError, TaskWatch};
+use pixel_host_core::ime::ImeEvent;
+use pixel_host_core::input::PointerEvent;
+use pixel_host_core::keys::KeyEvent;
+use pixel_host_core::session::SessionState;
+use pixel_host_core::tasks::{Task, TaskEvent, TaskRequestError, TaskWatch};
 
 const MIB: u64 = 1024;
 

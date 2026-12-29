@@ -25,7 +25,7 @@ pub const TAG: &str = "input-trace";
 
 /// The environment variable that turns the host's lines on: any value but empty or `0`. The
 /// `input_trace` setting turns them on too.
-pub const DETAIL_ENV: &str = "DSA_INPUT_TRACE";
+pub const DETAIL_ENV: &str = "PIXEL_INPUT_TRACE";
 
 /// The kernel command line setting that turns the guest's input trace on, which the clock
 /// lines pair with.

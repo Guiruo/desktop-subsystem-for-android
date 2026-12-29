@@ -4,7 +4,7 @@
 //! plane and the interleaved chroma plane are copied into one [`Frame`]. A picture the guest
 //! asks for as a still is encoded to JPEG through `NSBitmapImageRep`.
 
-use dsa_host_core::camera::{Facing, Frame};
+use pixel_host_core::camera::{Facing, Frame};
 
 /// The facing of a camera at AVFoundation's `position` (0 unspecified, 1 back, 2 front) of
 /// device type `device_type`. A Mac's built-in camera has no position and faces the user.
@@ -119,7 +119,7 @@ mod avfoundation {
     use std::sync::{Mutex, OnceLock};
     use std::time::Duration;
 
-    use dsa_host_core::camera::{Camera, CameraStream, Cameras, Frame, Mode};
+    use pixel_host_core::camera::{Camera, CameraStream, Cameras, Frame, Mode};
     use objc2::encode::{Encoding, RefEncode};
     use objc2::msg_send;
     use objc2::rc::{autoreleasepool, Allocated, Retained};
@@ -274,7 +274,7 @@ mod avfoundation {
         static CLASS: OnceLock<Result<&'static AnyClass, String>> = OnceLock::new();
         CLASS
             .get_or_init(|| unsafe {
-                let mut b = ClassBuilder::new(c"DSACameraDelegate", class(c"NSObject")?)
+                let mut b = ClassBuilder::new(c"PixelCameraDelegate", class(c"NSObject")?)
                     .ok_or("the camera delegate class is already defined")?;
                 b.add_method(
                     sel!(captureOutput:didOutputSampleBuffer:fromConnection:),
@@ -466,7 +466,7 @@ mod avfoundation {
         ];
         if input.is_null() {
             return Err(
-                "the camera could not be opened: the user may not have allowed DSA to use it, \
+                "the camera could not be opened: the user may not have allowed Pixel to use it, \
                  in System Settings, Privacy & Security, Camera"
                     .into(),
             );
@@ -491,7 +491,7 @@ mod avfoundation {
         let _: () = msg_send![&*output, setAlwaysDiscardsLateVideoFrames: true];
         let delegate: Option<Retained<AnyObject>> = msg_send![delegate_class()?, new];
         let delegate = delegate.ok_or("no camera delegate could be made")?;
-        let queue = dispatch_queue_create(c"org.thisisthepy.dsa.camera".as_ptr(), std::ptr::null());
+        let queue = dispatch_queue_create(c"org.guiruo.pixel.camera".as_ptr(), std::ptr::null());
         let _: () = msg_send![&*output, setSampleBufferDelegate: &*delegate, queue: queue];
         let can_add: bool = msg_send![&*session, canAddOutput: &*output];
         if !can_add {

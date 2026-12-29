@@ -10,24 +10,24 @@
 //! disk as it is (`system_disk_raw`, which the image build records) when it gives one, and its
 //! hash is recorded beside it (`system.img.json`) with the file's size and time; a copy that
 //! changed is made again, and the service checks it byte by byte when it starts
-//! (`dsa_host_core::disk::raw_copy`, the same checks on every host that attaches raw disks).
+//! (`pixel_host_core::disk::raw_copy`, the same checks on every host that attaches raw disks).
 //!
 //! Each user's disk is a sparse raw file (`data.img`), made from the template: the blocks the
 //! template holds, and holes for the rest. The guest's discards punch holes in it again, so it
-//! takes only what Android has written. A user whose disk an earlier DSA made as qcow2
+//! takes only what Android has written. A user whose disk an earlier Pixel made as qcow2
 //! (`data.qcow2`) keeps it; crosvm reads qcow2 too. The image version it was made from or
 //! brought to is recorded beside it (`data.image-version`), and kept up to date by the host
-//! core's algorithm ([`dsa_host_core::disk`]), the same as on every host.
+//! core's algorithm ([`pixel_host_core::disk`]), the same as on every host.
 
 use std::fs::{File, OpenOptions};
 use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 
-use dsa_host_core::image_files::{GuestArch, ImageRulesOwned};
+use pixel_host_core::image_files::{GuestArch, ImageRulesOwned};
 
-use dsa_host_core::disk::raw_copy::checked_raw_copy;
-pub use dsa_host_core::disk::raw_copy::RawDisk;
-pub use dsa_host_core::image_files::ImageFiles;
+use pixel_host_core::disk::raw_copy::checked_raw_copy;
+pub use pixel_host_core::disk::raw_copy::RawDisk;
+pub use pixel_host_core::image_files::ImageFiles;
 
 /// The format of a disk file, from its extension.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -134,11 +134,11 @@ pub fn write_raw_disk(from: &Path, to: &Path) -> Result<(), String> {
     partial.push(".partial");
     let partial = PathBuf::from(partial);
     let written = match DiskFormat::of(from) {
-        DiskFormat::Vhdx => dsa_host_unix::vhdx::convert_to_raw(from, &partial),
+        DiskFormat::Vhdx => pixel_host_unix::vhdx::convert_to_raw(from, &partial),
         DiskFormat::Raw => copy_sparse(from, &partial),
         DiskFormat::Qcow2 => {
             return Err(format!(
-                "{} is a qcow2 disk, which DSA does not make disks from; the image should carry \
+                "{} is a qcow2 disk, which Pixel does not make disks from; the image should carry \
                  a VHDX or raw disk",
                 from.display()
             ))
@@ -213,12 +213,12 @@ fn legacy_version_file(disk: &Path) -> PathBuf {
     disk.with_extension("version")
 }
 
-/// Moves the image version an earlier version of DSA recorded beside `disk` (`data.version`)
+/// Moves the image version an earlier version of Pixel recorded beside `disk` (`data.version`)
 /// to where the host core reads it (`data.image-version`), so the disk keeps its version.
 pub fn adopt_legacy_version_record(disk: &Path) {
     let (old, new) = (
         legacy_version_file(disk),
-        dsa_host_core::disk::version_file(disk),
+        pixel_host_core::disk::version_file(disk),
     );
     if old.exists() && !new.exists() {
         let _ = std::fs::rename(&old, &new);
@@ -232,8 +232,8 @@ pub use making::{make_disk, UserDisks};
 mod making {
     use super::*;
     use crate::users::Account;
-    use dsa_host_core::disk::DiskBackend;
-    use dsa_host_unix::raw_disk::RawDiskBackend;
+    use pixel_host_core::disk::DiskBackend;
+    use pixel_host_unix::raw_disk::RawDiskBackend;
 
     /// Makes a new disk at `disk` for `account`: a sparse raw copy of `template`, or without
     /// one an empty sparse disk of `size_gb`. Only the user may read or write it.
@@ -263,7 +263,7 @@ mod making {
 
     /// The disks of `account`, as the host core's disk algorithm opens and makes them: raw
     /// files, made by [`make_disk`] and the version record written as the user. A qcow2 disk
-    /// an earlier DSA made is kept as it is, since its partitions are not read here.
+    /// an earlier Pixel made is kept as it is, since its partitions are not read here.
     pub struct UserDisks(pub Account);
 
     impl DiskBackend for UserDisks {
@@ -303,7 +303,7 @@ mod tests {
     use super::*;
 
     fn folder(name: &str, files: &[&str]) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("dsa-image-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-image-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         for file in files {
@@ -317,7 +317,7 @@ mod tests {
         let dir = folder("raw-checked", &[]);
         let raw = dir.join("system.img");
         std::fs::write(&raw, b"the system disk").unwrap();
-        let (bytes, sha256) = dsa_host_core::direct_mapped_disk::file_sha256(&raw).unwrap();
+        let (bytes, sha256) = pixel_host_core::direct_mapped_disk::file_sha256(&raw).unwrap();
         let manifest = serde_json::json!({"system_disk_raw": {"bytes": bytes, "sha256": sha256}});
         std::fs::write(dir.join("image.json"), manifest.to_string()).unwrap();
         assert_eq!(raw_disk(&raw).unwrap(), raw);
@@ -371,13 +371,13 @@ mod tests {
     }
 
     #[test]
-    fn fr19_the_version_an_earlier_dsa_recorded_beside_the_disk_is_kept() {
+    fn fr19_the_version_an_earlier_pixel_recorded_beside_the_disk_is_kept() {
         let dir = folder("legacy-version", &[]);
         let disk = dir.join("data.img");
         std::fs::write(dir.join("data.version"), "16.0.0-1").unwrap();
         adopt_legacy_version_record(&disk);
         assert_eq!(
-            dsa_host_core::disk::disk_image_version(&disk).as_deref(),
+            pixel_host_core::disk::disk_image_version(&disk).as_deref(),
             Some("16.0.0-1")
         );
         assert!(!dir.join("data.version").exists());
@@ -385,7 +385,7 @@ mod tests {
         std::fs::write(dir.join("data.version"), "old").unwrap();
         adopt_legacy_version_record(&disk);
         assert_eq!(
-            dsa_host_core::disk::disk_image_version(&disk).as_deref(),
+            pixel_host_core::disk::disk_image_version(&disk).as_deref(),
             Some("16.0.0-1")
         );
         let _ = std::fs::remove_dir_all(&dir);

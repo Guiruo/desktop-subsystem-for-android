@@ -115,7 +115,7 @@ impl std::fmt::Display for FolderError {
         match self {
             FolderError::OtherKey => f.write_str(
                 "the backup folder was made with another backup key; enter its recovery key \
-                 (dsa backup key import) to use it here",
+                 (pixel backup key import) to use it here",
             ),
             FolderError::Broken(why) => f.write_str(why),
         }
@@ -185,7 +185,7 @@ pub struct Folder {
 fn random_name() -> io::Result<String> {
     let mut bytes = [0u8; 16];
     getrandom::getrandom(&mut bytes).map_err(|e| io::Error::other(e.to_string()))?;
-    Ok(dsa_protocol::auth::to_hex(&bytes))
+    Ok(pixel_protocol::auth::to_hex(&bytes))
 }
 
 fn broken(what: &str, error: impl std::fmt::Display) -> FolderError {

@@ -6,8 +6,8 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-use dsa_protocol::control;
-use dsa_transport::{Listener, TransportError};
+use pixel_protocol::control;
+use pixel_transport::{Listener, TransportError};
 
 use super::{Session, SessionState, Shared};
 use crate::dns::{self, DnsService, HostResolver};
@@ -25,10 +25,10 @@ impl Session {
         build: &str,
     ) {
         let shared = Arc::clone(&self.shared);
-        let hello = dsa_protocol::handshake::local_hello(control::Role::Host, build);
+        let hello = pixel_protocol::handshake::local_hello(control::Role::Host, build);
         let service = Arc::new(DnsService::new(resolver));
         let spawned = thread::Builder::new()
-            .name("dsa-dns".into())
+            .name("pixel-dns".into())
             .spawn(move || accept_dns(listener, shared, service, hello));
         match spawned {
             Ok(_) => self.shared.dns_port_served.store(true, Ordering::Relaxed),
@@ -106,10 +106,10 @@ fn accept_dns(
         };
         let (shared, service, hello) = (Arc::clone(&shared), Arc::clone(&service), hello.clone());
         let spawned = thread::Builder::new()
-            .name("dsa-dns-connection".into())
+            .name("pixel-dns-connection".into())
             .spawn(move || {
                 let served = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    if let Err(error) = dsa_protocol::handshake::host_accept(
+                    if let Err(error) = pixel_protocol::handshake::host_accept(
                         connection.as_mut(),
                         &hello,
                         &secret,

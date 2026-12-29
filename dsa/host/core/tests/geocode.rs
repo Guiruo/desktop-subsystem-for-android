@@ -9,13 +9,13 @@
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::boundaries::{
+use pixel_host_core::boundaries::{
     self, language_choices, Boundaries, BoundaryData, Name, PlaceData, RegionData,
 };
-use dsa_host_core::geocode::{
+use pixel_host_core::geocode::{
     self, Address, BoundaryGeocoder, Bounds, GeocodeErrorKind, GeocodeQuery, Geocoder, Lookup,
 };
-use dsa_protocol::control;
+use pixel_protocol::control;
 
 fn fixture_path() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -30,7 +30,7 @@ fn fixture() -> Boundaries {
 
 /// A folder of its own for one test, empty.
 fn scratch(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("dsa-geocode-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("pixel-geocode-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
@@ -272,31 +272,31 @@ fn fr36_a_missing_boundary_file_makes_lookups_unavailable() {
 #[test]
 fn fr36_the_installed_file_is_found_beside_the_host_programs_on_every_host() {
     let file = boundaries::FILE_NAME;
-    // Windows: <install folder>\dsa-wm.exe and <install folder>\geodata\.
+    // Windows: <install folder>\pixel-wm.exe and <install folder>\geodata\.
     let windows = scratch("installed-windows");
     std::fs::create_dir_all(windows.join("geodata")).unwrap();
     std::fs::write(windows.join("geodata").join(file), b"x").unwrap();
     assert_eq!(
-        boundaries::installed_file(&windows.join("dsa-wm.exe")),
+        boundaries::installed_file(&windows.join("pixel-wm.exe")),
         windows.join("geodata").join(file)
     );
-    // Linux: /usr/lib/dsa/bin/dsa-devices and /usr/lib/dsa/geodata/.
+    // Linux: /usr/lib/pixel/bin/pixel-devices and /usr/lib/pixel/geodata/.
     let linux = scratch("installed-linux");
     std::fs::create_dir_all(linux.join("bin")).unwrap();
     std::fs::create_dir_all(linux.join("geodata")).unwrap();
     std::fs::write(linux.join("geodata").join(file), b"x").unwrap();
-    assert!(boundaries::installed_file(&linux.join("bin").join("dsa-devices")).is_file());
-    // macOS: DSA.app/Contents/MacOS/dsa-devices and DSA.app/Contents/Resources/geodata/.
+    assert!(boundaries::installed_file(&linux.join("bin").join("pixel-devices")).is_file());
+    // macOS: Pixel.app/Contents/MacOS/pixel-devices and Pixel.app/Contents/Resources/geodata/.
     let mac = scratch("installed-macos");
     std::fs::create_dir_all(mac.join("MacOS")).unwrap();
     std::fs::create_dir_all(mac.join("Resources").join("geodata")).unwrap();
     std::fs::write(mac.join("Resources").join("geodata").join(file), b"x").unwrap();
-    assert!(boundaries::installed_file(&mac.join("MacOS").join("dsa-devices")).is_file());
+    assert!(boundaries::installed_file(&mac.join("MacOS").join("pixel-devices")).is_file());
     // macOS, the device lender in its helper bundle:
-    // DSA.app/Contents/Helpers/DSA Devices.app/Contents/MacOS/dsa-devices.
-    let helper = mac.join("Helpers/DSA Devices.app/Contents/MacOS");
+    // Pixel.app/Contents/Helpers/Pixel Devices.app/Contents/MacOS/pixel-devices.
+    let helper = mac.join("Helpers/Pixel Devices.app/Contents/MacOS");
     std::fs::create_dir_all(&helper).unwrap();
-    assert!(boundaries::installed_file(&helper.join("dsa-devices")).is_file());
+    assert!(boundaries::installed_file(&helper.join("pixel-devices")).is_file());
 }
 
 /// A file about the size of the shipped one's Korean layer: a grid of small dongs over a

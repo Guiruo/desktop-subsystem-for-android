@@ -15,12 +15,12 @@
 //! them into the window's (the task's at the window's frame scale) before they come here, so
 //! they are used as they come.
 
-use dsa_host_core::compositor::caption::{
+use pixel_host_core::compositor::caption::{
     band_sample, below_title_bar_sample, caption_icon, caption_tone, paint_title_bar,
     title_bar_hit, BackButton, BandSample, CaptionLayout, CaptionPalette, CaptionState,
     CaptionTone, TitleBarContent, TitleBarHit, TitleBarMode,
 };
-use dsa_host_core::tasks::{Bounds, StatusBarAppearance};
+use pixel_host_core::tasks::{Bounds, StatusBarAppearance};
 
 use crate::shell::png::{self, Rgba};
 
@@ -361,9 +361,9 @@ mod tests {
     fn rows_band_fill(inside: &[u8], below: &[u8], width: u32) -> Option<u32> {
         rows_band_sample(inside, below, width).fill
     }
-    use dsa_host_core::compositor::caption::{CaptionButton, CaptionHit};
-    use dsa_host_core::compositor::caption_icon::{caption_icon_source, CaptionIconSource};
-    use dsa_host_core::tasks::AppInfo;
+    use pixel_host_core::compositor::caption::{CaptionButton, CaptionHit};
+    use pixel_host_core::compositor::caption_icon::{caption_icon_source, CaptionIconSource};
+    use pixel_host_core::tasks::AppInfo;
 
     fn app(icon: &[u8], caption_icon: &[u8]) -> AppInfo {
         AppInfo {
@@ -452,7 +452,7 @@ mod tests {
                 .count() as u32
         };
         for side in [16, 20, 24, 32] {
-            let padding = dsa_host_core::compositor::caption::logo_padding(side);
+            let padding = pixel_host_core::compositor::caption::logo_padding(side);
             let logo = CaptionIcon::logo(&foreground).at(side).unwrap().to_vec();
             assert_eq!(opaque_columns(&logo, side), side - 2 * padding, "at {side}");
             // Red, premultiplied BGRA, in the middle.
@@ -581,7 +581,7 @@ mod tests {
 
     #[test]
     fn fr22_a_window_below_the_title_bar_fills_its_band_with_the_colour_the_app_painted_there() {
-        use dsa_host_core::compositor::caption::shown_tone;
+        use pixel_host_core::compositor::caption::shown_tone;
         let (width, height, band) = (64u32, 48u32, 8u32);
         // A frame whose band is one grey and whose content below is dark.
         let mut pixels = Vec::new();
@@ -706,7 +706,7 @@ mod tests {
 
     #[test]
     fn fr22_a_frame_tells_how_light_its_band_is() {
-        use dsa_host_core::compositor::caption::shown_tone;
+        use pixel_host_core::compositor::caption::shown_tone;
         let (width, height, band) = (64u32, 48u32, 16u32);
         // An app drawing edge to edge with a transparent status bar that expressed nothing
         // about it: its header runs under the band, light or dark, and decides.

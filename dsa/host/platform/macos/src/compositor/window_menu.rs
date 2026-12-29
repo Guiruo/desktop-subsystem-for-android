@@ -12,13 +12,13 @@
 //! itself, since it has the window's frames; every other item goes to the window manager as
 //! `FromHost::MenuChosen`.
 //!
-//! The words are in the first of the user's preferred languages DSA has a translation for,
+//! The words are in the first of the user's preferred languages Pixel has a translation for,
 //! else English ([`crate::ui_language`]).
 
-use dsa_host_core::compositor::window_hosts::MenuAction;
-use dsa_host_core::compositor::window_menu::{android_items as shared_items, AndroidItem};
-use dsa_host_core::ui_language::UiLanguage;
-use dsa_host_core::ui_text::window_menu::dsa_menu_text;
+use pixel_host_core::compositor::window_hosts::MenuAction;
+use pixel_host_core::compositor::window_menu::{android_items as shared_items, AndroidItem};
+use pixel_host_core::ui_language::UiLanguage;
+use pixel_host_core::ui_text::window_menu::pixel_menu_text;
 
 /// One entry of the Window menu, before the window list AppKit adds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -164,8 +164,8 @@ struct OsWords {
     quit_app: &'static str,
 }
 
-/// The items where a Mac says DSA's word another way than the words every host shares
-/// ([`dsa_menu_text`]): the capitals its menus use for each word, and the words macOS itself
+/// The items where a Mac says Pixel's word another way than the words every host shares
+/// ([`pixel_menu_text`]): the capitals its menus use for each word, and the words macOS itself
 /// picked for the same thing. In the order of [`UiLanguage::ALL`]: New window, Screenshot,
 /// Aspect ratio, Open by default and App info. `None` takes the shared word.
 const OWN_WORDS: [[Option<&str>; 5]; 14] = [
@@ -221,7 +221,7 @@ const OWN_WORDS: [[Option<&str>; 5]; 14] = [
     ], // Turkish
 ];
 
-/// The menu bar's words in `lang`, as macOS's own menus say them: its own words, DSA's shared
+/// The menu bar's words in `lang`, as macOS's own menus say them: its own words, Pixel's shared
 /// words in the Mac's usual form, and an ellipsis after the items that ask for more, as on
 /// every Mac.
 pub fn menu_text(lang: UiLanguage) -> MenuText {
@@ -232,7 +232,7 @@ pub fn menu_text(lang: UiLanguage) -> MenuText {
             .into_iter()
             .map(|lang| {
                 let os = os_words(lang);
-                let shared = dsa_menu_text(lang);
+                let shared = pixel_menu_text(lang);
                 let own = OWN_WORDS[lang.index()];
                 // Leaked once for the whole run, so the words stay `'static`.
                 let word =
@@ -556,14 +556,14 @@ mod tests {
             // Hide and Quit name the app, wherever the language puts its name.
             for named in [text.hide_app, text.quit_app] {
                 assert_eq!(
-                    dsa_host_core::ui_language::placeholders(named),
+                    pixel_host_core::ui_language::placeholders(named),
                     ["app"],
                     "{lang:?}: {named}"
                 );
             }
             for unnamed in [text.hide_others, text.show_all, text.window] {
                 assert!(
-                    dsa_host_core::ui_language::placeholders(unnamed).is_empty(),
+                    pixel_host_core::ui_language::placeholders(unnamed).is_empty(),
                     "{lang:?}: {unnamed}"
                 );
             }

@@ -7,17 +7,17 @@ use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::root_approval::{ApprovalRequest, PromptAnswer, Purpose};
-use dsa_host_core::tasks::AppInfo;
-use dsa_host_core::ui_text::root_approval::AskedWords;
-use dsa_host_windows::root_approval::{
+use pixel_host_core::root_approval::{ApprovalRequest, PromptAnswer, Purpose};
+use pixel_host_core::tasks::AppInfo;
+use pixel_host_core::ui_text::root_approval::AskedWords;
+use pixel_host_windows::root_approval::{
     answer_of_exit, approval_arguments, exit, helper_mode, is_pipe_name, pipe_name, prompt_program,
     screen_reader_of_exit, wait_for_answer, HelperMode, PromptProcess, APPROVAL_ARGUMENT,
     APPROVED_ARGUMENT, RECEIVED, SCREEN_READER_ARGUMENT, SHARED_PROGRAM_KEY, SHELL_PROGRAM_KEY,
     SYSTEM_PROGRAM_KEY,
 };
-use dsa_host_windows::ui_language::UiLanguage;
-use dsa_transport::local::{self, Peer};
+use pixel_host_windows::ui_language::UiLanguage;
+use pixel_transport::local::{self, Peer};
 
 /// A window program that ends with `code` after `after`, or runs until it is ended.
 struct FakeProgram {
@@ -110,7 +110,7 @@ fn fr35_an_answer_without_administrator_rights_does_not_approve() {
         .unwrap();
     unelevated.send(pipe.as_bytes()).unwrap();
     let mut guesser = connector.connect_as(administrator()).unwrap();
-    guesser.send(b"dsa-root-approval-00").unwrap();
+    guesser.send(b"pixel-root-approval-00").unwrap();
     let mut program = FakeProgram::running();
     let got = wait_for_answer(
         &mut listener,
@@ -251,8 +251,8 @@ fn fr35_the_window_program_reads_what_the_service_asks() {
     // A pipe that is not an approval pipe is refused, so nothing else can be dialled.
     let bad = vec![APPROVAL_ARGUMENT.to_string(), r"..\other-pipe".to_string()];
     assert_eq!(helper_mode(&bad), Some(HelperMode::Invalid));
-    assert!(!is_pipe_name("dsa-root-approval-"));
-    assert!(!is_pipe_name("dsa-root-approval-AB"));
+    assert!(!is_pipe_name("pixel-root-approval-"));
+    assert!(!is_pipe_name("pixel-root-approval-AB"));
     // A window host started for its app asks for nothing.
     assert_eq!(
         helper_mode(&["--package".into(), "com.example".into()]),
@@ -297,7 +297,7 @@ fn fr35_the_root_prompt_names_the_adb_shell_as_the_adb_shell() {
     assert_eq!(folder, SHELL_PROGRAM_KEY);
     assert_eq!(app.package_name, SHELL_PROGRAM_KEY);
     assert_eq!(app.label, "adb 셸");
-    // A generic terminal icon the host draws, in place of DSA's own.
+    // A generic terminal icon the host draws, in place of Pixel's own.
     assert_eq!(&app.icon_png[1..4], b"PNG");
     let words = AskedWords::of(&request);
     assert_eq!(words.detail, "com.android.shell (uid 2000)");

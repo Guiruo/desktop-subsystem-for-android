@@ -1,11 +1,11 @@
-//! dsa: asks the DSA service about the Android of the user who runs it. See the library
+//! pixel: asks the Pixel service about the Android of the user who runs it. See the library
 //! documentation for the commands.
 
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let invocation = match dsa_cli::parse(&args) {
+    let invocation = match pixel_cli::parse(&args) {
         Ok(invocation) => invocation,
         Err(error) => {
             eprintln!("{error}");
@@ -14,27 +14,27 @@ fn main() -> ExitCode {
     };
     // The settings app reads how the change went from the exit code, since an elevated run
     // has no output it can read.
-    if invocation.command == dsa_cli::Command::VirtualizationFix {
-        let (said, code) = dsa_cli::virtualization_fix(&invocation);
+    if invocation.command == pixel_cli::Command::VirtualizationFix {
+        let (said, code) = pixel_cli::virtualization_fix(&invocation);
         if code == 0 {
             println!("{said}");
         } else {
-            eprintln!("dsa: {said}");
+            eprintln!("pixel: {said}");
         }
         return ExitCode::from(code);
     }
-    let result = dsa_cli::connector(invocation.endpoint.as_deref())
-        .and_then(|mut connector| dsa_cli::run(&invocation, &mut *connector));
+    let result = pixel_cli::connector(invocation.endpoint.as_deref())
+        .and_then(|mut connector| pixel_cli::run(&invocation, &mut *connector));
     match result {
         Ok(line) => {
-            // `dsa logcat` has printed its records as they came, and has nothing to add.
+            // `pixel logcat` has printed its records as they came, and has nothing to add.
             if !line.is_empty() {
                 println!("{line}");
             }
             ExitCode::SUCCESS
         }
         Err(error) => {
-            eprintln!("dsa: {error}");
+            eprintln!("pixel: {error}");
             ExitCode::FAILURE
         }
     }

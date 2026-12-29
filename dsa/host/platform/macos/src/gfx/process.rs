@@ -1,4 +1,4 @@
-//! `dsa-gfx`: the graphics renderer process on macOS.
+//! `pixel-gfx`: the graphics renderer process on macOS.
 //!
 //! It takes its end of the window manager's socket pair (`--window-manager <descriptor>`),
 //! loads gfxstream on MoltenVK, and serves the guest's graphics streams on the relay sockets
@@ -7,7 +7,7 @@
 //! has gfxstream copy the frame into it on the GPU. A frame gfxstream reads back is written
 //! into the surface here. It ends when the window manager's connection closes.
 
-use dsa_host_unix::process::end_now;
+use pixel_host_unix::process::end_now;
 use std::collections::HashMap;
 use std::ffi::c_void;
 use std::os::fd::RawFd;
@@ -16,16 +16,16 @@ use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
-use dsa_host_core::compositor::GraphicsStreamKind;
-use dsa_host_core::renderer::{
+use pixel_host_core::compositor::GraphicsStreamKind;
+use pixel_host_core::renderer::{
     address_from, follow_device_state, open_renderer, RendererProcessMemory, WindowManagerLink,
     TEXTURES_PER_DISPLAY,
 };
-use dsa_host_unix::fd_frames::{stream_at, FdConnection};
-use dsa_protocol::renderer::types::{
+use pixel_host_unix::fd_frames::{stream_at, FdConnection};
+use pixel_protocol::renderer::types::{
     envelope::Body, FrameDone, FramePath as Wire, Started, Target,
 };
-use dsa_transport::{Connection, TransportError};
+use pixel_transport::{Connection, TransportError};
 
 use crate::compositor::renderer::{FramePath, FrameSink, Renderer};
 use crate::compositor::surface::Surface;
@@ -38,7 +38,7 @@ const SURFACE_WAIT: Duration = Duration::from_millis(500);
 
 /// What the renderer calls itself in its handshake.
 pub fn build() -> String {
-    format!("dsa-gfx {}", crate::VERSION)
+    format!("pixel-gfx {}", crate::VERSION)
 }
 
 /// The surfaces the window manager sent over Mach, by texture ID, until a frame takes them.
@@ -202,7 +202,7 @@ fn memory() -> RendererProcessMemory {
 pub fn run(args: &[String]) -> ! {
     let Some(fd) = address_from(args).and_then(|address| address.parse::<RawFd>().ok()) else {
         eprintln!(
-            "dsa-gfx is the graphics renderer of Desktop Subsystem for Android; the window \
+            "pixel-gfx is the graphics renderer of 归若的Pixel For Windows; the window \
              manager starts it"
         );
         end_now(2);
@@ -219,7 +219,7 @@ pub fn run(args: &[String]) -> ! {
     let start = match open_renderer(&mut connection, &build()) {
         Ok(start) => start,
         Err(why) => {
-            eprintln!("dsa-gfx: {why}");
+            eprintln!("pixel-gfx: {why}");
             end_now(4);
         }
     };
@@ -281,7 +281,7 @@ pub fn run(args: &[String]) -> ! {
             None
         }
     };
-    if dsa_protocol::renderer::send(&mut connection, Body::Started(started)).is_err() {
+    if pixel_protocol::renderer::send(&mut connection, Body::Started(started)).is_err() {
         end_now(5);
     }
     // A lost device reaches the window manager the moment the renderer finds it, so it is
@@ -323,7 +323,7 @@ pub fn run(args: &[String]) -> ! {
             Err(TransportError::Timeout) => continue,
             Err(_) => break,
         };
-        let Ok(body) = dsa_protocol::renderer::decode_body(&frame) else {
+        let Ok(body) = pixel_protocol::renderer::decode_body(&frame) else {
             break;
         };
         match link.take(body) {

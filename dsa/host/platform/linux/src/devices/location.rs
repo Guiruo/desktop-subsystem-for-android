@@ -2,9 +2,9 @@
 //!
 //! GeoClue2 is the location service of the Linux desktops. It asks the desktop's agent (the
 //! one that shows the location switch and the per-app prompt), so the user's own location
-//! settings apply to DSA as to any app. DSA names itself `dsa`, the desktop file the package
+//! settings apply to Pixel as to any app. Pixel names itself `pixel`, the desktop file the package
 //! installs. The client runs only while Android wants a location
-//! ([`dsa_host_core::location::follow`]) and is stopped as soon as it does not.
+//! ([`pixel_host_core::location::follow`]) and is stopped as soon as it does not.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Sender;
@@ -12,8 +12,8 @@ use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use dsa_host_core::location::{self, Access, Fix, LocationEvent, LocationProvider};
-use dsa_transport::Connector;
+use pixel_host_core::location::{self, Access, Fix, LocationEvent, LocationProvider};
+use pixel_transport::Connector;
 use zbus::blocking::Connection;
 use zbus::zvariant::OwnedObjectPath;
 
@@ -26,14 +26,14 @@ const MANAGER: &str = "org.freedesktop.GeoClue2.Manager";
 const CLIENT: &str = "org.freedesktop.GeoClue2.Client";
 const LOCATION: &str = "org.freedesktop.GeoClue2.Location";
 
-/// The desktop file DSA is known to GeoClue by.
-pub const DESKTOP_ID: &str = "dsa";
+/// The desktop file Pixel is known to GeoClue by.
+pub const DESKTOP_ID: &str = "pixel";
 
 /// `GCLUE_ACCURACY_LEVEL_EXACT`: as exact as the computer can tell.
 const ACCURACY_EXACT: u32 = 8;
 
 /// The build the follower names itself by.
-const BUILD: &str = "dsa-devices location";
+const BUILD: &str = "pixel-devices location";
 
 /// Gives the user's Android the computer's location until `stop` is set.
 pub fn follow(mut connector: Box<dyn Connector>, stop: Arc<AtomicBool>, log: Log) {
@@ -122,7 +122,7 @@ impl LocationProvider for GeoClue {
         let manager =
             proxy(&connection, SERVICE, MANAGER_PATH.to_string(), MANAGER).map_err(unavailable)?;
         let client_path: OwnedObjectPath = manager.call("GetClient", &()).map_err(|e| {
-            let why = format!("GeoClue gives DSA no location client: {e}");
+            let why = format!("GeoClue gives Pixel no location client: {e}");
             (access_of(&why), why)
         })?;
         let client_path = client_path.as_str().to_string();
@@ -138,7 +138,7 @@ impl LocationProvider for GeoClue {
             return Err((access_of(&why), why));
         }
         client.call::<_, _, ()>("Start", &()).map_err(|e| {
-            let why = format!("GeoClue does not give DSA the location: {e}");
+            let why = format!("GeoClue does not give Pixel the location: {e}");
             (access_of(&why), why)
         })?;
 
@@ -146,7 +146,7 @@ impl LocationProvider for GeoClue {
         let thread_stop = Arc::clone(&stop);
         let poll = interval.clamp(Duration::from_millis(200), Duration::from_secs(1));
         let thread = thread::Builder::new()
-            .name("dsa-geoclue".into())
+            .name("pixel-geoclue".into())
             .spawn(move || {
                 let mut last = String::new();
                 while !thread_stop.load(Ordering::Relaxed) {
@@ -223,7 +223,7 @@ mod tests {
     #[test]
     fn fr26_a_refused_client_is_denied_access() {
         assert_eq!(
-            access_of("org.freedesktop.DBus.Error.AccessDenied: 'dsa' disallowed, no agent"),
+            access_of("org.freedesktop.DBus.Error.AccessDenied: 'pixel' disallowed, no agent"),
             Access::Denied
         );
         assert_eq!(

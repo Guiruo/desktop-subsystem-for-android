@@ -1,12 +1,12 @@
-//! DSA Settings for Linux follows an update of DSA while it runs: the phase the service
+//! Pixel Settings for Linux follows an update of Pixel while it runs: the phase the service
 //! reports, the gap while the service is replaced, and the version that runs once it is back.
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use dsa_settings_linux::api::{Dsa, Failure, Problem};
-use dsa_settings_linux::model::{Client, ProgramUpdateAnswer, ProgramUpdatePhase, Status};
-use dsa_settings_linux::view::{ProgramUpdateFollower, PROGRAM_RESTART_LIMIT};
+use pixel_settings_linux::api::{Pixel, Failure, Problem};
+use pixel_settings_linux::model::{Client, ProgramUpdateAnswer, ProgramUpdatePhase, Status};
+use pixel_settings_linux::view::{ProgramUpdateFollower, PROGRAM_RESTART_LIMIT};
 use serde_json::json;
 
 /// A stand-in for the service that records each command line and answers with `answer`.
@@ -15,7 +15,7 @@ struct Fake {
     answer: String,
 }
 
-impl Dsa for Fake {
+impl Pixel for Fake {
     fn run(&self, args: &[String]) -> Result<String, Failure> {
         self.calls.lock().unwrap().push(args.to_vec());
         Ok(self.answer.clone())
@@ -41,13 +41,13 @@ fn status(phase: Option<&str>) -> Status {
 }
 
 fn unreachable() -> Failure {
-    Failure::new(Problem::ServiceUnreachable, "cannot reach the DSA service")
+    Failure::new(Problem::ServiceUnreachable, "cannot reach the Pixel service")
 }
 
 fn installing() -> Result<ProgramUpdateAnswer, Failure> {
     Ok(ProgramUpdateAnswer {
         installing: Some("0.1.11".into()),
-        detail: "installing DSA 0.1.11".into(),
+        detail: "installing Pixel 0.1.11".into(),
     })
 }
 
@@ -72,7 +72,7 @@ fn fr15_the_status_is_read_from_a_running_service_only_with_its_update_phase() {
 #[test]
 fn fr15_install_now_answers_with_the_version_or_the_package_manager() {
     let (client, fake) = client(
-        json!({"installing": null, "detail": "DSA is updated by the system's package manager"}),
+        json!({"installing": null, "detail": "Pixel is updated by the system's package manager"}),
     );
     let answer = client.update_now().unwrap();
     assert_eq!(answer.installing, None);
@@ -86,22 +86,22 @@ fn fr15_each_phase_the_service_reports_is_shown_with_its_version() {
         (
             "downloading",
             ProgramUpdatePhase::Downloading,
-            "Downloading DSA 0.1.11",
+            "Downloading Pixel 0.1.11",
         ),
         (
             "stopping_android",
             ProgramUpdatePhase::StoppingAndroid,
-            "Stopping Android to install DSA 0.1.11",
+            "Stopping Android to install Pixel 0.1.11",
         ),
         (
             "installing",
             ProgramUpdatePhase::Installing,
-            "Installing DSA 0.1.11",
+            "Installing Pixel 0.1.11",
         ),
         (
             "restarting",
             ProgramUpdatePhase::Restarting,
-            "DSA is restarting to finish the update",
+            "Pixel is restarting to finish the update",
         ),
     ] {
         let mut follower = ProgramUpdateFollower::default();
@@ -110,7 +110,7 @@ fn fr15_each_phase_the_service_reports_is_shown_with_its_version() {
         assert!(follower.in_progress(), "{name}");
         assert_eq!(follower.phase_text(), said);
         assert_eq!(follower.version_text().as_deref(), Some("Version 0.1.11"));
-        assert!(ProgramUpdateFollower::keep_open_text().contains("Do not close DSA"));
+        assert!(ProgramUpdateFollower::keep_open_text().contains("Do not close Pixel"));
         assert_eq!(follower.ended_text(), None);
     }
 }
@@ -139,7 +139,7 @@ fn fr15_the_restart_gap_reads_as_restarting_and_the_new_version_is_shown_once_it
     assert_eq!(follower.phase(), ProgramUpdatePhase::Restarting);
     assert_eq!(
         follower.phase_text(),
-        "DSA is restarting to finish the update"
+        "Pixel is restarting to finish the update"
     );
     assert_eq!(
         follower.error(),

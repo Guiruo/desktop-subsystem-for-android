@@ -755,7 +755,7 @@ fn keep() -> Vec<String> {
 fn scratch(name: &str) -> PathBuf {
     static NEXT: AtomicUsize = AtomicUsize::new(0);
     let dir = std::env::temp_dir().join(format!(
-        "dsa-direct-mapped-{name}-{}-{}",
+        "pixel-direct-mapped-{name}-{}-{}",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     ));

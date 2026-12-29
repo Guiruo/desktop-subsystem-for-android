@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <!-- The DSA symbol at 24 px and below: no dots, no inner panel, thicker antennae, so it
+  <!-- The Pixel symbol at 24 px and below: no dots, no inner panel, thicker antennae, so it
        stays readable on a few pixels. -->
   <defs>
     <linearGradient id="sym-body" gradientUnits="userSpaceOnUse" x1="8" y1="12" x2="56" y2="60">

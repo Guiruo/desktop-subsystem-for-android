@@ -1,7 +1,7 @@
 //! Google Play for a user who asks for it: LiteGapps' Core build of Google's apps, which the
 //! service downloads, turns into a system image and hands to the user's Android.
 //!
-//! DSA ships no Google app. On the user's request the service reads the list of builds
+//! Pixel ships no Google app. On the user's request the service reads the list of builds
 //! LiteGapps publishes on its file host for the Android version and architecture the running
 //! Android reports ([`listing`]), downloads the newest and checks it against the MD5 digest the
 //! host publishes, then makes an erofs image of the build's apps, permission lists, system
@@ -16,7 +16,7 @@
 //! Every change applies from the next start of Android, because the package manager reads the
 //! system apps and their permissions once.
 //!
-//! A DSA from before the add-on disk sent the image to the user's Android disk
+//! A Pixel from before the add-on disk sent the image to the user's Android disk
 //! (`/data/vendor/dsa/gapps/system.img`). The first start after the update mounts it from there
 //! once more, and the host moves it onto the add-on disk and has the guest delete it
 //! ([`Upkeep::MoveImage`]), so nothing of it stays in `/data`.
@@ -61,14 +61,14 @@ pub const IMAGE_KEY: &str = "gapps_image";
 pub const IMAGE_FORMAT: u32 = 2;
 /// The name of the kept package, in the user's folder of the package folder.
 const KEPT_PACKAGE: &str = "gapps-package.zip";
-/// LiteGapps' name for the build DSA installs: Google Play services, the Play Store, the
+/// LiteGapps' name for the build Pixel installs: Google Play services, the Play Store, the
 /// services framework, and the account sync adapters.
 pub const VARIANT: &str = "core";
-/// The API levels of the Android versions DSA runs, which LiteGapps builds for.
+/// The API levels of the Android versions Pixel runs, which LiteGapps builds for.
 pub const SDKS: [u32; 2] = [36, 37];
 /// Google's terms, which Google's apps follow.
 pub const TERMS_URL: &str = "https://policies.google.com/terms";
-/// Google's page where a user registers a device Google has not certified, as DSA's Android
+/// Google's page where a user registers a device Google has not certified, as Pixel's Android
 /// is, so that Google's apps let them sign in.
 pub const REGISTRATION_URL: &str = "https://www.google.com/android/uncertified/";
 
@@ -122,14 +122,14 @@ impl Target {
             "" => return Err("Android did not say which processor it runs on".into()),
             other => {
                 return Err(format!(
-                    "Android runs on {other}, which DSA installs Google Play for only on \
+                    "Android runs on {other}, which Pixel installs Google Play for only on \
                      x86_64 and arm64-v8a"
                 ))
             }
         };
         if !SDKS.contains(&sdk) {
             return Err(format!(
-                "Android here has API level {sdk}; DSA installs Google Play for API levels {} \
+                "Android here has API level {sdk}; Pixel installs Google Play for API levels {} \
                  and {}",
                 SDKS[0], SDKS[1]
             ));
@@ -140,7 +140,7 @@ impl Target {
 
 /// What a boot's bootconfig carries for the Google apps: [`BOOTCONFIG_ON`] while a build is
 /// installed whose image is of the format this host makes, with where the image is: on the
-/// add-on disk the boot attaches when `on_disk`, else where an older DSA kept it in `/data`.
+/// add-on disk the boot attaches when `on_disk`, else where an older Pixel kept it in `/data`.
 /// Nothing otherwise.
 pub fn bootconfig(installed: Option<&GappsPackage>, on_disk: bool) -> String {
     if installed.is_some_and(|package| !package.outdated()) {
@@ -168,7 +168,7 @@ pub fn bootconfig_for(
     });
     if let Some(package) = package.as_ref().filter(|package| package.outdated()) {
         eprintln!(
-            "gapps: {user}'s Google apps image (LiteGapps {} {}) was made by an older DSA, in \
+            "gapps: {user}'s Google apps image (LiteGapps {} {}) was made by an older Pixel, in \
              format {} where this one makes {IMAGE_FORMAT}; starting Android without Google's \
              apps",
             package.variant, package.version, package.image_format
@@ -178,7 +178,7 @@ pub fn bootconfig_for(
     if package.as_ref().is_some_and(|package| !package.outdated()) && !on_disk {
         eprintln!(
             "gapps: {user}'s Google apps image is not on their add-on disk; Android mounts the \
-             copy an older DSA kept in /data once more, and the service moves it to the disk"
+             copy an older Pixel kept in /data once more, and the service moves it to the disk"
         );
     }
     bootconfig(package.as_ref(), on_disk)
@@ -190,7 +190,7 @@ pub struct GuestGapps {
     /// The image is on the user's add-on disk, for the next start of Android. The host fills
     /// this in from the disk; the guest does not know it.
     pub installed: bool,
-    /// An image a DSA from before the add-on disk sent is still on the user's Android disk.
+    /// An image a Pixel from before the add-on disk sent is still on the user's Android disk.
     pub left_on_data: bool,
     /// This boot runs with the image laid over the system.
     pub active: bool,
@@ -234,10 +234,10 @@ pub fn reinstall_needed(
 pub enum Upkeep {
     /// Nothing.
     Nothing,
-    /// An image an older DSA sent is still on the Android disk, and is of no more use: the user
+    /// An image an older Pixel sent is still on the Android disk, and is of no more use: the user
     /// removed Google Play, or the image is on the add-on disk already. It goes now.
     RemoveImage,
-    /// An image an older DSA sent is on the Android disk and not yet on the add-on disk: it is
+    /// An image an older Pixel sent is on the Android disk and not yet on the add-on disk: it is
     /// moved there and then removed from the Android disk.
     MoveImage,
     /// The image is of an older format, or is lost, and the package is kept: it is made again
@@ -316,7 +316,7 @@ pub struct Source {
     /// owns it, and nothing stays there once an install ends.
     work_dir: PathBuf,
     /// The folder each user's installed package is kept in, a folder of each user's in it, so
-    /// that a later DSA can make its image again in a new format without a download. It must
+    /// that a later Pixel can make its image again in a new format without a download. It must
     /// outlast the service, unlike a temporary folder.
     package_dir: PathBuf,
     /// Held for the length of one install, so two do not share the folder or the bandwidth.
@@ -518,7 +518,7 @@ impl Source {
         if let Some(unread) = built.unread.first() {
             eprintln!(
                 "gapps: {unread} and {} more privileged apps of LiteGapps {} {} have no manifest \
-                 DSA could read",
+                 Pixel could read",
                 built.unread.len() - 1,
                 package.variant,
                 package.version
@@ -634,7 +634,7 @@ mod tests {
             bootconfig(Some(&package()), true),
             "androidboot.dsa.gapps = \"on\"\nandroidboot.dsa.gapps_image = \"disk\"\n"
         );
-        // Until the host has moved it, the image is where an older DSA kept it.
+        // Until the host has moved it, the image is where an older Pixel kept it.
         assert_eq!(
             bootconfig(Some(&package()), false),
             "androidboot.dsa.gapps = \"on\"\nandroidboot.dsa.gapps_image = \"data\"\n"
@@ -738,7 +738,7 @@ mod tests {
     }
 
     #[test]
-    fn fr32_an_image_an_older_dsa_kept_in_data_moves_to_the_addon_disk() {
+    fn fr32_an_image_an_older_pixel_kept_in_data_moves_to_the_addon_disk() {
         let left = GuestGapps {
             left_on_data: true,
             ..GuestGapps::default()
@@ -781,7 +781,7 @@ mod tests {
     }
 
     fn scratch(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("dsa-gapps-mod-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-gapps-mod-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -814,7 +814,7 @@ mod tests {
         assert_eq!(rebuilt.package.md5, old.md5);
         let image = std::fs::read(&rebuilt.image).unwrap();
         let files = crate::erofs::read::files(&image);
-        assert!(files.contains_key("product/etc/permissions/dsa-gapps-privapp-permissions.xml"));
+        assert!(files.contains_key("product/etc/permissions/pixel-gapps-privapp-permissions.xml"));
         let made = rebuilt.image.clone();
         drop(rebuilt);
         assert!(!made.exists(), "the image goes once it is sent");

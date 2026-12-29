@@ -6,7 +6,7 @@
 //! feature to turn on.
 //!
 //! HCS only lets administrators (and the Hyper-V Administrators group) create VMs, so in
-//! the product this runs inside the DSA service, as WSL's VM runs inside its service.
+//! the product this runs inside the Pixel service, as WSL's VM runs inside its service.
 
 use std::ffi::c_void;
 use std::fmt;
@@ -60,7 +60,7 @@ impl fmt::Display for HcsError {
                 if *hresult == HCS_E_ACCESS_DENIED {
                     write!(
                         f,
-                        ": only administrators may create VMs, so this must run in the DSA service"
+                        ": only administrators may create VMs, so this must run in the Pixel service"
                     )?;
                 }
                 if !detail.is_empty() {

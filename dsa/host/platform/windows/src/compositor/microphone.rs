@@ -18,7 +18,7 @@ use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::audio::{CaptureSink, Recording, BYTES_PER_FRAME, SAMPLE_RATE};
+use pixel_host_core::audio::{CaptureSink, Recording, BYTES_PER_FRAME, SAMPLE_RATE};
 use windows::Win32::Foundation::HANDLE;
 use windows::Win32::Media::Audio::{
     eCapture, eConsole, IAudioCaptureClient, IAudioClient, IMMDevice, IMMDeviceEnumerator,
@@ -86,7 +86,7 @@ pub fn record(
         let device_frames = Arc::clone(&device_frames);
         let name = name.to_string();
         thread::Builder::new()
-            .name("dsa-audio-capture".into())
+            .name("pixel-audio-capture".into())
             .spawn(move || capture(&name, sink, &stop, &device_frames, opened_tx, &*log))
             .map_err(|e| format!("no thread to record on: {e}"))?
     };

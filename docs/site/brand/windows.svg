@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <!-- The DSA symbol: one app window with two antennae. Windows uses it as is from 32 px up. -->
+  <!-- The Pixel symbol: one app window with two antennae. Windows uses it as is from 32 px up. -->
   <defs>
     <linearGradient id="sym-body" gradientUnits="userSpaceOnUse" x1="8" y1="12" x2="56" y2="60">
       <stop offset="0" stop-color="#1c8a63"/><stop offset="1" stop-color="#05392a"/>

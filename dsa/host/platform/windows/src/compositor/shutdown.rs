@@ -71,9 +71,9 @@ impl SignOutListener {
 
         let flag = Arc::clone(&stop);
         let thread = thread::Builder::new()
-            .name("dsa-signout-listener".into())
+            .name("pixel-signout-listener".into())
             .spawn(move || {
-                let class_name = wide(&format!("DsaWmSignOut_{}", std::process::id()));
+                let class_name = wide(&format!("PixelWmSignOut_{}", std::process::id()));
                 // SAFETY: GetModuleHandleW with null retrieves the current module instance.
                 let instance = unsafe { GetModuleHandleW(null()) };
 

@@ -1,4 +1,4 @@
-//! The user's backup folder (`~/DSA Backup`) on a Unix host is kept to its owner alone: the
+//! The user's backup folder (`~/Pixel Backup`) on a Unix host is kept to its owner alone: the
 //! files in it are encrypted, but even the folder's listing is nobody else's business.
 
 /// The mode the backup folder is kept at.
@@ -31,10 +31,10 @@ pub fn keep_private(folder: &std::path::Path) {
     }
 }
 
-/// A backup folder's [`dsa_host_core::backup::FileAccess`] for a service that runs as the
+/// A backup folder's [`pixel_host_core::backup::FileAccess`] for a service that runs as the
 /// user: the process's own rights, and the folder kept private after each use.
 #[cfg(unix)]
-pub fn own_rights(folder: std::path::PathBuf) -> dsa_host_core::backup::FileAccess {
+pub fn own_rights(folder: std::path::PathBuf) -> pixel_host_core::backup::FileAccess {
     std::sync::Arc::new(move |run: &mut dyn FnMut()| {
         run();
         keep_private(&folder);

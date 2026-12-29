@@ -1,4 +1,4 @@
-//! Starting the graphics renderer process (`dsa-gfx`) from the window manager, on Linux and
+//! Starting the graphics renderer process (`pixel-gfx`) from the window manager, on Linux and
 //! macOS.
 //!
 //! The window manager makes a socket pair, starts the renderer with one end at descriptor 3
@@ -14,7 +14,7 @@ use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
 
-use dsa_host_core::renderer::{
+use pixel_host_core::renderer::{
     describe_signal, Launched, RendererChild, RendererLauncher, ADDRESS_VARIABLE, RENDERER_PROGRAM,
     WINDOW_MANAGER_ARGUMENT,
 };

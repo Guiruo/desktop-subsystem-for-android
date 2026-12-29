@@ -1,6 +1,6 @@
-//! What a task window says about itself to other DSA processes on the computer, for
+//! What a task window says about itself to other Pixel processes on the computer, for
 //! measurements: its task, and when it presented its first frame and when that frame was
-//! shown. And the message `dsa tap` sends a task window before a press it injects, so the
+//! shown. And the message `pixel tap` sends a task window before a press it injects, so the
 //! window's input trace has the press and watches the pixels around it.
 //!
 //! Each fact is a window property, which any process of the same user can read. Times are on
@@ -16,19 +16,19 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 };
 
 /// The class of every task window.
-pub const TASK_WINDOW_CLASS: &str = "DsaAppWindow";
+pub const TASK_WINDOW_CLASS: &str = "PixelAppWindow";
 
 /// The task a window shows: its ID plus one.
-const TASK_PROPERTY: &str = "DsaTaskId";
+const TASK_PROPERTY: &str = "PixelTaskId";
 /// When the window presented its first frame.
-pub const FIRST_FRAME_PROPERTY: &str = "DsaFirstFramePresented";
+pub const FIRST_FRAME_PROPERTY: &str = "PixelFirstFramePresented";
 /// When the window's first frame was shown on the screen, at the vertical blank.
-pub const FIRST_SHOWN_PROPERTY: &str = "DsaFirstFrameShown";
+pub const FIRST_SHOWN_PROPERTY: &str = "PixelFirstFrameShown";
 
 /// The registered message that tells a task window a press is coming at a point: the task
 /// in `wParam`, the point in guest pixels in `lParam` (x in the low 16 bits, y in the next
 /// 16). The window answers 1 when it is the task's window.
-const TRACE_PRESS_MESSAGE: &str = "DsaTracePress";
+const TRACE_PRESS_MESSAGE: &str = "PixelTracePress";
 
 fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain(std::iter::once(0)).collect()
@@ -124,7 +124,7 @@ pub fn trace_press(task_id: i32, point: (u32, u32)) -> bool {
         return false;
     };
     let mut answer: usize = 0;
-    // SAFETY: a message to a window of another process, which only DSA's task windows
+    // SAFETY: a message to a window of another process, which only Pixel's task windows
     // handle; `answer` is a local. The window is not one of any other program's.
     let sent = unsafe {
         SendMessageTimeoutW(

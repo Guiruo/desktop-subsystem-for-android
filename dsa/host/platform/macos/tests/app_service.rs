@@ -1,34 +1,34 @@
-//! The agents DSA.app registers through `SMAppService`: their bundled property lists, the move
+//! The agents Pixel.app registers through `SMAppService`: their bundled property lists, the move
 //! off the legacy agents, and when the legacy agents are still installed.
 
 use std::path::Path;
 
-use dsa_host_macos::app_service::{
+use pixel_host_macos::app_service::{
     agent_log_path, bundled_plist, choose_path, legacy_migration, registration_succeeded,
     runs_from_app, InstallPath, LegacyReason, MigrationStep, Situation, Status, AGENTS, DEVICES,
     HOSTD, LOG_ENV, WINDOW_MANAGER,
 };
-use dsa_host_macos::launchd::{APP_BUNDLE_ID, DEVICES_LABEL, LABEL, WM_LABEL};
+use pixel_host_macos::launchd::{APP_BUNDLE_ID, DEVICES_LABEL, LABEL, WM_LABEL};
 
 fn packaging() -> std::path::PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("packaging/launch-agents")
 }
 
 #[test]
-fn fr2_the_bundled_agents_keep_their_labels_and_run_programs_inside_dsa_app() {
+fn fr2_the_bundled_agents_keep_their_labels_and_run_programs_inside_pixel_app() {
     assert_eq!(HOSTD.label, LABEL);
     assert_eq!(WINDOW_MANAGER.label, WM_LABEL);
     assert_eq!(DEVICES.label, DEVICES_LABEL);
     let hostd = bundled_plist(&HOSTD, "1.2.3");
-    assert!(hostd.contains("<key>BundleProgram</key>\n\t<string>Contents/MacOS/dsa-hostd</string>"));
-    assert!(hostd.contains("<string>dsa-hostd</string>\n\t\t<string>serve</string>\n\t</array>"));
+    assert!(hostd.contains("<key>BundleProgram</key>\n\t<string>Contents/MacOS/pixel-hostd</string>"));
+    assert!(hostd.contains("<string>pixel-hostd</string>\n\t\t<string>serve</string>\n\t</array>"));
     let wm = bundled_plist(&WINDOW_MANAGER, "1.2.3");
     assert!(wm.contains(
-        "<string>Contents/Helpers/DSA Window Manager.app/Contents/MacOS/dsa-wm</string>"
+        "<string>Contents/Helpers/Pixel Window Manager.app/Contents/MacOS/pixel-wm</string>"
     ));
     let devices = bundled_plist(&DEVICES, "1.2.3");
     assert!(devices
-        .contains("<string>Contents/Helpers/DSA Devices.app/Contents/MacOS/dsa-devices</string>"));
+        .contains("<string>Contents/Helpers/Pixel Devices.app/Contents/MacOS/pixel-devices</string>"));
     for (agent, text) in [(HOSTD, &hostd), (WINDOW_MANAGER, &wm), (DEVICES, &devices)] {
         assert!(text.contains(&format!(
             "<key>Label</key>\n\t<string>{}</string>",
@@ -37,7 +37,7 @@ fn fr2_the_bundled_agents_keep_their_labels_and_run_programs_inside_dsa_app() {
         assert!(text.contains(&format!("<string>{APP_BUNDLE_ID}</string>")));
         assert!(text.contains("<key>RunAtLoad</key>\n\t<true/>"));
         assert!(text.contains("<key>SuccessfulExit</key>\n\t\t<false/>"));
-        assert!(text.contains("<!-- DSA 1.2.3 -->"));
+        assert!(text.contains("<!-- Pixel 1.2.3 -->"));
         // Nothing below a home: the log is opened by the program, named by file only.
         assert!(!text.contains("/Users/") && !text.contains('~'));
         assert!(!text.contains("StandardOutPath"));
@@ -71,8 +71,8 @@ fn fr2_the_packaged_agent_property_lists_match_the_bundled_agents() {
 fn fr2_an_agent_log_is_a_file_in_the_users_logs_folder() {
     let home = Path::new("/Users/ann");
     assert_eq!(
-        agent_log_path(home, "dsa-hostd.log").unwrap(),
-        Path::new("/Users/ann/Library/Application Support/DSA/logs/dsa-hostd.log")
+        agent_log_path(home, "pixel-hostd.log").unwrap(),
+        Path::new("/Users/ann/Library/Application Support/Pixel/logs/pixel-hostd.log")
     );
     assert_eq!(agent_log_path(home, "../x.log"), None);
     assert_eq!(agent_log_path(home, "/tmp/x.log"), None);
@@ -141,11 +141,11 @@ fn fr2_the_legacy_agents_are_the_fallback_only_when_the_app_cannot_register() {
 }
 
 #[test]
-fn fr2_only_a_program_in_dsa_apps_macos_folder_with_the_plists_registers() {
-    let root = std::env::temp_dir().join(format!("dsa-app-service-{}", std::process::id()));
-    let contents = root.join("DSA.app/Contents");
+fn fr2_only_a_program_in_pixel_apps_macos_folder_with_the_plists_registers() {
+    let root = std::env::temp_dir().join(format!("pixel-app-service-{}", std::process::id()));
+    let contents = root.join("Pixel.app/Contents");
     std::fs::create_dir_all(contents.join("MacOS")).unwrap();
-    let hostd = contents.join("MacOS/dsa-hostd");
+    let hostd = contents.join("MacOS/pixel-hostd");
     assert!(!runs_from_app(&hostd));
     std::fs::create_dir_all(contents.join("Library/LaunchAgents")).unwrap();
     for agent in AGENTS {
@@ -158,6 +158,6 @@ fn fr2_only_a_program_in_dsa_apps_macos_folder_with_the_plists_registers() {
         .unwrap();
     }
     assert!(runs_from_app(&hostd));
-    assert!(!runs_from_app(&root.join("target/release/dsa-hostd")));
+    assert!(!runs_from_app(&root.join("target/release/pixel-hostd")));
     std::fs::remove_dir_all(&root).unwrap();
 }

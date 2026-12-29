@@ -3,7 +3,7 @@
 //! Android's KeyMint wraps every key it makes (the keys of apps' Keystore, and the keys that
 //! encrypt Android's own storage) under a root key. The image's KeyMint, a software one, has
 //! that root key built in: the same for every copy, so a copy of a guest's disk would give up
-//! every key on it. DSA's KeyMint takes its root key from the host instead. The host seals it
+//! every key on it. Pixel's KeyMint takes its root key from the host instead. The host seals it
 //! with the computer's own hardware where it has some that works (the TPM, the Secure
 //! Enclave), and with the user's credential store only where it has none
 //! ([`crate::host_keys`]), so it opens only for that user on that computer. The guest's disk never
@@ -17,7 +17,7 @@
 //! only once and anything else that asks is not it.
 //!
 //! The key is made the first time a user's Android starts, and an install that ran before has
-//! keys wrapped under the built-in root key. DSA's KeyMint keeps reading those, and asks
+//! keys wrapped under the built-in root key. Pixel's KeyMint keeps reading those, and asks
 //! Android to upgrade each one as it is used, which wraps it again under the host's key; no
 //! key is lost on the way. When the host has no credential store (or it is off), the key comes
 //! empty with the reason, and KeyMint goes on with its built-in root key until it has one.
@@ -29,9 +29,9 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use dsa_protocol::auth::BootSecret;
-use dsa_protocol::control::{self, envelope::Body, Envelope};
-use dsa_transport::Connection;
+use pixel_protocol::auth::BootSecret;
+use pixel_protocol::control::{self, envelope::Body, Envelope};
+use pixel_transport::Connection;
 
 use crate::host_keys::{load_or_create, HostKeyStore, KeyError, KeyPurpose, Secret};
 
@@ -59,7 +59,7 @@ pub fn root_key_problem(error: &KeyError) -> String {
         KeyError::Unreadable(why) => format!(
             "the KeyMint root key kept for this user cannot be opened here ({why}), so \
              Android's keys and its encrypted storage cannot be read on this computer; if what \
-             sealed it cannot come back, reset Android's data (dsa reset-data) to start over \
+             sealed it cannot come back, reset Android's data (pixel reset-data) to start over \
              with a new key, and restore the apps' data from a backup if backup was on"
         ),
         KeyError::Failed(why) => format!("the KeyMint root key cannot be had: {why}"),
@@ -72,7 +72,7 @@ pub fn serve_root_key(connection: &mut dyn Connection, key: &RootKey) -> Result<
     let frame = connection
         .recv(Some(KEYMINT_WAIT))
         .map_err(|e| format!("no request came: {e}"))?;
-    match dsa_protocol::decode(&frame) {
+    match pixel_protocol::decode(&frame) {
         Ok(Envelope {
             body: Some(Body::KeymintRootKeyRequest(_)),
         }) => {}
@@ -89,7 +89,7 @@ pub fn serve_root_key(connection: &mut dyn Connection, key: &RootKey) -> Result<
             message: why.clone(),
         },
     };
-    let frame = dsa_protocol::encode(&Envelope {
+    let frame = pixel_protocol::encode(&Envelope {
         body: Some(Body::KeymintRootKey(answer)),
     });
     connection
@@ -106,9 +106,9 @@ pub fn ask_root_key(
     hello: &control::Hello,
     secret: &BootSecret,
 ) -> Result<Result<Vec<u8>, String>, String> {
-    dsa_protocol::handshake::guest_connect(connection, hello, secret, KEYMINT_WAIT)
+    pixel_protocol::handshake::guest_connect(connection, hello, secret, KEYMINT_WAIT)
         .map_err(|e| format!("the host refused the handshake: {e}"))?;
-    let request = dsa_protocol::encode(&Envelope {
+    let request = pixel_protocol::encode(&Envelope {
         body: Some(Body::KeymintRootKeyRequest(
             control::KeyMintRootKeyRequest {},
         )),
@@ -119,7 +119,7 @@ pub fn ask_root_key(
     let frame = connection
         .recv(Some(KEYMINT_WAIT))
         .map_err(|e| format!("the host did not answer: {e}"))?;
-    match dsa_protocol::decode(&frame) {
+    match pixel_protocol::decode(&frame) {
         Ok(Envelope {
             body: Some(Body::KeymintRootKey(answer)),
         }) if answer.key.len() == crate::host_keys::SECRET_LEN => Ok(Ok(answer.key)),

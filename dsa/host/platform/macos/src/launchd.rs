@@ -1,4 +1,4 @@
-//! The per-user launchd agent that runs `dsa-hostd`.
+//! The per-user launchd agent that runs `pixel-hostd`.
 //!
 //! On macOS each user's Android runs in a process of that user: the Virtualization framework
 //! needs no privilege, and a VM belongs to the process that made it. launchd starts the
@@ -9,33 +9,33 @@
 //! The agent is a property list in `~/Library/LaunchAgents`, loaded into the user's GUI
 //! domain (`gui/<uid>`), so it runs in their login session with access to their windows.
 //!
-//! The window manager (`dsa-wm`) has an agent of its own beside it, so it runs in the same
+//! The window manager (`pixel-wm`) has an agent of its own beside it, so it runs in the same
 //! session and launchd gives it a Mach service ([`WM_LABEL`]), through which it hands each
-//! task's frame surfaces to the app window hosts. `dsa-hostd` starts it through launchd when
+//! task's frame surfaces to the app window hosts. `pixel-hostd` starts it through launchd when
 //! Android needs its renderer, and launchd starts it again if it ends with an error.
 //!
-//! The device lender (`dsa-devices`) has an agent of its own too ([`DEVICES_LABEL`]), started
+//! The device lender (`pixel-devices`) has an agent of its own too ([`DEVICES_LABEL`]), started
 //! at login: it lends the Mac's sound, cameras, location, controllers and printers to the
 //! user's Android from inside the login session, where macOS asks the user for each of them.
 
 use std::path::{Path, PathBuf};
 
 /// The agent's launchd label.
-pub const LABEL: &str = "io.github.thisisthepy.dsa.hostd";
+pub const LABEL: &str = "io.github.guiruo.pixel.hostd";
 
 /// The window manager agent's launchd label, which is also the name of its Mach service.
-pub const WM_LABEL: &str = "io.github.thisisthepy.dsa.wm";
+pub const WM_LABEL: &str = "io.github.guiruo.pixel.wm";
 
 /// The device lender agent's launchd label.
-pub const DEVICES_LABEL: &str = "io.github.thisisthepy.dsa.devices";
+pub const DEVICES_LABEL: &str = "io.github.guiruo.pixel.devices";
 
-/// The bundle identifier of DSA.app. Each agent names it, so macOS shows the agents as DSA,
+/// The bundle identifier of Pixel.app. Each agent names it, so macOS shows the agents as Pixel,
 /// with its icon, in the notice of new login items and in Login Items settings, rather than
 /// by their programs' file names.
-pub const APP_BUNDLE_ID: &str = "org.thisisthepy.dsa";
+pub const APP_BUNDLE_ID: &str = "org.guiruo.pixel";
 
-/// The device lender's program in an installation: `dsa-devices` in DSA.app's helper bundle
-/// `Contents/Helpers/DSA Devices.app`, else beside `dsa-hostd`, as in a development build.
+/// The device lender's program in an installation: `pixel-devices` in Pixel.app's helper bundle
+/// `Contents/Helpers/Pixel Devices.app`, else beside `pixel-hostd`, as in a development build.
 pub fn devices_beside(hostd: &Path) -> Option<PathBuf> {
     use crate::app_layout::{helper_program, DEVICES_HELPER, DEVICES_PROGRAM};
     helper_program(hostd, DEVICES_HELPER, DEVICES_PROGRAM)
@@ -60,8 +60,8 @@ pub fn devices_plist(program: &Path, log: &Path) -> String {
     agent_plist(DEVICES_LABEL, &arguments, None, log)
 }
 
-/// The window manager's program in an installation: `dsa-wm` in DSA.app's helper bundle
-/// `Contents/Helpers/DSA Window Manager.app`, else beside `dsa-hostd`, as in a development
+/// The window manager's program in an installation: `pixel-wm` in Pixel.app's helper bundle
+/// `Contents/Helpers/Pixel Window Manager.app`, else beside `pixel-hostd`, as in a development
 /// build.
 pub fn window_manager_beside(hostd: &Path) -> Option<PathBuf> {
     use crate::app_layout::{helper_program, WINDOW_MANAGER_HELPER, WINDOW_MANAGER_PROGRAM};
@@ -259,7 +259,7 @@ pub fn install(
     let path = plist_path(home);
     let log = crate::host_config::user_root_in(home)
         .join("logs")
-        .join("dsa-hostd.log");
+        .join("pixel-hostd.log");
     for dir in [path.parent(), log.parent()].into_iter().flatten() {
         std::fs::create_dir_all(dir).map_err(|e| format!("creating {}: {e}", dir.display()))?;
     }
@@ -285,7 +285,7 @@ pub fn install_devices(home: &Path, uid: u32, program: &Path) -> Result<PathBuf,
     let path = devices_plist_path(home);
     let log = crate::host_config::user_root_in(home)
         .join("logs")
-        .join("dsa-devices.log");
+        .join("pixel-devices.log");
     for dir in [path.parent(), log.parent()].into_iter().flatten() {
         std::fs::create_dir_all(dir).map_err(|e| format!("creating {}: {e}", dir.display()))?;
     }
@@ -305,7 +305,7 @@ pub fn install_window_manager(home: &Path, uid: u32, program: &Path) -> Result<P
     let path = wm_plist_path(home);
     let log = crate::host_config::user_root_in(home)
         .join("logs")
-        .join("dsa-wm.log");
+        .join("pixel-wm.log");
     for dir in [path.parent(), log.parent()].into_iter().flatten() {
         std::fs::create_dir_all(dir).map_err(|e| format!("creating {}: {e}", dir.display()))?;
     }

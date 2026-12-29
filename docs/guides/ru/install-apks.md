@@ -2,9 +2,9 @@
 
 [English](../install-apks.md) · [한국어](../ko/install-apks.md) · [日本語](../ja/install-apks.md) · [简体中文](../zh-CN/install-apks.md) · [繁體中文](../zh-TW/install-apks.md) · [Español](../es/install-apks.md) · [Français](../fr/install-apks.md) · [Deutsch](../de/install-apks.md) · [Português (Brasil)](../pt-BR/install-apks.md) · **Русский** · [Italiano](../it/install-apks.md) · [Tiếng Việt](../vi/install-apks.md) · [Bahasa Indonesia](../id/install-apks.md) · [Türkçe](../tr/install-apks.md)
 
-Desktop Subsystem for Android™ (DSA) не поставляет магазин приложений. Приложения
-устанавливаются из файлов APK с помощью APK Installer или команды `dsa`. На этой странице описан
-DSA в Windows.
+Pixel for Windows (Pixel) не поставляет магазин приложений. Приложения
+устанавливаются из файлов APK с помощью APK Installer или команды `pixel`. На этой странице описан
+Pixel в Windows.
 
 ## Установка с помощью APK Installer
 
@@ -28,18 +28,18 @@ DSA в Windows.
 же версией или тем, что Android отклонит: более старой версией или тем же приложением,
 подписанным другим ключом.
 
-Файлы APK можно также перетащить на APK Installer, на DSA Settings или на окно приложения.
+Файлы APK можно также перетащить на APK Installer, на Pixel Settings или на окно приложения.
 Каждый APK открывается в собственном окне установщика.
 
 ## Установка из командной строки
 
 ```
-dsa apk-info app.apk            # что это за APK; читает файл, не запуская Android
-dsa install app.apk             # установить его; запускает Android, если он не запущен
-dsa install app.apk --progress  # также выводить каждый шаг
+pixel apk-info app.apk            # что это за APK; читает файл, не запуская Android
+pixel install app.apk             # установить его; запускает Android, если он не запущен
+pixel install app.apk --progress  # также выводить каждый шаг
 ```
 
-Если Android отклоняет APK, `dsa install` завершается с кодом 1, а его сообщение начинается с
+Если Android отклоняет APK, `pixel install` завершается с кодом 1, а его сообщение начинается с
 `not installed (<reason>):`.
 
 ## Почему установка отклонена
@@ -61,12 +61,12 @@ dsa install app.apk --progress  # также выводить каждый ша�
 Воспользуйтесь любым из способов:
 
 - **Параметры** Windows > **Приложения** > **Установленные приложения**.
-- Страница **Apps** в DSA Settings: **Uninstall** рядом с приложением.
-- `dsa apps uninstall <package>`.
+- Страница **Apps** в Pixel Settings: **Uninstall** рядом с приложением.
+- `pixel apps uninstall <package>`.
 
 Приложения, входящие в состав Android, удалить нельзя.
 
 ---
 
 Android является товарным знаком Google LLC. Windows является товарным знаком группы компаний
-Microsoft. DSA не связан с Google или Microsoft, не одобрен и не спонсируется ими.
+Microsoft. Pixel не связан с Google или Microsoft, не одобрен и не спонсируется ими.

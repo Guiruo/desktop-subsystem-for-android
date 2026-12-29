@@ -10,21 +10,21 @@ use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::compositor::resize_queue::{DrawnFrames, ResizeQueue};
-use dsa_host_core::compositor::task_watch::{follow_tasks, next_batch, send_request, TaskFeed};
-use dsa_host_core::compositor::window_tasks::WindowTasks;
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_core::input::InputEvent;
-use dsa_host_core::input_relay::InputRelay;
-use dsa_host_core::tasks::TaskRequest;
-use dsa_transport::Connector;
+use pixel_host_core::compositor::resize_queue::{DrawnFrames, ResizeQueue};
+use pixel_host_core::compositor::task_watch::{follow_tasks, next_batch, send_request, TaskFeed};
+use pixel_host_core::compositor::window_tasks::WindowTasks;
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_core::input::InputEvent;
+use pixel_host_core::input_relay::InputRelay;
+use pixel_host_core::tasks::TaskRequest;
+use pixel_transport::Connector;
 
 use super::hosts::ManagerEvent;
 use super::log::{note, trace_stage, CompositorLogger};
-use dsa_host_core::resize_trace::millis;
+use pixel_host_core::resize_trace::millis;
 
 /// The build the compositor names itself by on the local API.
-const BUILD: &str = "dsa-wm";
+const BUILD: &str = "pixel-wm";
 
 /// How long the compositor waits for the service to answer.
 const ANSWER: Duration = Duration::from_secs(2);
@@ -202,7 +202,7 @@ const APP_WINDOWS_POLL: Duration = Duration::from_secs(2);
 /// when they start and whenever they change. It ends early when `deliver` returns false.
 pub fn follow_app_windows(
     mut connector: Box<dyn Connector>,
-    mut deliver: impl FnMut(dsa_host_core::app_windows::AppWindows) -> bool,
+    mut deliver: impl FnMut(pixel_host_core::app_windows::AppWindows) -> bool,
     stop: Arc<AtomicBool>,
     logger: Option<Arc<CompositorLogger>>,
 ) {

@@ -19,21 +19,21 @@ use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use std::time::Duration;
 
-use dsa_host_core::passkeys::encoding::from_base64url;
-use dsa_host_core::passkeys::follower::{follow_passkeys, PasskeyFollowing, PasskeyRun};
-use dsa_host_core::passkeys::{Ceremony, CeremonyResult};
-use dsa_transport::Connector;
+use pixel_host_core::passkeys::encoding::from_base64url;
+use pixel_host_core::passkeys::follower::{follow_passkeys, PasskeyFollowing, PasskeyRun};
+use pixel_host_core::passkeys::{Ceremony, CeremonyResult};
+use pixel_transport::Connector;
 use serde_json::Value;
 
 use super::Log;
 
 /// How the follower talks to the service.
 const FOLLOWING: PasskeyFollowing = PasskeyFollowing {
-    build: "dsa-devices passkeys",
+    build: "pixel-devices passkeys",
     answer: Duration::from_secs(5),
     retry: Duration::from_secs(1),
     poll: Duration::from_millis(100),
-    thread_name: "dsa-passkey",
+    thread_name: "pixel-passkey",
 };
 
 /// The error domain of AuthenticationServices' authorization errors.
@@ -85,7 +85,7 @@ pub struct MacClientData {
 /// `type`, `challenge`, `origin`, `crossOrigin`, in that order, with nothing between.
 /// The service writes the ceremony's client data the same way, so the two agree.
 pub fn webauthn_client_data(kind: &str, challenge: &[u8], origin: &str) -> String {
-    dsa_host_core::passkeys::client_data_json(kind, challenge, origin)
+    pixel_host_core::passkeys::client_data_json(kind, challenge, origin)
 }
 
 /// What macOS is to be given for `ceremony`, or why the Mac cannot perform it: a browser's own
@@ -154,7 +154,7 @@ pub fn error_result(domain: &str, code: i64, message: &str) -> CeremonyResult {
         // ASAuthorizationErrorCanceled.
         1001 => CeremonyResult::Canceled(said),
         _ if not_entitled => CeremonyResult::Unavailable(format!(
-            "this copy of DSA is not allowed to use the Mac's passkeys for other apps: {said}"
+            "this copy of Pixel is not allowed to use the Mac's passkeys for other apps: {said}"
         )),
         // Unknown, InvalidResponse, NotHandled, Failed, NotInteractive and
         // MatchedExcludedCredential: WebAuthn's NotAllowedError (InvalidStateError for an

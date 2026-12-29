@@ -1,12 +1,12 @@
 //! gfxstream's host renderer (`libgfxstream_backend.so`), which runs the guest's Vulkan on
 //! the host's GPU, and the graphics streams the guest opens to it.
 //!
-//! The renderer runs in a process of its own, `dsa-gfx` (see `crate::renderer`), which loads
+//! The renderer runs in a process of its own, `pixel-gfx` (see `crate::renderer`), which loads
 //! this library. The guest opens two kinds of stream over vsock, as on Windows: the command
 //! stream (port 5566), and a process pipe (port 5567) for each guest process that draws. The
 //! renderer serves each on a thread of its own. Each task's finished frame is copied on the GPU
 //! into one of the display's dmabufs, or read back where the driver or the desktop cannot take
-//! dmabufs, and handed to a [`RendererFrames`]: in `dsa-gfx`, the connection to the window
+//! dmabufs, and handed to a [`RendererFrames`]: in `pixel-gfx`, the connection to the window
 //! manager; in the window manager, the windows ([`FrameSink`]).
 
 use std::ffi::{c_char, c_int, c_void, CString};
@@ -17,7 +17,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
-use dsa_host_core::memory::RendererMemory;
+use pixel_host_core::memory::RendererMemory;
 use libloading::Library;
 
 use super::frames::{Frame, GpuFrame, GpuImage, LatestFrames};
@@ -42,7 +42,7 @@ type SetDmabufFn = unsafe extern "C" fn(
 ) -> c_int;
 type SelectGpuFn = unsafe extern "C" fn(u32, *const u8, *const c_char) -> c_int;
 
-/// What the renderer counts of its memory, as `dsa_gfx_memory_stats` lays it out.
+/// What the renderer counts of its memory, as `pixel_gfx_memory_stats` lays it out.
 #[repr(C)]
 #[derive(Default)]
 struct MemoryStats {
@@ -229,8 +229,8 @@ pub enum FramePath {
     ReadBack,
 }
 
-/// The GPU the renderer is asked for, as `dsa_gfx_select_gpu` takes it: the backend's rule
-/// (`DSA_GFX_GPU_*`: 2 integrated, 3 discrete, 4 by name) and part of a name for the name rule.
+/// The GPU the renderer is asked for, as `pixel_gfx_select_gpu` takes it: the backend's rule
+/// (`PIXEL_GFX_GPU_*`: 2 integrated, 3 discrete, 4 by name) and part of a name for the name rule.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GpuChoice {
     pub rule: u32,
@@ -302,7 +302,7 @@ pub fn backend_path() -> PathBuf {
 /// Asks the backend for `gpu` before it starts. Returns why it could not, if it could not.
 ///
 /// # Safety
-/// `select` must be the backend's `dsa_gfx_select_gpu`, called before `dsa_gfx_init`.
+/// `select` must be the backend's `pixel_gfx_select_gpu`, called before `pixel_gfx_init`.
 unsafe fn select_gpu(select: Option<SelectGpuFn>, gpu: &GpuChoice) -> Option<String> {
     let Some(select) = select else {
         return Some("this renderer cannot be asked for a GPU; it ranks the GPUs itself".into());
@@ -339,46 +339,46 @@ impl Renderer {
         // SAFETY: each symbol has the type the backend's header gives it.
         unsafe {
             let init: unsafe extern "C" fn(u32, u32) -> c_int = *library
-                .get(b"dsa_gfx_init\0")
-                .map_err(|error| format!("the renderer has no dsa_gfx_init: {error}"))?;
+                .get(b"pixel_gfx_init\0")
+                .map_err(|error| format!("the renderer has no pixel_gfx_init: {error}"))?;
             let serve_stream = *library
-                .get(b"dsa_gfx_serve_stream\0")
-                .map_err(|error| format!("the renderer has no dsa_gfx_serve_stream: {error}"))?;
+                .get(b"pixel_gfx_serve_stream\0")
+                .map_err(|error| format!("the renderer has no pixel_gfx_serve_stream: {error}"))?;
             let process_pipe = *library
-                .get(b"dsa_gfx_process_pipe\0")
-                .map_err(|error| format!("the renderer has no dsa_gfx_process_pipe: {error}"))?;
+                .get(b"pixel_gfx_process_pipe\0")
+                .map_err(|error| format!("the renderer has no pixel_gfx_process_pipe: {error}"))?;
             let set_pixels: unsafe extern "C" fn(Option<PixelsFn>, *mut c_void) -> c_int = *library
-                .get(b"dsa_gfx_set_display_pixels_callback\0")
+                .get(b"pixel_gfx_set_display_pixels_callback\0")
                 .map_err(|error| {
                     format!("the renderer cannot hand frames to this host: {error}")
                 })?;
             let forget_display: Option<unsafe extern "C" fn(u32)> = library
-                .get(b"dsa_gfx_forget_display\0")
+                .get(b"pixel_gfx_forget_display\0")
                 .ok()
                 .map(|symbol| *symbol);
             let memory_stats: Option<GetMemoryStatsFn> = library
-                .get(b"dsa_gfx_get_memory_stats\0")
+                .get(b"pixel_gfx_get_memory_stats\0")
                 .ok()
                 .map(|symbol| *symbol);
             let device_generation: Option<unsafe extern "C" fn() -> u64> = library
-                .get(b"dsa_gfx_device_generation\0")
+                .get(b"pixel_gfx_device_generation\0")
                 .ok()
                 .map(|symbol| *symbol);
             let device_losses: Option<unsafe extern "C" fn() -> u64> = library
-                .get(b"dsa_gfx_device_losses\0")
+                .get(b"pixel_gfx_device_losses\0")
                 .ok()
                 .map(|symbol| *symbol);
             let simulate_device_loss: Option<unsafe extern "C" fn() -> c_int> = library
-                .get(b"dsa_gfx_simulate_device_loss\0")
+                .get(b"pixel_gfx_simulate_device_loss\0")
                 .ok()
                 .map(|symbol| *symbol);
             let teardown: Option<unsafe extern "C" fn()> = library
-                .get(b"dsa_gfx_teardown\0")
+                .get(b"pixel_gfx_teardown\0")
                 .ok()
                 .map(|symbol| *symbol);
             if let Some(gpu) = gpu {
                 let select: Option<SelectGpuFn> = library
-                    .get(b"dsa_gfx_select_gpu\0")
+                    .get(b"pixel_gfx_select_gpu\0")
                     .ok()
                     .map(|symbol| *symbol);
                 notes.extend(select_gpu(select, gpu));
@@ -388,7 +388,7 @@ impl Renderer {
                 return Err(format!("the renderer did not start (code {code})"));
             }
             let set_dmabuf: Option<SetDmabufFn> = library
-                .get(b"dsa_gfx_set_display_dmabuf_callbacks\0")
+                .get(b"pixel_gfx_set_display_dmabuf_callbacks\0")
                 .ok()
                 .map(|symbol| *symbol);
             let gpu_frames = frames.takes_dmabufs();
@@ -535,7 +535,7 @@ impl Renderer {
         }
         drop(serving);
         let Some(teardown) = self.teardown else {
-            return Err("this renderer cannot be torn down (it has no dsa_gfx_teardown)".into());
+            return Err("this renderer cannot be torn down (it has no pixel_gfx_teardown)".into());
         };
         if !self.torn_down.swap(true, Ordering::SeqCst) {
             // SAFETY: no stream is served and none will be, so nothing uses the backend.
@@ -667,9 +667,9 @@ pub enum Listen {
 }
 
 impl Listen {
-    /// `DSA_GRAPHICS_SOCKET_DIR` when set, else vsock.
+    /// `PIXEL_GRAPHICS_SOCKET_DIR` when set, else vsock.
     pub fn from_env() -> Listen {
-        match std::env::var_os("DSA_GRAPHICS_SOCKET_DIR") {
+        match std::env::var_os("PIXEL_GRAPHICS_SOCKET_DIR") {
             Some(dir) if !dir.is_empty() => Listen::UnixDir(PathBuf::from(dir)),
             _ => Listen::Vsock,
         }

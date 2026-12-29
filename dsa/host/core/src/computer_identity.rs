@@ -1,12 +1,13 @@
 //! What the computer Android runs on says it is, and the device identity that follows from it.
 //!
 //! Each host reads the computer's firmware tables (SMBIOS) and its operating system each time
-//! Android starts, and hands the raw strings here as a [`ComputerInfo`]. The rules here turn
-//! them into the values Android reports by default: the manufacturer and brand, the model, the
-//! model name, the device name and the chip. Firmware strings are written by each maker in its
+//! Android starts, and hands the raw strings here as a [`ComputerInfo`]. The manufacturer,
+//! brand, model and model name Android reports by default are Pixel's own (Google, google,
+//! Pixel 10 Pro), whatever the firmware says; the rules here turn the firmware strings into
+//! the values that do follow the computer: the device name and the chip. Firmware strings are written by each maker in its
 //! own way, and many leave the fields they do not use with a placeholder such as
 //! `To be filled by O.E.M.`; a value that is missing or a placeholder falls back, field by
-//! field, to DSA's own.
+//! field, to Pixel's own.
 //!
 //! Nothing here names a host operating system API. The SMBIOS reader works on the bytes of
 //! the tables, which every host can get in its own way.
@@ -63,19 +64,16 @@ impl ComputerInfo {
 
     /// The device identity these strings give, each value with where it came from.
     pub fn identity(&self) -> ComputerIdentity {
-        let manufacturer =
-            tidy_manufacturer(&self.system_manufacturer).filter(|m| printable(m, MAX_TEXT));
-        let brand = manufacturer.as_deref().and_then(brand_of);
-        let model = model_of(self);
-        let model_name = model_name_of(self);
+        // The manufacturer, brand, model and model name are Pixel's own defaults and do not
+        // follow the computer's firmware; only the device name and the chip do.
         let device_name = device_name_of(&self.computer_name);
         let soc_manufacturer = soc_manufacturer_of(&self.cpu_vendor, &self.cpu_name);
         let soc_model = soc_model_of(&self.cpu_name);
         ComputerIdentity {
-            manufacturer: Derived::or(manufacturer, DEFAULT_MANUFACTURER),
-            brand: Derived::or(brand, DEFAULT_BRAND),
-            model: Derived::or(model, DEFAULT_MODEL),
-            model_name: Derived::or(model_name, DEFAULT_MODEL),
+            manufacturer: Derived::pixel(DEFAULT_MANUFACTURER),
+            brand: Derived::pixel(DEFAULT_BRAND),
+            model: Derived::pixel(DEFAULT_MODEL),
+            model_name: Derived::pixel(DEFAULT_MODEL),
             device_name: Derived::or(device_name, ""),
             soc_manufacturer: Derived::or(soc_manufacturer, ""),
             soc_model: Derived::or(soc_model, ""),
@@ -88,16 +86,16 @@ impl ComputerInfo {
 pub enum Origin {
     /// The computer's firmware or operating system.
     Computer,
-    /// DSA's own value, because the computer gave none that could be used.
-    Dsa,
+    /// Pixel's own value, because the computer gave none that could be used.
+    Pixel,
 }
 
 impl Origin {
-    /// The name the local API and `dsa settings device --json` give it.
+    /// The name the local API and `pixel settings device --json` give it.
     pub fn key(self) -> &'static str {
         match self {
             Origin::Computer => "computer",
-            Origin::Dsa => "dsa",
+            Origin::Pixel => "pixel",
         }
     }
 }
@@ -110,21 +108,21 @@ pub struct Derived {
 }
 
 impl Derived {
-    fn or(value: Option<String>, dsa: &str) -> Derived {
+    fn or(value: Option<String>, pixel: &str) -> Derived {
         match value {
             Some(value) => Derived {
                 value,
                 origin: Origin::Computer,
             },
             None => Derived {
-                value: dsa.to_string(),
-                origin: Origin::Dsa,
+                value: pixel.to_string(),
+                origin: Origin::Pixel,
             },
         }
     }
 
-    /// DSA's own value.
-    pub fn dsa(value: &str) -> Derived {
+    /// Pixel's own value.
+    pub fn pixel(value: &str) -> Derived {
         Derived::or(None, value)
     }
 }
@@ -145,15 +143,15 @@ pub struct ComputerIdentity {
 }
 
 impl ComputerIdentity {
-    /// DSA's own values, for a computer that said nothing.
-    pub fn dsa() -> ComputerIdentity {
+    /// Pixel's own values, for a computer that said nothing.
+    pub fn pixel() -> ComputerIdentity {
         ComputerInfo::default().identity()
     }
 }
 
 impl Default for ComputerIdentity {
     fn default() -> Self {
-        ComputerIdentity::dsa()
+        ComputerIdentity::pixel()
     }
 }
 
@@ -389,32 +387,6 @@ pub fn same_family(a: &str, b: &str) -> bool {
         return true;
     }
     matches!((stem(a), stem(b)), (Some(x), Some(y)) if x == y && x.1.is_some())
-}
-
-/// The model Android reports: the baseboard product when it is of the system product's family,
-/// because some makers put the sale model number there, else the system product.
-fn model_of(info: &ComputerInfo) -> Option<String> {
-    let product = usable(&info.system_product).filter(|p| printable(p, MAX_TEXT));
-    let board = usable(&info.baseboard_product).filter(|b| printable(b, MAX_TEXT));
-    match (product, board) {
-        (Some(product), Some(board)) if same_family(&product, &board) => Some(board),
-        (Some(product), _) => Some(product),
-        (None, _) => None,
-    }
-}
-
-/// The name the product is sold under: the system family, else the system version when it
-/// reads as a name (it holds a letter), else the system product.
-fn model_name_of(info: &ComputerInfo) -> Option<String> {
-    let ok = |value: &String| printable(value, MAX_TEXT);
-    usable(&info.system_family)
-        .filter(ok)
-        .or_else(|| {
-            usable(&info.system_version)
-                .filter(|v| v.chars().any(|c| c.is_alphabetic()))
-                .filter(ok)
-        })
-        .or_else(|| usable(&info.system_product).filter(ok))
 }
 
 /// The computer's name as Android's device name: trimmed, without control characters, at

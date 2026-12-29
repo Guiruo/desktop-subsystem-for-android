@@ -11,7 +11,7 @@
 use std::io;
 use std::path::{Path, PathBuf};
 
-use dsa_host_core::file_share::ShareHost;
+use pixel_host_core::file_share::ShareHost;
 use windows_sys::core::GUID;
 use windows_sys::Win32::Foundation::HANDLE;
 use windows_sys::Win32::Security::{ImpersonateLoggedOnUser, RevertToSelf};
@@ -25,7 +25,7 @@ use windows_sys::Win32::UI::Shell::{
 use crate::pipe::{current_user_sid, OwnedHandle};
 
 /// The folder in Android's shared storage the user's folders go under.
-pub const LOCATION: &str = dsa_host_core::file_share::LOCATION;
+pub const LOCATION: &str = pixel_host_core::file_share::LOCATION;
 
 /// The known folder each shared folder name stands for.
 fn known_folder(name: &str) -> Option<GUID> {
@@ -52,7 +52,7 @@ impl UserFolders {
         }
     }
 
-    /// The user's token, or `None` when this process is the user's own (`dsa-hostd serve`
+    /// The user's token, or `None` when this process is the user's own (`pixel-hostd serve`
     /// run by hand), which needs none.
     fn token(&self) -> io::Result<Option<OwnedHandle>> {
         if current_user_sid().is_ok_and(|me| me == self.sid) {

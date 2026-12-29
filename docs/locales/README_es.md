@@ -1,36 +1,36 @@
 <div align="center">
 
-<img src="../../.github/assets/dsa-logo.png" width="112" height="112" alt="Logotipo de DSA">
+<img src="../../.github/assets/pixel-logo.png" width="112" height="112" alt="Logotipo de Pixel">
 
-# Desktop Subsystem for Android™
+# Pixel for Windows
 
 **Aplicaciones de Android como ventanas de escritorio reales, sobre una base de código abierto.**
 
-[![Test](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test.yml)
-[![Installer test](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-installer.yml/badge.svg?branch=develop)](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-installer.yml)
-[![Image test](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-image.yml/badge.svg?branch=develop)](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-image.yml)
-[![Kernel test](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-kernel.yml/badge.svg?branch=develop)](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-kernel.yml)
-[![Release](https://img.shields.io/github/v/release/thisisthepy/desktop-subsystem-for-android?sort=semver)](https://github.com/thisisthepy/desktop-subsystem-for-android/releases/latest)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/thisisthepy/desktop-subsystem-for-android/blob/main/LICENSE)
+[![Test](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test.yml)
+[![Installer test](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-installer.yml/badge.svg?branch=develop)](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-installer.yml)
+[![Image test](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-image.yml/badge.svg?branch=develop)](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-image.yml)
+[![Kernel test](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-kernel.yml/badge.svg?branch=develop)](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-kernel.yml)
+[![Release](https://img.shields.io/github/v/release/Guiruo/desktop-subsystem-for-android?sort=semver)](https://github.com/Guiruo/desktop-subsystem-for-android/releases/latest)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/Guiruo/desktop-subsystem-for-android/blob/main/LICENSE)
 
 [English](../../README.md) · [한국어](README_ko.md) · [日本語](README_ja.md) · [简体中文](README_zh-CN.md) · [繁體中文](README_zh-TW.md) · **Español** · [Français](README_fr.md) · [Deutsch](README_de.md) · [Português (Brasil)](README_pt-BR.md) · [Русский](README_ru.md) · [Italiano](README_it.md) · [Tiếng Việt](README_vi.md) · [Bahasa Indonesia](README_id.md) · [Türkçe](README_tr.md)
 
 </div>
 
-> DSA es un proyecto independiente de código abierto. No está afiliado a Microsoft ni a
+> Pixel es un proyecto independiente de código abierto. No está afiliado a Microsoft ni a
 > Google, ni cuenta con su respaldo o patrocinio. Android es una marca comercial de Google
 > LLC. Windows es una marca comercial del grupo de empresas Microsoft.
 
 ## Qué es
 
-DSA ejecuta Android en una máquina virtual ligera propia y muestra cada tarea de Android en
+Pixel ejecuta Android en una máquina virtual ligera propia y muestra cada tarea de Android en
 una ventana nativa del escritorio. Cada aplicación tiene su propio botón en la barra de
 tareas, su entrada en el menú Inicio, sus notificaciones y su entrada en la lista de
 aplicaciones instaladas, como ocurría con el Subsistema de Windows para Android (WSA), que
-Microsoft retiró el 5 de marzo de 2025. Todas las partes de DSA son de código abierto, de
+Microsoft retiró el 5 de marzo de 2025. Todas las partes de Pixel son de código abierto, de
 modo que cualquiera puede continuarlo.
 
-**Estado.** DSA funciona en Windows 11, en equipos x64 y ARM64. Las versiones anteriores a
+**Estado.** Pixel funciona en Windows 11, en equipos x64 y ARM64. Las versiones anteriores a
 la 1.0 son versiones preliminares; a partir de la 1.0, las versiones se publican en un canal
 estable y en un canal de versiones preliminares (consulte
 [Actualizaciones y canales de publicación](#actualizaciones-y-canales-de-publicación)). Las
@@ -58,15 +58,15 @@ desarrollo y no se han publicado (consulte [Plataformas compatibles](#plataforma
 - La petición de pantalla completa de una aplicación, como el botón de pantalla completa de
   un reproductor de vídeo, ocupa toda la pantalla; la barra de título aparece cuando el
   puntero toca el borde superior. Las aplicaciones que solo ocultan sus barras, como un
-  feed de vídeos cortos, se quedan en su ventana. Ambos comportamientos se eligen en DSA
+  feed de vídeos cortos, se quedan en su ventana. Ambos comportamientos se eligen en Pixel
   Settings, para todas las aplicaciones o para cada una, y F11 siempre alterna la pantalla
   completa.
 - Imagen nítida en todos los monitores. Cuando mueve una aplicación a un monitor con otra
-  escala, se vuelve a dibujar con la nueva escala en cuanto su ventana llega allí, o bien DSA
+  escala, se vuelve a dibujar con la nueva escala en cuanto su ventana llega allí, o bien Pixel
   escala su ventana, según lo que usted elija para cada aplicación. De forma predeterminada,
   una aplicación que dice gestionar por sí misma un cambio de escala se vuelve a dibujar, y
-  DSA escala las demás. Las aplicaciones que se sabe que fallan cuando su escala cambia
-  mientras se ejecutan, como YouTube, las escala DSA de forma predeterminada.
+  Pixel escala las demás. Las aplicaciones que se sabe que fallan cuando su escala cambia
+  mientras se ejecutan, como YouTube, las escala Pixel de forma predeterminada.
 - El texto de las aplicaciones sigue la configuración de tamaño del texto de Windows.
 - Ratón (con desplazamiento del puntero por encima), entrada táctil con hasta diez dedos,
   lápiz (presión, borrador, botón lateral) y teclado con cualquier distribución.
@@ -78,7 +78,7 @@ desarrollo y no se han publicado (consulte [Plataformas compatibles](#plataforma
 - Archivos arrastrados entre el Explorador de archivos y las ventanas de las aplicaciones,
   en ambos sentidos.
 - Los gestos táctiles de tres y cuatro dedos de Windows 11 se desactivan mientras una
-  ventana de DSA está en primer plano (activado de forma predeterminada), para que la
+  ventana de Pixel está en primer plano (activado de forma predeterminada), para que la
   aplicación los reciba.
 - El árbol de accesibilidad de cada aplicación se expone a UI Automation de Windows, para
   lectores de pantalla y herramientas de automatización (consulte
@@ -107,7 +107,7 @@ desarrollo y no se han publicado (consulte [Plataformas compatibles](#plataforma
 - Los archivos de Android en el Explorador de archivos, en **Android** dentro del panel de
   navegación.
 - Instalación de APK con doble clic, desde el menú contextual, soltando el archivo sobre una
-  ventana o con `dsa install`, con una ventana que muestra qué es el APK antes de que se
+  ventana o con `pixel install`, con una ventana que muestra qué es el APK antes de que se
   inicie Android.
 - "Share on PC" en la hoja para compartir de Android: el texto, los enlaces y los archivos
   van a la ventana de compartir de Windows, incluido Uso compartido en proximidad.
@@ -127,7 +127,7 @@ desarrollo y no se han publicado (consulte [Plataformas compatibles](#plataforma
   los permisos de Android.
 - La ubicación de red de Android la responde el host, con o sin Google Play. Sin Google
   Play, las búsquedas de direcciones (`Geocoder`) se responden en el equipo a partir de
-  datos de límites administrativos que incluye DSA: una posición se convierte en su país,
+  datos de límites administrativos que incluye Pixel: una posición se convierte en su país,
   su provincia y su ciudad, y en Corea en su distrito y su barrio. No interviene ningún
   servidor ni ninguna clave, y la posición no sale del equipo. No se ofrecen direcciones de
   calle ni la conversión de una dirección en una posición. Con Google Play, responde el
@@ -150,27 +150,27 @@ desarrollo y no se han publicado (consulte [Plataformas compatibles](#plataforma
   queda registrada.
 - Copia de seguridad cifrada de los datos de las aplicaciones en su carpeta de usuario,
   desactivada de forma predeterminada.
-- DSA Settings: las aplicaciones y sus ventanas, las aplicaciones en segundo plano, los
+- Pixel Settings: las aplicaciones y sus ventanas, las aplicaciones en segundo plano, los
   widgets, la pantalla y la GPU, la memoria, la red, la identidad del dispositivo, las
   actualizaciones, los complementos, el acceso root, el modo de desarrollador con adb, el
   registro en vivo de Android y los diagnósticos. Todo lo que contiene también está
-  disponible como comando `dsa`.
+  disponible como comando `pixel`.
 
 **Complementos que usted elige**
 
-DSA no incluye software de Google. Cada uno de estos complementos se descarga de su origen
-solo cuando usted lo solicita, después de que DSA le muestre el origen y las condiciones, y
+Pixel no incluye software de Google. Cada uno de estos complementos se descarga de su origen
+solo cuando usted lo solicita, después de que Pixel le muestre el origen y las condiciones, y
 se guarda en un disco de complementos junto a Android. La imagen del sistema nunca se
-modifica, y cada complemento se puede volver a quitar desde DSA Settings o desde la línea de
+modifica, y cada complemento se puede volver a quitar desde Pixel Settings o desde la línea de
 comandos.
 
-- **Google Play.** `dsa gapps install`, o **Advanced** > **Google Play** en DSA Settings,
+- **Google Play.** `pixel gapps install`, o **Advanced** > **Google Play** en Pixel Settings,
   descarga el paquete público LiteGapps Core (servicios de Google Play, Play Store y
   sincronización de cuentas) para su versión de Android. Este Android no está certificado
-  por Google, por lo que Google puede pedirle que registre el dispositivo; DSA Settings
+  por Google, por lo que Google puede pedirle que registre el dispositivo; Pixel Settings
   muestra el ID de Android y la página donde hacerlo. Google Play nunca impide que Android
   se inicie. Las aplicaciones de Google se rigen por las condiciones de Google.
-- **Widevine L3.** `dsa drm widevine install`, o **Advanced** > **Protected content**, toma
+- **Widevine L3.** `pixel drm widevine install`, o **Advanced** > **Protected content**, toma
   el módulo Widevine de Google, sin modificar, de la imagen del emulador de Android de Google
   para su versión de Android (unos 2 GB de descarga; solo se conserva Widevine). Así, las
   aplicaciones de streaming pueden reproducir vídeo protegido. Con el nivel de seguridad L3,
@@ -179,7 +179,7 @@ comandos.
 - **Traducción ARM.** En equipos x64, las aplicaciones compiladas solo para ARM se ejecutan
   a través de un traductor. El traductor de código abierto Digitalis viene con la imagen
   x64 y se usa desde el primer inicio. Puede sustituirlo por el traductor de Google
-  (`dsa arm-translation fetch google`) o por un paquete propio. Solo se ejecutan las
+  (`pixel arm-translation fetch google`) o por un paquete propio. Solo se ejecutan las
   aplicaciones ARM de 64 bits (`arm64-v8a`). En equipos ARM64, Android ejecuta las
   aplicaciones ARM por sí mismo.
 
@@ -189,14 +189,14 @@ binarios de WSA de Microsoft.
 
 ## UI Automation
 
-DSA expone la interfaz de usuario de cada ventana de aplicación de Android a UI Automation
+Pixel expone la interfaz de usuario de cada ventana de aplicación de Android a UI Automation
 (UIA, automatización de la interfaz de usuario) de Windows, la misma interfaz que usan las
 aplicaciones de Windows. Los lectores de pantalla, las herramientas de prueba y otros
 clientes de UIA ven los botones, las listas y los campos de texto de una aplicación de
 Android como elementos de su ventana, en lugar de una sola imagen.
 
 **Cómo funciona.** Cuando un cliente de UIA pide por primera vez a una ventana de aplicación
-de DSA su árbol, la ventana pide al agente de DSA en Android que observe esa tarea. El
+de Pixel su árbol, la ventana pide al agente de Pixel en Android que observe esa tarea. El
 agente lee los nodos de accesibilidad de Android solo de esa tarea y los envía al host:
 primero el árbol completo y después los cambios. El host mantiene el árbol en el proceso de
 la ventana, de modo que cada lectura de una propiedad y cada llamada de navegación se
@@ -253,13 +253,13 @@ título son botones con nombre en el árbol.
 Accessibility Insights for Windows, o bibliotecas como FlaUI. Busque la ventana de la
 aplicación por su nombre y, después, sus elementos por AutomationId, nombre o tipo de
 control. Para los scripts que necesitan pulsar un punto en lugar de un elemento,
-`dsa tap <package> <x> <y>` pulsa dentro de la tarea de la aplicación.
+`pixel tap <package> <x> <y>` pulsa dentro de la tarea de la aplicación.
 
 **Lo que aún falta.** No hay patrón Text, ni patrones RangeValue o ExpandCollapse, ni
 pulsación larga a través de UIA, ni nivel de encabezado, ni eventos de notificación o de
 región activa. El foco de accesibilidad de Android no se exporta; solo se exporta el foco de
 entrada. Las mejoras se siguen en la incidencia
-[#744](https://github.com/thisisthepy/desktop-subsystem-for-android/issues/744) (abierta).
+[#744](https://github.com/Guiruo/desktop-subsystem-for-android/issues/744) (abierta).
 
 ## Accesibilidad
 
@@ -271,7 +271,7 @@ los informes son bienvenidos.
 
 **Qué se está mejorando.** Estos puntos proceden del informe de un usuario de lector de
 pantalla, la incidencia
-[#744](https://github.com/thisisthepy/desktop-subsystem-for-android/issues/744). Todos están
+[#744](https://github.com/Guiruo/desktop-subsystem-for-android/issues/744). Todos están
 abiertos y se siguen allí:
 
 - **Foco más rápido.** Hoy, un cambio de foco espera en Android antes de llegar a Windows,
@@ -284,9 +284,9 @@ abiertos y se siguen allí:
 - **Patrón Text.** Los campos de edición aún no tienen patrón Text, que NVDA usa para leer y
   revisar el texto por carácter, palabra y línea. Su valor se puede leer y establecer.
 
-**Las ventanas propias de DSA.**
+**Las ventanas propias de Pixel.**
 
-- **DSA Settings** funciona con el teclado y con lectores de pantalla: su navegación, sus
+- **Pixel Settings** funciona con el teclado y con lectores de pantalla: su navegación, sus
   filas y sus controles son elementos de UIA con nombre.
 - **El APK Installer** asigna un nombre a cada uno de sus elementos, y su enlace **More** se
   expande y se contrae a través de UIA.
@@ -303,32 +303,32 @@ para Orca; Linux aún no se ha publicado. El host de macOS todavía no exporta l
 las aplicaciones.
 
 **Informar de un problema.** Abra una
-[incidencia](https://github.com/thisisthepy/desktop-subsystem-for-android/issues/new) con el
+[incidencia](https://github.com/Guiruo/desktop-subsystem-for-android/issues/new) con el
 lector de pantalla y su versión, la aplicación, lo que hizo, lo que oyó y lo que esperaba.
-Un paquete de diagnóstico de `dsa logs collect -o diag.zip` ayuda. El
-[Discord de DSA](https://discord.gg/MtpQnR4eQQ) también está abierto a preguntas.
+Un paquete de diagnóstico de `pixel logs collect -o diag.zip` ayuda. El
+[Discord de Pixel](https://discord.gg/MtpQnR4eQQ) también está abierto a preguntas.
 
 ## Plataformas compatibles
 
 | Host | Estado |
 |---|---|
-| Windows 11, x64 | Publicado como `DSA-v<version>-win-x64-setup.exe` |
-| Windows 11, ARM64 | Publicado como `DSA-v<version>-win-arm64-setup.exe`. Android también es ARM64, así que las aplicaciones ARM se ejecutan sin traducción |
+| Windows 11, x64 | Publicado como `Pixel-v<version>-win-x64-setup.exe` |
+| Windows 11, ARM64 | Publicado como `Pixel-v<version>-win-arm64-setup.exe`. Android también es ARM64, así que las aplicaciones ARM se ejecutan sin traducción |
 | Linux (x64, ARM64) | En desarrollo, sin publicar. El host KVM, el compositor Wayland y los paquetes `.deb` y `.rpm` se compilan y se ejecutan en CI |
 | macOS (Apple silicon) | En desarrollo, sin publicar. El host sobre el framework Virtualization de Apple y su paquete de aplicación se compilan en CI |
 
 ### Versiones de Android
 
-DSA es compatible con las dos versiones principales más recientes de Android: hoy, Android
+Pixel es compatible con las dos versiones principales más recientes de Android: hoy, Android
 16 y Android 17. Una versión deja de ser compatible cuando se publica la segunda versión
 principal más reciente, así que Android 16 es compatible hasta que se publique Android 18. El
 actualizador de imágenes lleva a cada usuario a una versión compatible y nunca baja por sí
 solo a una versión principal inferior. Puede elegir cualquiera de las versiones compatibles
-en DSA Settings o con `dsa android use`; pasar a la más antigua borra los datos de Android,
+en Pixel Settings o con `pixel android use`; pasar a la más antigua borra los datos de Android,
 porque Android no puede leer los datos que escribió una versión más reciente.
 
 <p align="center">
-  <img src="../../.github/assets/android-support.svg" alt="Cronología de las versiones de Android compatibles con DSA: Android 16 y 17 desde DSA 0.1.0 en octubre de 2026, Android 18 y 19 previstos en 2027 y 2028" width="860">
+  <img src="../../.github/assets/android-support.svg" alt="Cronología de las versiones de Android compatibles con Pixel: Android 16 y 17 desde Pixel 0.1.0 en octubre de 2026, Android 18 y 19 previstos en 2027 y 2028" width="860">
 </p>
 
 Las fechas posteriores a hoy son fechas previstas, no versiones publicadas.
@@ -343,40 +343,40 @@ detiene con instrucciones si está desactivada.
    opcionales > Más características de Windows, o
    `dism /online /enable-feature /featurename:VirtualMachinePlatform /all` en un terminal de
    administrador. Reinicie.
-2. Descargue `DSA-v<version>-win-x64-setup.exe`, o `DSA-v<version>-win-arm64-setup.exe` en un
-   equipo ARM64, desde la [última versión](https://github.com/thisisthepy/desktop-subsystem-for-android/releases/latest)
+2. Descargue `Pixel-v<version>-win-x64-setup.exe`, o `Pixel-v<version>-win-arm64-setup.exe` en un
+   equipo ARM64, desde la [última versión](https://github.com/Guiruo/desktop-subsystem-for-android/releases/latest)
    y compruébelo con `SHA256SUMS.txt`.
-3. Ejecútelo. El programa de instalación instala el servicio `DsaHost`, el comando `dsa`,
-   DSA Settings, el APK Installer y la primera imagen de Android (que se descarga cuando el
+3. Ejecútelo. El programa de instalación instala el servicio `PixelHost`, el comando `pixel`,
+   Pixel Settings, el APK Installer y la primera imagen de Android (que se descarga cuando el
    programa de instalación no la incluye). Android se inicia cuando usted inicia sesión, así
    que la primera aplicación que abra no espera a un arranque.
 
-No hay que compilar ningún kernel ni cambiar su configuración de WSL: DSA incluye su propio
-kernel y su propia máquina virtual. La desinstalación quita todo lo que DSA escribió excepto
+No hay que compilar ningún kernel ni cambiar su configuración de WSL: Pixel incluye su propio
+kernel y su propia máquina virtual. La desinstalación quita todo lo que Pixel escribió excepto
 el disco de Android de cada usuario.
 
 ## Actualizaciones y canales de publicación
 
-DSA se actualiza a sí mismo y actualiza la imagen de Android. Ambos están firmados, y no se
+Pixel se actualiza a sí mismo y actualiza la imagen de Android. Ambos están firmados, y no se
 aplica nada cuya firma, tamaño o hash no coincida.
 
-- **DSA en sí.** El servicio consulta una lista firmada de versiones e instala una versión
+- **Pixel en sí.** El servicio consulta una lista firmada de versiones e instala una versión
   más reciente cuando no se está ejecutando el Android de ningún usuario; si no, espera, y
-  `dsa update` la instala al instante. Se le avisa antes y después. Una actualización nunca
-  lleva DSA a una versión inferior.
+  `pixel update` la instala al instante. Se le avisa antes y después. Una actualización nunca
+  lleva Pixel a una versión inferior.
 - **Canales.** A partir de la 1.0 hay dos: **stable** (estable) y **pre-release**
   (preliminar), para versiones que aún se están terminando. El canal de versiones
   preliminares toma la más reciente de las dos. Su canal depende del instalador que usó, y
   las actualizaciones lo conservan. Cámbielo con **Get pre-release versions** (obtener
-  versiones preliminares) en la página **Updates** (actualizaciones) de DSA Settings, o con
-  `dsa settings set prerelease-updates on|off` (administradores). Dejar las versiones
-  preliminares nunca hace retroceder DSA: espera a una versión estable más reciente. Todas
+  versiones preliminares) en la página **Updates** (actualizaciones) de Pixel Settings, o con
+  `pixel settings set prerelease-updates on|off` (administradores). Dejar las versiones
+  preliminares nunca hace retroceder Pixel: espera a una versión estable más reciente. Todas
   las versiones anteriores a la 1.0 son preliminares.
 - **Imagen de Android.** Las actualizaciones de imagen no dependen del canal. Una imagen que
-  no arranca se sustituye por la última que funcionó, y `dsa status` lo indica. Con
+  no arranca se sustituye por la última que funcionó, y `pixel status` lo indica. Con
   **Restart Android into updates by itself**, Android se reinicia con una actualización
   descargada cuando no hay ninguna ventana de aplicación abierta.
-- **Desactivar las actualizaciones.** Los administradores pueden desactivar **Update DSA
+- **Desactivar las actualizaciones.** Los administradores pueden desactivar **Update Pixel
   automatically** y **Update the Android image automatically** en la página **Updates**.
 
 Las versiones estables solo se generan desde `main`, después de una revisión. Las
@@ -385,19 +385,19 @@ colaboradores.
 
 ## Inicio rápido
 
-Abra una aplicación de Android desde el menú Inicio o use el comando `dsa`:
+Abra una aplicación de Android desde el menú Inicio o use el comando `pixel`:
 
 ```
-dsa status                          # estado de Android y cualquier actualización pendiente
-dsa install app.apk                 # instala un APK o un paquete de APK divididos (.xapk, .apks, .apkm)
-dsa apps list                       # las aplicaciones instaladas
-dsa launch com.android.settings     # abre una aplicación en su propia ventana
-dsa settings set clipboard off      # cambia una opción (DSA Settings tiene los mismos interruptores)
-dsa logcat -d -b all *:W            # registro de Android, advertencias o superior
-dsa logs collect -o diag.zip        # todo lo que necesita un informe de problemas, en un zip
+pixel status                          # estado de Android y cualquier actualización pendiente
+pixel install app.apk                 # instala un APK o un paquete de APK divididos (.xapk, .apks, .apkm)
+pixel apps list                       # las aplicaciones instaladas
+pixel launch com.android.settings     # abre una aplicación en su propia ventana
+pixel settings set clipboard off      # cambia una opción (Pixel Settings tiene los mismos interruptores)
+pixel logcat -d -b all *:W            # registro de Android, advertencias o superior
+pixel logs collect -o diag.zip        # todo lo que necesita un informe de problemas, en un zip
 ```
 
-`dsa` sin argumentos muestra todos los comandos. El registro de Android permanece en memoria
+`pixel` sin argumentos muestra todos los comandos. El registro de Android permanece en memoria
 y solo pasa al host mientras algo lo lee. Adjunte `diag.zip` a un informe de problemas.
 
 ## Limitaciones
@@ -405,12 +405,12 @@ y solo pasa al host mientras algo lo lee. Adjunte `diag.zip` a un informe de pro
 Esto es así hoy:
 
 - Solo se ha publicado Windows. Linux y macOS están en desarrollo.
-- DSA Settings solo se muestra en inglés y en coreano.
+- Pixel Settings solo se muestra en inglés y en coreano.
 - Solo se ejecutan aplicaciones de 64 bits: `arm64-v8a` y, en x64, `x86_64`. Las aplicaciones
   de 32 bits no se ejecutan.
 - Widevine es L3, así que los streams protegidos se reproducen como máximo en definición
   estándar.
-- Google Play no está certificado por Google en DSA; Google puede pedirle que registre el
+- Google Play no está certificado por Google en Pixel; Google puede pedirle que registre el
   dispositivo.
 - El portapapeles solo comparte texto.
 - La opción de escala **System (forced)** aún no está disponible y funciona como **System**.
@@ -435,17 +435,17 @@ flowchart LR
     apps["Android apps"] --> sf["SurfaceFlinger"]
     sf --> hwc["hwcomposer"]
     apps --> angle["ANGLE"] --> vk["Vulkan (gfxstream guest)"]
-    agent["DSA agent"]
+    agent["Pixel agent"]
     hal["HAL clients"]
     hwc & agent --> channeld["channeld"]
   end
   subgraph host["Host"]
-    service["dsa-hostd service"]
-    wm["dsa-wm window manager"]
+    service["pixel-hostd service"]
+    wm["pixel-wm window manager"]
     win["one window per task"]
     renderer["host Vulkan renderer"]
     devices["host devices"]
-    cli["dsa / DSA Settings"]
+    cli["pixel / Pixel Settings"]
   end
   channeld <-- "control protocol over vsock" --> service
   vk -- "Vulkan remoting" --> renderer --> wm --> win
@@ -469,12 +469,12 @@ flowchart LR
 
 ## Compilar desde el código fuente
 
-Los crates de Rust forman un único workspace en `dsa/`:
+Los crates de Rust forman un único workspace en `pixel/`:
 
 ```
-cd dsa
+cd pixel
 cargo test --workspace
-cargo build -p dsa-host-windows --release
+cargo build -p pixel-host-windows --release
 ```
 
 Las demás partes tienen su propia compilación, descrita junto a ellas:
@@ -495,8 +495,8 @@ herramientas de Python se ejecutan con `uv run`.
 |---|---|
 | `dsa/protocol/` | El protocolo de control entre invitado y host, y sus generadores de código |
 | `dsa/host/core/` | El host independiente de la plataforma |
-| `dsa/host/cli/` | El comando `dsa` |
-| `dsa/host/platform/windows/` | El host de Windows, el gestor de ventanas, el instalador y DSA Settings |
+| `dsa/host/cli/` | El comando `pixel` |
+| `dsa/host/platform/windows/` | El host de Windows, el gestor de ventanas, el instalador y Pixel Settings |
 | `dsa/host/platform/linux/`, `macos/`, `unix/` | Los hosts de Linux y macOS, y lo que comparten |
 | `dsa/graphics/` | Vulkan remoto, a partir de gfxstream |
 | `dsa/guest/` | El agente, el hwcomposer, los servicios HAL y la configuración de la imagen |
@@ -506,20 +506,20 @@ herramientas de Python se ejecutan con `uv run`.
 
 ## Cómo contribuir
 
-DSA es joven y aún se está estabilizando, así que cada informe ayuda, tenga o no una
+Pixel es joven y aún se está estabilizando, así que cada informe ayuda, tenga o no una
 corrección preparada.
 
 <p>
-  <a href="https://github.com/thisisthepy/desktop-subsystem-for-android/issues/new"><img alt="Abrir una incidencia" src="https://img.shields.io/badge/GitHub-open%20an%20issue-24292f?logo=github&amp;logoColor=white"></a>
+  <a href="https://github.com/Guiruo/desktop-subsystem-for-android/issues/new"><img alt="Abrir una incidencia" src="https://img.shields.io/badge/GitHub-open%20an%20issue-24292f?logo=github&amp;logoColor=white"></a>
   <a href="https://discord.gg/MtpQnR4eQQ"><img alt="Unirse al Discord" src="https://img.shields.io/badge/Discord-join%20the%20chat-5865F2?logo=discord&amp;logoColor=white"></a>
 </p>
 
-- **¿Ha encontrado un error o tiene una idea?** [Abra una incidencia](https://github.com/thisisthepy/desktop-subsystem-for-android/issues/new).
+- **¿Ha encontrado un error o tiene una idea?** [Abra una incidencia](https://github.com/Guiruo/desktop-subsystem-for-android/issues/new).
   Indique lo que hizo y lo que ocurrió, con su compilación de Windows (`winver`) y las
-  versiones de DSA y de Android (`dsa status`). Un paquete de diagnóstico de
-  `dsa logs collect -o diag.zip` hace que un error sea mucho más fácil de localizar.
+  versiones de Pixel y de Android (`pixel status`). Un paquete de diagnóstico de
+  `pixel logs collect -o diag.zip` hace que un error sea mucho más fácil de localizar.
 - **¿Prefiere preguntar antes o simplemente comentarlo?** Venga al
-  [Discord de DSA](https://discord.gg/MtpQnR4eQQ). Allí son bienvenidas las preguntas, lo que
+  [Discord de Pixel](https://discord.gg/MtpQnR4eQQ). Allí son bienvenidas las preguntas, lo que
   intenta ejecutar y las primeras impresiones.
 - **¿Va a enviar un cambio?** El trabajo se hace en la rama `develop`; `main` se publica a
   partir de ella. Abra las pull requests contra `develop`, con un cambio lógico por commit y
@@ -529,22 +529,22 @@ corrección preparada.
 
 ## Licencia
 
-[Apache-2.0](https://github.com/thisisthepy/desktop-subsystem-for-android/blob/main/LICENSE).
+[Apache-2.0](https://github.com/Guiruo/desktop-subsystem-for-android/blob/main/LICENSE).
 Cada componente de terceros incluido conserva su propia licencia, que se indica en el
 instalador.
 
 ## Marcas comerciales
 
 Android es una marca comercial de Google LLC. Windows es una marca comercial del grupo de
-empresas Microsoft. DSA no está afiliado a Microsoft ni a Google, ni cuenta con su respaldo
+empresas Microsoft. Pixel no está afiliado a Microsoft ni a Google, ni cuenta con su respaldo
 o patrocinio.
 
 ## Historial de estrellas
 
-<a href="https://www.star-history.com/#thisisthepy/desktop-subsystem-for-android&Date">
+<a href="https://www.star-history.com/#Guiruo/desktop-subsystem-for-android&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=thisisthepy/desktop-subsystem-for-android&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=thisisthepy/desktop-subsystem-for-android&type=Date" />
-    <img alt="Historial de estrellas de thisisthepy/desktop-subsystem-for-android" src="https://api.star-history.com/svg?repos=thisisthepy/desktop-subsystem-for-android&type=Date" width="720" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Guiruo/desktop-subsystem-for-android&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Guiruo/desktop-subsystem-for-android&type=Date" />
+    <img alt="Historial de estrellas de Guiruo/desktop-subsystem-for-android" src="https://api.star-history.com/svg?repos=Guiruo/desktop-subsystem-for-android&type=Date" width="720" />
   </picture>
 </a>

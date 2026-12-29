@@ -6,13 +6,13 @@ use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use dsa_host_core::files_door::{FilesDoor, KeyOwners};
-use dsa_host_core::host_api::{PerUser, UserAndroid};
-use dsa_host_core::ime::ImeEvent;
-use dsa_host_core::input::PointerEvent;
-use dsa_host_core::keys::KeyEvent;
-use dsa_host_core::session::SessionState;
-use dsa_host_core::tasks::TaskRequestError;
+use pixel_host_core::files_door::{FilesDoor, KeyOwners};
+use pixel_host_core::host_api::{PerUser, UserAndroid};
+use pixel_host_core::ime::ImeEvent;
+use pixel_host_core::input::PointerEvent;
+use pixel_host_core::keys::KeyEvent;
+use pixel_host_core::session::SessionState;
+use pixel_host_core::tasks::TaskRequestError;
 
 /// An Android whose file server answers 207 to a path under the token it was last given, and
 /// 403 to anything else, as the guest's does.
@@ -111,7 +111,7 @@ impl UserAndroid for FilesAndroid {
     fn android_files_with_token(&self, token: &str) -> Result<String, String> {
         // As the session does: a stopped Android is refused, not started.
         if self.state() == SessionState::Stopped {
-            return Err(dsa_host_core::session::ANDROID_STOPPED.to_string());
+            return Err(pixel_host_core::session::ANDROID_STOPPED.to_string());
         }
         *self.token.lock().unwrap() = Some(token.to_string());
         Ok(format!("http://{}/{token}/", self.serve()))

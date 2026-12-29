@@ -58,7 +58,7 @@ fn parse_args(args: &[String]) -> Start {
 /// Whether `path` names what the install takes: an APK, a split-APK bundle (`.xapk`, `.apks`,
 /// `.apkm`), or an App Bundle, which it refuses with its reason.
 fn is_install_file(path: &str) -> bool {
-    dsa_host_core::apk_bundle::is_install_file(std::path::Path::new(path))
+    pixel_host_core::apk_bundle::is_install_file(std::path::Path::new(path))
 }
 
 /// Runs the app until its window closes.
@@ -129,7 +129,7 @@ impl Opener {
 fn build(app: &adw::Application, start: &Start, opener: &Rc<RefCell<Option<Opener>>>) {
     let window = adw::ApplicationWindow::builder()
         .application(app)
-        .title(tr("DSA Settings"))
+        .title(tr("Pixel Settings"))
         .icon_name(crate::APP_ID)
         .default_width(1040)
         .default_height(760)
@@ -195,7 +195,7 @@ fn build(app: &adw::Application, start: &Start, opener: &Rc<RefCell<Option<Opene
     });
     let sidebar_view = adw::ToolbarView::new();
     let sidebar_header = adw::HeaderBar::new();
-    sidebar_header.set_title_widget(Some(&adw::WindowTitle::new(&tr("DSA Settings"), "")));
+    sidebar_header.set_title_widget(Some(&adw::WindowTitle::new(&tr("Pixel Settings"), "")));
     sidebar_view.add_top_bar(&sidebar_header);
     let sidebar_scroll = gtk::ScrolledWindow::builder()
         .hscrollbar_policy(gtk::PolicyType::Never)
@@ -204,7 +204,7 @@ fn build(app: &adw::Application, start: &Start, opener: &Rc<RefCell<Option<Opene
     sidebar_view.set_content(Some(&sidebar_scroll));
     split.set_sidebar(Some(&adw::NavigationPage::new(
         &sidebar_view,
-        &tr("DSA Settings"),
+        &tr("Pixel Settings"),
     )));
 
     {

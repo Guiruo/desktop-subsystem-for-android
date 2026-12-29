@@ -1,5 +1,5 @@
 [package]
-name = "dsa-host-macos"
+name = "pixel-host-macos"
 version = "0.1.0"
 description = "The macOS host: the Android VM on Apple's Virtualization framework, its vsock transport, the per-user agent, task windows, input, shell integration and host devices"
 edition.workspace = true
@@ -8,10 +8,10 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
-dsa-transport.workspace = true
-dsa-host-core.workspace = true
-dsa-protocol.workspace = true
-dsa-host-unix = { path = "../unix" }
+pixel-transport.workspace = true
+pixel-host-core.workspace = true
+pixel-protocol.workspace = true
+pixel-host-unix = { path = "../unix" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
@@ -28,5 +28,5 @@ objc2-foundation = "0.3"
 objc2-virtualization = "0.3"
 
 [dev-dependencies]
-dsa-transport = { workspace = true, features = ["conformance"] }
-dsa-host-core = { workspace = true, features = ["conformance"] }
+pixel-transport = { workspace = true, features = ["conformance"] }
+pixel-host-core = { workspace = true, features = ["conformance"] }

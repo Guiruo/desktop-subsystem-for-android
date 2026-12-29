@@ -1,10 +1,10 @@
 //! Sizes on macOS: windows are measured in points, the guest in pixels, and a display's
 //! backing scale (2 on a Retina display) is between them.
 
-use dsa_host_core::compositor::caption::BandSample;
-use dsa_host_core::compositor::frame_buffers::content_region;
-use dsa_host_core::compositor::splash;
-use dsa_host_core::compositor::window_sizing::{
+use pixel_host_core::compositor::caption::BandSample;
+use pixel_host_core::compositor::frame_buffers::content_region;
+use pixel_host_core::compositor::splash;
+use pixel_host_core::compositor::window_sizing::{
     min_client_size, size_is_held, uncovered_fill, FramePlacement, SizeProposal,
 };
 
@@ -193,11 +193,11 @@ pub fn fill_colour(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_host_core::compositor::window_sizing::vectors;
+    use pixel_host_core::compositor::window_sizing::vectors;
 
     #[test]
     fn nfr8_macos_places_each_frame_as_the_shared_vectors_say() {
-        use dsa_host_core::compositor::window_sizing::frame_placement;
+        use pixel_host_core::compositor::window_sizing::frame_placement;
         for case in vectors::PLACEMENTS {
             let placement = frame_placement(case.frame, case.view, case.scale, case.held);
             let expected = case.expected;

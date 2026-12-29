@@ -9,7 +9,7 @@
 
 use std::path::Path;
 
-use dsa_host_core::computer_identity::ComputerInfo;
+use pixel_host_core::computer_identity::ComputerInfo;
 
 /// What this computer says it is now.
 pub fn read() -> ComputerInfo {
@@ -101,7 +101,7 @@ mod tests {
 
     #[test]
     fn fr17_the_computer_is_read_from_dmi_cpuinfo_and_its_pretty_name() {
-        let root = std::env::temp_dir().join(format!("dsa-linux-identity-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("pixel-linux-identity-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let write = |path: &str, text: &str| {
             let file = root.join(path);

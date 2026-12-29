@@ -69,7 +69,7 @@ pub struct BootWords<'a> {
     /// reach it.
     pub renderer_note: &'a str,
     /// How the user starts over, as a phrase that ends before the disk's path, such as
-    /// ``run `dsa stop` and move``.
+    /// ``run `pixel stop` and move``.
     pub start_over: &'a str,
 }
 
@@ -176,7 +176,7 @@ mod tests {
 
     const WORDS: BootWords<'static> = BootWords {
         renderer_note: "The renderer runs in the window manager.",
-        start_over: "run `dsa stop` and move",
+        start_over: "run `pixel stop` and move",
     };
 
     fn refusal(domain: &str) -> String {

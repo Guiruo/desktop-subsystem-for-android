@@ -5,10 +5,10 @@
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 
-use dsa_guest_channeld::router::{Peer, Router};
-use dsa_guest_channeld::su_relay::{ConfigApplier, GuardControl, Outcome, SuRelay};
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::{Envelope, RootApp, RootElevationConfig, RootLevel, SuDecision};
+use pixel_guest_channeld::router::{Peer, Router};
+use pixel_guest_channeld::su_relay::{ConfigApplier, GuardControl, Outcome, SuRelay};
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::{Envelope, RootApp, RootElevationConfig, RootLevel, SuDecision};
 
 /// The kernel's control file, as the writes made to it, each a list of commands.
 #[derive(Default, Clone)]
@@ -60,7 +60,7 @@ fn daemon() -> (Router, Arc<SuRelay>, Guard, Arc<Mutex<Vec<String>>>) {
 
 /// The config as the host sends it: by package, with no uid.
 fn config(enabled: bool, apps: &[(&str, RootLevel)]) -> Vec<u8> {
-    dsa_protocol::encode(&Envelope {
+    pixel_protocol::encode(&Envelope {
         body: Some(Body::RootElevationConfig(RootElevationConfig {
             enabled,
             apps: apps
@@ -147,7 +147,7 @@ fn fr35_the_daemon_hides_su_from_every_app_when_it_starts() {
 
 #[test]
 fn fr35_the_kernel_guard_takes_a_config_in_one_write() {
-    use dsa_guest_channeld::su_relay::KernelGuard;
+    use pixel_guest_channeld::su_relay::KernelGuard;
     let path = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("fr35-dsa-su-control");
     std::fs::write(&path, b"").unwrap();
     let guard = KernelGuard { path: path.clone() };
@@ -182,7 +182,7 @@ fn fr35_the_hosts_decision_reaches_the_waiting_su_call() {
     let (router, relay, _guard, _said) = daemon();
     router.from_host(&config(true, &[("com.ask", RootLevel::Ask)]));
     let (request_id, _frame, waiting) = relay.begin("com.ask", 10100, vec!["id".into()], false);
-    router.from_host(&dsa_protocol::encode(&Envelope {
+    router.from_host(&pixel_protocol::encode(&Envelope {
         body: Some(Body::SuDecision(SuDecision {
             request_id,
             approved: true,
@@ -194,7 +194,7 @@ fn fr35_the_hosts_decision_reaches_the_waiting_su_call() {
 
 /// The helper switch's calls: `true` to start the helper, `false` to stop it.
 fn switch_recorder() -> (
-    dsa_guest_channeld::su_relay::HelperSwitch,
+    pixel_guest_channeld::su_relay::HelperSwitch,
     Arc<Mutex<Vec<bool>>>,
 ) {
     let calls = Arc::new(Mutex::new(Vec::new()));
@@ -222,7 +222,7 @@ fn resolved(enabled: bool) -> RootElevationConfig {
 #[cfg(any(target_os = "linux", target_os = "android"))]
 #[test]
 fn fr35_a_late_helper_receives_the_latest_root_config() {
-    use dsa_guest_channeld::su_relay::HelperGuard;
+    use pixel_guest_channeld::su_relay::HelperGuard;
     use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
     use std::os::unix::ffi::OsStrExt;
     use std::time::Duration;
@@ -284,7 +284,7 @@ fn fr35_a_late_helper_receives_the_latest_root_config() {
         (peer, bytes)
     };
     assert_eq!(
-        dsa_protocol::decode(&bytes[8..]).unwrap().body,
+        pixel_protocol::decode(&bytes[8..]).unwrap().body,
         Some(Body::RootElevationConfig(latest))
     );
     guard.write_config(&resolved(false), &[]).unwrap();
@@ -294,7 +294,7 @@ fn fr35_a_late_helper_receives_the_latest_root_config() {
 
 #[test]
 fn fr35_the_daemon_never_writes_the_guard_itself_but_starts_and_stops_the_helper() {
-    use dsa_guest_channeld::su_relay::HelperGuard;
+    use pixel_guest_channeld::su_relay::HelperGuard;
     let (switch, calls) = switch_recorder();
     let mut guard = HelperGuard::new(switch);
     guard.socket = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("fr35-no-helper");
@@ -311,7 +311,7 @@ fn fr35_the_daemon_never_writes_the_guard_itself_but_starts_and_stops_the_helper
 #[cfg(any(target_os = "linux", target_os = "android"))]
 #[test]
 fn fr35_the_helper_is_handed_the_config_with_the_apps_uids() {
-    use dsa_guest_channeld::su_relay::HelperGuard;
+    use pixel_guest_channeld::su_relay::HelperGuard;
     use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
     use std::os::unix::ffi::OsStrExt;
 
@@ -388,7 +388,7 @@ fn fr35_the_helper_is_handed_the_config_with_the_apps_uids() {
     let total = u32::from_be_bytes(packet[..4].try_into().unwrap()) as usize;
     let offset = u32::from_be_bytes(packet[4..8].try_into().unwrap());
     assert_eq!((total, offset), (packet.len() - 8, 0));
-    match dsa_protocol::decode(&packet[8..]).unwrap().body {
+    match pixel_protocol::decode(&packet[8..]).unwrap().body {
         Some(Body::RootElevationConfig(config)) => assert_eq!(config, resolved(true)),
         other => panic!("the helper was sent {other:?}"),
     }
@@ -399,7 +399,7 @@ fn fr35_the_helper_is_handed_the_config_with_the_apps_uids() {
 
 #[test]
 fn fr35_apps_sharing_a_user_id_are_approved_as_one_group() {
-    use dsa_guest_channeld::su_relay::package_for_uid;
+    use pixel_guest_channeld::su_relay::package_for_uid;
 
     let (router, relay, guard, _said) = daemon();
     router.from_host(&config(true, &[("com.shared.one", RootLevel::Ask)]));
@@ -455,7 +455,7 @@ fn fr35_apps_sharing_a_user_id_are_approved_as_one_group() {
 
 #[test]
 fn fr35_su_takes_the_forms_root_apps_use() {
-    use dsa_guest_channeld::su_args::{parse, SuCommand};
+    use pixel_guest_channeld::su_args::{parse, SuCommand};
 
     let args = |list: &[&str]| list.iter().map(|a| a.to_string()).collect::<Vec<_>>();
     // A shell, with the options and the target root apps pass and su needs nothing from.

@@ -1,8 +1,8 @@
 //! The Android VM as a crosvm command line, under KVM.
 //!
 //! The VMM is crosvm (BSD-3-Clause), the VMM ChromeOS and the Android Virtualization Framework
-//! run Android guests with. DSA builds it from a pinned upstream revision and ships it beside
-//! its own programs (`/usr/lib/dsa/bin/crosvm`), so every distribution runs the same VMM. The
+//! run Android guests with. Pixel builds it from a pinned upstream revision and ships it beside
+//! its own programs (`/usr/lib/pixel/bin/crosvm`), so every distribution runs the same VMM. The
 //! VM has:
 //! - the kernel booted directly (the kernel, `--initrd`, `--params`), straight into Android's
 //!   init, as the Windows host does with `LinuxKernelDirect`;
@@ -20,7 +20,7 @@
 //! - memory that returns to the host: a virtio balloon with free page reporting, so the pages
 //!   the guest frees are handed back to the host. A VM that may grow boots at its starting
 //!   size, with the rest up to its largest size as a virtio-mem region (`--virtio-mem`, from
-//!   the patch DSA's crosvm build applies); the host raises the region's requested size while
+//!   the patch Pixel's crosvm build applies); the host raises the region's requested size while
 //!   the guest is short of memory and lowers it after, and the blocks the guest unplugs are
 //!   freed on the host at once. The guest kernel keeps page structs only for the memory it
 //!   has, in that memory (`memory_hotplug.memmap_on_memory=1`), and puts plugged memory in
@@ -86,10 +86,10 @@ impl GuestArch {
     }
 
     /// The same architecture as the host core names it.
-    pub fn core(self) -> dsa_host_core::image_files::GuestArch {
+    pub fn core(self) -> pixel_host_core::image_files::GuestArch {
         match self {
-            GuestArch::X86_64 => dsa_host_core::image_files::GuestArch::X86_64,
-            GuestArch::Arm64 => dsa_host_core::image_files::GuestArch::Arm64,
+            GuestArch::X86_64 => pixel_host_core::image_files::GuestArch::X86_64,
+            GuestArch::Arm64 => pixel_host_core::image_files::GuestArch::Arm64,
         }
     }
 }
@@ -131,7 +131,7 @@ pub struct VmConfig {
     /// The user's add-on disk, attached read only: the images of the add-ons they installed.
     pub addon_disk: Option<PathBuf>,
     /// The disk the guest's zram writes its coldest pages to (a sparse raw file the host makes
-    /// new at each start, `dsa_host_core::disk::zram_backing`), attached writable after every
+    /// new at each start, `pixel_host_core::disk::zram_backing`), attached writable after every
     /// other disk. With none zram keeps all it holds in memory.
     pub zram_disk: Option<PathBuf>,
     /// The guest's vsock address. Unique on the machine while the VM runs.
@@ -153,11 +153,11 @@ pub struct VmConfig {
     pub direct_mapped: Option<DirectMapped>,
 }
 
-/// How a direct-mapped boot attaches the read-only disks (`dsa_host_core::direct_mapped`).
+/// How a direct-mapped boot attaches the read-only disks (`pixel_host_core::direct_mapped`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DirectMapped {
     /// The image's support for the mode: the mount table it boots with.
-    pub support: dsa_host_core::direct_mapped::ImageSupport,
+    pub support: pixel_host_core::direct_mapped::ImageSupport,
     /// Whether the add-on disk is persistent memory too: only one in the layout the mode maps,
     /// with a partition over each image.
     pub addons: bool,
@@ -185,7 +185,7 @@ impl std::error::Error for ConfigError {}
 
 /// The pstore/blk settings for the kernel command line: the partition by its UUID, the same
 /// disk layout as on every host.
-pub use dsa_host_core::disk::pstore::KERNEL_CMDLINE as PSTORE_CMDLINE;
+pub use pixel_host_core::disk::pstore::KERNEL_CMDLINE as PSTORE_CMDLINE;
 
 /// What the host writes to the console's input to stop the guest in order. On the virtio
 /// console (`hvc0`) a Ctrl-O starts a SysRq: `s` syncs every file system, `u` remounts them
@@ -282,7 +282,7 @@ impl VmConfig {
         self.addon_disk.as_ref().filter(|_| !self.addons_mapped())
     }
 
-    /// The kernel command line DSA passes: the memory settings, pstore, then the image's own
+    /// The kernel command line Pixel passes: the memory settings, pstore, then the image's own
     /// with the disks' devices in place of Hyper-V's. crosvm puts its console settings first.
     pub fn full_kernel_cmdline(&self) -> String {
         // SysRq on the console is how the host asks the guest to sync its disks and power
@@ -293,9 +293,9 @@ impl VmConfig {
         // crosvm takes back each reported range by itself, so there is no fault cluster.
         let mut cmdline = format!(
             "panic=-1 sysrq_always_enabled=1 {} {} {}",
-            dsa_host_core::memory::page_reporting_cmdline(self.page_reporting_order, 0),
+            pixel_host_core::memory::page_reporting_cmdline(self.page_reporting_order, 0),
             MEMORY_HOTPLUG_CMDLINE,
-            dsa_host_core::memory::guest_boot_memory_cmdline(self.arch.core())
+            pixel_host_core::memory::guest_boot_memory_cmdline(self.arch.core())
         );
         if self.pstore_disk.is_some() {
             cmdline.push(' ');
@@ -306,7 +306,7 @@ impl VmConfig {
             &self.arch.boot_devices(&self.disk_slots()),
         );
         if let Some(mapped) = &self.direct_mapped {
-            image = dsa_host_core::direct_mapped::kernel_cmdline(
+            image = pixel_host_core::direct_mapped::kernel_cmdline(
                 &image,
                 PERSISTENT_MEMORY_BOOT_DEVICE,
                 &mapped.support,
@@ -318,10 +318,10 @@ impl VmConfig {
         // only when the command line says so: without it the guest's daemon finds no secret.
         if !image
             .split_whitespace()
-            .any(|word| word == dsa_host_core::bootconfig::CMDLINE_FLAG)
+            .any(|word| word == pixel_host_core::bootconfig::CMDLINE_FLAG)
         {
             cmdline.push(' ');
-            cmdline.push_str(dsa_host_core::bootconfig::CMDLINE_FLAG);
+            cmdline.push_str(pixel_host_core::bootconfig::CMDLINE_FLAG);
         }
         cmdline
     }
@@ -509,7 +509,7 @@ pub fn mac_address(uid: u32) -> String {
 /// their guests apart by the address a connection comes from; it stays clear of the low
 /// addresses other VM managers hand out from 3 upward.
 pub fn guest_cid(uid: u32) -> u32 {
-    const BASE: u32 = 0x0044_5341; // "DSA"
+    const BASE: u32 = 0x0044_5341; // "Pixel"
     let cid = BASE.wrapping_add(uid);
     if cid <= 2 || cid == u32::MAX {
         BASE
@@ -530,26 +530,26 @@ mod tests {
 
     fn config() -> VmConfig {
         VmConfig {
-            name: "dsa-1000".into(),
+            name: "pixel-1000".into(),
             arch: GuestArch::X86_64,
-            kernel: "/var/lib/dsa/images/1/bzImage".into(),
-            initrd: "/home/u/.local/share/dsa/tmp/boot.initrd".into(),
+            kernel: "/var/lib/pixel/images/1/bzImage".into(),
+            initrd: "/home/u/.local/share/pixel/tmp/boot.initrd".into(),
             kernel_cmdline:
                 "console=ttyS0 androidboot.boot_devices=vmbus androidboot.hardware=cutf_cvm".into(),
             memory_mb: 2048,
             memory_max_mb: None,
             processors: 4,
-            system_image: Some("/var/lib/dsa/images/1/system.img".into()),
-            data_disk: "/home/u/.local/share/dsa/data.img".into(),
-            pstore_disk: Some("/home/u/.local/share/dsa/pstore.img".into()),
+            system_image: Some("/var/lib/pixel/images/1/system.img".into()),
+            data_disk: "/home/u/.local/share/pixel/data.img".into(),
+            pstore_disk: Some("/home/u/.local/share/pixel/pstore.img".into()),
             addon_disk: None,
             zram_disk: None,
             guest_cid: guest_cid(1000),
             page_reporting_order: 9,
-            control_socket: "/home/u/.local/share/dsa/tmp/crosvm.sock".into(),
-            sandbox_root: Some("/home/u/.local/share/dsa/tmp/jail".into()),
+            control_socket: "/home/u/.local/share/pixel/tmp/crosvm.sock".into(),
+            sandbox_root: Some("/home/u/.local/share/pixel/tmp/jail".into()),
             network: NetworkBackend::Passt {
-                socket: "/home/u/.local/share/dsa/tmp/passt.sock".into(),
+                socket: "/home/u/.local/share/pixel/tmp/passt.sock".into(),
             },
             mac_address: mac_address(1000),
             direct_mapped: None,
@@ -558,10 +558,10 @@ mod tests {
 
     fn direct_mapped(addons: bool) -> DirectMapped {
         DirectMapped {
-            support: dsa_host_core::direct_mapped::ImageSupport {
+            support: pixel_host_core::direct_mapped::ImageSupport {
                 fstab_suffix: "dsa_dax".into(),
-                system_disk: dsa_host_core::direct_mapped_disk::SystemDisk {
-                    format: dsa_host_core::direct_mapped_disk::FORMAT,
+                system_disk: pixel_host_core::direct_mapped_disk::SystemDisk {
+                    format: pixel_host_core::direct_mapped_disk::FORMAT,
                     bytes: 2304 << 20,
                     sha256: "ab".repeat(32),
                     super_bytes: 2048 << 20,
@@ -569,29 +569,29 @@ mod tests {
                 verified_partitions: vec!["odm".into()],
             },
             addons,
-            system_disk: "/var/lib/dsa/direct-mapped/1.img".into(),
+            system_disk: "/var/lib/pixel/direct-mapped/1.img".into(),
         }
     }
 
     #[test]
     fn nfr1_a_direct_mapped_vm_maps_its_read_only_disks_with_virtio_pmem() {
         let mut config = config();
-        config.addon_disk = Some("/home/u/.local/share/dsa/addons.img".into());
+        config.addon_disk = Some("/home/u/.local/share/pixel/addons.img".into());
         config.kernel_cmdline =
-            "console=ttyS0 androidboot.boot_devices=vmbus androidboot.fstab_suffix=dsa".into();
+            "console=ttyS0 androidboot.boot_devices=vmbus androidboot.fstab_suffix=pixel".into();
         config.direct_mapped = Some(direct_mapped(true));
         let args = config.crosvm_args().unwrap();
         assert_eq!(
             value_of(&args, "--pmem"),
             [
-                "path=/var/lib/dsa/direct-mapped/1.img,ro=true",
-                "path=/home/u/.local/share/dsa/addons.img,ro=true"
+                "path=/var/lib/pixel/direct-mapped/1.img,ro=true",
+                "path=/home/u/.local/share/pixel/addons.img,ro=true"
             ]
         );
         // Only the user's disk and the pstore disk stay on virtio-blk.
         let blocks = value_of(&args, "--block");
         assert_eq!(blocks.len(), 2, "{blocks:?}");
-        assert!(blocks[0].starts_with("path=/home/u/.local/share/dsa/data.img,"));
+        assert!(blocks[0].starts_with("path=/home/u/.local/share/pixel/data.img,"));
         assert_eq!(config.disk_slots(), [slot::DATA_DISK, slot::PSTORE_DISK]);
         // The guest boots the image's table for the mode, with the persistent memory's
         // platform device among the boot devices.
@@ -612,17 +612,17 @@ mod tests {
         let args = config.crosvm_args().unwrap();
         assert_eq!(
             value_of(&args, "--pmem"),
-            ["path=/var/lib/dsa/direct-mapped/1.img,ro=true"]
+            ["path=/var/lib/pixel/direct-mapped/1.img,ro=true"]
         );
         assert!(value_of(&args, "--block")
             .iter()
-            .any(|b| b.starts_with("path=/home/u/.local/share/dsa/addons.img,ro=true")));
+            .any(|b| b.starts_with("path=/home/u/.local/share/pixel/addons.img,ro=true")));
     }
 
     #[test]
     fn nfr1_without_the_direct_mapped_mode_no_disk_is_persistent_memory() {
         let mut config = config();
-        config.addon_disk = Some("/home/u/.local/share/dsa/addons.img".into());
+        config.addon_disk = Some("/home/u/.local/share/pixel/addons.img".into());
         let args = config.crosvm_args().unwrap();
         assert!(value_of(&args, "--pmem").is_empty());
         assert!(!value_of(&args, "--params")[0].contains("virtio-pmem"));
@@ -639,15 +639,15 @@ mod tests {
     fn fr2_the_vm_boots_the_kernel_directly_under_crosvm() {
         let args = config().crosvm_args().unwrap();
         assert_eq!(&args[..2], ["--no-syslog", "run"]);
-        assert_eq!(args.last().unwrap(), "/var/lib/dsa/images/1/bzImage");
+        assert_eq!(args.last().unwrap(), "/var/lib/pixel/images/1/bzImage");
         assert_eq!(
             value_of(&args, "--initrd"),
-            ["/home/u/.local/share/dsa/tmp/boot.initrd"]
+            ["/home/u/.local/share/pixel/tmp/boot.initrd"]
         );
         assert_eq!(value_of(&args, "--cpus"), ["4"]);
         assert_eq!(
             value_of(&args, "--socket"),
-            ["/home/u/.local/share/dsa/tmp/crosvm.sock"]
+            ["/home/u/.local/share/pixel/tmp/crosvm.sock"]
         );
     }
 
@@ -656,7 +656,7 @@ mod tests {
         let args = config().crosvm_args().unwrap();
         assert_eq!(
             value_of(&args, "--pivot-root"),
-            ["/home/u/.local/share/dsa/tmp/jail"]
+            ["/home/u/.local/share/pixel/tmp/jail"]
         );
         assert!(!args.iter().any(|a| a == "--disable-sandbox"));
         let mut open = config();
@@ -679,11 +679,11 @@ mod tests {
         let blocks = value_of(&args, "--block");
         assert_eq!(
             blocks[0],
-            "path=/var/lib/dsa/images/1/system.img,ro=true,lock=false,pci-address=00:10.0"
+            "path=/var/lib/pixel/images/1/system.img,ro=true,lock=false,pci-address=00:10.0"
         );
         assert_eq!(
             blocks[1],
-            "path=/home/u/.local/share/dsa/data.img,sparse=true,pci-address=00:11.0"
+            "path=/home/u/.local/share/pixel/data.img,sparse=true,pci-address=00:11.0"
         );
         assert!(blocks[2].ends_with("pci-address=00:12.0"));
         assert_eq!(blocks.len(), 3, "no add-on disk without add-ons");
@@ -692,12 +692,12 @@ mod tests {
     #[test]
     fn fr32_the_addon_disk_is_attached_read_only_where_the_guest_finds_it() {
         let mut config = config();
-        config.addon_disk = Some("/home/u/.local/share/dsa/addons.img".into());
+        config.addon_disk = Some("/home/u/.local/share/pixel/addons.img".into());
         let args = config.crosvm_args().unwrap();
         let blocks = value_of(&args, "--block");
         assert_eq!(
             blocks[3],
-            "path=/home/u/.local/share/dsa/addons.img,ro=true,lock=false,pci-address=00:13.0"
+            "path=/home/u/.local/share/pixel/addons.img,ro=true,lock=false,pci-address=00:13.0"
         );
         assert!(config
             .full_kernel_cmdline()
@@ -707,13 +707,13 @@ mod tests {
     #[test]
     fn nfr1_the_zram_backing_disk_is_attached_writable_where_the_guest_finds_it() {
         let mut config = config();
-        config.addon_disk = Some("/home/u/.local/share/dsa/addons.img".into());
-        config.zram_disk = Some("/home/u/.local/share/dsa/zram-backing.img".into());
+        config.addon_disk = Some("/home/u/.local/share/pixel/addons.img".into());
+        config.zram_disk = Some("/home/u/.local/share/pixel/zram-backing.img".into());
         let args = config.crosvm_args().unwrap();
         let blocks = value_of(&args, "--block");
         assert_eq!(
             blocks[4],
-            "path=/home/u/.local/share/dsa/zram-backing.img,sparse=true,pci-address=00:14.0"
+            "path=/home/u/.local/share/pixel/zram-backing.img,sparse=true,pci-address=00:14.0"
         );
         // Below a boot device, so ueventd makes its partition's by-name link.
         assert!(config
@@ -854,7 +854,7 @@ mod tests {
         let args = config().crosvm_args().unwrap();
         assert_eq!(
             value_of(&args, "--vhost-user"),
-            ["type=net,socket=/home/u/.local/share/dsa/tmp/passt.sock,pci-address=00:03.0"]
+            ["type=net,socket=/home/u/.local/share/pixel/tmp/passt.sock,pci-address=00:03.0"]
         );
         let mut tap = config();
         tap.network = NetworkBackend::Tap { fd: 3 };

@@ -3,30 +3,30 @@
 //! Windows Settings (Apps > Installed apps) and Control Panel's Programs and Features list the
 //! programs that have a key under `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall`
 //! (for the user's own) with a display name. The window manager gives each Android app such a
-//! key, named `Thisisthepy.DSA.<package>` like the app's AppUserModelID, so the app shows there
+//! key, named `Guiruo.PixelForWindows.<package>` like the app's AppUserModelID, so the app shows there
 //! with its name, its icon (from its window program), its version, its size and the date it was
 //! installed. Uninstalling it there runs the settings app with `--uninstall-app <package>`: a
 //! small window shows the app and, without asking again (Windows has), runs
-//! `dsa apps uninstall <package>` hidden, which
+//! `pixel apps uninstall <package>` hidden, which
 //! uninstalls the app in Android. The settings app is a windowed program, so no console window
-//! flashes up as it would for `dsa` itself.
+//! flashes up as it would for `pixel` itself.
 //!
 //! The keys follow the apps whenever Android says which it has, together with the Start menu.
 //! The window manager only ever writes and removes keys whose names start with
-//! `Thisisthepy.DSA.`, which no other program uses, so another program's entry is never
-//! touched. Uninstalling DSA removes them for every user.
+//! `Guiruo.PixelForWindows.`, which no other program uses, so another program's entry is never
+//! touched. Uninstalling Pixel removes them for every user.
 
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use dsa_host_core::compositor::window_hosts::is_valid_package;
-use dsa_host_core::tasks::AppInfo;
+use pixel_host_core::compositor::window_hosts::is_valid_package;
+use pixel_host_core::tasks::AppInfo;
 
-use crate::start_menu::APP_ID_PREFIX;
+use crate::start_menu::{APP_ID_PREFIX, OLD_APP_ID_PREFIXES};
 
 /// What the entries say published each app: Android does not say who made an app, and the
-/// entry is there because of DSA.
-pub const PUBLISHER: &str = "Desktop Subsystem for Android";
+/// entry is there because of Pixel.
+pub const PUBLISHER: &str = "归若的Pixel For Windows";
 
 /// The longest registry key name, in characters.
 const MAX_KEY_NAME: usize = 255;
@@ -42,6 +42,14 @@ pub fn key_name(package: &str) -> String {
 /// Whether `name` is the name of a key the window manager made.
 pub fn is_ours(name: &str) -> bool {
     name.starts_with(APP_ID_PREFIX) && name.len() > APP_ID_PREFIX.len()
+}
+
+/// Whether `name` is the name of a key an earlier (DSA) version made, under one of the old
+/// AppUserModelID prefixes. The migration from DSA removes those keys.
+pub fn is_legacy_ours(name: &str) -> bool {
+    OLD_APP_ID_PREFIXES
+        .iter()
+        .any(|prefix| name.starts_with(prefix) && name.len() > prefix.len())
 }
 
 /// One registry value.
@@ -82,7 +90,7 @@ pub fn install_date(ms: u64) -> Option<String> {
 
 /// The command that uninstalls `package`: the settings app (at `uninstaller`) with
 /// `--uninstall-app <package>`. Windows runs it as it is; the settings app is a windowed
-/// program, so no console window shows, and it runs `dsa apps uninstall` hidden at once.
+/// program, so no console window shows, and it runs `pixel apps uninstall` hidden at once.
 pub fn uninstall_command(uninstaller: &Path, package: &str) -> String {
     format!("\"{}\" --uninstall-app {package}", uninstaller.display())
 }
@@ -183,6 +191,25 @@ pub fn remove_all(keys: &dyn InstalledAppKeys) -> Vec<String> {
     sync(&[], keys)
 }
 
+/// Removes every key an earlier (DSA) version made, leaving this version's keys. Returns
+/// what could not be removed.
+pub fn remove_all_legacy(keys: &dyn InstalledAppKeys) -> Vec<String> {
+    let mut problems = Vec::new();
+    match keys.names() {
+        Ok(names) => {
+            for name in names {
+                if is_legacy_ours(&name) {
+                    if let Err(why) = keys.remove(&name) {
+                        problems.push(format!("could not remove {name}: {why}"));
+                    }
+                }
+            }
+        }
+        Err(why) => problems.push(format!("could not read the installed apps: {why}")),
+    }
+    problems
+}
+
 /// The keys of the registry, under `root\path`.
 pub struct RegistryKeys {
     root: registry::Root,
@@ -233,16 +260,31 @@ impl InstalledAppKeys for RegistryKeys {
 /// at `profile`: in the user's hive as Windows has it loaded while they are signed in, else in
 /// their `NTUSER.DAT`, loaded for as long as it takes. Returns what could not be removed.
 pub fn remove_for_user(sid: &str, profile: &Path) -> Vec<String> {
+    remove_for_user_inner(sid, profile, false)
+}
+
+/// Removes the installed-apps keys an earlier (DSA) version made for the user `sid`, as the
+/// migration from DSA does once the data is copied and verified.
+pub fn remove_old_for_user(sid: &str, profile: &Path) -> Vec<String> {
+    remove_for_user_inner(sid, profile, true)
+}
+
+fn remove_for_user_inner(sid: &str, profile: &Path, legacy_only: bool) -> Vec<String> {
+    let remove = if legacy_only {
+        remove_all_legacy
+    } else {
+        remove_all
+    };
     let loaded = format!("{sid}\\{}", crate::paths::INSTALLED_APPS_KEY);
     if registry::exists(registry::Root::Users, sid) {
-        return remove_all(&RegistryKeys::users_at(&loaded));
+        return remove(&RegistryKeys::users_at(&loaded));
     }
     let hive = crate::paths::user_hive_in_profile(profile);
     if !hive.exists() {
         return Vec::new();
     }
     match registry::with_loaded_hive(&hive, |mount| {
-        remove_all(&RegistryKeys::users_at(&format!(
+        remove(&RegistryKeys::users_at(&format!(
             "{mount}\\{}",
             crate::paths::INSTALLED_APPS_KEY
         )))
@@ -270,7 +312,7 @@ mod registry {
     use super::Value;
 
     /// Where a hive is loaded while its keys are removed.
-    const MOUNT: &str = "DSA-Uninstall-User";
+    const MOUNT: &str = "Pixel-Uninstall-User";
 
     #[derive(Debug, Clone, Copy)]
     pub enum Root {

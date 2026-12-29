@@ -1,4 +1,4 @@
-//! DSA Settings for Linux works with a screen reader, as the Windows settings app does: every
+//! Pixel Settings for Linux works with a screen reader, as the Windows settings app does: every
 //! control has a name, a control repeated in every row of a list says whose it is, the page and
 //! group titles are headings, a banner or a toast is read out when it appears, a setting that
 //! asks for an administrator says so to the reader, and a log line reads as a sentence. The
@@ -7,9 +7,9 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use dsa_settings_linux::i18n::fill;
-use dsa_settings_linux::model::LogLine;
-use dsa_settings_linux::view;
+use pixel_settings_linux::i18n::fill;
+use pixel_settings_linux::model::LogLine;
+use pixel_settings_linux::view;
 use serde_json::json;
 
 fn crate_dir() -> PathBuf {

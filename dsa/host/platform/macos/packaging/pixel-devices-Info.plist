@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The Info.plist of Pixel.app's helper bundle Contents/Helpers/Pixel Devices.app, where
+     pixel-devices runs. With a bundle and an identifier of its own, macOS never takes the device
+     lender for the running Pixel.app. Here macOS finds the reasons it shows when it asks the user
+     for the camera, the microphone and the location. LSUIElement keeps it out of the Dock and
+     the menu bar. build-app.sh puts the version in. The same file is embedded in pixel-devices
+     (its __TEXT,__info_plist section), so a development build run outside the bundle can ask
+     for them too. -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>pixel-devices</string>
+	<key>CFBundleIconFile</key>
+	<string>Pixel</string>
+	<key>CFBundleIdentifier</key>
+	<string>org.guiruo.pixel.devices</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Pixel Devices</string>
+	<key>CFBundleDisplayName</key>
+	<string>Pixel Devices</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>@VERSION@</string>
+	<key>CFBundleVersion</key>
+	<string>@VERSION@</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>13.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>Apache License 2.0. Android is a trademark of Google LLC.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Apps in 归若的Pixel For Windows use the camera when you allow them to.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Apps in 归若的Pixel For Windows record sound when you allow them to.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Apps in 归若的Pixel For Windows recognise what you say when you allow them to.</string>
+	<key>NSLocationUsageDescription</key>
+	<string>Apps in 归若的Pixel For Windows use your location when you allow them to.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Apps in 归若的Pixel For Windows use your location when you allow them to.</string>
+</dict>
+</plist>

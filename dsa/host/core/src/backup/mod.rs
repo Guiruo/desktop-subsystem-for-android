@@ -22,7 +22,7 @@
 //! gives [`BackupService::attach`].
 //!
 //! Backup is the user's choice, and off until they turn it on ([`BackupService::set_enabled`],
-//! from the settings app or `dsa backup on`): it keeps a second copy of their apps' data on
+//! from the settings app or `pixel backup on`): it keeps a second copy of their apps' data on
 //! the computer's disk. While it is off the service makes no folder and no key, answers every
 //! request of the guest's transport as unavailable, and the session tells the agent to keep
 //! Android's backup manager from backing up to the host. Turning it off again stops all of
@@ -43,7 +43,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use dsa_protocol::control::{self, envelope::Body, BackupDataKind, BackupStatus};
+use pixel_protocol::control::{self, envelope::Body, BackupDataKind, BackupStatus};
 
 use crate::apk;
 use crate::host_keys::{HostKeyStore, KeyError, KeyPurpose, Secret};
@@ -69,7 +69,7 @@ pub const BACKUP_RUN_WAIT: Duration = Duration::from_secs(60 * 60);
 pub const RESTORE_WAIT: Duration = Duration::from_secs(60 * 60);
 
 /// The folder's name under the user's profile (their home folder), on every host.
-pub const FOLDER_NAME: &str = "DSA Backup";
+pub const FOLDER_NAME: &str = "Pixel Backup";
 
 /// The package Android's backup manager keeps the package manager's metadata under. It has no
 /// APKs, but its data is restored first.
@@ -96,7 +96,7 @@ pub struct BackupReport {
 }
 
 /// What a person reads when backup is off and something asks for it.
-pub const BACKUP_OFF: &str = "backup is off; turn it on in the settings app or with dsa backup on";
+pub const BACKUP_OFF: &str = "backup is off; turn it on in the settings app or with pixel backup on";
 
 /// Keeps whether the user turned backup on. Off when nothing was ever kept.
 pub trait BackupSwitch: Send + Sync {
@@ -386,7 +386,7 @@ impl BackupService {
         let (tx, rx) = mpsc::channel::<Body>();
         let service = Arc::clone(self);
         let spawned = thread::Builder::new()
-            .name("dsa-backup".into())
+            .name("pixel-backup".into())
             .spawn(move || {
                 for body in rx {
                     let handled = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -459,7 +459,7 @@ impl BackupService {
         match store::read_metadata(&self.folder_dir) {
             Ok(Some(_)) => Err(Unavailable(format!(
                 "{} holds a backup, but this computer has no key for it; enter its recovery key \
-                 (dsa backup key import) to use it here",
+                 (pixel backup key import) to use it here",
                 self.folder_dir.display()
             ))),
             Ok(None) => {
@@ -1014,9 +1014,9 @@ impl BackupService {
                 })
                 .collect();
             let name = if folder.index.made_on.is_empty() {
-                "DSA backup".to_string()
+                "Pixel backup".to_string()
             } else {
-                format!("DSA backup of {}", folder.index.made_on)
+                format!("Pixel backup of {}", folder.index.made_on)
             };
             Ok((folder.metadata.token, name, packages))
         }) {
@@ -1167,7 +1167,7 @@ fn key_problem(error: &KeyError) -> String {
         KeyError::Unavailable(why) => format!("backups are off: {why}"),
         KeyError::Unreadable(why) => format!(
             "the backup key cannot be opened here ({why}); enter the backup's recovery key \
-             (dsa backup key import)"
+             (pixel backup key import)"
         ),
         KeyError::Failed(why) => format!("the backup key cannot be had: {why}"),
     }

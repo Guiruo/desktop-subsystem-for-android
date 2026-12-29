@@ -17,8 +17,8 @@
 
 use std::path::PathBuf;
 
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::GappsState;
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::GappsState;
 
 pub use crate::image_store::IMAGE;
 use crate::image_store::{ImageStore, Part};

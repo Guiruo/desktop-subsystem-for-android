@@ -1,9 +1,9 @@
 //! Reading what Windows answered about its hypervisor as the host's virtualization.
 
-use dsa_host_core::host_virtualization::{
+use pixel_host_core::host_virtualization::{
     HostVirtualization, HypervisorLaunch, Reading, VirtualizationCause,
 };
-use dsa_host_windows::host_virtualization::{
+use pixel_host_windows::host_virtualization::{
     interpret, log_line, RawReadings, FEATURE_ABSENT, FEATURE_DISABLED, FEATURE_ENABLED,
     READ_PRIVILEGES,
 };

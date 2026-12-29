@@ -315,7 +315,7 @@ fn create_endpoint(
     unsafe { (api.close_endpoint)(handle) };
     check("HcnQueryEndpointProperties", hresult, record)?;
     let facts = endpoint_facts(&properties).ok_or_else(|| {
-        format!("HCN described the new endpoint in a way DSA cannot read: {properties}")
+        format!("HCN described the new endpoint in a way Pixel cannot read: {properties}")
     })?;
     if facts.addresses.is_empty() && facts.dhcp {
         eprintln!(
@@ -326,7 +326,7 @@ fn create_endpoint(
         // An endpoint that neither asks for DHCP nor names an address: the description shows
         // where its address is.
         eprintln!(
-            "network: HCN gave the new endpoint no address DSA can read: {}",
+            "network: HCN gave the new endpoint no address Pixel can read: {}",
             properties.trim()
         );
     }
@@ -403,7 +403,7 @@ impl VmNetwork {
                 // shows here rather than as a network made again at every start.
                 eprintln!(
                     "network: the network {name} left from before is replaced, as it is not a \
-                     {} network DSA can use again: {}",
+                     {} network Pixel can use again: {}",
                     mode.name(),
                     match &properties {
                         Ok(properties) => properties.trim(),
@@ -702,7 +702,7 @@ impl VmNetworking {
         let (send, receive) = mpsc::channel();
         let (vm, label) = (vm_name.to_string(), format!("{vm_name} {}", self.moves));
         let spawned = std::thread::Builder::new()
-            .name("dsa-network-move".into())
+            .name("pixel-network-move".into())
             .spawn(move || {
                 let made = std::panic::catch_unwind(|| VmNetwork::connect_as(&vm, &label, true))
                     .unwrap_or_else(|_| Err("making the network panicked".into()));
@@ -776,7 +776,7 @@ impl Drop for VmNetworking {
 }
 
 /// The status of a user's network, for the settings: `None` while the VM has none.
-pub fn shared_status(shared: &SharedNetwork) -> Option<dsa_host_core::host_api::NetworkStatus> {
+pub fn shared_status(shared: &SharedNetwork) -> Option<pixel_host_core::host_api::NetworkStatus> {
     let guard = shared.lock().unwrap_or_else(|e| e.into_inner());
     guard.as_ref().map(|network| network.status().to_status())
 }
@@ -793,7 +793,7 @@ fn create_nat(
 ) -> Result<(Handle, Ipv4Subnet, Option<String>), String> {
     let in_use: Vec<Ipv4Subnet> = subnets_in_use(adapters);
     let subnet = choose_nat_subnet(vm_name, &in_use).ok_or_else(|| {
-        "every NAT subnet DSA uses (172.28.0.0/14) is taken by this computer's networks".to_string()
+        "every NAT subnet Pixel uses (172.28.0.0/14) is taken by this computer's networks".to_string()
     })?;
     if host_has_ipv6(adapters) {
         let document = nat_network_document(name, subnet, Some(nat_ipv6_subnet(vm_name)));

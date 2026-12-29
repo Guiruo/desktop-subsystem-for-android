@@ -1,5 +1,5 @@
 //! The widget windows on the Wayland desktop: one surface per widget on the desktop's layer,
-//! which the widget desk (`dsa_host_core::widget_windows::desk`) drives.
+//! which the widget desk (`pixel_host_core::widget_windows::desk`) drives.
 //!
 //! Each widget is a layer surface on the bottom layer where the desktop has a layer shell, an
 //! X11 desktop window through XWayland where it has none (GNOME), else an ordinary toplevel
@@ -12,16 +12,16 @@
 //! which lags behind a move on its way, so each move is followed by a `wl_display.sync`, and
 //! the pointer is measured from the place the desktop had when it gave it.
 //!
-//! The widget's menu is a popup DSA draws ([`crate::compositor::widget_menu`]): a popup of the
+//! The widget's menu is a popup Pixel draws ([`crate::compositor::widget_menu`]): a popup of the
 //! widget's layer surface or toplevel, or the window menu's X11 window for an X11 widget.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::time::Instant;
 
-use dsa_host_core::compositor::caption::scaled;
-use dsa_host_core::widget_windows::desk::{Anchor, Button, Desk, Effect};
-use dsa_host_core::widget_windows::paint::Image;
-use dsa_host_core::widget_windows::{WindowCommand, WindowReport};
+use pixel_host_core::compositor::caption::scaled;
+use pixel_host_core::widget_windows::desk::{Anchor, Button, Desk, Effect};
+use pixel_host_core::widget_windows::paint::Image;
+use pixel_host_core::widget_windows::{WindowCommand, WindowReport};
 use wayland_client::protocol::wl_callback::{self, WlCallback};
 use wayland_client::protocol::wl_shm::Format;
 use wayland_client::protocol::wl_surface::{self, WlSurface};
@@ -161,10 +161,10 @@ impl Widgets {
     pub fn new(
         layer_shell: bool,
         x11: bool,
-        language: dsa_host_core::ui_language::UiLanguage,
+        language: pixel_host_core::ui_language::UiLanguage,
     ) -> Widgets {
-        let decode: dsa_host_core::widget_windows::desk::Decode = Box::new(|png: &[u8]| {
-            dsa_host_core::png::decode(png)
+        let decode: pixel_host_core::widget_windows::desk::Decode = Box::new(|png: &[u8]| {
+            pixel_host_core::png::decode(png)
                 .map(|image| Image::from_rgba(image.width, image.height, &image.pixels))
         });
         Widgets {
@@ -319,7 +319,7 @@ impl State {
                     &surface,
                     None,
                     Layer::Bottom,
-                    "dsa-widget".into(),
+                    "pixel-widget".into(),
                     &self.qh,
                     WidgetSurface(widget_id),
                 );
@@ -370,7 +370,7 @@ impl State {
                         .get_xdg_surface(&surface, &self.qh, WidgetSurface(widget_id));
                 let toplevel = xdg_surface.get_toplevel(&self.qh, WidgetSurface(widget_id));
                 toplevel.set_title(title);
-                toplevel.set_app_id("io.github.thisisthepy.DSA.Widget".into());
+                toplevel.set_app_id("io.github.guiruo.Pixel.Widget".into());
                 if let Some(manager) = &self.decorations {
                     let decoration = manager.get_toplevel_decoration(&toplevel, &self.qh, ());
                     decoration.set_mode(
@@ -993,7 +993,7 @@ impl State {
         &mut self,
         widget_id: i32,
         anchor: Anchor,
-        entries: &[dsa_host_core::widget_windows::menu::Entry],
+        entries: &[pixel_host_core::widget_windows::menu::Entry],
     ) {
         self.close_widget_menu(false);
         // One menu is open at a time; on X11 both use the one menu window.
@@ -1005,7 +1005,7 @@ impl State {
         let dpi = dpi_of_scale(scale);
         let rows = rows(entries);
         let Some(text) = self.text.as_ref() else {
-            log("widgets: the menu cannot be drawn without Pango; Remove the widget in DSA Settings");
+            log("widgets: the menu cannot be drawn without Pango; Remove the widget in Pixel Settings");
             self.widgets.desk.menu_closed(widget_id, None, false);
             self.widget_effects();
             return;
@@ -1418,10 +1418,10 @@ impl Dispatch<XdgToplevel, WidgetSurface> for State {
         _: &QueueHandle<Self>,
     ) {
         // The widget keeps its own size; closing its window from the desktop removes nothing,
-        // as a widget is removed from its menu or from DSA Settings.
+        // as a widget is removed from its menu or from Pixel Settings.
         if let xdg_toplevel::Event::Close = event {
             log(&format!(
-                "widget {}: its window stays; remove the widget from its menu or DSA Settings",
+                "widget {}: its window stays; remove the widget from its menu or Pixel Settings",
                 widget.0
             ));
         }

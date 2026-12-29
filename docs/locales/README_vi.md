@@ -1,35 +1,35 @@
 <div align="center">
 
-<img src="../../.github/assets/dsa-logo.png" width="112" height="112" alt="Logo DSA">
+<img src="../../.github/assets/pixel-logo.png" width="112" height="112" alt="Logo Pixel">
 
-# Desktop Subsystem for Android™
+# Pixel for Windows
 
 **Ứng dụng Android là những cửa sổ desktop thực thụ, trên một nền tảng mã nguồn mở.**
 
-[![Test](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test.yml)
-[![Installer test](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-installer.yml/badge.svg?branch=develop)](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-installer.yml)
-[![Image test](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-image.yml/badge.svg?branch=develop)](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-image.yml)
-[![Kernel test](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-kernel.yml/badge.svg?branch=develop)](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-kernel.yml)
-[![Release](https://img.shields.io/github/v/release/thisisthepy/desktop-subsystem-for-android?sort=semver)](https://github.com/thisisthepy/desktop-subsystem-for-android/releases/latest)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/thisisthepy/desktop-subsystem-for-android/blob/main/LICENSE)
+[![Test](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test.yml)
+[![Installer test](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-installer.yml/badge.svg?branch=develop)](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-installer.yml)
+[![Image test](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-image.yml/badge.svg?branch=develop)](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-image.yml)
+[![Kernel test](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-kernel.yml/badge.svg?branch=develop)](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-kernel.yml)
+[![Release](https://img.shields.io/github/v/release/Guiruo/desktop-subsystem-for-android?sort=semver)](https://github.com/Guiruo/desktop-subsystem-for-android/releases/latest)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/Guiruo/desktop-subsystem-for-android/blob/main/LICENSE)
 
 [English](../../README.md) · [한국어](README_ko.md) · [日本語](README_ja.md) · [简体中文](README_zh-CN.md) · [繁體中文](README_zh-TW.md) · [Español](README_es.md) · [Français](README_fr.md) · [Deutsch](README_de.md) · [Português (Brasil)](README_pt-BR.md) · [Русский](README_ru.md) · [Italiano](README_it.md) · **Tiếng Việt** · [Bahasa Indonesia](README_id.md) · [Türkçe](README_tr.md)
 
 </div>
 
-> DSA là một dự án mã nguồn mở độc lập. DSA không liên kết với Microsoft hay Google, và không
+> Pixel là một dự án mã nguồn mở độc lập. Pixel không liên kết với Microsoft hay Google, và không
 > được hai công ty này xác nhận hoặc tài trợ. Android là nhãn hiệu của Google LLC. Windows là
 > nhãn hiệu của nhóm công ty Microsoft.
 
-## DSA là gì
+## Pixel là gì
 
-DSA chạy Android trong một máy ảo (VM) nhẹ riêng và hiển thị mỗi tác vụ (task) Android trong
+Pixel chạy Android trong một máy ảo (VM) nhẹ riêng và hiển thị mỗi tác vụ (task) Android trong
 một cửa sổ desktop gốc. Mỗi ứng dụng có nút riêng trên thanh tác vụ, mục riêng trong menu Bắt
 đầu, thông báo riêng và mục riêng trong danh sách ứng dụng đã cài đặt, giống như với Windows
 Subsystem for Android (WSA), dịch vụ mà Microsoft đã ngừng vào ngày 5 tháng 3 năm 2025. Mọi
-thành phần của DSA đều là mã nguồn mở, nên bất kỳ ai cũng có thể tiếp tục phát triển nó.
+thành phần của Pixel đều là mã nguồn mở, nên bất kỳ ai cũng có thể tiếp tục phát triển nó.
 
-**Trạng thái.** DSA chạy trên Windows 11, trên PC x64 và ARM64. Các bản phát hành dưới 1.0 là
+**Trạng thái.** Pixel chạy trên Windows 11, trên PC x64 và ARM64. Các bản phát hành dưới 1.0 là
 bản phát hành trước (pre-release). Từ 1.0, các bản phát hành có hai kênh: ổn định và phát hành
 trước (xem [Cập nhật và kênh phát hành](#cập-nhật-và-kênh-phát-hành)). Các tính năng được kiểm
 thử trong CI, và việc kiểm tra thủ công trên phần cứng thật vẫn tiếp tục với mỗi bản phát hành,
@@ -55,13 +55,13 @@ chưa phát hành (xem [Nền tảng được hỗ trợ](#nền-tảng-được
 - Khi ứng dụng yêu cầu toàn màn hình, chẳng hạn nút toàn màn hình của trình phát video, ứng dụng
   sẽ lấp đầy màn hình. Thanh tiêu đề xuất hiện khi con trỏ chạm mép trên. Các ứng dụng chỉ ẩn
   thanh của mình, chẳng hạn một luồng video ngắn, vẫn ở trong cửa sổ. Cả hai đều là lựa chọn
-  trong DSA Settings, cho tất cả ứng dụng hoặc cho từng ứng dụng, và F11 luôn bật hoặc tắt toàn
+  trong Pixel Settings, cho tất cả ứng dụng hoặc cho từng ứng dụng, và F11 luôn bật hoặc tắt toàn
   màn hình.
 - Hình ảnh sắc nét trên mọi màn hình. Khi bạn chuyển ứng dụng sang màn hình có tỷ lệ khác,
-  ứng dụng vẽ lại ở tỷ lệ mới ngay khi cửa sổ của nó đến đó, hoặc DSA co giãn cửa sổ thay cho
+  ứng dụng vẽ lại ở tỷ lệ mới ngay khi cửa sổ của nó đến đó, hoặc Pixel co giãn cửa sổ thay cho
   ứng dụng, tùy bạn chọn cho từng ứng dụng. Theo mặc định, ứng dụng tự nhận là xử lý được thay
-  đổi tỷ lệ sẽ vẽ lại, còn DSA co giãn mọi ứng dụng khác. Những ứng dụng được biết là bị lỗi
-  khi tỷ lệ thay đổi lúc đang chạy, chẳng hạn YouTube, được DSA co giãn theo mặc định.
+  đổi tỷ lệ sẽ vẽ lại, còn Pixel co giãn mọi ứng dụng khác. Những ứng dụng được biết là bị lỗi
+  khi tỷ lệ thay đổi lúc đang chạy, chẳng hạn YouTube, được Pixel co giãn theo mặc định.
 - Chữ trong ứng dụng theo cài đặt cỡ chữ của Windows.
 - Chuột (có hover), cảm ứng đến mười ngón, bút (lực nhấn, tẩy, nút trên thân bút) và bàn phím
   với mọi bố cục.
@@ -70,7 +70,7 @@ chưa phát hành (xem [Nền tảng được hỗ trợ](#nền-tảng-được
   bàn phím cảm ứng, nhập bằng giọng nói (Win+H), viết tay và bảng emoji đều làm việc trên chính
   văn bản của ô nhập. Không có ứng dụng bàn phím Android.
 - Kéo tệp giữa File Explorer và cửa sổ ứng dụng, theo cả hai chiều.
-- Cử chỉ chạm ba và bốn ngón của Windows 11 được tắt khi một cửa sổ DSA ở phía trước (bật theo
+- Cử chỉ chạm ba và bốn ngón của Windows 11 được tắt khi một cửa sổ Pixel ở phía trước (bật theo
   mặc định), để ứng dụng nhận được các cử chỉ đó.
 - Cây trợ năng của mỗi ứng dụng được cung cấp cho Windows UI Automation (tự động hóa giao diện),
   dành cho trình đọc màn hình và công cụ tự động hóa (xem [UI Automation](#ui-automation) và
@@ -95,7 +95,7 @@ chưa phát hành (xem [Nền tảng được hỗ trợ](#nền-tảng-được
   Android.
 - Tệp của Android trong File Explorer, dưới mục **Android** ở ngăn điều hướng.
 - Cài APK bằng nhấp đúp, từ menu ngữ cảnh, bằng cách thả tệp lên một cửa sổ hoặc bằng
-  `dsa install`, với một cửa sổ cho biết APK là gì trước khi Android khởi động.
+  `pixel install`, với một cửa sổ cho biết APK là gì trước khi Android khởi động.
 - "Share on PC" trong bảng chia sẻ của Android: văn bản, liên kết và tệp được chuyển đến cửa sổ
   chia sẻ của Windows, kể cả Chia sẻ lân cận.
 
@@ -113,7 +113,7 @@ chưa phát hành (xem [Nền tảng được hỗ trợ](#nền-tảng-được
   điện, mỗi thứ đều nằm sau cả cài đặt quyền riêng tư của Windows lẫn quyền của Android.
 - Vị trí mạng của Android do máy chủ trả lời, dù có hay không có Google Play. Khi không có Google
   Play, việc tra cứu địa chỉ (`Geocoder`) được trả lời ngay trên máy tính từ dữ liệu ranh giới
-  hành chính đi kèm DSA: một vị trí trở thành quốc gia, tỉnh và thành phố, và ở Hàn Quốc là cả
+  hành chính đi kèm Pixel: một vị trí trở thành quốc gia, tỉnh và thành phố, và ở Hàn Quốc là cả
   quận và phường. Không có máy chủ hay khóa nào tham gia, và vị trí ở lại trên máy tính. Địa chỉ
   đường phố, và việc chuyển một địa chỉ thành vị trí, không được hỗ trợ. Khi có Google Play,
   trình mã hóa địa lý của Google trả lời.
@@ -131,24 +131,24 @@ chưa phát hành (xem [Nền tảng được hỗ trợ](#nền-tảng-được
   chấp thuận kéo dài 15 phút. Ứng dụng không được phép hoàn toàn không thấy `su`. Mọi yêu cầu
   đều được ghi nhật ký.
 - Sao lưu dữ liệu ứng dụng vào thư mục người dùng của bạn, có mã hóa, tắt theo mặc định.
-- DSA Settings: ứng dụng và cửa sổ của chúng, ứng dụng chạy nền, widget, màn hình và GPU, bộ
+- Pixel Settings: ứng dụng và cửa sổ của chúng, ứng dụng chạy nền, widget, màn hình và GPU, bộ
   nhớ, mạng, danh tính thiết bị, cập nhật, tiện ích bổ sung, quyền root, chế độ nhà phát triển
-  với adb, nhật ký trực tiếp của Android và chẩn đoán. Mọi thứ trong đó cũng là một lệnh `dsa`.
+  với adb, nhật ký trực tiếp của Android và chẩn đoán. Mọi thứ trong đó cũng là một lệnh `pixel`.
 
 **Tiện ích bổ sung do bạn chọn**
 
-DSA không đi kèm phần mềm nào của Google. Mỗi tiện ích dưới đây chỉ được tải từ nguồn của nó khi
-bạn yêu cầu, sau khi DSA cho bạn thấy nguồn và điều khoản, và được đặt trên một đĩa tiện ích bổ
+Pixel không đi kèm phần mềm nào của Google. Mỗi tiện ích dưới đây chỉ được tải từ nguồn của nó khi
+bạn yêu cầu, sau khi Pixel cho bạn thấy nguồn và điều khoản, và được đặt trên một đĩa tiện ích bổ
 sung bên cạnh Android. Ảnh hệ thống không bao giờ bị thay đổi, và mỗi tiện ích đều có thể gỡ bỏ
-lại từ DSA Settings hoặc dòng lệnh.
+lại từ Pixel Settings hoặc dòng lệnh.
 
-- **Google Play.** `dsa gapps install`, hoặc **Advanced** (nâng cao) > **Google Play** trong DSA
+- **Google Play.** `pixel gapps install`, hoặc **Advanced** (nâng cao) > **Google Play** trong Pixel
   Settings, tải gói công khai LiteGapps Core (Google Play services, Play Store và đồng bộ tài
   khoản) cho phiên bản Android của bạn. Android này không được Google chứng nhận, nên Google có
-  thể yêu cầu bạn đăng ký thiết bị. DSA Settings hiển thị Android ID và trang để làm việc đó.
+  thể yêu cầu bạn đăng ký thiết bị. Pixel Settings hiển thị Android ID và trang để làm việc đó.
   Google Play không bao giờ ngăn Android khởi động. Các ứng dụng của Google tuân theo điều khoản
   của Google.
-- **Widevine L3.** `dsa drm widevine install`, hoặc **Advanced** > **Protected content** (nội dung
+- **Widevine L3.** `pixel drm widevine install`, hoặc **Advanced** > **Protected content** (nội dung
   được bảo vệ), lấy mô-đun Widevine của Google, không chỉnh sửa, từ ảnh trình giả lập Android của
   Google cho phiên bản Android của bạn (tải khoảng 2 GB, chỉ giữ lại Widevine). Sau đó các ứng
   dụng phát trực tuyến có thể phát video được bảo vệ. Ở cấp bảo mật L3, các dịch vụ phát trực
@@ -156,7 +156,7 @@ lại từ DSA Settings hoặc dòng lệnh.
   Windows.
 - **Dịch ARM.** Trên PC x64, các ứng dụng chỉ được xây dựng cho ARM chạy qua một trình dịch.
   Trình dịch mã nguồn mở Digitalis đi kèm ảnh x64 và được dùng ngay từ lần khởi động đầu tiên.
-  Bạn có thể thay nó bằng trình dịch của Google (`dsa arm-translation fetch google`) hoặc một gói
+  Bạn có thể thay nó bằng trình dịch của Google (`pixel arm-translation fetch google`) hoặc một gói
   của riêng bạn. Chỉ ứng dụng ARM 64-bit (`arm64-v8a`) chạy được. Trên PC ARM64, Android tự chạy
   ứng dụng ARM.
 
@@ -166,13 +166,13 @@ nào của Microsoft.
 
 ## UI Automation
 
-DSA cung cấp giao diện người dùng bên trong mỗi cửa sổ ứng dụng Android cho Windows UI Automation
+Pixel cung cấp giao diện người dùng bên trong mỗi cửa sổ ứng dụng Android cho Windows UI Automation
 (UIA), chính giao diện mà các ứng dụng Windows dùng. Trình đọc màn hình, công cụ kiểm thử và các
 máy khách UIA khác thấy nút, danh sách và ô văn bản của ứng dụng Android như các phần tử của cửa
 sổ, thay vì một bức ảnh.
 
-**Cách hoạt động.** Khi một máy khách UIA lần đầu hỏi cửa sổ ứng dụng DSA về cây của nó, cửa sổ
-yêu cầu agent của DSA trong Android theo dõi tác vụ đó. Agent chỉ đọc các nút trợ năng của
+**Cách hoạt động.** Khi một máy khách UIA lần đầu hỏi cửa sổ ứng dụng Pixel về cây của nó, cửa sổ
+yêu cầu agent của Pixel trong Android theo dõi tác vụ đó. Agent chỉ đọc các nút trợ năng của
 Android cho tác vụ đó và gửi chúng đến máy chủ: trước tiên là toàn bộ cây, sau đó là các thay
 đổi. Máy chủ giữ cây trong tiến trình cửa sổ, nên mọi lần đọc thuộc tính và mọi lệnh điều hướng
 đều được trả lời tại chỗ, không phải đi vòng qua VM. Khi không có máy khách UIA nào lắng nghe
@@ -223,12 +223,12 @@ phục, đóng) và mũi tên quay lại trên thanh tiêu đề là các nút c
 **Dùng từ các công cụ khác.** Mọi máy khách UIA đều dùng được, chẳng hạn Inspect và Accessibility
 Insights for Windows, hoặc các thư viện như FlaUI. Tìm cửa sổ ứng dụng theo tên, rồi tìm các phần
 tử của nó theo AutomationId, tên hoặc loại điều khiển. Với các script cần nhấn vào một điểm thay
-vì một phần tử, `dsa tap <package> <x> <y>` nhấn bên trong tác vụ của ứng dụng.
+vì một phần tử, `pixel tap <package> <x> <y>` nhấn bên trong tác vụ của ứng dụng.
 
 **Chưa có.** Chưa có mẫu Text, mẫu RangeValue hay ExpandCollapse, chưa có nhấn giữ qua UIA, chưa
 có cấp tiêu đề, và chưa có sự kiện thông báo hay live region. Tiêu điểm trợ năng của Android chưa
 được xuất ra, chỉ có tiêu điểm nhập. Các cải tiến được theo dõi trong issue
-[#744](https://github.com/thisisthepy/desktop-subsystem-for-android/issues/744) (đang mở).
+[#744](https://github.com/Guiruo/desktop-subsystem-for-android/issues/744) (đang mở).
 
 ## Trợ năng
 
@@ -238,7 +238,7 @@ tắc, danh sách và ô văn bản có thể dùng mà không cần chuột. JA
 kiểm tra JAWS, vì vậy rất hoan nghênh các báo cáo.
 
 **Những gì đang được cải thiện.** Các mục này đến từ báo cáo của một người dùng trình đọc màn
-hình, issue [#744](https://github.com/thisisthepy/desktop-subsystem-for-android/issues/744). Mỗi
+hình, issue [#744](https://github.com/Guiruo/desktop-subsystem-for-android/issues/744). Mỗi
 mục đều đang mở và được theo dõi ở đó:
 
 - **Tiêu điểm nhanh hơn.** Hiện nay một thay đổi tiêu điểm phải chờ trong Android trước khi đến
@@ -250,9 +250,9 @@ mục đều đang mở và được theo dõi ở đó:
 - **Mẫu Text.** Ô nhập chưa có mẫu Text, thứ NVDA dùng để đọc và xem lại văn bản theo ký tự, từ và
   dòng. Giá trị của chúng có thể đọc và đặt được.
 
-**Các cửa sổ của chính DSA.**
+**Các cửa sổ của chính Pixel.**
 
-- **DSA Settings** dùng được với bàn phím và trình đọc màn hình: thanh điều hướng, các hàng và
+- **Pixel Settings** dùng được với bàn phím và trình đọc màn hình: thanh điều hướng, các hàng và
   điều khiển của nó là các phần tử UIA có tên.
 - **APK Installer** (trình cài APK) đặt tên cho mỗi phần tử của nó, và liên kết **More** của nó
   mở rộng và thu gọn qua UIA.
@@ -267,31 +267,31 @@ Trên Linux, máy chủ xuất cùng cây đó sang AT-SPI, kèm văn bản theo
 Linux chưa được phát hành. Máy chủ macOS chưa xuất cây ứng dụng.
 
 **Báo cáo sự cố.** Hãy mở một
-[issue](https://github.com/thisisthepy/desktop-subsystem-for-android/issues/new) với tên và phiên
+[issue](https://github.com/Guiruo/desktop-subsystem-for-android/issues/new) với tên và phiên
 bản trình đọc màn hình, ứng dụng, những gì bạn đã làm, những gì bạn nghe được và những gì bạn
-mong đợi. Gói chẩn đoán từ `dsa logs collect -o diag.zip` sẽ giúp ích. Bạn cũng có thể đặt câu hỏi
-trên [Discord của DSA](https://discord.gg/MtpQnR4eQQ).
+mong đợi. Gói chẩn đoán từ `pixel logs collect -o diag.zip` sẽ giúp ích. Bạn cũng có thể đặt câu hỏi
+trên [Discord của Pixel](https://discord.gg/MtpQnR4eQQ).
 
 ## Nền tảng được hỗ trợ
 
 | Máy chủ | Trạng thái |
 |---|---|
-| Windows 11, x64 | Đã phát hành dưới tên `DSA-v<version>-win-x64-setup.exe` |
-| Windows 11, ARM64 | Đã phát hành dưới tên `DSA-v<version>-win-arm64-setup.exe`. Android cũng là ARM64, nên ứng dụng ARM chạy không cần dịch |
+| Windows 11, x64 | Đã phát hành dưới tên `Pixel-v<version>-win-x64-setup.exe` |
+| Windows 11, ARM64 | Đã phát hành dưới tên `Pixel-v<version>-win-arm64-setup.exe`. Android cũng là ARM64, nên ứng dụng ARM chạy không cần dịch |
 | Linux (x64, ARM64) | Đang phát triển, chưa phát hành. Máy chủ KVM, trình tổng hợp Wayland và các gói `.deb` và `.rpm` được xây dựng và chạy trong CI |
 | macOS (Apple silicon) | Đang phát triển, chưa phát hành. Máy chủ trên Virtualization framework của Apple và gói ứng dụng của nó được xây dựng trong CI |
 
 ### Phiên bản Android
 
-DSA hỗ trợ hai phiên bản Android chính mới nhất: hiện nay là Android 16 và Android 17. Một phiên
+Pixel hỗ trợ hai phiên bản Android chính mới nhất: hiện nay là Android 16 và Android 17. Một phiên
 bản hết được hỗ trợ khi phiên bản chính mới hơn thứ hai ra mắt, nên Android 16 được hỗ trợ cho
 đến khi Android 18 phát hành. Trình cập nhật ảnh chuyển mỗi người dùng sang một phiên bản được hỗ
 trợ và không bao giờ tự hạ xuống phiên bản chính thấp hơn. Bạn có thể chọn một trong hai phiên
-bản được hỗ trợ trong DSA Settings hoặc bằng `dsa android use`. Chuyển sang phiên bản cũ hơn sẽ
+bản được hỗ trợ trong Pixel Settings hoặc bằng `pixel android use`. Chuyển sang phiên bản cũ hơn sẽ
 xóa dữ liệu Android, vì Android không đọc được dữ liệu do phiên bản mới hơn ghi.
 
 <p align="center">
-  <img src="../../.github/assets/android-support.svg" alt="Dòng thời gian các phiên bản Android mà DSA hỗ trợ: Android 16 và 17 từ DSA 0.1.0 vào tháng 10 năm 2026, Android 18 và 19 dự kiến vào năm 2027 và 2028" width="860">
+  <img src="../../.github/assets/android-support.svg" alt="Dòng thời gian các phiên bản Android mà Pixel hỗ trợ: Android 16 và 17 từ Pixel 0.1.0 vào tháng 10 năm 2026, Android 18 và 19 dự kiến vào năm 2027 và 2028" width="860">
 </p>
 
 Các mốc sau hôm nay là ngày dự kiến, không phải bản phát hành.
@@ -305,37 +305,37 @@ Machine Platform) đã bật. Trình cài đặt kiểm tra tính năng này và
 1. Bật **Nền tảng Máy ảo**: Cài đặt > Hệ thống > Tính năng tùy chọn > Các tính năng Windows khác,
    hoặc `dism /online /enable-feature /featurename:VirtualMachinePlatform /all` trong một terminal
    quản trị viên. Khởi động lại.
-2. Tải `DSA-v<version>-win-x64-setup.exe`, hoặc `DSA-v<version>-win-arm64-setup.exe` trên PC
-   ARM64, từ [bản phát hành mới nhất](https://github.com/thisisthepy/desktop-subsystem-for-android/releases/latest)
+2. Tải `Pixel-v<version>-win-x64-setup.exe`, hoặc `Pixel-v<version>-win-arm64-setup.exe` trên PC
+   ARM64, từ [bản phát hành mới nhất](https://github.com/Guiruo/desktop-subsystem-for-android/releases/latest)
    và kiểm tra nó với `SHA256SUMS.txt`.
-3. Chạy tệp đó. Trình cài đặt cài dịch vụ `DsaHost`, lệnh `dsa`, DSA Settings, APK Installer và
+3. Chạy tệp đó. Trình cài đặt cài dịch vụ `PixelHost`, lệnh `pixel`, Pixel Settings, APK Installer và
    ảnh Android đầu tiên (được tải xuống nếu trình cài đặt không mang sẵn). Android khởi động khi
    bạn đăng nhập, nên ứng dụng đầu tiên bạn mở không phải chờ khởi động.
 
-Không phải xây dựng kernel và không thay đổi thiết lập WSL của bạn: DSA đi kèm kernel riêng và VM
-riêng. Gỡ cài đặt sẽ xóa mọi thứ DSA đã ghi, trừ đĩa Android của từng người dùng.
+Không phải xây dựng kernel và không thay đổi thiết lập WSL của bạn: Pixel đi kèm kernel riêng và VM
+riêng. Gỡ cài đặt sẽ xóa mọi thứ Pixel đã ghi, trừ đĩa Android của từng người dùng.
 
 ## Cập nhật và kênh phát hành
 
-DSA tự cập nhật chính nó và ảnh Android. Cả hai đều được ký, và không có gì được áp dụng nếu chữ
+Pixel tự cập nhật chính nó và ảnh Android. Cả hai đều được ký, và không có gì được áp dụng nếu chữ
 ký, kích thước hoặc mã băm không khớp.
 
-- **Bản thân DSA.** Dịch vụ kiểm tra một danh sách bản phát hành có ký và cài phiên bản mới hơn
-  khi không có Android của người dùng nào đang chạy. Nếu không, nó chờ, và `dsa update` cài ngay
-  lập tức. Bạn được thông báo trước và sau. Bản cập nhật không bao giờ đưa DSA xuống phiên bản
+- **Bản thân Pixel.** Dịch vụ kiểm tra một danh sách bản phát hành có ký và cài phiên bản mới hơn
+  khi không có Android của người dùng nào đang chạy. Nếu không, nó chờ, và `pixel update` cài ngay
+  lập tức. Bạn được thông báo trước và sau. Bản cập nhật không bao giờ đưa Pixel xuống phiên bản
   thấp hơn.
 - **Kênh.** Từ 1.0 có hai kênh: **stable** (ổn định), và **pre-release** (phát hành trước) cho các
   phiên bản vẫn đang được hoàn thiện. Kênh phát hành trước nhận bản nào mới hơn trong hai kênh.
   Kênh của bạn bắt đầu theo trình cài đặt bạn đã dùng, và các lần nâng cấp giữ nguyên nó. Đổi kênh
   bằng **Get pre-release versions** (nhận phiên bản phát hành trước) trên trang **Updates** (cập
-  nhật) của DSA Settings, hoặc `dsa settings set prerelease-updates on|off` (quản trị viên). Rời
-  kênh phát hành trước không bao giờ đưa DSA lùi lại: nó chờ một bản ổn định mới hơn. Mọi bản phát
+  nhật) của Pixel Settings, hoặc `pixel settings set prerelease-updates on|off` (quản trị viên). Rời
+  kênh phát hành trước không bao giờ đưa Pixel lùi lại: nó chờ một bản ổn định mới hơn. Mọi bản phát
   hành trước 1.0 đều là bản phát hành trước.
 - **Ảnh Android.** Cập nhật ảnh không phụ thuộc vào kênh. Một ảnh không khởi động được sẽ được
-  thay bằng ảnh tốt gần nhất, và `dsa status` cho biết điều đó. Với **Restart Android into updates
+  thay bằng ảnh tốt gần nhất, và `pixel status` cho biết điều đó. Với **Restart Android into updates
   by itself** (tự khởi động lại Android vào bản cập nhật), Android khởi động lại vào bản cập nhật
   đã tải khi không có cửa sổ ứng dụng nào đang mở.
-- **Tắt cập nhật.** Quản trị viên có thể tắt **Update DSA automatically** (tự động cập nhật DSA)
+- **Tắt cập nhật.** Quản trị viên có thể tắt **Update Pixel automatically** (tự động cập nhật Pixel)
   và **Update the Android image automatically** (tự động cập nhật ảnh Android) trên trang
   **Updates**.
 
@@ -344,19 +344,19 @@ bản phát hành trước hoặc bản thử nghiệm cho người đóng góp.
 
 ## Bắt đầu nhanh
 
-Mở một ứng dụng Android từ menu Bắt đầu, hoặc dùng lệnh `dsa`:
+Mở một ứng dụng Android từ menu Bắt đầu, hoặc dùng lệnh `pixel`:
 
 ```
-dsa status                          # trạng thái Android và bản cập nhật đang chờ, nếu có
-dsa install app.apk                 # cài APK, hoặc gói split-APK (.xapk, .apks, .apkm)
-dsa apps list                       # các ứng dụng đã cài
-dsa launch com.android.settings     # mở một ứng dụng trong cửa sổ riêng
-dsa settings set clipboard off      # đổi một cài đặt (DSA Settings có cùng các công tắc)
-dsa logcat -d -b all *:W            # nhật ký Android, từ mức cảnh báo trở lên
-dsa logs collect -o diag.zip        # mọi thứ một báo cáo sự cố cần, gói trong một tệp zip
+pixel status                          # trạng thái Android và bản cập nhật đang chờ, nếu có
+pixel install app.apk                 # cài APK, hoặc gói split-APK (.xapk, .apks, .apkm)
+pixel apps list                       # các ứng dụng đã cài
+pixel launch com.android.settings     # mở một ứng dụng trong cửa sổ riêng
+pixel settings set clipboard off      # đổi một cài đặt (Pixel Settings có cùng các công tắc)
+pixel logcat -d -b all *:W            # nhật ký Android, từ mức cảnh báo trở lên
+pixel logs collect -o diag.zip        # mọi thứ một báo cáo sự cố cần, gói trong một tệp zip
 ```
 
-`dsa` không có đối số sẽ liệt kê mọi lệnh. Nhật ký Android nằm trong bộ nhớ và chỉ chuyển sang máy
+`pixel` không có đối số sẽ liệt kê mọi lệnh. Nhật ký Android nằm trong bộ nhớ và chỉ chuyển sang máy
 chủ khi có thứ gì đó đọc nó. Hãy đính kèm `diag.zip` vào báo cáo sự cố.
 
 ## Giới hạn
@@ -364,10 +364,10 @@ chủ khi có thứ gì đó đọc nó. Hãy đính kèm `diag.zip` vào báo c
 Những điều sau đúng ở thời điểm hiện tại:
 
 - Chỉ Windows được phát hành. Linux và macOS đang được phát triển.
-- DSA Settings chỉ hiển thị bằng tiếng Anh và tiếng Hàn.
+- Pixel Settings chỉ hiển thị bằng tiếng Anh và tiếng Hàn.
 - Chỉ ứng dụng 64-bit chạy được: `arm64-v8a` và, trên x64, `x86_64`. Ứng dụng 32-bit không chạy.
 - Widevine ở mức L3, nên luồng được bảo vệ phát tối đa ở độ nét tiêu chuẩn.
-- Google Play trên DSA không được Google chứng nhận. Google có thể yêu cầu bạn đăng ký thiết bị.
+- Google Play trên Pixel không được Google chứng nhận. Google có thể yêu cầu bạn đăng ký thiết bị.
 - Bộ nhớ tạm chỉ chia sẻ văn bản.
 - Lựa chọn co giãn **System (forced)** chưa có và hoạt động như **System**.
 - Phần xuất UI Automation còn những thiếu sót liệt kê trong [UI Automation](#ui-automation).
@@ -389,17 +389,17 @@ flowchart LR
     apps["Android apps"] --> sf["SurfaceFlinger"]
     sf --> hwc["hwcomposer"]
     apps --> angle["ANGLE"] --> vk["Vulkan (gfxstream guest)"]
-    agent["DSA agent"]
+    agent["Pixel agent"]
     hal["HAL clients"]
     hwc & agent --> channeld["channeld"]
   end
   subgraph host["Host"]
-    service["dsa-hostd service"]
-    wm["dsa-wm window manager"]
+    service["pixel-hostd service"]
+    wm["pixel-wm window manager"]
     win["one window per task"]
     renderer["host Vulkan renderer"]
     devices["host devices"]
-    cli["dsa / DSA Settings"]
+    cli["pixel / Pixel Settings"]
   end
   channeld <-- "control protocol over vsock" --> service
   vk -- "Vulkan remoting" --> renderer --> wm --> win
@@ -421,12 +421,12 @@ flowchart LR
 
 ## Xây dựng từ mã nguồn
 
-Các crate Rust tạo thành một workspace trong `dsa/`:
+Các crate Rust tạo thành một workspace trong `pixel/`:
 
 ```
-cd dsa
+cd pixel
 cargo test --workspace
-cargo build -p dsa-host-windows --release
+cargo build -p pixel-host-windows --release
 ```
 
 Các phần khác có cách xây dựng riêng, được mô tả bên cạnh chúng:
@@ -446,8 +446,8 @@ bản sửa đổi được ghim và áp dụng các bản vá được giữ �
 |---|---|
 | `dsa/protocol/` | Giao thức điều khiển giữa khách và máy chủ, và các trình sinh mã của nó |
 | `dsa/host/core/` | Máy chủ không phụ thuộc nền tảng |
-| `dsa/host/cli/` | Lệnh `dsa` |
-| `dsa/host/platform/windows/` | Máy chủ Windows, trình quản lý cửa sổ, trình cài đặt và DSA Settings |
+| `dsa/host/cli/` | Lệnh `pixel` |
+| `dsa/host/platform/windows/` | Máy chủ Windows, trình quản lý cửa sổ, trình cài đặt và Pixel Settings |
 | `dsa/host/platform/linux/`, `macos/`, `unix/` | Máy chủ Linux và macOS, và phần chúng dùng chung |
 | `dsa/graphics/` | Vulkan remoting, bắt đầu từ gfxstream |
 | `dsa/guest/` | Agent, hwcomposer, dịch vụ HAL và cấu hình ảnh |
@@ -457,20 +457,20 @@ bản sửa đổi được ghim và áp dụng các bản vá được giữ �
 
 ## Đóng góp
 
-DSA còn non trẻ và vẫn đang được ổn định, nên mọi báo cáo đều có ích, dù bạn có sẵn bản sửa hay
+Pixel còn non trẻ và vẫn đang được ổn định, nên mọi báo cáo đều có ích, dù bạn có sẵn bản sửa hay
 không.
 
 <p>
-  <a href="https://github.com/thisisthepy/desktop-subsystem-for-android/issues/new"><img alt="Mở một issue" src="https://img.shields.io/badge/GitHub-open%20an%20issue-24292f?logo=github&amp;logoColor=white"></a>
+  <a href="https://github.com/Guiruo/desktop-subsystem-for-android/issues/new"><img alt="Mở một issue" src="https://img.shields.io/badge/GitHub-open%20an%20issue-24292f?logo=github&amp;logoColor=white"></a>
   <a href="https://discord.gg/MtpQnR4eQQ"><img alt="Tham gia Discord" src="https://img.shields.io/badge/Discord-join%20the%20chat-5865F2?logo=discord&amp;logoColor=white"></a>
 </p>
 
-- **Phát hiện lỗi hoặc có ý tưởng?** [Mở một issue](https://github.com/thisisthepy/desktop-subsystem-for-android/issues/new).
-  Hãy cho biết bạn đã làm gì và chuyện gì xảy ra, kèm bản dựng Windows (`winver`) và phiên bản DSA
-  và Android (`dsa status`). Gói chẩn đoán từ `dsa logs collect -o diag.zip` giúp tìm ra lỗi dễ
+- **Phát hiện lỗi hoặc có ý tưởng?** [Mở một issue](https://github.com/Guiruo/desktop-subsystem-for-android/issues/new).
+  Hãy cho biết bạn đã làm gì và chuyện gì xảy ra, kèm bản dựng Windows (`winver`) và phiên bản Pixel
+  và Android (`pixel status`). Gói chẩn đoán từ `pixel logs collect -o diag.zip` giúp tìm ra lỗi dễ
   hơn nhiều.
 - **Muốn hỏi trước hoặc chỉ muốn trao đổi?** Hãy đến
-  [Discord của DSA](https://discord.gg/MtpQnR4eQQ). Ở đó luôn hoan nghênh câu hỏi, những gì bạn
+  [Discord của Pixel](https://discord.gg/MtpQnR4eQQ). Ở đó luôn hoan nghênh câu hỏi, những gì bạn
   đang thử chạy và phản hồi sớm.
 - **Gửi một thay đổi?** Công việc diễn ra trên nhánh `develop`, và `main` được xuất bản từ đó. Hãy
   mở pull request vào `develop`, với một thay đổi logic cho mỗi commit và một bài kiểm thử cho mỗi
@@ -479,20 +479,20 @@ không.
 
 ## Giấy phép
 
-[Apache-2.0](https://github.com/thisisthepy/desktop-subsystem-for-android/blob/main/LICENSE).
+[Apache-2.0](https://github.com/Guiruo/desktop-subsystem-for-android/blob/main/LICENSE).
 Mỗi thành phần bên thứ ba đi kèm giữ giấy phép riêng của nó, được liệt kê trong trình cài đặt.
 
 ## Nhãn hiệu
 
-Android là nhãn hiệu của Google LLC. Windows là nhãn hiệu của nhóm công ty Microsoft. DSA không
+Android là nhãn hiệu của Google LLC. Windows là nhãn hiệu của nhóm công ty Microsoft. Pixel không
 liên kết với Microsoft hay Google, và không được hai công ty này xác nhận hoặc tài trợ.
 
 ## Lịch sử sao
 
-<a href="https://www.star-history.com/#thisisthepy/desktop-subsystem-for-android&Date">
+<a href="https://www.star-history.com/#Guiruo/desktop-subsystem-for-android&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=thisisthepy/desktop-subsystem-for-android&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=thisisthepy/desktop-subsystem-for-android&type=Date" />
-    <img alt="Lịch sử sao của thisisthepy/desktop-subsystem-for-android" src="https://api.star-history.com/svg?repos=thisisthepy/desktop-subsystem-for-android&type=Date" width="720" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Guiruo/desktop-subsystem-for-android&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Guiruo/desktop-subsystem-for-android&type=Date" />
+    <img alt="Lịch sử sao của Guiruo/desktop-subsystem-for-android" src="https://api.star-history.com/svg?repos=Guiruo/desktop-subsystem-for-android&type=Date" width="720" />
   </picture>
 </a>

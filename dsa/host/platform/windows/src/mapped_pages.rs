@@ -20,7 +20,7 @@
 use std::path::Path;
 
 /// The name Windows gives a file in the form `GetMappedFileNameW` reports it
-/// (`\Device\HarddiskVolume3\ProgramData\DSA\x.vhd`), from its path (`C:\ProgramData\DSA\x.vhd`
+/// (`\Device\HarddiskVolume3\ProgramData\Pixel\x.vhd`), from its path (`C:\ProgramData\Pixel\x.vhd`
 /// or `\\?\C:\...`) and the device the path's drive letter stands for (`QueryDosDeviceW` of
 /// `C:`). `None` for a path without a drive letter.
 pub fn device_path(path: &str, drive_device: &str) -> Option<String> {

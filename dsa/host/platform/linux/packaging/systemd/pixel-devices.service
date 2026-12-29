@@ -1,0 +1,17 @@
+# The user's devices for their Android (sound, cameras, location, sensors, printing, links,
+# settings). A user unit, so it runs in the desktop session, where the sound server, the
+# portals and the location agent are.
+[Unit]
+Description=归若的Pixel For Windows devices
+Documentation=https://github.com/Guiruo/desktop-subsystem-for-android
+PartOf=graphical-session.target
+After=graphical-session.target pipewire-pulse.service xdg-desktop-portal.service
+
+[Service]
+Type=simple
+ExecStart=/usr/lib/pixel/bin/pixel-devices
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

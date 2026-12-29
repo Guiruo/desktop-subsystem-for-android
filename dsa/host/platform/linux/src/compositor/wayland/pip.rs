@@ -20,8 +20,8 @@ use wayland_protocols_wlr::layer_shell::v1::client::{
 };
 
 use super::State;
-use dsa_host_core::compositor::overlay_windows::{first_place, kept_on, shown_size};
-use dsa_host_core::compositor::window_hosts::FromHost;
+use pixel_host_core::compositor::overlay_windows::{first_place, kept_on, shown_size};
+use pixel_host_core::compositor::window_hosts::FromHost;
 
 /// The margin from the screen's corner, in logical units.
 pub const MARGIN: i32 = 16;
@@ -96,7 +96,7 @@ impl State {
                 &surface,
                 None,
                 Layer::Overlay,
-                "dsa-picture-in-picture".into(),
+                "pixel-picture-in-picture".into(),
                 &self.qh,
                 task_id,
             );
@@ -149,7 +149,7 @@ impl State {
                 &surface,
                 None,
                 Layer::Overlay,
-                "dsa-overlay".into(),
+                "pixel-overlay".into(),
                 &self.qh,
                 task_id,
             );

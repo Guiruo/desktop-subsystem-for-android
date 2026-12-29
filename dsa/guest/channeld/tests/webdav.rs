@@ -3,7 +3,7 @@
 use std::io::{self, Cursor, Read, Write};
 use std::path::PathBuf;
 
-use dsa_guest_channeld::webdav::{serve, Config};
+use pixel_guest_channeld::webdav::{serve, Config};
 
 /// A client's requests in, the server's answers out.
 struct Duplex {

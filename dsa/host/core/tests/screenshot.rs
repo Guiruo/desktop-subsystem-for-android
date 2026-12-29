@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use dsa_host_core::screenshot::{app_content, file_name, free_path, LocalTime, PixelOrder};
+use pixel_host_core::screenshot::{app_content, file_name, free_path, LocalTime, PixelOrder};
 
 const TIME: LocalTime = LocalTime {
     year: 2026,

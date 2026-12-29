@@ -5,7 +5,7 @@
 //! `BTN_DPAD_*` on a few). Each axis has its own range, which the device states; this scales
 //! it to the guest's.
 
-use dsa_host_core::gamepads::{buttons, GamepadState};
+use pixel_host_core::gamepads::{buttons, GamepadState};
 
 /// The evdev codes a gamepad reports.
 pub mod codes {

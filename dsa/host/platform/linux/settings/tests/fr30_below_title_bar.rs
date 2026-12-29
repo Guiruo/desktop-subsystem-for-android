@@ -1,11 +1,11 @@
-//! The "Start below the title bar" switch of each app, on the Apps page of DSA Settings for
-//! Linux, without a display: as read from and sent to `dsa`.
+//! The "Start below the title bar" switch of each app, on the Apps page of Pixel Settings for
+//! Linux, without a display: as read from and sent to `pixel`.
 
 use std::sync::{Arc, Mutex};
 
-use dsa_settings_linux::api::{Dsa, Failure, Problem};
-use dsa_settings_linux::model::Client;
-use dsa_settings_linux::view;
+use pixel_settings_linux::api::{Pixel, Failure, Problem};
+use pixel_settings_linux::model::Client;
+use pixel_settings_linux::view;
 use serde_json::json;
 
 /// A stand-in for the service: it records each command line and gives the answer the test
@@ -31,7 +31,7 @@ impl Fake {
     }
 }
 
-impl Dsa for Fake {
+impl Pixel for Fake {
     fn run(&self, args: &[String]) -> Result<String, Failure> {
         let line = args.join(" ");
         self.calls.lock().unwrap().push(line.clone());
@@ -78,7 +78,7 @@ fn fr30_the_below_title_bar_switch_is_read_and_changed() {
     let c = client(fake.clone());
     let list = c.app_window_list().unwrap();
     let of = |package: &str| list.apps.iter().find(|w| w.package == package).unwrap();
-    // On, off, and an entry from a dsa that does not name the switch, which is off.
+    // On, off, and an entry from a pixel that does not name the switch, which is off.
     assert!(of("com.example.reader").below_title_bar);
     assert!(!of("com.example.player").below_title_bar);
     assert!(!of("com.example.notes").below_title_bar);
@@ -90,7 +90,7 @@ fn fr30_the_below_title_bar_switch_is_read_and_changed() {
         Some(of("com.example.notes")),
         false
     ));
-    // An app with no settings is off, and a dsa that names no built-in list has none.
+    // An app with no settings is off, and a pixel that names no built-in list has none.
     assert!(!view::starts_below_title_bar(None, false));
     assert!(list.below_title_bar_by_default.is_empty());
 
@@ -179,7 +179,7 @@ fn fr30_an_app_on_the_built_in_list_starts_below_the_title_bar_until_the_user_sa
         "com.example.reader",
         true,
         None,
-        dsa_settings_linux::model::DpiScaling::Auto,
+        pixel_settings_linux::model::DpiScaling::Auto,
     )
     .unwrap();
     assert!(!fake.calls().last().unwrap().contains("--below-title-bar"));

@@ -7,18 +7,18 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::sensors::{
+use pixel_host_core::sensors::{
     interval_for, serve_connection, HostReading, HostSensorInfo, HostSensors, ReadingSink,
     RunningSensor, SensorEnd, SensorKind, MAX_INTERVAL, MIN_INTERVAL, STANDARD_GRAVITY,
 };
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::{
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::{
     Envelope, Role, SensorActivate, SensorDescription, SensorKind as ControlKind, SensorReading,
 };
-use dsa_protocol::handshake::local_hello;
-use dsa_protocol::{decode, encode};
-use dsa_transport::memory;
-use dsa_transport::{Connection, Connector, Listener};
+use pixel_protocol::handshake::local_hello;
+use pixel_protocol::{decode, encode};
+use pixel_transport::memory;
+use pixel_transport::{Connection, Connector, Listener};
 
 const WAIT: Duration = Duration::from_secs(5);
 
@@ -83,7 +83,7 @@ fn sensor(kind: SensorKind, min_interval_ms: u64) -> HostSensorInfo {
     HostSensorInfo {
         kind,
         name: format!("Test {}", kind.name()),
-        vendor: "DSA".into(),
+        vendor: "Pixel".into(),
         min_interval: Duration::from_millis(min_interval_ms),
     }
 }
@@ -177,10 +177,10 @@ fn connect_as(role: Role, present: Vec<HostSensorInfo>, broken_light: bool) -> C
     let host = thread::spawn(move || {
         let connection = listener.accept(WAIT).expect("accepts");
         let report = |line: &str| lines.lock().unwrap().push(line.to_string());
-        serve_connection(connection, &sensors, "dsa-host test", &report)
+        serve_connection(connection, &sensors, "pixel-host test", &report)
     });
     let mut guest = connector.connect(WAIT).expect("connects");
-    let hello = local_hello(role, "dsa-sensors test");
+    let hello = local_hello(role, "pixel-sensors test");
     send(guest.as_mut(), Body::Hello(hello));
     Connected {
         guest,
@@ -253,7 +253,7 @@ fn fr26_the_list_carries_ranges_and_rates_in_android_units() {
     assert_eq!(list.len(), 4);
     let accelerometer = &list[0];
     assert_eq!(accelerometer.name, "Test accelerometer");
-    assert_eq!(accelerometer.vendor, "DSA");
+    assert_eq!(accelerometer.vendor, "Pixel");
     assert!((accelerometer.max_range - 39.2266).abs() < 0.001);
     assert_eq!(accelerometer.min_interval_us, 16_000);
     assert!((list[1].max_range - 34.9066).abs() < 0.001);

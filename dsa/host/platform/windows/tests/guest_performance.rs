@@ -1,7 +1,7 @@
 //! How the performance the guest's power hints ask for sets the VM's process.
 
-use dsa_host_core::power_hints::Performance;
-use dsa_host_windows::guest_performance::{
+use pixel_host_core::power_hints::Performance;
+use pixel_host_windows::guest_performance::{
     settings, ABOVE_NORMAL_PRIORITY, BELOW_NORMAL_PRIORITY, EXECUTION_SPEED, NORMAL_PRIORITY,
 };
 

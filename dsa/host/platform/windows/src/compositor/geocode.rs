@@ -2,7 +2,7 @@
 //!
 //! The window manager answers them from the administrative boundaries installed beside it
 //! (`geodata\address-boundaries.bin` under the install folder, read by
-//! [`dsa_host_core::geocode::BoundaryGeocoder`]). Windows' own geocoder
+//! [`pixel_host_core::geocode::BoundaryGeocoder`]). Windows' own geocoder
 //! (`Windows.Services.Maps.MapLocationFinder`) needs a Bing Maps key and goes with Bing Maps
 //! for Enterprise, which Microsoft is retiring. Nothing is sent over the network, so the
 //! position stays on the PC.
@@ -10,13 +10,13 @@
 use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 
-use dsa_host_core::geocode;
-use dsa_transport::Connector;
+use pixel_host_core::geocode;
+use pixel_transport::Connector;
 
 use crate::compositor::log::{note, CompositorLogger};
 
 /// What the window manager calls itself to the service.
-const BUILD: &str = "dsa-wm geocode";
+const BUILD: &str = "pixel-wm geocode";
 
 /// Answers the address lookups of the user's Android until `stop`.
 pub fn serve(

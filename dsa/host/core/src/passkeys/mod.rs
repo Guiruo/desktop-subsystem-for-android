@@ -69,7 +69,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use dsa_protocol::control::{self, envelope::Body, PasskeyOperation, PasskeyStatus};
+use pixel_protocol::control::{self, envelope::Body, PasskeyOperation, PasskeyStatus};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
@@ -545,7 +545,7 @@ pub enum PasskeyEvent {
 pub type GuestReply = Arc<dyn Fn(Body) + Send + Sync>;
 
 /// Why no ceremony can run when no desktop session watches.
-pub const NO_AUTHENTICATOR: &str = "this computer's passkeys cannot be reached: DSA uses Windows \
+pub const NO_AUTHENTICATOR: &str = "this computer's passkeys cannot be reached: Pixel uses Windows \
      Hello on Windows and passkeys on macOS, through the desktop session, which is not running";
 
 /// The passkey requests of one user's Android: checked, handed to one watcher, and answered.
@@ -614,7 +614,7 @@ impl PasskeyService {
         let service = Arc::clone(self);
         let request_id = request.request_id;
         let spawned = thread::Builder::new()
-            .name("dsa-passkey".into())
+            .name("pixel-passkey".into())
             .spawn(move || {
                 let outcome = service.serve(&request);
                 if let Err((status, why)) = &outcome {

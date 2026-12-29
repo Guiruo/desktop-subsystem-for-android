@@ -371,7 +371,7 @@ mod tests {
         };
         let url = download_url("https://example.com/p", &X86_36, &build);
         let served = Served(Mutex::new(HashMap::from([(url, data.clone())])));
-        let dir = std::env::temp_dir().join(format!("dsa-gapps-dl-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-gapps-dl-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("build.zip");
         let mut seen = 0;

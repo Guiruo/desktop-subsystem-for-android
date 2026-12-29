@@ -1,7 +1,7 @@
-//! The compositor's side of the renderer process: what it starts `dsa-gfx` with, and where the
+//! The compositor's side of the renderer process: what it starts `pixel-gfx` with, and where the
 //! renderer's frames go.
 //!
-//! Each [`GpuImage`](dsa_protocol::renderer::types::GpuImage) brings its dmabuf with it, which
+//! Each [`GpuImage`](pixel_protocol::renderer::types::GpuImage) brings its dmabuf with it, which
 //! becomes a buffer of the desktop as before; each `GpuFrame` says which image a display's
 //! frame is in. A frame read back comes in a memfd. They all reach the same [`FrameSink`] the
 //! renderer used to fill in-process, so the windows draw them as they always have, and keep
@@ -10,11 +10,11 @@
 use std::os::fd::{AsRawFd, OwnedFd};
 use std::sync::{Arc, Mutex};
 
-use dsa_host_core::renderer::{
+use pixel_host_core::renderer::{
     DeviceChanges, Pending, RendererHandler, RendererLink, RendererProcessMemory, QUESTION_TIMEOUT,
 };
-use dsa_host_unix::renderer_launch::CurrentFds;
-use dsa_protocol::renderer::types::{
+use pixel_host_unix::renderer_launch::CurrentFds;
+use pixel_protocol::renderer::types::{
     envelope::Body, FramePath, MemoryReport, MemoryRequest, Start, Started,
 };
 
@@ -143,7 +143,7 @@ impl RendererHandler for RendererClient {
         };
         let mut starts = self.starts.lock().unwrap_or_else(|e| e.into_inner());
         (self.log)(&format!(
-            "graphics: the renderer (dsa-gfx, pid {}) is {}; {path}",
+            "graphics: the renderer (pixel-gfx, pid {}) is {}; {path}",
             link.process_id(),
             if *starts > 0 {
                 "running again"

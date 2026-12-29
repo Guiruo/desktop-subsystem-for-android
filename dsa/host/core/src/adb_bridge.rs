@@ -62,7 +62,7 @@ impl AdbBridge {
         let accepting = {
             let (stop, connections) = (Arc::clone(&stop), Arc::clone(&connections));
             thread::Builder::new()
-                .name("dsa-adb-bridge".into())
+                .name("pixel-adb-bridge".into())
                 .spawn(move || accept(listener, guest, stop, connections))?
         };
         Ok(AdbBridge {
@@ -154,7 +154,7 @@ fn accept(
             Arc::clone(&reach),
         );
         let spawned = thread::Builder::new()
-            .name("dsa-adb-connection".into())
+            .name("pixel-adb-connection".into())
             .spawn(move || {
                 match guest() {
                     Ok(stream) => {
@@ -190,7 +190,7 @@ fn accept(
 pub(crate) fn splice(a: Box<dyn BridgeStream>, b: Box<dyn BridgeStream>) -> io::Result<()> {
     let (a_reader, b_reader) = (a.try_clone_stream()?, b.try_clone_stream()?);
     let backward = thread::Builder::new()
-        .name("dsa-adb-copy".into())
+        .name("pixel-adb-copy".into())
         .spawn(move || copy_then_end(b_reader, a))?;
     copy_then_end(a_reader, b);
     let _ = backward.join();

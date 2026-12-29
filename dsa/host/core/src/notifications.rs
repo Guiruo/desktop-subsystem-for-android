@@ -16,7 +16,7 @@
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
-use dsa_protocol::control;
+use pixel_protocol::control;
 
 /// The longest key the host keeps, in bytes. Android's keys are a few dozen bytes: the user,
 /// the package, the id and the tag.
@@ -158,7 +158,7 @@ fn cut(text: String, chars: usize) -> String {
 
 /// What the keys of the host's own notifications start with, such as the offer to run an app
 /// as ARM. A guest's keys start with its user ID, so a guest can never post one of these.
-pub const HOST_KEY_PREFIX: &str = "dsa:";
+pub const HOST_KEY_PREFIX: &str = "pixel:";
 
 /// Whether `key` is one the host keeps: not empty, and not longer than [`MAX_KEY_BYTES`].
 pub fn valid_key(key: &str) -> bool {
@@ -322,7 +322,7 @@ mod tests {
             title: "Install again".into(),
             ..Default::default()
         };
-        assert!(checked(message("dsa:run-as-arm:offer:com.example.game")).is_err());
+        assert!(checked(message("pixel:run-as-arm:offer:com.example.game")).is_err());
         assert!(checked(message("0|com.example.game|1|null|10100")).is_ok());
     }
 

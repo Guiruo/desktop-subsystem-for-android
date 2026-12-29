@@ -1,8 +1,8 @@
-//! How DSA itself is updated on Linux: by the system's package manager, never by DSA.
+//! How Pixel itself is updated on Linux: by the system's package manager, never by Pixel.
 //!
-//! The .deb and the .rpm register DSA's signed package repository when they are installed,
+//! The .deb and the .rpm register Pixel's signed package repository when they are installed,
 //! so a new version arrives through `apt`, `dnf`, `zypper` or the desktop's software center
-//! like any other package. The service therefore carries no updater of its own. `dsa update`
+//! like any other package. The service therefore carries no updater of its own. `pixel update`
 //! is answered with where updates come from instead of an error, so the user learns what to
 //! run rather than that something is missing.
 //!
@@ -18,20 +18,20 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use dsa_host_core::app_windows::AppWindowSettings;
-use dsa_host_core::arm_translation::{Package, Translator};
-use dsa_host_core::gapps::GappsPackage;
-use dsa_host_core::host_api::{ProgramUpdate, UpdateProgram};
-use dsa_host_core::settings::{MachineSettings, RootApp, Settings, SettingsStore};
-use dsa_host_core::update::program::ReleaseChannel;
+use pixel_host_core::app_windows::AppWindowSettings;
+use pixel_host_core::arm_translation::{Package, Translator};
+use pixel_host_core::gapps::GappsPackage;
+use pixel_host_core::host_api::{ProgramUpdate, UpdateProgram};
+use pixel_host_core::settings::{MachineSettings, RootApp, Settings, SettingsStore};
+use pixel_host_core::update::program::ReleaseChannel;
 
-/// What `dsa update` and the settings say about updating DSA on Linux.
+/// What `pixel update` and the settings say about updating Pixel on Linux.
 pub const PACKAGE_MANAGER_UPDATES: &str =
-    "DSA is updated by the system's package manager from DSA's package repository: \
+    "Pixel is updated by the system's package manager from Pixel's package repository: \
      use the software center, or run `sudo apt update && sudo apt upgrade` (Debian, Ubuntu), \
      `sudo dnf upgrade` (Fedora) or `sudo zypper update` (openSUSE)";
 
-/// Answers `dsa update` by pointing at the package manager. It never downloads or installs.
+/// Answers `pixel update` by pointing at the package manager. It never downloads or installs.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct PackageManagerUpdates;
 
@@ -45,10 +45,10 @@ impl UpdateProgram for PackageManagerUpdates {
 }
 
 /// Points the text of one repository entry at a channel's repository, or gives `None` when the
-/// text is not an entry DSA's package wrote.
+/// text is not an entry Pixel's package wrote.
 type RewriteEntry = fn(&str, ReleaseChannel) -> Option<String>;
 
-/// The repository entries DSA's packages write when they are installed.
+/// The repository entries Pixel's packages write when they are installed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RepositoryEntries {
     /// apt's entry, in the deb822 format.
@@ -68,9 +68,9 @@ impl RepositoryEntries {
     /// The same files under `root`, for tests.
     pub fn in_root(root: &Path) -> RepositoryEntries {
         RepositoryEntries {
-            apt: root.join("etc/apt/sources.list.d/dsa.sources"),
-            dnf: root.join("etc/yum.repos.d/dsa.repo"),
-            zypper: root.join("etc/zypp/repos.d/dsa.repo"),
+            apt: root.join("etc/apt/sources.list.d/pixel.sources"),
+            dnf: root.join("etc/yum.repos.d/pixel.repo"),
+            zypper: root.join("etc/zypp/repos.d/pixel.repo"),
         }
     }
 
@@ -104,7 +104,7 @@ impl RepositoryEntries {
             };
             let Some(new) = rewrite(&text, channel) else {
                 return Err(format!(
-                    "{} is not the entry DSA's package wrote, so it is left as it is",
+                    "{} is not the entry Pixel's package wrote, so it is left as it is",
                     path.display()
                 ));
             };
@@ -162,7 +162,7 @@ pub fn apt_entry_for(text: &str, channel: ReleaseChannel) -> Option<String> {
 }
 
 /// The dnf or zypper entry `text` pointing at `channel`'s repository, or `None` when its
-/// `baseurl` is not one of DSA's.
+/// `baseurl` is not one of Pixel's.
 pub fn rpm_entry_for(text: &str, channel: ReleaseChannel) -> Option<String> {
     let folder = match channel {
         ReleaseChannel::Stable => "/rpm/",
@@ -224,7 +224,7 @@ impl ChannelFollowingSettings {
         }
         let wanted = ReleaseChannel::from_prereleases(prereleases);
         self.entries.follow(wanted).map_err(|why| {
-            format!("the {wanted} channel was not chosen, because DSA's package repository entries could not follow it: {why}")
+            format!("the {wanted} channel was not chosen, because Pixel's package repository entries could not follow it: {why}")
         })?;
         keep().inspect_err(|_| {
             let _ = self
@@ -282,13 +282,13 @@ impl SettingsStore for ChannelFollowingSettings {
     fn widevine(
         &self,
         user: &str,
-    ) -> Result<Option<dsa_host_core::widevine::WidevinePackage>, String> {
+    ) -> Result<Option<pixel_host_core::widevine::WidevinePackage>, String> {
         self.inner.widevine(user)
     }
     fn set_widevine(
         &self,
         user: &str,
-        package: Option<&dsa_host_core::widevine::WidevinePackage>,
+        package: Option<&pixel_host_core::widevine::WidevinePackage>,
     ) -> Result<(), String> {
         self.inner.set_widevine(user, package)
     }
@@ -312,12 +312,12 @@ mod tests {
         assert!(answer.detail.contains("apt"));
         assert!(answer.detail.contains("dnf"));
     }
-    const APT_STABLE: &str = "Types: deb\nURIs: https://example.invalid/dsa/apt\nSuites: stable\nComponents: main\nArchitectures: amd64\nSigned-By: /usr/share/keyrings/dsa-archive-keyring.gpg\n";
-    const DNF_STABLE: &str = "[dsa]\nname=Desktop Subsystem for Android\nbaseurl=https://example.invalid/dsa/rpm/$basearch\nenabled=1\ngpgcheck=1\nrepo_gpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-dsa\n";
+    const APT_STABLE: &str = "Types: deb\nURIs: https://example.invalid/pixel/apt\nSuites: stable\nComponents: main\nArchitectures: amd64\nSigned-By: /usr/share/keyrings/pixel-archive-keyring.gpg\n";
+    const DNF_STABLE: &str = "[pixel]\nname=归若的Pixel For Windows\nbaseurl=https://example.invalid/pixel/rpm/$basearch\nenabled=1\ngpgcheck=1\nrepo_gpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-pixel\n";
 
     fn scratch(name: &str) -> PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("dsa-repo-entries-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("pixel-repo-entries-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         dir
     }
@@ -331,14 +331,14 @@ mod tests {
     fn fr15_linux_entries_point_at_the_chosen_channels_repository() {
         let apt = apt_entry_for(APT_STABLE, ReleaseChannel::Prerelease).unwrap();
         assert!(apt.contains("\nSuites: prerelease\n"), "{apt}");
-        assert!(apt.contains("Signed-By: /usr/share/keyrings/dsa-archive-keyring.gpg"));
+        assert!(apt.contains("Signed-By: /usr/share/keyrings/pixel-archive-keyring.gpg"));
         assert_eq!(
             apt_entry_for(&apt, ReleaseChannel::Stable).unwrap(),
             APT_STABLE
         );
         let dnf = rpm_entry_for(DNF_STABLE, ReleaseChannel::Prerelease).unwrap();
         assert!(
-            dnf.contains("baseurl=https://example.invalid/dsa/rpm-prerelease/$basearch\n"),
+            dnf.contains("baseurl=https://example.invalid/pixel/rpm-prerelease/$basearch\n"),
             "{dnf}"
         );
         assert_eq!(
@@ -356,7 +356,7 @@ mod tests {
 
     #[test]
     fn fr15_linux_changing_the_channel_switches_the_entries_the_package_wrote() {
-        use dsa_host_core::settings::MemorySettings;
+        use pixel_host_core::settings::MemorySettings;
         let root = scratch("switch");
         let entries = RepositoryEntries::in_root(&root);
         write(&entries.apt, APT_STABLE);
@@ -387,10 +387,10 @@ mod tests {
 
     #[test]
     fn fr15_linux_a_channel_the_entries_cannot_follow_is_not_kept() {
-        use dsa_host_core::settings::MemorySettings;
+        use pixel_host_core::settings::MemorySettings;
         let root = scratch("refused");
         let entries = RepositoryEntries::in_root(&root);
-        // Not an entry DSA's package wrote: it names no suite.
+        // Not an entry Pixel's package wrote: it names no suite.
         write(
             &entries.apt,
             "Types: deb\nURIs: https://example.invalid/apt\n",

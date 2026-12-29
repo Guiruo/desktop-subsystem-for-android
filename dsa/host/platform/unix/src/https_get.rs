@@ -15,7 +15,7 @@ use std::io::Read;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
-use dsa_host_core::passkeys::asset_links::HttpsGet;
+use pixel_host_core::passkeys::asset_links::HttpsGet;
 
 /// How long curl may take to connect, and to finish, in seconds.
 pub const CONNECT_SECONDS: u32 = 10;

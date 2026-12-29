@@ -4,10 +4,10 @@
 use std::sync::mpsc;
 use std::time::Duration;
 
-use dsa_guest_channeld::reclaim::{MemInfo, Reason, ReclaimPolicy, Reclaimer, RECLAIM_PROPERTY};
-use dsa_guest_channeld::router::{Peer, Router};
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::{
+use pixel_guest_channeld::reclaim::{MemInfo, Reason, ReclaimPolicy, Reclaimer, RECLAIM_PROPERTY};
+use pixel_guest_channeld::router::{Peer, Router};
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::{
     Envelope, HostMemory, ScreenState, TaskRemoved, TaskUpdated, TasksShown,
 };
 
@@ -97,7 +97,7 @@ fn nfr2_init_is_asked_through_a_vendor_property() {
 }
 
 fn frame(body: Body) -> Vec<u8> {
-    dsa_protocol::encode(&Envelope { body: Some(body) })
+    pixel_protocol::encode(&Envelope { body: Some(body) })
 }
 
 #[test]
@@ -127,7 +127,7 @@ fn nfr2_the_router_counts_the_open_tasks_the_reclaim_waits_for() {
 
 #[test]
 fn nfr2_memory_pressure_is_read_from_the_some_line_and_unreadable_counts_as_busy() {
-    use dsa_guest_channeld::reclaim::memory_pressure;
+    use pixel_guest_channeld::reclaim::memory_pressure;
     let calm = "some avg10=0.50 avg60=0.20 avg300=0.10 total=1234\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n";
     let busy = "some avg10=7.25 avg60=1.00 avg300=0.10 total=1234\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n";
     assert!(!memory_pressure(calm, 5.0));
@@ -231,7 +231,7 @@ fn nfr1_a_working_set_learnt_high_comes_down_by_half_with_each_trim_nobody_reads
 
 #[test]
 fn nfr2_boot_time_refaults_do_not_raise_the_working_set_target() {
-    use dsa_guest_channeld::reclaim::BOOT_SETTLE_LOOKS;
+    use pixel_guest_channeld::reclaim::BOOT_SETTLE_LOOKS;
     // The owner's PC, 0.2.4-dev.9, no app open: the trims during and right after the boot were
     // read straight back (boot reads, compiling, Play services starting), the target rose to
     // 780 MiB within 20 s, and some 650 MiB of page cache stayed for good.
@@ -282,7 +282,7 @@ fn nfr2_boot_time_refaults_do_not_raise_the_working_set_target() {
 
 #[test]
 fn nfr2_boot_settling_ends_after_five_minutes_however_busy_the_guest_stays() {
-    use dsa_guest_channeld::reclaim::BOOT_SETTLE_MAX_LOOKS;
+    use pixel_guest_channeld::reclaim::BOOT_SETTLE_MAX_LOOKS;
     let mut reclaimer = Reclaimer::new(sized());
     reclaimer.booted(false);
     reclaimer.refaults(0);
@@ -317,7 +317,7 @@ fn learnt_high() -> Reclaimer {
 
 #[test]
 fn nfr2_the_working_set_target_decays_while_nothing_is_read_back() {
-    use dsa_guest_channeld::reclaim::WORKING_SET_DECAY_LOOKS;
+    use pixel_guest_channeld::reclaim::WORKING_SET_DECAY_LOOKS;
     let mut reclaimer = learnt_high();
     // The cache stays just under the floor plus a trim's worth, so no trim runs to step the
     // floor down: before, it stayed at 656 MiB for good.
@@ -383,7 +383,7 @@ fn nfr2_with_no_task_in_use_the_page_cache_trims_to_the_floor() {
 
 #[test]
 fn nfr2_steady_use_refaults_still_raise_the_target_after_the_boot() {
-    use dsa_guest_channeld::reclaim::BOOT_SETTLE_LOOKS;
+    use pixel_guest_channeld::reclaim::BOOT_SETTLE_LOOKS;
     let mut reclaimer = Reclaimer::new(sized());
     reclaimer.booted(false);
     reclaimer.refaults(0);
@@ -460,7 +460,7 @@ fn nfr1_file_refaults_raise_the_working_set_target_and_hold_the_trim() {
 
 #[test]
 fn nfr1_the_log_says_what_each_reclaim_step_returned() {
-    use dsa_guest_channeld::reclaim::{reclaim_outcome_line, ReclaimReading};
+    use pixel_guest_channeld::reclaim::{reclaim_outcome_line, ReclaimReading};
     let parsed = MemInfo::parse(
         "MemFree: 100 kB\nSUnreclaim:  106496 kB\nSwapTotal: 1009664 kB\nSwapFree: 450560 kB\n",
     );
@@ -607,7 +607,7 @@ fn nfr1_a_trim_whose_cache_comes_back_slowly_is_not_taken_again() {
 
 #[test]
 fn nfr1_vmstat_file_refaults_are_read_in_kib() {
-    use dsa_guest_channeld::reclaim::file_refaults_kb;
+    use pixel_guest_channeld::reclaim::file_refaults_kb;
     let vmstat = "nr_free_pages 1000\nworkingset_refault_anon 7\nworkingset_refault_file 2560\n";
     assert_eq!(file_refaults_kb(vmstat, 4), Some(10240));
     assert_eq!(file_refaults_kb("nr_free_pages 1\n", 4), None);
@@ -752,7 +752,7 @@ fn nfr1_the_idle_reclaim_repeats_after_the_last_app_closes_once_memory_grows_bac
 
 #[test]
 fn nfr2_open_tasks_get_cold_cache_trimmed_on_every_look_it_is_found() {
-    use dsa_guest_channeld::reclaim::TRIM_PROPERTY;
+    use pixel_guest_channeld::reclaim::TRIM_PROPERTY;
     assert!(TRIM_PROPERTY.starts_with("vendor."));
     let mut reclaimer = Reclaimer::new(sized());
     // 1.4 GiB used, 600 MiB of it cache: mostly not cache, but 344 MiB above what is kept.
@@ -786,7 +786,7 @@ fn nfr2_the_trim_leaves_the_cache_apps_use_and_waits_out_pressure() {
 
 #[test]
 fn nfr2_cache_beyond_the_working_set_goes_back_whole_on_the_next_look() {
-    use dsa_guest_channeld::reclaim::TRIM_SIZE_PROPERTY;
+    use pixel_guest_channeld::reclaim::TRIM_SIZE_PROPERTY;
     assert!(TRIM_SIZE_PROPERTY.starts_with("vendor."));
     let mut reclaimer = Reclaimer::new(sized());
     reclaimer.host_short(false);
@@ -848,7 +848,7 @@ fn nfr2_an_idle_guest_keeps_its_cache_at_the_working_set_between_full_reclaims()
 
 #[test]
 fn nfr2_the_daemon_looks_at_the_guests_memory_every_few_seconds() {
-    use dsa_guest_channeld::reclaim::CHECK_INTERVAL;
+    use pixel_guest_channeld::reclaim::CHECK_INTERVAL;
     assert!(CHECK_INTERVAL <= Duration::from_secs(5));
 }
 
@@ -889,7 +889,7 @@ fn nfr2_a_close_with_nothing_opening_reclaims_everything_the_app_left_at_once() 
 
 #[test]
 fn nfr2_the_close_reclaim_starts_when_the_apps_processes_have_exited() {
-    use dsa_guest_channeld::reclaim::{package_running, EXIT_WAIT_LIMIT};
+    use pixel_guest_channeld::reclaim::{package_running, EXIT_WAIT_LIMIT};
     let running = vec![
         "system_server\0".to_string(),
         "org.example.notes\0".to_string(),
@@ -939,7 +939,7 @@ fn nfr2_the_router_names_each_app_whose_last_task_ended() {
 
 #[test]
 fn nfr2_a_kernel_file_the_reclaimer_cannot_read_is_reported_once() {
-    use dsa_guest_channeld::reclaim::ReadFailures;
+    use pixel_guest_channeld::reclaim::ReadFailures;
     use std::io::{Error, ErrorKind};
     fn denied() -> std::io::Result<String> {
         Err(Error::from(ErrorKind::PermissionDenied))
@@ -964,7 +964,7 @@ fn nfr2_a_kernel_file_the_reclaimer_cannot_read_is_reported_once() {
 
 #[test]
 fn nfr2_an_idle_reclaim_moves_half_the_anonymous_memory_to_zram_not_a_fixed_gigabyte() {
-    use dsa_guest_channeld::reclaim::{reclaim_step_mib, RECLAIM_STEP_PROPERTY};
+    use pixel_guest_channeld::reclaim::{reclaim_step_mib, RECLAIM_STEP_PROPERTY};
     assert!(RECLAIM_STEP_PROPERTY.starts_with("vendor."));
     // 640 MiB of app memory: four steps of 80 MiB, 320 MiB in all, the coldest first, so the
     // pages of the processes still running stay resident and are not swapped straight back.
@@ -1303,7 +1303,7 @@ fn nfr1_with_one_app_shown_a_trim_brings_the_cache_down_to_160_mib() {
 
 #[test]
 fn nfr1_trim_keeps_the_shown_apps_anonymous_memory() {
-    use dsa_guest_channeld::reclaim::{
+    use pixel_guest_channeld::reclaim::{
         HIDDEN_TRIM_SWAPPINESS, SHOWN_TRIM_SWAPPINESS, TRIM_SWAPPINESS_PROPERTY,
     };
     assert!(TRIM_SWAPPINESS_PROPERTY.starts_with("vendor."));
@@ -1600,7 +1600,7 @@ fn nfr1_a_backed_off_trim_does_not_let_the_cache_grow_without_bound() {
 
 #[test]
 fn nfr1_the_trim_log_says_what_was_read_back_since_the_last_trim() {
-    use dsa_guest_channeld::reclaim::{trim_counters_line, VmCounters};
+    use pixel_guest_channeld::reclaim::{trim_counters_line, VmCounters};
     let first = VmCounters::parse(
         "workingset_refault_anon 9\nworkingset_refault_file 25600\npgpgin 409600\n\
          pgpgout 7\npswpin 256\npswpout 2560\n",

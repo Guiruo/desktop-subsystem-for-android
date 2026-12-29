@@ -1,6 +1,6 @@
 //! An app's window host on macOS: the process that owns the app's task windows.
 //!
-//! Each Android app's bundle in `~/Applications/DSA Apps` runs a copy of this program, so
+//! Each Android app's bundle in `~/Applications/Pixel Apps` runs a copy of this program, so
 //! the Dock shows the app as itself, with its own icon, apart from every other app. The
 //! window host connects to the window manager over a Unix socket and is told which windows
 //! to show; each task's frames arrive in an `IOSurface` the window manager writes, handed
@@ -14,22 +14,22 @@ use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use dsa_host_core::compositor::caption::CaptionBand;
-use dsa_host_core::compositor::window_hosts::{
+use pixel_host_core::compositor::caption::CaptionBand;
+use pixel_host_core::compositor::window_hosts::{
     connect_window_host, report_to_wire, to_host_from_wire, FromHost, ToHost,
 };
-use dsa_host_core::compositor::window_mode::WindowMode;
-use dsa_host_core::compositor::window_tasks::WindowTasks;
-use dsa_host_core::drag::{DragOffer, DragOut};
-use dsa_host_core::files::{FileAction, FileTransfer};
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_core::ime::ImeCursor;
-use dsa_host_core::input::InputEvent;
-use dsa_host_core::input_relay::InputRelay;
-use dsa_host_unix::socket::UnixLocalConnector;
-use dsa_protocol::window_host::types::{envelope::Body, Attach, FramePresented};
-use dsa_protocol::window_host::{decode, encode_body};
-use dsa_transport::{Connector, FrameSender};
+use pixel_host_core::compositor::window_mode::WindowMode;
+use pixel_host_core::compositor::window_tasks::WindowTasks;
+use pixel_host_core::drag::{DragOffer, DragOut};
+use pixel_host_core::files::{FileAction, FileTransfer};
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_core::ime::ImeCursor;
+use pixel_host_core::input::InputEvent;
+use pixel_host_core::input_relay::InputRelay;
+use pixel_host_unix::socket::UnixLocalConnector;
+use pixel_protocol::window_host::types::{envelope::Body, Attach, FramePresented};
+use pixel_protocol::window_host::{decode, encode_body};
+use pixel_transport::{Connector, FrameSender};
 use objc2::msg_send;
 use objc2::runtime::AnyObject;
 
@@ -44,31 +44,31 @@ use crate::objc::{class, on_main, string_of};
 use crate::shell::app_stubs::{PACKAGE_KEY, SHORTCUT_KEY};
 
 /// The build named in the handshake.
-pub const BUILD: &str = concat!("dsa-app-window ", env!("CARGO_PKG_VERSION"));
+pub const BUILD: &str = concat!("pixel-app-window ", env!("CARGO_PKG_VERSION"));
 /// How long the connection's opening may take.
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 /// How long input waits before it tries the service again after it could not reach it.
 const INPUT_RETRY: Duration = Duration::from_secs(2);
 
-/// The window manager's socket for a user whose DSA folder is `support`.
+/// The window manager's socket for a user whose Pixel folder is `support`.
 pub fn window_manager_socket(support: &Path) -> PathBuf {
     support.join("window-manager.sock")
 }
 
-/// The local API's socket for a user whose DSA folder is `support`.
+/// The local API's socket for a user whose Pixel folder is `support`.
 pub fn host_api_socket(support: &Path) -> PathBuf {
     support.join("host.sock")
 }
 
-/// The user's DSA folder: `~/Library/Application Support/DSA`.
+/// The user's Pixel folder: `~/Library/Application Support/Pixel`.
 pub fn support_folder() -> Option<PathBuf> {
-    std::env::var_os("HOME").map(|home| PathBuf::from(home).join("Library/Application Support/DSA"))
+    std::env::var_os("HOME").map(|home| PathBuf::from(home).join("Library/Application Support/Pixel"))
 }
 
-/// The package this program shows: the `--package` argument, else the `DSAPackage` key of
+/// The package this program shows: the `--package` argument, else the `PixelPackage` key of
 /// the bundle it runs from.
 pub fn package_of(args: &[String]) -> Option<String> {
-    if let Some(named) = dsa_host_core::compositor::window_hosts::package_argument(args) {
+    if let Some(named) = pixel_host_core::compositor::window_hosts::package_argument(args) {
         return named;
     }
     unsafe {
@@ -87,12 +87,12 @@ pub fn package_of(args: &[String]) -> Option<String> {
 pub fn shortcut_argument(args: &[String]) -> Option<String> {
     let at = args.iter().position(|a| a == "--shortcut")?;
     args.get(at + 1)
-        .filter(|id| dsa_host_core::tasks::is_valid_shortcut_id(id))
+        .filter(|id| pixel_host_core::tasks::is_valid_shortcut_id(id))
         .cloned()
 }
 
 /// The shortcut the bundle this program runs from starts, when it is the bundle of a pinned
-/// shortcut on the Desktop (its `DSAShortcut` key).
+/// shortcut on the Desktop (its `PixelShortcut` key).
 pub fn pinned_shortcut() -> Option<String> {
     unsafe {
         let bundle: *mut AnyObject = msg_send![class(c"NSBundle").ok()?, mainBundle];
@@ -113,7 +113,7 @@ pub fn start_pinned(host_api: &Path, package: &str, id: &str) -> Result<(), Stri
         path: host_api.to_path_buf(),
     };
     let mut client = HostApiClient::connect(&mut connector, BUILD, CONNECT_TIMEOUT)
-        .map_err(|e| format!("the DSA service is not running: {e}"))?;
+        .map_err(|e| format!("the Pixel service is not running: {e}"))?;
     client
         .ensure_running(Duration::from_secs(120), Duration::from_millis(500), |_| {})
         .map_err(|e| format!("Android did not start: {e}"))?;
@@ -143,7 +143,7 @@ fn serve_input(mut connector: impl Connector, events: Receiver<InputEvent>, task
                 .map_err(|error| error.to_string())
         };
         if let Some(error) = relay.send(&event, Instant::now(), connect) {
-            eprintln!("dsa-app-window: input cannot reach Android: {error}");
+            eprintln!("pixel-app-window: input cannot reach Android: {error}");
         }
     }
 }
@@ -289,7 +289,7 @@ impl WindowEvents for Events {
 type Cursors = Arc<Mutex<HashMap<i32, ImeCursor>>>;
 
 /// The editor focused in each task, as the agent last described it.
-type Editors = Arc<Mutex<HashMap<i32, dsa_host_core::ime::ImeEditor>>>;
+type Editors = Arc<Mutex<HashMap<i32, pixel_host_core::ime::ImeEditor>>>;
 
 struct Input {
     task_id: i32,
@@ -315,7 +315,7 @@ impl InputSink for Input {
         self.cursors.lock().ok()?.get(&self.task_id).copied()
     }
 
-    fn ime_editor(&self) -> Option<dsa_host_core::ime::ImeEditor> {
+    fn ime_editor(&self) -> Option<pixel_host_core::ime::ImeEditor> {
         self.editors.lock().ok()?.get(&self.task_id).cloned()
     }
 
@@ -324,7 +324,7 @@ impl InputSink for Input {
             task_id: self.task_id,
             x,
             y,
-            tool: dsa_protocol::control::PointerTool::Mouse as i32,
+            tool: pixel_protocol::control::PointerTool::Mouse as i32,
             pointer_id: 0,
         });
     }
@@ -371,7 +371,7 @@ fn ask_drags(
             Ok((Some(offer), client)) => offered(window, offer, client),
             Ok((None, _)) => {}
             Err(why) => eprintln!(
-                "dsa-app-window: a drag out of task {} did not start: {why}",
+                "pixel-app-window: a drag out of task {} did not start: {why}",
                 out.task_id
             ),
         }
@@ -395,7 +395,7 @@ fn start_drag(task_id: i32, offer: DragOffer, client: HostApiClient) {
         crate::input::drag_source::begin(window.view(), offer, client)
     });
     if let Err(why) = started {
-        eprintln!("dsa-app-window: the drag out of task {task_id} did not start: {why}");
+        eprintln!("pixel-app-window: the drag out of task {task_id} did not start: {why}");
         if let Some(mut client) = client {
             let _ = client.end_drag(drag_id, false);
         }
@@ -441,7 +441,7 @@ fn show(task_id: i32, title: &str, size: (u32, u32), focused: bool) {
                 state.windows.insert(task_id, window);
             }
             Err(why) => {
-                eprintln!("dsa-app-window: the window of task {task_id} did not open: {why}")
+                eprintln!("pixel-app-window: the window of task {task_id} did not open: {why}")
             }
         }
     });
@@ -650,7 +650,7 @@ fn menu_chosen(item: WindowMenuItem) {
         };
         if item == WindowMenuItem::Screenshot {
             if let Err(why) = screenshot(&state, task_id) {
-                eprintln!("dsa-app-window: the screenshot was not taken: {why}");
+                eprintln!("pixel-app-window: the screenshot was not taken: {why}");
             }
             return;
         }
@@ -722,7 +722,7 @@ fn texture(task_id: i32, texture_id: u64, handle: u64) {
         Ok(surface) => STATE.with(|state| {
             keep_texture(&mut state.borrow_mut(), task_id, texture_id, surface);
         }),
-        Err(why) => eprintln!("dsa-app-window: task {task_id}'s frames cannot be shown: {why}"),
+        Err(why) => eprintln!("pixel-app-window: task {task_id}'s frames cannot be shown: {why}"),
     }
 }
 
@@ -757,7 +757,7 @@ fn frame(task_id: i32, texture_id: u64, sequence: u64, content: (u32, u32)) {
             (windows.get_mut(&task_id), textures.get(&texture_id))
         {
             if let Err(why) = window.present_surface(texture_id, surface, content) {
-                eprintln!("dsa-app-window: a frame of task {task_id} was not shown: {why}");
+                eprintln!("pixel-app-window: a frame of task {task_id} was not shown: {why}");
             }
         }
         // Answered whether or not it was shown, so the window manager is never held up.
@@ -809,12 +809,12 @@ fn prepare_launch(setup: &HostSetup) -> Result<(), String> {
     // (the boot animation) responsive while Android starts.
     let (waiting_tx, waiting_rx) = channel::<()>();
     let worker = std::thread::Builder::new()
-        .name("dsa-app-window-starting".into())
+        .name("pixel-app-window-starting".into())
         .spawn(move || {
-            dsa_host_core::host_api::ensure_android_for_app(
+            pixel_host_core::host_api::ensure_android_for_app(
                 &mut api,
                 BUILD,
-                dsa_host_core::host_api::APP_START_ANDROID,
+                pixel_host_core::host_api::APP_START_ANDROID,
                 START_POLL,
                 || {
                     let _ = waiting_tx.send(());
@@ -826,7 +826,7 @@ fn prepare_launch(setup: &HostSetup) -> Result<(), String> {
     while !worker.is_finished() {
         if !shown && waiting_rx.try_recv().is_ok() {
             shown = true;
-            eprintln!("dsa-app-window: starting Android for {}", setup.package);
+            eprintln!("pixel-app-window: starting Android for {}", setup.package);
             super::starting_splash::show(&setup.package);
         }
         super::starting_splash::pump(0.05);
@@ -876,7 +876,7 @@ pub fn run(setup: HostSetup) -> Result<(), String> {
         on_main(move || surface_arrived(texture_id, surface))
     });
     if let Err(why) = surfaces {
-        eprintln!("dsa-app-window: {why}; frames come by their global surface IDs");
+        eprintln!("pixel-app-window: {why}; frames come by their global surface IDs");
     }
 
     // The task each window shows, which what the windows send Android itself goes to.
@@ -887,7 +887,7 @@ pub fn run(setup: HostSetup) -> Result<(), String> {
     };
     let input_tasks = tasks.clone();
     std::thread::Builder::new()
-        .name("dsa-app-window-input".into())
+        .name("pixel-app-window-input".into())
         .spawn(move || serve_input(host_api, input_events, input_tasks))
         .map_err(|e| format!("the window input could not start: {e}"))?;
 
@@ -896,7 +896,7 @@ pub fn run(setup: HostSetup) -> Result<(), String> {
     let open_with = setup.host_api.clone();
     let package = setup.package.clone();
     std::thread::Builder::new()
-        .name("dsa-app-window-files".into())
+        .name("pixel-app-window-files".into())
         .spawn(move || {
             for path in dropped {
                 let mut connector = UnixLocalConnector {
@@ -910,7 +910,7 @@ pub fn run(setup: HostSetup) -> Result<(), String> {
                         .map_err(|e| e.to_string())
                 });
                 if let Err(why) = opened {
-                    eprintln!("dsa-app-window: {} did not open: {why}", path.display());
+                    eprintln!("pixel-app-window: {} did not open: {why}", path.display());
                 }
             }
         })
@@ -922,7 +922,7 @@ pub fn run(setup: HostSetup) -> Result<(), String> {
     let ask_with = setup.host_api.clone();
     let drag_tasks = tasks.clone();
     std::thread::Builder::new()
-        .name("dsa-app-window-drags".into())
+        .name("pixel-app-window-drags".into())
         .spawn(move || {
             ask_drags(
                 move || {
@@ -946,7 +946,7 @@ pub fn run(setup: HostSetup) -> Result<(), String> {
     });
 
     std::thread::Builder::new()
-        .name("dsa-app-window-messages".into())
+        .name("pixel-app-window-messages".into())
         .spawn(move || loop {
             let received = match connection.recv(None) {
                 Ok(received) => received,
@@ -982,11 +982,11 @@ pub fn run(setup: HostSetup) -> Result<(), String> {
     // The menu bar, with the Android window menu's entries in its Window menu. New Window
     // shows once the window manager says the app supports several windows.
     if let Err(why) = menu_bar::install(false, menu_chosen, has_front_task) {
-        eprintln!("dsa-app-window: the menu bar is incomplete: {why}");
+        eprintln!("pixel-app-window: the menu bar is incomplete: {why}");
     }
     // The Dock menu, with the app's shortcuts.
     if let Err(why) = super::dock_menu::install(&setup.package, setup.host_api.clone()) {
-        eprintln!("dsa-app-window: the Dock menu has no shortcuts: {why}");
+        eprintln!("pixel-app-window: the Dock menu has no shortcuts: {why}");
     }
 
     unsafe {
@@ -1003,11 +1003,11 @@ pub fn run(setup: HostSetup) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_host_core::host_api::{UserAndroid, UserAndroids};
-    use dsa_host_core::host_api_conformance::{FakeAndroid, FakeAndroids, RunningService};
-    use dsa_host_core::input::{PointerAction, PointerEvent, PointerTool};
-    use dsa_transport::local::{self, MemoryLocalConnector, Peer};
-    use dsa_transport::{Connection, TransportError};
+    use pixel_host_core::host_api::{UserAndroid, UserAndroids};
+    use pixel_host_core::host_api_conformance::{FakeAndroid, FakeAndroids, RunningService};
+    use pixel_host_core::input::{PointerAction, PointerEvent, PointerTool};
+    use pixel_transport::local::{self, MemoryLocalConnector, Peer};
+    use pixel_transport::{Connection, TransportError};
 
     const USER: &str = "test-user";
 
@@ -1064,7 +1064,7 @@ mod tests {
             events.send(InputEvent::Key(key)).unwrap();
         }
         events
-            .send(InputEvent::Ime(dsa_host_core::ime::ImeEvent::Commit {
+            .send(InputEvent::Ime(pixel_host_core::ime::ImeEvent::Commit {
                 task_id: 9,
                 text: "a".into(),
             }))
@@ -1101,7 +1101,7 @@ mod tests {
                 task_id: 3,
                 x: 1.0,
                 y: 2.0,
-                tool: dsa_protocol::control::PointerTool::Mouse as i32,
+                tool: pixel_protocol::control::PointerTool::Mouse as i32,
                 pointer_id: 0,
             })
             .unwrap();

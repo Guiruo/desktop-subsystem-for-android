@@ -12,10 +12,10 @@ use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
-use dsa_protocol::host_api::types::{self, envelope, ErrorCode, Role};
-use dsa_protocol::host_api::{client_connect, decode, local_hello, send, HandshakeError};
-use dsa_transport::local::LocalListener;
-use dsa_transport::Connector;
+use pixel_protocol::host_api::types::{self, envelope, ErrorCode, Role};
+use pixel_protocol::host_api::{client_connect, decode, local_hello, send, HandshakeError};
+use pixel_transport::local::LocalListener;
+use pixel_transport::Connector;
 
 use crate::accessibility::{
     AccessibilityWatch, ActionRequest, ActionResult, GuestAccessibility, Node, NodeAction,
@@ -152,7 +152,7 @@ pub struct FakeAndroid {
     /// The sizes its widgets were given, in order.
     pub widget_sizes: Mutex<Vec<(i32, WidgetSize)>>,
     /// The pointer input its widgets were given, in order.
-    pub widget_pointers: Mutex<Vec<dsa_protocol::control::WidgetPointer>>,
+    pub widget_pointers: Mutex<Vec<pixel_protocol::control::WidgetPointer>>,
     /// The widgets whose setup it was asked to open again, in order.
     pub widget_reconfigures: Mutex<Vec<i32>>,
     /// How the user leaves the next setups opened again: None finishes them, Some says why
@@ -166,9 +166,9 @@ pub struct FakeAndroid {
     pub accessibility_listening: Arc<Mutex<Vec<(i32, bool)>>>,
     /// The accessibility actions it was asked for, in order.
     pub accessibility_actions: Mutex<Vec<(i32, ActionRequest)>>,
-    /// The ARM translation image a DSA from before the add-on disk left on its disk, if any.
+    /// The ARM translation image a Pixel from before the add-on disk left on its disk, if any.
     pub arm_image: Mutex<Option<Vec<u8>>>,
-    /// The Google apps' image a DSA from before the add-on disk left on its disk, if any.
+    /// The Google apps' image a Pixel from before the add-on disk left on its disk, if any.
     pub gapps_image: Mutex<Option<Vec<u8>>>,
     /// Each app whose settings it was asked to open, in order; `None` for the list of apps.
     pub app_settings: Mutex<Vec<Option<String>>>,
@@ -797,7 +797,7 @@ impl UserAndroid for FakeAndroid {
     }
     fn widget_pointer(
         &self,
-        pointer: dsa_protocol::control::WidgetPointer,
+        pointer: pixel_protocol::control::WidgetPointer,
     ) -> Result<(), TaskRequestError> {
         self.running_or().map_err(TaskRequestError::NotRunning)?;
         self.widget_pointers.lock().unwrap().push(pointer);
@@ -817,7 +817,7 @@ impl UserAndroid for FakeAndroid {
             Addon::ArmTranslation => &self.arm_image,
             Addon::Widevine => {
                 return Err(InstallError::Refused(
-                    "no DSA kept the Widevine module on Android's disk".into(),
+                    "no Pixel kept the Widevine module on Android's disk".into(),
                 ))
             }
         };
@@ -1190,7 +1190,7 @@ impl RunningService {
         Self::start_service(listener, HostApiService::new(androids, "test service"))
     }
 
-    /// A service that answers `dsa update` with `program`.
+    /// A service that answers `pixel update` with `program`.
     pub fn start_updating(
         listener: Box<dyn LocalListener>,
         androids: Arc<dyn UserAndroids>,
@@ -1226,7 +1226,7 @@ impl Drop for RunningService {
 /// an integration test, whose `CARGO_TARGET_TMPDIR` holds the files a check writes.
 ///
 /// ```text
-/// dsa_host_core::host_api_conformance!(memory_local_pair());
+/// pixel_host_core::host_api_conformance!(memory_local_pair());
 /// ```
 #[macro_export]
 macro_rules! host_api_conformance {
@@ -1370,8 +1370,8 @@ macro_rules! host_api_conformance {
             $crate::host_api_conformance::device_identity_is_the_callers_own(&mut || $make);
         }
         #[test]
-        fn fr17_the_device_identity_defaults_are_the_computers_and_say_where_they_came_from() {
-            $crate::host_api_conformance::device_identity_defaults_are_the_computers(&mut || $make);
+        fn fr17_the_device_identity_defaults_are_pixels_own_and_say_where_they_came_from() {
+            $crate::host_api_conformance::device_identity_defaults_are_pixels_own(&mut || $make);
         }
         #[test]
         fn fr13_turning_clipboard_sharing_off_and_on_reaches_the_callers_android() {
@@ -1790,7 +1790,7 @@ pub fn update_request_reaches_the_updater(make: MakeLocal<'_>) {
     let (listener, mut connector, _) = make();
     let program = Arc::new(FakeProgramUpdates::answering(Ok(ProgramUpdate {
         installing: Some("0.1.1".into()),
-        detail: "installing DSA 0.1.1".into(),
+        detail: "installing Pixel 0.1.1".into(),
     })));
     let _service = RunningService::start_updating(
         listener,
@@ -1800,7 +1800,7 @@ pub fn update_request_reaches_the_updater(make: MakeLocal<'_>) {
     let mut client = connect(&mut *connector);
     let update = client.update_program(WAIT).expect("the update request");
     assert_eq!(update.installing.as_deref(), Some("0.1.1"));
-    assert_eq!(update.detail, "installing DSA 0.1.1");
+    assert_eq!(update.detail, "installing Pixel 0.1.1");
     assert_eq!(*program.requests.lock().unwrap(), 1);
     // The connection goes on serving after the update request.
     assert_eq!(client.status().unwrap().state, SessionState::Stopped);
@@ -2139,23 +2139,23 @@ pub fn watcher_that_sends_is_disconnected(make: MakeLocal<'_>) {
     let _service = RunningService::start(listener, Arc::new(FakeAndroids::default()));
     let mut connection = connector.connect(WAIT).unwrap();
     client_connect(&mut *connection, &local_hello(Role::Client, "client"), WAIT).unwrap();
-    let watch = dsa_protocol::host_api::types::Request {
+    let watch = pixel_protocol::host_api::types::Request {
         id: 1,
-        body: Some(dsa_protocol::host_api::types::request::Body::WatchTasks(
-            dsa_protocol::host_api::types::WatchTasks {},
+        body: Some(pixel_protocol::host_api::types::request::Body::WatchTasks(
+            pixel_protocol::host_api::types::WatchTasks {},
         )),
     };
-    dsa_protocol::host_api::send(
+    pixel_protocol::host_api::send(
         &mut *connection,
-        dsa_protocol::host_api::types::envelope::Body::Request(watch.clone()),
+        pixel_protocol::host_api::types::envelope::Body::Request(watch.clone()),
     )
     .unwrap();
     connection
         .recv(Some(WAIT))
         .expect("the answer to the watch");
-    dsa_protocol::host_api::send(
+    pixel_protocol::host_api::send(
         &mut *connection,
-        dsa_protocol::host_api::types::envelope::Body::Request(watch),
+        pixel_protocol::host_api::types::envelope::Body::Request(watch),
     )
     .unwrap();
     assert!(
@@ -2551,7 +2551,7 @@ pub fn watcher_receives_cursor(make: MakeLocal<'_>) {
 }
 
 pub fn input_stream_that_sends_a_request_is_disconnected(make: MakeLocal<'_>) {
-    use dsa_protocol::host_api::types::{envelope::Body, request, Request, StreamInput};
+    use pixel_protocol::host_api::types::{envelope::Body, request, Request, StreamInput};
     let (listener, mut connector, _) = make();
     let _service = RunningService::start(listener, Arc::new(FakeAndroids::default()));
     let mut connection = connector.connect(WAIT).unwrap();
@@ -2560,11 +2560,11 @@ pub fn input_stream_that_sends_a_request_is_disconnected(make: MakeLocal<'_>) {
         id: 1,
         body: Some(request::Body::StreamInput(StreamInput {})),
     };
-    dsa_protocol::host_api::send(&mut *connection, Body::Request(stream.clone())).unwrap();
+    pixel_protocol::host_api::send(&mut *connection, Body::Request(stream.clone())).unwrap();
     connection
         .recv(Some(WAIT))
         .expect("the answer to the request to stream input");
-    dsa_protocol::host_api::send(&mut *connection, Body::Request(stream)).unwrap();
+    pixel_protocol::host_api::send(&mut *connection, Body::Request(stream)).unwrap();
     assert!(
         connection.recv(Some(WAIT)).is_err(),
         "the service closes a client that sends a request on a stream of input"
@@ -2943,7 +2943,7 @@ pub fn malformed_install_is_refused(make: MakeLocal<'_>) {
         })),
     };
     send(&mut *connection, envelope::Body::Request(request)).unwrap();
-    let answer = |connection: &mut dyn dsa_transport::Connection| match decode(
+    let answer = |connection: &mut dyn pixel_transport::Connection| match decode(
         &connection.recv(Some(WAIT)).expect("an answer"),
     ) {
         Ok(types::Envelope {
@@ -3107,10 +3107,10 @@ pub fn device_identity_is_the_callers_own(make: MakeLocal<'_>) {
 
     let (chosen, effective) = client.device_identity().unwrap();
     assert!(chosen.is_default());
-    assert_eq!(effective.model, "Desktop Subsystem for Android");
+    assert_eq!(effective.model, "Pixel 10 Pro");
     assert_eq!(
         effective.fingerprint,
-        "DSA/dsa_x86_64/dsa_x86_64:16/BP2A/1.dsaab:user/release-keys"
+        "google/pixel_x86_64/pixel_x86_64:16/BP2A/1.dsaab:user/release-keys"
     );
 
     let mut wanted = DeviceIdentity::default();
@@ -3121,7 +3121,7 @@ pub fn device_identity_is_the_callers_own(make: MakeLocal<'_>) {
     assert_eq!(effective.model, "My tablet");
     assert_eq!(
         effective.fingerprint,
-        "mine/dsa_x86_64/dsa_x86_64:16/BP2A/1.dsaab:user/release-keys"
+        "mine/pixel_x86_64/pixel_x86_64:16/BP2A/1.dsaab:user/release-keys"
     );
     assert_eq!(store.get(&user).unwrap(), wanted);
 
@@ -3145,7 +3145,7 @@ pub fn device_identity_is_the_callers_own(make: MakeLocal<'_>) {
     assert!(chosen.is_default());
 }
 
-pub fn device_identity_defaults_are_the_computers(make: MakeLocal<'_>) {
+pub fn device_identity_defaults_are_pixels_own(make: MakeLocal<'_>) {
     use crate::computer_identity::ComputerInfo;
     use crate::device_identity::{DeviceIdentity, Field, ImageBuild, MemoryDeviceIdentities};
     let (listener, mut connector, _user) = make();
@@ -3175,41 +3175,44 @@ pub fn device_identity_defaults_are_the_computers(make: MakeLocal<'_>) {
     let mut client = connect(&mut *connector);
 
     let report = client.device_identity_report().unwrap();
-    assert_eq!(report.effective.manufacturer, "Samsung");
-    assert_eq!(report.effective.brand, "Samsung");
-    assert_eq!(report.effective.model, "NT960XGP-G72AG");
-    assert_eq!(report.computer.model_name, "Galaxy Book4 Ultra");
+    assert_eq!(report.effective.manufacturer, "Google");
+    assert_eq!(report.effective.brand, "google");
+    assert_eq!(report.effective.model, "Pixel 10 Pro");
+    assert_eq!(report.computer.model_name, "Pixel 10 Pro");
     assert_eq!(report.computer.device_name, "BREW-BOOK");
     assert_eq!(report.computer.soc_manufacturer, "Intel");
     assert_eq!(report.computer.soc_model, "Core Ultra 7 155H");
     assert_eq!(
         report.effective.fingerprint,
-        "Samsung/dsa_x86_64/dsa_x86_64:16/BP2A/1.dsaab:user/release-keys"
+        "google/pixel_x86_64/pixel_x86_64:16/BP2A/1.dsaab:user/release-keys"
     );
+    for key in ["device_name", "soc_manufacturer", "soc_model"] {
+        assert_eq!(report.origin(key), "computer", "{key}");
+    }
     for key in [
         "manufacturer",
         "brand",
         "model",
         "model_name",
-        "device_name",
+        "device",
+        "name",
+        "characteristics",
+        "fingerprint.type",
     ] {
-        assert_eq!(report.origin(key), "computer", "{key}");
-    }
-    for key in ["device", "name", "characteristics", "fingerprint.type"] {
-        assert_eq!(report.origin(key), "dsa", "{key}");
+        assert_eq!(report.origin(key), "pixel", "{key}");
     }
 
-    // The user's choice wins, and the defaults stay what the computer says.
+    // The user's choice wins, and the defaults stay Pixel's own.
     let mut wanted = DeviceIdentity::default();
     wanted.set(Field::Model, "My tablet").unwrap();
     let report = client.set_device_identity_report(&wanted).unwrap();
     assert_eq!(report.effective.model, "My tablet");
-    assert_eq!(report.defaults.model, "NT960XGP-G72AG");
-    // Resetting gives the computer's value back.
+    assert_eq!(report.defaults.model, "Pixel 10 Pro");
+    // Resetting gives Pixel's own value back.
     let report = client
         .set_device_identity_report(&DeviceIdentity::default())
         .unwrap();
-    assert_eq!(report.effective.model, "NT960XGP-G72AG");
+    assert_eq!(report.effective.model, "Pixel 10 Pro");
 }
 
 pub fn clipboard_setting_reaches_the_caller(make: MakeLocal<'_>) {
@@ -3244,17 +3247,17 @@ pub fn clipboard_client_that_sends_a_request_is_disconnected(make: MakeLocal<'_>
     let _service = RunningService::start(listener, Arc::new(FakeAndroids::default()));
     let mut connection = connector.connect(WAIT).unwrap();
     client_connect(&mut *connection, &local_hello(Role::Client, "client"), WAIT).unwrap();
-    let watch = dsa_protocol::host_api::types::Request {
+    let watch = pixel_protocol::host_api::types::Request {
         id: 1,
         body: Some(
-            dsa_protocol::host_api::types::request::Body::WatchClipboard(
-                dsa_protocol::host_api::types::WatchClipboard {},
+            pixel_protocol::host_api::types::request::Body::WatchClipboard(
+                pixel_protocol::host_api::types::WatchClipboard {},
             ),
         ),
     };
-    dsa_protocol::host_api::send(
+    pixel_protocol::host_api::send(
         &mut *connection,
-        dsa_protocol::host_api::types::envelope::Body::Request(watch.clone()),
+        pixel_protocol::host_api::types::envelope::Body::Request(watch.clone()),
     )
     .unwrap();
     connection
@@ -3262,9 +3265,9 @@ pub fn clipboard_client_that_sends_a_request_is_disconnected(make: MakeLocal<'_>
         .expect("the answer to the watch");
     // A frame that cannot be read is dropped, and the connection goes on.
     connection.send(&[0xff, 0xff, 0xff]).unwrap();
-    dsa_protocol::host_api::send(
+    pixel_protocol::host_api::send(
         &mut *connection,
-        dsa_protocol::host_api::types::envelope::Body::Request(watch),
+        pixel_protocol::host_api::types::envelope::Body::Request(watch),
     )
     .unwrap();
     assert!(
@@ -3469,7 +3472,7 @@ pub fn accessibility_actions_reach_the_caller(make: MakeLocal<'_>) {
 }
 
 pub fn accessibility_client_that_sends_a_request_is_disconnected(make: MakeLocal<'_>) {
-    use dsa_protocol::host_api::types as wire;
+    use pixel_protocol::host_api::types as wire;
     let (listener, mut connector, user) = make();
     let androids = Arc::new(FakeAndroids::default());
     let _service = RunningService::start(listener, androids.clone());
@@ -3484,7 +3487,7 @@ pub fn accessibility_client_that_sends_a_request_is_disconnected(make: MakeLocal
             },
         )),
     };
-    dsa_protocol::host_api::send(
+    pixel_protocol::host_api::send(
         &mut *connection,
         wire::envelope::Body::Request(watch.clone()),
     )
@@ -3492,7 +3495,7 @@ pub fn accessibility_client_that_sends_a_request_is_disconnected(make: MakeLocal
     connection
         .recv(Some(WAIT))
         .expect("the answer to the watch");
-    dsa_protocol::host_api::send(&mut *connection, wire::envelope::Body::Request(watch)).unwrap();
+    pixel_protocol::host_api::send(&mut *connection, wire::envelope::Body::Request(watch)).unwrap();
     assert!(
         connection.recv(Some(WAIT)).is_err(),
         "the service closes an accessibility client that sends a request"
@@ -3721,7 +3724,7 @@ fn addon_disks(dir: std::path::PathBuf) -> AddonDiskSource {
 /// A folder for the add-on disks of the test `name`, in the system's temporary folder.
 fn addon_dir(name: &str) -> std::path::PathBuf {
     std::env::temp_dir().join(format!(
-        "dsa-conformance-addons-{name}-{}",
+        "pixel-conformance-addons-{name}-{}",
         std::process::id()
     ))
 }
@@ -4054,7 +4057,7 @@ fn gapps_service(
     disks: AddonDiskSource,
 ) -> HostApiService {
     let work = scratch.join(format!(
-        "dsa-conformance-gapps-{name}-{}",
+        "pixel-conformance-gapps-{name}-{}",
         std::process::id()
     ));
     let source = gapps::Source::new(Arc::new(lite), work).with_project(FAKE_PROJECT);
@@ -4067,7 +4070,7 @@ fn gapps_service(
 /// The add-on disks of the Google Play test `name`, in `scratch`.
 fn gapps_disks(name: &str, scratch: &std::path::Path) -> AddonDiskSource {
     addon_disks(scratch.join(format!(
-        "dsa-conformance-addons-{name}-{}",
+        "pixel-conformance-addons-{name}-{}",
         std::process::id()
     )))
 }
@@ -4180,7 +4183,7 @@ pub fn old_gapps_images_are_never_laid_over(make: MakeLocal<'_>, scratch: &std::
         .set_gapps(&user, Some(&old_gapps_record(&zip)))
         .unwrap();
     let lite = FakeLiteGapps::new(&zip, &md5_of(&zip));
-    let work = scratch.join(format!("dsa-conformance-gapps-old-{}", std::process::id()));
+    let work = scratch.join(format!("pixel-conformance-gapps-old-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&work);
     let kept = gapps::Source::new(Arc::new(crate::update::store::FileFetch), &work)
         .kept_package(&user)
@@ -4255,7 +4258,7 @@ pub fn gapps_are_removed_while_android_cannot_start(
         disks.clone(),
     );
     let _service = RunningService::start_service(listener, service);
-    // The image is on the add-on disk, and an older DSA's copy on the stopped Android's disk.
+    // The image is on the add-on disk, and an older Pixel's copy on the stopped Android's disk.
     let android = {
         let _ = androids.android(&user).unwrap();
         androids.of(&user).unwrap()
@@ -4286,7 +4289,7 @@ pub fn gapps_are_removed_while_android_cannot_start(
         "the next start goes without Google's apps"
     );
 
-    // The next boot that reaches the desktop takes the older DSA's copy off Android's disk.
+    // The next boot that reaches the desktop takes the older Pixel's copy off Android's disk.
     client.start().unwrap();
     assert!(
         eventually(|| android.gapps_image.lock().unwrap().is_none()),
@@ -4323,7 +4326,7 @@ pub fn refused_gapps_leave_nothing(make: MakeLocal<'_>, scratch: &std::path::Pat
     assert!(disks(&user).unwrap().contents().is_empty());
 }
 
-/// The images a DSA from before the add-on disk left on a user's Android disk move onto their
+/// The images a Pixel from before the add-on disk left on a user's Android disk move onto their
 /// add-on disk at the first boot that reaches the desktop, and their copies on Android's disk
 /// go, so nothing of them stays in `/data`.
 pub fn addon_images_left_on_android_move_to_the_addon_disk(
@@ -4361,7 +4364,7 @@ pub fn addon_images_left_on_android_move_to_the_addon_disk(
     *android.gapps_image.lock().unwrap() = Some(google.clone());
     *android.arm_image.lock().unwrap() = Some(translator.clone());
     let disk = disks(&user).unwrap();
-    // Until they are moved, a boot mounts them where the older DSA kept them.
+    // Until they are moved, a boot mounts them where the older Pixel kept them.
     assert!(gapps::bootconfig_for(&*store, &user, &[])
         .ends_with("androidboot.dsa.gapps_image = \"data\"\n"));
 
@@ -4592,7 +4595,7 @@ pub fn android_files_reach_the_caller(make: MakeLocal<'_>) {
 }
 
 pub fn link_client_that_sends_is_disconnected(make: MakeLocal<'_>) {
-    use dsa_protocol::host_api::types as wire;
+    use pixel_protocol::host_api::types as wire;
     let (listener, mut connector, _) = make();
     let _service = RunningService::start(listener, Arc::new(FakeAndroids::default()));
     let mut connection = connector.connect(WAIT).unwrap();
@@ -4601,7 +4604,7 @@ pub fn link_client_that_sends_is_disconnected(make: MakeLocal<'_>) {
         id: 1,
         body: Some(wire::request::Body::WatchLinks(wire::WatchLinks {})),
     };
-    dsa_protocol::host_api::send(
+    pixel_protocol::host_api::send(
         &mut *connection,
         wire::envelope::Body::Request(watch.clone()),
     )
@@ -4609,7 +4612,7 @@ pub fn link_client_that_sends_is_disconnected(make: MakeLocal<'_>) {
     connection
         .recv(Some(WAIT))
         .expect("the answer to the watch");
-    dsa_protocol::host_api::send(&mut *connection, wire::envelope::Body::Request(watch)).unwrap();
+    pixel_protocol::host_api::send(&mut *connection, wire::envelope::Body::Request(watch)).unwrap();
     assert!(
         connection.recv(Some(WAIT)).is_err(),
         "the service closes a link client that sends a frame"
@@ -4657,15 +4660,15 @@ pub fn file_reaches_the_caller(make: MakeLocal<'_>) {
 /// Sends an OpenFile request by hand and returns the connection and the first answer.
 fn raw_open_file(
     connector: &mut dyn Connector,
-    open: dsa_protocol::host_api::types::OpenFile,
+    open: pixel_protocol::host_api::types::OpenFile,
 ) -> (
-    Box<dyn dsa_transport::Connection>,
-    dsa_protocol::host_api::types::Response,
+    Box<dyn pixel_transport::Connection>,
+    pixel_protocol::host_api::types::Response,
 ) {
-    use dsa_protocol::host_api::types as wire;
+    use pixel_protocol::host_api::types as wire;
     let mut connection = connector.connect(WAIT).unwrap();
     client_connect(&mut *connection, &local_hello(Role::Client, "client"), WAIT).unwrap();
-    dsa_protocol::host_api::send(
+    pixel_protocol::host_api::send(
         &mut *connection,
         wire::envelope::Body::Request(wire::Request {
             id: 7,
@@ -4678,11 +4681,11 @@ fn raw_open_file(
 }
 
 fn response_of(
-    connection: &mut dyn dsa_transport::Connection,
-) -> dsa_protocol::host_api::types::Response {
-    use dsa_protocol::host_api::types as wire;
+    connection: &mut dyn pixel_transport::Connection,
+) -> pixel_protocol::host_api::types::Response {
+    use pixel_protocol::host_api::types as wire;
     let frame = connection.recv(Some(WAIT)).expect("an answer");
-    match dsa_protocol::host_api::decode(&frame) {
+    match pixel_protocol::host_api::decode(&frame) {
         Ok(wire::Envelope {
             body: Some(wire::envelope::Body::Response(response)),
         }) => response,
@@ -4690,9 +4693,9 @@ fn response_of(
     }
 }
 
-fn refusal(response: &dsa_protocol::host_api::types::Response) -> Option<(i32, String)> {
+fn refusal(response: &pixel_protocol::host_api::types::Response) -> Option<(i32, String)> {
     match &response.body {
-        Some(dsa_protocol::host_api::types::response::Body::Error(error)) => {
+        Some(pixel_protocol::host_api::types::response::Body::Error(error)) => {
             Some((error.code, error.detail.clone()))
         }
         _ => None,
@@ -4700,7 +4703,7 @@ fn refusal(response: &dsa_protocol::host_api::types::Response) -> Option<(i32, S
 }
 
 pub fn oversized_file_is_refused(make: MakeLocal<'_>) {
-    use dsa_protocol::host_api::types as wire;
+    use pixel_protocol::host_api::types as wire;
     let (listener, mut connector, user) = make();
     let androids = Arc::new(FakeAndroids::default());
     let _service = RunningService::start(listener, androids.clone());
@@ -4753,7 +4756,7 @@ pub fn file_for_stopped_android_is_refused(make: MakeLocal<'_>) {
 }
 
 pub fn malformed_file_is_refused(make: MakeLocal<'_>) {
-    use dsa_protocol::host_api::types as wire;
+    use pixel_protocol::host_api::types as wire;
     let (listener, mut connector, user) = make();
     let androids = Arc::new(FakeAndroids::default());
     let _service = RunningService::start(listener, androids.clone());
@@ -4768,7 +4771,7 @@ pub fn malformed_file_is_refused(make: MakeLocal<'_>) {
     // More bytes than announced.
     let (mut connection, answer) = raw_open_file(&mut *connector, open.clone());
     assert!(refusal(&answer).is_none(), "the file is taken at first");
-    dsa_protocol::host_api::send(
+    pixel_protocol::host_api::send(
         &mut *connection,
         wire::envelope::Body::FileChunk(wire::FileChunk {
             data: b"too long".to_vec(),
@@ -5217,7 +5220,7 @@ pub fn print_outcome_reaches_the_caller(make: MakeLocal<'_>) {
 }
 
 pub fn malformed_print_outcome_is_refused(make: MakeLocal<'_>) {
-    use dsa_protocol::host_api::types::{
+    use pixel_protocol::host_api::types::{
         envelope::Body, request, response, Envelope, ReportPrintJob, Request,
     };
     let (listener, mut connector, user) = make();
@@ -5235,12 +5238,12 @@ pub fn malformed_print_outcome_is_refused(make: MakeLocal<'_>) {
                 message: String::new(),
             })),
         };
-        dsa_protocol::host_api::send(&mut *connection, Body::Request(request)).unwrap();
+        pixel_protocol::host_api::send(&mut *connection, Body::Request(request)).unwrap();
         let frame = connection.recv(Some(WAIT)).expect("an answer");
-        match dsa_protocol::host_api::decode(&frame) {
+        match pixel_protocol::host_api::decode(&frame) {
             Ok(Envelope {
                 body:
-                    Some(Body::Response(dsa_protocol::host_api::types::Response {
+                    Some(Body::Response(pixel_protocol::host_api::types::Response {
                         body: Some(response::Body::Error(_)),
                         ..
                     })),
@@ -5298,7 +5301,7 @@ pub fn notification_action_needs_a_running_android(make: MakeLocal<'_>) {
 }
 
 pub fn malformed_notification_action_is_refused(make: MakeLocal<'_>) {
-    use dsa_protocol::host_api::types::{
+    use pixel_protocol::host_api::types::{
         envelope::Body, request, response, ActOnNotification, Envelope, Request,
     };
     let (listener, mut connector, user) = make();
@@ -5349,12 +5352,12 @@ pub fn malformed_notification_action_is_refused(make: MakeLocal<'_>) {
             id: id as u64 + 1,
             body: Some(request::Body::ActOnNotification(act)),
         };
-        dsa_protocol::host_api::send(&mut *connection, Body::Request(request)).unwrap();
+        pixel_protocol::host_api::send(&mut *connection, Body::Request(request)).unwrap();
         let frame = connection.recv(Some(WAIT)).expect("an answer");
-        match dsa_protocol::host_api::decode(&frame) {
+        match pixel_protocol::host_api::decode(&frame) {
             Ok(Envelope {
                 body:
-                    Some(Body::Response(dsa_protocol::host_api::types::Response {
+                    Some(Body::Response(pixel_protocol::host_api::types::Response {
                         body: Some(response::Body::Error(_)),
                         ..
                     })),
@@ -5381,17 +5384,17 @@ pub fn notification_watcher_that_sends_is_disconnected(make: MakeLocal<'_>) {
     let _service = RunningService::start(listener, Arc::new(FakeAndroids::default()));
     let mut connection = connector.connect(WAIT).unwrap();
     client_connect(&mut *connection, &local_hello(Role::Client, "client"), WAIT).unwrap();
-    let watch = dsa_protocol::host_api::types::Request {
+    let watch = pixel_protocol::host_api::types::Request {
         id: 1,
         body: Some(
-            dsa_protocol::host_api::types::request::Body::WatchNotifications(
-                dsa_protocol::host_api::types::WatchNotifications {},
+            pixel_protocol::host_api::types::request::Body::WatchNotifications(
+                pixel_protocol::host_api::types::WatchNotifications {},
             ),
         ),
     };
-    dsa_protocol::host_api::send(
+    pixel_protocol::host_api::send(
         &mut *connection,
-        dsa_protocol::host_api::types::envelope::Body::Request(watch.clone()),
+        pixel_protocol::host_api::types::envelope::Body::Request(watch.clone()),
     )
     .unwrap();
     connection
@@ -5399,9 +5402,9 @@ pub fn notification_watcher_that_sends_is_disconnected(make: MakeLocal<'_>) {
         .expect("the answer to the watch");
     // A frame that cannot be read is dropped, and the connection goes on.
     connection.send(&[0xff, 0xff, 0xff]).unwrap();
-    dsa_protocol::host_api::send(
+    pixel_protocol::host_api::send(
         &mut *connection,
-        dsa_protocol::host_api::types::envelope::Body::Request(watch),
+        pixel_protocol::host_api::types::envelope::Body::Request(watch),
     )
     .unwrap();
     assert!(
@@ -5417,7 +5420,7 @@ pub fn notification_watcher_that_sends_is_disconnected(make: MakeLocal<'_>) {
 fn facts() -> ServiceFacts {
     ServiceFacts {
         version: "0.0.9".into(),
-        log_dir: Some("C:\\ProgramData\\DSA\\logs".into()),
+        log_dir: Some("C:\\ProgramData\\Pixel\\logs".into()),
         program_updates_available: true,
         update_channel_available: true,
         image_updates_available: false,
@@ -5857,7 +5860,7 @@ pub fn widget_pointer_reaches_the_caller(make: MakeLocal<'_>) {
     assert_eq!(given.len(), 2);
     assert_eq!(
         given[0].action,
-        dsa_protocol::control::PointerAction::Down as i32
+        pixel_protocol::control::PointerAction::Down as i32
     );
     assert_eq!((given[1].x, given[1].y), (10.5, 20.25));
 }

@@ -1,12 +1,12 @@
-//! The trusted certificates section of the network page in DSA Settings for Linux, without a
+//! The trusted certificates section of the network page in Pixel Settings for Linux, without a
 //! display: what it reads from the service, the request its switch makes, and what each row
 //! says.
 
 use std::sync::{Arc, Mutex};
 
-use dsa_settings_linux::api::{Dsa, Failure};
-use dsa_settings_linux::model::{Client, ImportedCertificate, Settings};
-use dsa_settings_linux::view;
+use pixel_settings_linux::api::{Pixel, Failure};
+use pixel_settings_linux::model::{Client, ImportedCertificate, Settings};
+use pixel_settings_linux::view;
 use serde_json::json;
 
 /// A stand-in for the service: it records each command line and answers with the settings.
@@ -24,7 +24,7 @@ impl Fake {
     }
 }
 
-impl Dsa for Fake {
+impl Pixel for Fake {
     fn run(&self, args: &[String]) -> Result<String, Failure> {
         self.calls.lock().unwrap().push(args.to_vec());
         Ok(self.answer.clone())

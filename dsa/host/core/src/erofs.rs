@@ -912,7 +912,7 @@ mod tests {
             eprintln!("fsck.erofs is not installed; skipping");
             return;
         }
-        let dir = std::env::temp_dir().join(format!("dsa-erofs-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-erofs-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let mut files: Vec<(String, Vec<u8>)> = (0..300)

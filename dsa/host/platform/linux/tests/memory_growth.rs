@@ -9,19 +9,19 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use dsa_host_core::memory::{GrowthAction, GuestPressure, MemoryGrowth};
-use dsa_host_core::session::GuestLauncher;
-use dsa_host_linux::crosvm::guest_cid;
-use dsa_host_linux::image::ImageFiles;
-use dsa_host_linux::launcher::{BootPlan, LauncherSetup, LinuxVmLauncher};
-use dsa_host_linux::users::Account;
-use dsa_protocol::auth::BootSecret;
+use pixel_host_core::memory::{GrowthAction, GuestPressure, MemoryGrowth};
+use pixel_host_core::session::GuestLauncher;
+use pixel_host_linux::crosvm::guest_cid;
+use pixel_host_linux::image::ImageFiles;
+use pixel_host_linux::launcher::{BootPlan, LauncherSetup, LinuxVmLauncher};
+use pixel_host_linux::users::Account;
+use pixel_protocol::auth::BootSecret;
 
 const MIB: u64 = 1024 * 1024;
 
 fn scratch() -> PathBuf {
     // Short: the control socket goes inside, and a socket's path has at most 107 bytes.
-    let dir = std::env::temp_dir().join(format!("dsa-grow-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("pixel-grow-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
@@ -85,7 +85,7 @@ fn nfr2_memory_growth_sets_the_virtio_mem_request() {
     let mut launcher = LinuxVmLauncher::new(
         LauncherSetup {
             account: Account::current().unwrap(),
-            name: "dsa-grow-test".into(),
+            name: "pixel-grow-test".into(),
             guest_cid: guest_cid(Account::current().unwrap().uid).wrapping_add(0x2000_0000),
             crosvm: fake_crosvm(&dir),
             sandbox: false,

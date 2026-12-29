@@ -1,5 +1,5 @@
 [package]
-name = "dsa-host-unix"
+name = "pixel-host-unix"
 version = "0.1.0"
 description = "The local API over Unix sockets, for the Linux and macOS hosts"
 edition.workspace = true
@@ -8,12 +8,12 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
-dsa-transport.workspace = true
-dsa-host-core.workspace = true
+pixel-transport.workspace = true
+pixel-host-core.workspace = true
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 
 [dev-dependencies]
-dsa-transport = { workspace = true, features = ["conformance"] }
-dsa-host-core = { workspace = true, features = ["conformance"] }
+pixel-transport = { workspace = true, features = ["conformance"] }
+pixel-host-core = { workspace = true, features = ["conformance"] }

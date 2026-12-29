@@ -1,5 +1,5 @@
-# A minimal product for building SurfaceFlinger, libhwui, libEGL and DSA's KeyMint (dsa-keymint
-# and the libssl it needs) with DSA's patches. It
+# A minimal product for building SurfaceFlinger, libhwui, libEGL and Pixel's KeyMint (dsa-keymint
+# and the libssl it needs) with Pixel's patches. It
 # starts from the product AOSP uses to build modules on their own (module_common.mk, a Soong
 # only build) instead of Cuttlefish's phone, so product configuration reads no device, vendor
 # or app makefiles, none of which the sparse checkout has. None of the Cuttlefish product's
@@ -11,4 +11,4 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
 PRODUCT_NAME := dsa_framework
 PRODUCT_DEVICE := dsa_framework
 PRODUCT_BRAND := Android
-PRODUCT_MODEL := DSA framework build
+PRODUCT_MODEL := Pixel framework build

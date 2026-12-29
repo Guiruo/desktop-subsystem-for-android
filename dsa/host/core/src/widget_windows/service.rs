@@ -7,8 +7,8 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-use dsa_protocol::host_api::types::PointerAction;
-use dsa_transport::Connector;
+use pixel_protocol::host_api::types::PointerAction;
+use pixel_transport::Connector;
 
 use super::geometry::{android_density, placement_of, ScreenRect};
 use crate::host_api::HostApiClient;
@@ -253,7 +253,7 @@ pub fn sync(
                     Ok(client) => {
                         let thread_log = Arc::clone(&log);
                         let spawned = thread::Builder::new()
-                            .name("dsa-wm-widget-settings".into())
+                            .name("pixel-wm-widget-settings".into())
                             .spawn(move || reconfigure(client, widget_id, &*thread_log));
                         if let Err(why) = spawned {
                             log(&format!(

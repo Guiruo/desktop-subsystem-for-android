@@ -2,8 +2,8 @@
 
 use std::net::IpAddr;
 
-use dsa_host_windows::guid::Guid;
-use dsa_host_windows::network::{
+use pixel_host_windows::guid::Guid;
+use pixel_host_windows::network::{
     add_adapter_request, advanced_adapter, advanced_problem, all_query, choose_nat_subnet,
     endpoint_document, endpoint_facts, endpoint_name, guest_behind_nat, guest_ipv4, guid_from,
     host_has_ipv6, ids_from_enumeration, mac_bytes, moved_leftover, name_query, nat_ipv6_subnet,
@@ -12,10 +12,10 @@ use dsa_host_windows::network::{
     transparent_network_document, EndpointFacts, HostAdapter, HostInterface, Ipv4Subnet, NatPath,
     NetworkMode, NetworkStatusFacts,
 };
-use dsa_host_windows::vm::NetworkAdapter;
+use pixel_host_windows::vm::NetworkAdapter;
 use serde_json::Value;
 
-const VM: &str = "dsa-android-S-1-5-21-1-2-3-1001";
+const VM: &str = "pixel-android-S-1-5-21-1-2-3-1001";
 
 fn subnet(text: &str) -> Ipv4Subnet {
     let (prefix, length) = text.split_once('/').unwrap();
@@ -45,7 +45,7 @@ fn fr28_the_nat_network_is_named_after_the_vm_and_hands_out_addresses_and_dns() 
     // The same VM gets the same subnet while it is free.
     assert_eq!(choose_nat_subnet(VM, &[]), Some(net));
     let doc = nat_network_document(&network_name(VM), net, None);
-    assert_eq!(doc["Name"], format!("DSA {VM}"));
+    assert_eq!(doc["Name"], format!("Pixel {VM}"));
     assert_eq!(doc["Type"], "ICS");
     let flags = doc["Flags"].as_u64().unwrap();
     assert_eq!(flags & 1, 1, "the DNS proxy follows the host's DNS");
@@ -125,7 +125,7 @@ fn fr28_advanced_networking_binds_a_transparent_network_to_the_connected_adapter
 fn fr28_a_network_left_with_the_same_name_is_used_again_when_it_is_of_the_kind_wanted() {
     let query: Value = serde_json::from_str(&name_query(&network_name(VM))).unwrap();
     let filter: Value = serde_json::from_str(query["Filter"].as_str().unwrap()).unwrap();
-    assert_eq!(filter["Name"], format!("DSA {VM}"));
+    assert_eq!(filter["Name"], format!("Pixel {VM}"));
     let id = "{6D5A0D5A-0000-4D5A-8D5A-00000000E0E0}";
     let ids = ids_from_enumeration(&format!("[\"{id}\"]"));
     assert_eq!(
@@ -137,7 +137,7 @@ fn fr28_a_network_left_with_the_same_name_is_used_again_when_it_is_of_the_kind_w
     assert!(ids_from_enumeration("not json").is_empty());
 
     let nat = network_facts(
-        r#"{"Name":"DSA x","Type":"ICS","Ipams":[{"Type":"Static","Subnets":[{"IpAddressPrefix":"172.28.5.0/24"}]}]}"#,
+        r#"{"Name":"Pixel x","Type":"ICS","Ipams":[{"Type":"Static","Subnets":[{"IpAddressPrefix":"172.28.5.0/24"}]}]}"#,
     )
     .unwrap();
     assert_eq!(nat.subnets, vec![subnet("172.28.5.0/24")]);
@@ -155,7 +155,7 @@ fn fr28_a_network_left_with_the_same_name_is_used_again_when_it_is_of_the_kind_w
 #[test]
 fn fr28_the_endpoint_gives_the_adapter_its_mac_and_the_status_its_addresses() {
     let network: Guid = "6d5a0d5a-0000-4d5a-8d5a-00000000e0e0".parse().unwrap();
-    let doc = endpoint_document("DSA vm eth0", network);
+    let doc = endpoint_document("Pixel vm eth0", network);
     assert_eq!(doc["HostComputeNetwork"], network.to_string());
     let facts = endpoint_facts(
         r#"{"ID":"x","MacAddress":"00-15-5D-12-34-56",
@@ -246,8 +246,8 @@ fn fr28_networks_left_from_moving_the_vm_are_found_by_name_for_that_vm_only() {
         "every network, whatever its name"
     );
     assert_eq!(
-        object_name(r#"{"Name":"DSA vm 3","Type":"Transparent"}"#).as_deref(),
-        Some("DSA vm 3")
+        object_name(r#"{"Name":"Pixel vm 3","Type":"Transparent"}"#).as_deref(),
+        Some("Pixel vm 3")
     );
     assert_eq!(object_name("{}"), None);
     // A move names its network and endpoint after a count.
@@ -259,11 +259,11 @@ fn fr28_networks_left_from_moving_the_vm_are_found_by_name_for_that_vm_only() {
     assert!(!moved_leftover(VM, &network_name(&format!("{VM}0 1"))));
     assert!(!moved_leftover(
         VM,
-        &network_name("dsa-android-S-1-5-21-1-2-3-1002 1")
+        &network_name("pixel-android-S-1-5-21-1-2-3-1002 1")
     ));
     assert!(!moved_leftover(VM, "Default Switch"));
-    assert!(!moved_leftover(VM, &format!("DSA {VM} x")));
-    assert!(!moved_leftover(VM, &format!("DSA {VM} ")));
+    assert!(!moved_leftover(VM, &format!("Pixel {VM} x")));
+    assert!(!moved_leftover(VM, &format!("Pixel {VM} ")));
 }
 
 fn nat_endpoint() -> EndpointFacts {
@@ -279,7 +279,7 @@ fn nat_endpoint() -> EndpointFacts {
 fn own_adapter() -> HostInterface {
     HostInterface {
         luid: 0x0006_0000_0100_0000,
-        name: "vEthernet (DSA dsa-android)".into(),
+        name: "vEthernet (Pixel pixel-android)".into(),
     }
 }
 
@@ -330,7 +330,7 @@ fn fr28_the_guests_default_route_is_the_hosts_nat_so_the_hosts_routes_and_vpn_ap
         problem.contains("does not hold the NAT gateway address 172.28.5.1"),
         "{problem}"
     );
-    assert!(problem.contains("vEthernet (DSA dsa-android)"), "{problem}");
+    assert!(problem.contains("vEthernet (Pixel pixel-android)"), "{problem}");
 }
 
 #[test]
@@ -366,12 +366,12 @@ fn fr28_the_host_reaches_the_guests_address_through_its_network_for_android() {
 fn fr28_the_hosts_adapter_for_a_long_vm_name_is_known_by_its_interface_not_its_shortened_name() {
     // A real VM is named after its user's SID, so its network's name is long, and Windows
     // cuts the host adapter's name short: the Installer test's runners name the adapter of
-    // `DSA dsa-test-fr28-routes` "vEthernet (DSA dsa-test-fr)".
-    let vm = "dsa-android-S-1-5-21-3623811015-3361044348-30300820-1013";
+    // `Pixel pixel-test-fr28-routes` "vEthernet (Pixel pixel-test-fr)".
+    let vm = "pixel-android-S-1-5-21-3623811015-3361044348-30300820-1013";
     let name = network_name(vm);
     let shortened = HostInterface {
         luid: 0x0006_0000_0300_0000,
-        name: "vEthernet (DSA dsa-android)".into(),
+        name: "vEthernet (Pixel pixel-android)".into(),
     };
     assert_ne!(shortened.name, format!("vEthernet ({name})"));
     let path = NatPath {
@@ -383,7 +383,7 @@ fn fr28_the_hosts_adapter_for_a_long_vm_name_is_known_by_its_interface_not_its_s
     // The same on the runners, whose route was read through the shortened name.
     let runner = HostInterface {
         luid: 0x0006_0000_0400_0000,
-        name: "vEthernet (DSA dsa-test-fr)".into(),
+        name: "vEthernet (Pixel pixel-test-fr)".into(),
     };
     let on_runner = NatPath {
         gateway: "172.31.178.1".parse().unwrap(),
@@ -411,14 +411,14 @@ fn fr28_the_hosts_adapter_for_a_long_vm_name_is_known_by_its_interface_not_its_s
         problem.contains("rather than its network for Android"),
         "{problem}"
     );
-    assert!(problem.contains("vEthernet (DSA dsa-android)"), "{problem}");
+    assert!(problem.contains("vEthernet (Pixel pixel-android)"), "{problem}");
 }
 
 /// An endpoint on the NAT network as HCN describes it right after `HcnCreateEndpoint`, taken
 /// from the Installer test's runners (Windows Server 2022): schema 2, `Flags` 32
 /// (`EnableDhcp`), and no `IpConfigurations`, `Routes` or `Dns`.
 const DHCP_ENDPOINT: &str = r#"{"ID":"5a439de9-a244-43a4-8f03-44b69191ed28",
-    "Name":"DSA dsa-test-fr28-routes eth0","Version":55834574851,
+    "Name":"Pixel pixel-test-fr28-routes eth0","Version":55834574851,
     "Health":{"Extra":{"Resources":{"AdditionalParams":{},"AllocationOrder":0,
         "CompartmentOperationTime":0,"Flags":0,"Health":{"LastErrorCode":0},"State":1},
         "SharedContainers":[]}},
@@ -495,14 +495,14 @@ fn fr28_a_network_described_in_the_schema_1_layout_is_used_again_when_it_is_of_t
     // Windows Server 2022 describes a network this way when the query names no schema.
     let nat = network_facts(
         r#"{"ActivityId":"x","Flags":11,"ID":"6d5a0d5a-0000-4d5a-8d5a-00000000e0e0",
-            "Name":"DSA x","Type":"ICS",
+            "Name":"Pixel x","Type":"ICS",
             "Subnets":[{"AddressPrefix":"172.28.5.0/24","GatewayAddress":"172.28.5.1"}]}"#,
     )
     .unwrap();
     assert_eq!(nat.subnets, vec![subnet("172.28.5.0/24")]);
     assert!(reusable(&nat, NetworkMode::Nat, None));
     let lan =
-        network_facts(r#"{"Name":"DSA x","Type":"Transparent","NetworkAdapterName":"Wi-Fi"}"#)
+        network_facts(r#"{"Name":"Pixel x","Type":"Transparent","NetworkAdapterName":"Wi-Fi"}"#)
             .unwrap();
     assert!(reusable(&lan, NetworkMode::Advanced, Some("Wi-Fi")));
     assert!(!reusable(&lan, NetworkMode::Advanced, Some("Ethernet")));
@@ -511,7 +511,7 @@ fn fr28_a_network_described_in_the_schema_1_layout_is_used_again_when_it_is_of_t
 #[test]
 fn fr28_an_endpoint_described_in_the_schema_1_layout_gives_the_guests_address_and_route() {
     let facts = endpoint_facts(
-        r#"{"ID":"x","Name":"DSA vm eth0","MacAddress":"00-15-5D-12-34-56",
+        r#"{"ID":"x","Name":"Pixel vm eth0","MacAddress":"00-15-5D-12-34-56",
             "IPAddress":"172.28.5.2","PrefixLength":24,"GatewayAddress":"172.28.5.1",
             "DNSServerList":"172.28.5.1, 192.0.2.53",
             "IPv6Address":"fd5a:d5a:1:2::2","PrefixLengthV6":64}"#,

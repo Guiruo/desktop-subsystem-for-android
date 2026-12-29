@@ -1,15 +1,15 @@
 //! The macOS agent: the local API on the user's socket, and the user's Android VM behind it.
 //!
 //! One agent runs per user, as that user (see `launchd`), so it serves exactly one user:
-//! the socket lives in the user's own DSA folder with mode 0600, and a connection from any
+//! the socket lives in the user's own Pixel folder with mode 0600, and a connection from any
 //! other user ID is refused all the same.
 //!
 //! The agent reaches the guest through the VM's vsock device. The control channel, the log
 //! port and the file server are served here, as the Windows service serves them. The other
 //! ports the guest connects to can only be accepted by the process that owns the VM, so the
 //! agent relays each such connection to a Unix socket, `<user folder>/vsock/<port>.sock`
-//! ([`relay_socket`]): the graphics ports to the window manager (`dsa-wm`), and the device
-//! ports (sound, video, sensors, cameras) to the user's device lender (`dsa-devices`). A
+//! ([`relay_socket`]): the graphics ports to the window manager (`pixel-wm`), and the device
+//! ports (sound, video, sensors, cameras) to the user's device lender (`pixel-devices`). A
 //! connection goes only to a socket the user owns, in a folder the user owns.
 
 use std::os::unix::net::UnixStream;
@@ -20,33 +20,33 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::boot::{BootPlanner, MemoryInputs};
-use dsa_host_core::boot_signs::{watch_boot_signs, BootSigns};
-use dsa_host_core::device_identity::{BootIdentity, FileDeviceIdentities, ImageBuild};
-use dsa_host_core::diagnostics::HostFile;
-use dsa_host_core::guest_display::{
+use pixel_host_core::boot::{BootPlanner, MemoryInputs};
+use pixel_host_core::boot_signs::{watch_boot_signs, BootSigns};
+use pixel_host_core::device_identity::{BootIdentity, FileDeviceIdentities, ImageBuild};
+use pixel_host_core::diagnostics::HostFile;
+use pixel_host_core::guest_display::{
     boot_density, display_or_smallest, with_display_density, with_display_size,
 };
-use dsa_host_core::handshake::ControlHandshake;
-use dsa_host_core::host_api::{HostApiService, PerUser, ServiceFacts, UserAndroid};
-use dsa_host_core::host_config::{service_settings_store, updates_config, HostConfigFile};
-use dsa_host_core::host_facts::HostFacts;
-use dsa_host_core::image_files::ImageFiles;
-use dsa_host_core::memory::GrowthCeiling;
-use dsa_host_core::memory::{log_memory, HostMemory};
-use dsa_host_core::power::PowerHub;
-use dsa_host_core::root_approval::RootApproval;
-use dsa_host_core::session::Session;
-use dsa_host_core::settings::SettingsStore;
-use dsa_host_core::update::current::current_image;
-use dsa_host_core::update::service::{
+use pixel_host_core::handshake::ControlHandshake;
+use pixel_host_core::host_api::{HostApiService, PerUser, ServiceFacts, UserAndroid};
+use pixel_host_core::host_config::{service_settings_store, updates_config, HostConfigFile};
+use pixel_host_core::host_facts::HostFacts;
+use pixel_host_core::image_files::ImageFiles;
+use pixel_host_core::memory::GrowthCeiling;
+use pixel_host_core::memory::{log_memory, HostMemory};
+use pixel_host_core::power::PowerHub;
+use pixel_host_core::root_approval::RootApproval;
+use pixel_host_core::session::Session;
+use pixel_host_core::settings::SettingsStore;
+use pixel_host_core::update::current::current_image;
+use pixel_host_core::update::service::{
     follow_waiting_image, open_updates_or_disable, run_update_checks, StoreVersions, UpdateCheck,
     Updates, UpdatingAndroid, WAITING_IMAGE_CHECK,
 };
-use dsa_host_core::update::store::ImageStore;
-use dsa_host_core::window_manager::{WindowManagerHost, WindowManagerKeeper};
-use dsa_host_unix::socket::UnixLocalListener;
-use dsa_transport::Listener;
+use pixel_host_core::update::store::ImageStore;
+use pixel_host_core::window_manager::{WindowManagerHost, WindowManagerKeeper};
+use pixel_host_unix::socket::UnixLocalListener;
+use pixel_transport::Listener;
 
 use crate::android_vm::{BootPlan, MacVmLauncher, VmSlot};
 use crate::fetch::CurlFetch;
@@ -63,7 +63,7 @@ pub use crate::host_config::{relay_socket, DEVICE_PORTS, GRAPHICS_PORTS, RELAYED
 
 /// The user this agent runs as, as the local API names its callers.
 pub fn local_user() -> String {
-    format!("uid:{}", dsa_host_unix::socket::current_uid())
+    format!("uid:{}", pixel_host_unix::socket::current_uid())
 }
 
 /// What this Mac says about itself.
@@ -133,9 +133,9 @@ fn window_manager(config: &MacHostConfig) -> Option<ProgramWindowManager> {
         crate::launchd::window_manager_beside(&this)
     })?;
     let home = PathBuf::from(std::env::var_os("HOME")?);
-    let uid = dsa_host_unix::socket::current_uid();
+    let uid = pixel_host_unix::socket::current_uid();
     // The agent runs the installed program, so a program the configuration names is run
-    // directly. The agent is DSA.app's own (SMAppService) or a legacy one in
+    // directly. The agent is Pixel.app's own (SMAppService) or a legacy one in
     // ~/Library/LaunchAgents; either has the same service target.
     let target = crate::launchd::wm_service_target(uid);
     let agent = config.window_manager.is_none()
@@ -206,9 +206,9 @@ impl Planner {
         }
         // The add-on disk this start attaches: a change the user made while Android ran takes
         // the place of the disk before now, and a disk without add-ons is not attached.
-        let attached = dsa_host_core::addon_disk::AddonDisk::new(
+        let attached = pixel_host_core::addon_disk::AddonDisk::new(
             self.user.addon_disk(),
-            dsa_host_core::addon_disk::Format::Raw,
+            pixel_host_core::addon_disk::Format::Raw,
         )
         .prepare_for_boot();
         if !attached.is_empty() {
@@ -220,7 +220,7 @@ impl Planner {
         // zram's backing disk, last, made new for this boot and sized from the memory it starts
         // with. Android starts without it when it cannot be made: zram then keeps all it holds.
         let zram_disk = {
-            use dsa_host_core::disk::zram_backing::{make_for_boot, Format};
+            use pixel_host_core::disk::zram_backing::{make_for_boot, Format};
             let path = self.user.zram_disk();
             match make_for_boot(&path, Format::Raw, boot.memory.start_mb) {
                 Ok(line) => {
@@ -258,7 +258,7 @@ impl Planner {
         let mut listen_ports = vec![
             self.config.control_port,
             self.config.log_port,
-            dsa_host_core::file_share::SHARE_PORT,
+            pixel_host_core::file_share::SHARE_PORT,
         ];
         listen_ports.extend(RELAYED_PORTS);
         listen_ports.extend(crate::host_services::listen_ports());
@@ -283,7 +283,7 @@ impl Planner {
             vm,
             properties: Some(properties),
             // The memory the VM may grow to, which apps see as the device's memory.
-            bootconfig: dsa_host_core::bootconfig::for_boot(
+            bootconfig: pixel_host_core::bootconfig::for_boot(
                 &*self.settings,
                 &self.name,
                 Some(dir.as_path()),
@@ -291,7 +291,7 @@ impl Planner {
                 &MacFacts,
                 Some(max),
             ) + if zram_disk {
-                dsa_host_core::disk::zram_backing::BOOTCONFIG_ON
+                pixel_host_core::disk::zram_backing::BOOTCONFIG_ON
             } else {
                 ""
             },
@@ -304,7 +304,7 @@ impl Planner {
 /// that is missing, or that is not the user's own, takes nothing: the guest's connection is
 /// closed, which its HAL reads as a device that is not there.
 fn relay_port(listener: VsockListenerRaw, socket: PathBuf, stop: Arc<AtomicBool>) {
-    let owner = dsa_host_unix::socket::current_uid();
+    let owner = pixel_host_unix::socket::current_uid();
     let mut warned = false;
     while !stop.load(Ordering::Relaxed) {
         let fd = {
@@ -316,7 +316,7 @@ fn relay_port(listener: VsockListenerRaw, socket: PathBuf, stop: Arc<AtomicBool>
             }
         };
         let guest = UnixStream::from(fd);
-        let host = dsa_host_unix::device_socket::owned_by(&socket, owner)
+        let host = pixel_host_unix::device_socket::owned_by(&socket, owner)
             .and_then(|()| UnixStream::connect(&socket).map_err(|e| e.to_string()));
         let host = match host {
             Ok(host) => {
@@ -349,7 +349,7 @@ fn pump(a: UnixStream, b: UnixStream) {
             continue;
         };
         let _ = thread::Builder::new()
-            .name("dsa-relay".into())
+            .name("pixel-relay".into())
             .spawn(move || {
                 let _ = std::io::copy(&mut from, &mut to);
                 let _ = to.shutdown(std::net::Shutdown::Both);
@@ -437,7 +437,7 @@ fn create_android(shared: &Shared, name: &str) -> Result<Arc<dyn UserAndroid>, S
     let control = VsockListener::new(channels.receiver(config.control_port), Framing::Framed);
     let log = VsockListener::new(channels.receiver(config.log_port), Framing::Framed);
     let share = VsockListener::new(
-        channels.receiver(dsa_host_core::file_share::SHARE_PORT),
+        channels.receiver(pixel_host_core::file_share::SHARE_PORT),
         Framing::Raw,
     );
     for port in RELAYED_PORTS {
@@ -447,7 +447,7 @@ fn create_android(shared: &Shared, name: &str) -> Result<Arc<dyn UserAndroid>, S
             Arc::clone(&shared.stop),
         );
         if let Err(why) = thread::Builder::new()
-            .name(format!("dsa-relay-{port}"))
+            .name(format!("pixel-relay-{port}"))
             .spawn(move || relay_port(rx, socket, stop))
         {
             eprintln!("relay: port {port} cannot be relayed: {why}");
@@ -465,10 +465,10 @@ fn create_android(shared: &Shared, name: &str) -> Result<Arc<dyn UserAndroid>, S
     // The Mac's name becomes the guest's device name.
     session.set_device_name_source(Arc::new(move || boot_identity.device_name()));
     session.serve_file_shares(Box::new(share), Arc::new(user_folders()));
-    // App data backups in ~/DSA Backup (once the user turns backup on), the passkey check,
+    // App data backups in ~/Pixel Backup (once the user turns backup on), the passkey check,
     // and KeyMint's root key, sealed by the Secure Enclave first.
     let keymint = VsockListener::new(
-        channels.receiver(dsa_host_core::keymint_root::KEYMINT_PORT),
+        channels.receiver(pixel_host_core::keymint_root::KEYMINT_PORT),
         Framing::Framed,
     );
     crate::host_services::serve(
@@ -481,12 +481,12 @@ fn create_android(shared: &Shared, name: &str) -> Result<Arc<dyn UserAndroid>, S
     );
     // The guest's DNS queries, answered by the Mac's resolver.
     let dns = VsockListener::new(
-        channels.receiver(dsa_host_core::dns::DNS_PORT),
+        channels.receiver(pixel_host_core::dns::DNS_PORT),
         Framing::Framed,
     );
     session.serve_dns_port(
         Box::new(dns),
-        Arc::new(dsa_host_unix::dns_resolver::SystemResolver),
+        Arc::new(pixel_host_unix::dns_resolver::SystemResolver),
         &shared.build,
     );
     let dial = |port: u32| {
@@ -494,19 +494,19 @@ fn create_android(shared: &Shared, name: &str) -> Result<Arc<dyn UserAndroid>, S
         Arc::new(move |_vm_id: &str| {
             slot.connect(port, Duration::from_secs(5)).map(|fd| {
                 Box::new(VsockStream::from_fd(fd))
-                    as Box<dyn dsa_host_core::adb_bridge::BridgeStream>
+                    as Box<dyn pixel_host_core::adb_bridge::BridgeStream>
             })
         })
     };
-    session.set_adb_connect(dial(dsa_host_core::adb_bridge::GUEST_ADB_PORT));
+    session.set_adb_connect(dial(pixel_host_core::adb_bridge::GUEST_ADB_PORT));
     // Developer mode's port is attached to the user's adb server, and advertised over mDNS on
     // the loopback address, so adb finds it without `adb connect`.
     session.set_adb_server(crate::adb_discovery::adb_server());
     session.set_adb_advertise(crate::adb_discovery::advertiser());
-    session.set_android_files_connect(dial(dsa_host_core::file_share::ANDROID_FILES_PORT));
+    session.set_android_files_connect(dial(pixel_host_core::file_share::ANDROID_FILES_PORT));
     // An app's root request that needs the administrator is asked through macOS's own
     // administrator dialog, by the levels in the user's settings, in the language the rest of
-    // DSA on this Mac shows.
+    // Pixel on this Mac shows.
     let prompt = Arc::new(
         crate::root_approval::AuthorizationPrompt::new(
             crate::root_approval::SecurityAuthorization,
@@ -521,7 +521,7 @@ fn create_android(shared: &Shared, name: &str) -> Result<Arc<dyn UserAndroid>, S
             name,
             Arc::clone(&shared.settings),
             prompt,
-            dsa_host_core::root_approval::service_log(),
+            pixel_host_core::root_approval::service_log(),
         )
         .with_screen_reader(Arc::new(crate::root_approval::voice_over_running)),
     ));
@@ -529,7 +529,7 @@ fn create_android(shared: &Shared, name: &str) -> Result<Arc<dyn UserAndroid>, S
     {
         let watched = Arc::downgrade(&session);
         if let Err(error) = thread::Builder::new()
-            .name("dsa-boot-signs".into())
+            .name("pixel-boot-signs".into())
             .spawn(move || watch_boot_signs(watched, boot_signs))
         {
             eprintln!("guest log: cannot read Android's boot for its problems: {error}");
@@ -541,7 +541,7 @@ fn create_android(shared: &Shared, name: &str) -> Result<Arc<dyn UserAndroid>, S
     // Power Mode, which comes with the power.
     let watched = Arc::downgrade(&session);
     if let Err(why) = thread::Builder::new()
-        .name("dsa-display-power".into())
+        .name("pixel-display-power".into())
         .spawn(move || crate::display_power::follow(watched))
     {
         eprintln!("display: cannot follow the displays' refresh rate: {why}");
@@ -578,7 +578,7 @@ fn user_folders() -> crate::devices::shared_folders::MacFolders {
 /// creates one.
 fn apply_settings(
     android: &Arc<dyn UserAndroid>,
-    settings: Option<dsa_host_core::settings::Settings>,
+    settings: Option<pixel_host_core::settings::Settings>,
     build: &str,
 ) {
     android.freeze_when_idle(settings.as_ref().is_some_and(|s| s.freeze));
@@ -590,7 +590,7 @@ fn apply_settings(
         settings.as_ref().is_none_or(|s| s.file_sharing),
         settings
             .as_ref()
-            .map_or_else(dsa_host_core::file_share::all_folders, |s| {
+            .map_or_else(pixel_host_core::file_share::all_folders, |s| {
                 s.shared_folders.clone()
             }),
     );
@@ -616,7 +616,7 @@ fn check_raw_system_disk(
     let build = build.to_string();
     let label = build.clone();
     let spawned = thread::Builder::new()
-        .name("dsa-check-system-disk".into())
+        .name("pixel-check-system-disk".into())
         .spawn(move || {
             // SAFETY: a plain call that sets the calling thread's quality of service.
             unsafe {
@@ -626,7 +626,7 @@ fn check_raw_system_disk(
                 return;
             };
             let cache = cache_root.join(current.cache_key());
-            dsa_host_core::disk::raw_copy::verify_raw_copy_logged(
+            pixel_host_core::disk::raw_copy::verify_raw_copy_logged(
                 &cache.join("system.img"),
                 &current.dir.join("system.vhdx"),
                 &current.dir,
@@ -687,7 +687,7 @@ pub fn serve(
     // image it has, and the reason is shown with the Android version.
     let preset_dir = installer_preset_dir();
     let (updates, updates_disabled) = match open_updates_or_disable(
-        dsa_host_core::update::service::UpdatesConfig {
+        pixel_host_core::update::service::UpdatesConfig {
             preset_dir: preset_dir.as_deref(),
             ..updates_config(&config)
         },
@@ -699,7 +699,7 @@ pub fn serve(
     // Images an older build blamed for this computer's fault are tried again: a start that
     // fails for the computer's sake now is not blamed on them.
     if let Some(line) = updates.as_ref().and_then(|updates| {
-        dsa_host_core::update::service::retry_host_failures(&updates.store, true)
+        pixel_host_core::update::service::retry_host_failures(&updates.store, true)
     }) {
         eprintln!("{build}: {line}");
     }
@@ -713,7 +713,7 @@ pub fn serve(
         };
         let stop = Arc::clone(&stop);
         if let Err(why) = thread::Builder::new()
-            .name("dsa-updates".into())
+            .name("pixel-updates".into())
             .spawn(move || run_update_checks(check, &CurlFetch, stop))
         {
             eprintln!("{build}: starting the update check failed: {why}");
@@ -747,7 +747,7 @@ pub fn serve(
         let android = create_android(&factory, name)?;
         apply_settings(&android, factory.settings.get(name).ok(), &factory.build);
         // Root elevation: the computer's switch, and the level of each of the user's apps.
-        dsa_host_core::root_elevation::apply(android.as_ref(), factory.settings.as_ref(), name);
+        pixel_host_core::root_elevation::apply(android.as_ref(), factory.settings.as_ref(), name);
         Ok(android)
     }));
     let facts = ServiceFacts {
@@ -760,7 +760,7 @@ pub fn serve(
         android_version: config.first_image.as_ref().map(|i| i.version.clone()),
     };
     let reset_shared = Arc::clone(&shared);
-    let reset = dsa_host_core::data_reset::TemplateDataDisk::new(
+    let reset = pixel_host_core::data_reset::TemplateDataDisk::new(
         {
             let disk = user.disk();
             Box::new(move |_: &str| Ok(disk.clone()))
@@ -769,7 +769,7 @@ pub fn serve(
             if disk != reset_shared.user.disk() {
                 return Err(format!("{} is not this user's disk", disk.display()));
             }
-            dsa_host_core::boot::make_fresh_disk(
+            pixel_host_core::boot::make_fresh_disk(
                 &MacDisks,
                 &image_rules(GuestArch::HOST),
                 (
@@ -791,13 +791,13 @@ pub fn serve(
         .with_data_reset(Arc::new(reset))
         .with_settings(Arc::clone(&settings), facts)
         .with_host_memory(Arc::clone(&host_memory))
-        .with_widget_placements(Arc::new(dsa_host_core::widgets::FileWidgetPlacements::new(
+        .with_widget_placements(Arc::new(pixel_host_core::widgets::FileWidgetPlacements::new(
             config.settings_dir(&user),
         )))
         .with_host_logs(Arc::new(move |_: &str| {
             vec![
                 HostFile {
-                    name: "host/dsa-hostd.log".into(),
+                    name: "host/pixel-hostd.log".into(),
                     path: logs_user.agent_log(),
                     only_user: None,
                 },
@@ -834,7 +834,7 @@ pub fn serve(
                 current_image(shared.store(), shared.config.image_dir.as_deref())
                     .ok()
                     .and_then(|current| {
-                        dsa_host_core::arm_translation::default_package(&current.dir)
+                        pixel_host_core::arm_translation::default_package(&current.dir)
                     })
             })
         });
@@ -843,7 +843,7 @@ pub fn serve(
         let androids = androids.clone();
         let (worker_build, stop) = (build.to_string(), Arc::clone(&stop));
         if let Err(error) = thread::Builder::new()
-            .name("dsa-memory-log".into())
+            .name("pixel-memory-log".into())
             .spawn(move || log_memory(&*androids, &*host_memory, &worker_build, &stop))
         {
             eprintln!("{build}: starting the memory log failed: {error}");
@@ -855,10 +855,10 @@ pub fn serve(
         let androids = androids.clone();
         let (worker_build, stop) = (build.to_string(), Arc::clone(&stop));
         if let Err(error) = thread::Builder::new()
-            .name("dsa-idle-vm-trim".into())
+            .name("pixel-idle-vm-trim".into())
             .spawn(move || {
                 let vm = crate::vm_working_set::MacVmWorkingSet { vm: trimmed_vm };
-                dsa_host_core::idle_vm_trim::run(&*androids, &vm, &worker_build, &stop)
+                pixel_host_core::idle_vm_trim::run(&*androids, &vm, &worker_build, &stop)
             })
         {
             eprintln!("{build}: starting the idle VM trim failed: {error}");
@@ -866,7 +866,7 @@ pub fn serve(
     }
     // Google Play, for a user who asks: downloaded from LiteGapps and made ready in the
     // user's own folder.
-    service = service.with_gapps(dsa_host_core::gapps::Source::new(
+    service = service.with_gapps(pixel_host_core::gapps::Source::new(
         Arc::new(CurlFetch),
         config.settings_dir(&user).with_file_name("gapps"),
     ));
@@ -875,9 +875,9 @@ pub fn serve(
     service = service.with_addon_disks({
         let addons = user.addon_disk();
         Arc::new(move |_: &str| {
-            Ok(dsa_host_core::addon_disk::AddonDisk::new(
+            Ok(pixel_host_core::addon_disk::AddonDisk::new(
                 &addons,
-                dsa_host_core::addon_disk::Format::Raw,
+                pixel_host_core::addon_disk::Format::Raw,
             ))
         })
     });
@@ -898,7 +898,7 @@ pub fn serve(
     service.serve(Box::new(listener), Arc::clone(&stop));
     eprintln!("{build}: stopping Android");
     let grace = Duration::from_secs(config.stop_timeout_secs + 15);
-    let not_stopped = dsa_host_core::host_api::UserAndroids::stop_all(&*androids, grace);
+    let not_stopped = pixel_host_core::host_api::UserAndroids::stop_all(&*androids, grace);
     if not_stopped.is_empty() {
         Ok(())
     } else {
@@ -906,7 +906,7 @@ pub fn serve(
     }
 }
 
-/// Where this installation's preset file would be. A preset installer (such as a16) carries installer-preset.json in DSA.app's resources.
+/// Where this installation's preset file would be. A preset installer (such as a16) carries installer-preset.json in Pixel.app's resources.
 fn installer_preset_dir() -> Option<std::path::PathBuf> {
     std::env::current_exe().ok().and_then(|exe| {
         exe.parent()?

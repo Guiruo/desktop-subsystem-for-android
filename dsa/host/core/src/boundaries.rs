@@ -265,7 +265,7 @@ impl Boundaries {
     /// Reads and indexes a file's bytes.
     pub fn from_bytes(data: &[u8]) -> Result<Boundaries, String> {
         if !data.starts_with(MAGIC) {
-            return Err("this is not a DSA boundary file, or one of another format".into());
+            return Err("this is not a Pixel boundary file, or one of another format".into());
         }
         let mut r = Reader {
             data,
@@ -777,7 +777,7 @@ impl BoundaryData {
 }
 
 /// Where the boundary file is for a host program at `exe`: in a `geodata` folder beside it
-/// (Windows), beside its folder (Linux, /usr/lib/dsa/geodata), or in the bundle's Resources
+/// (Windows), beside its folder (Linux, /usr/lib/pixel/geodata), or in the bundle's Resources
 /// (macOS), also from a helper bundle in the app's `Contents/Helpers`, where the macOS device
 /// lender runs. The first that exists, else the first place looked.
 pub fn installed_file(exe: &Path) -> PathBuf {

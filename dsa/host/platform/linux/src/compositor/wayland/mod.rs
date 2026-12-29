@@ -29,8 +29,8 @@ use std::sync::mpsc::Sender;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::compositor::window_hosts::FromHost;
-use dsa_host_core::input::InputEvent;
+use pixel_host_core::compositor::window_hosts::FromHost;
+use pixel_host_core::input::InputEvent;
 use wayland_client::globals::{registry_queue_init, GlobalListContents};
 use wayland_client::protocol::wl_subcompositor::WlSubcompositor;
 use wayland_client::protocol::{
@@ -77,11 +77,11 @@ pub enum Event {
     /// Input for the guest.
     Input(InputEvent),
     /// The desktop's clipboard has this text or image.
-    HostClipboard(dsa_host_core::clipboard::Clip),
+    HostClipboard(pixel_host_core::clipboard::Clip),
     /// Pointer input on a task's picture-in-picture window outside Wayland (X11).
     PipInput {
         task_id: i32,
-        input: dsa_host_core::input::WindowInput,
+        input: pixel_host_core::input::WindowInput,
     },
     /// The window menu of a picture-in-picture window outside Wayland (X11): Alt+Space, or
     /// input on the open menu.
@@ -100,7 +100,7 @@ pub enum Event {
     /// A press of the left button left a task's window (`out`), maybe carrying an app's drag;
     /// `serial` is the press's, which a drag on the desktop starts with.
     DragOut {
-        out: dsa_host_core::drag::DragOut,
+        out: pixel_host_core::drag::DragOut,
         serial: u32,
     },
 }
@@ -187,10 +187,10 @@ pub struct State {
     /// The widget windows on the desktop.
     pub(crate) widgets: widgets::Widgets,
     /// The session's interface language, for the window menu's words.
-    pub(crate) language: dsa_host_core::ui_language::UiLanguage,
+    pub(crate) language: pixel_host_core::ui_language::UiLanguage,
     /// Where each app's overlay windows lie on the desktop, by package.
     pub(crate) overlay_planes:
-        HashMap<String, dsa_host_core::compositor::overlay_windows::OverlayPlane>,
+        HashMap<String, pixel_host_core::compositor::overlay_windows::OverlayPlane>,
 }
 
 /// The connection to the desktop and everything shown on it.
@@ -283,10 +283,10 @@ impl Desktop {
             outputs: HashMap::new(),
             output_refresh: HashMap::new(),
             refresh_recorder: crate::monitor_refresh::RefreshRecorder::new(
-                dsa_host_unix::paths::current_user_tmp(dsa_host_unix::paths::Layout::Linux).ok(),
+                pixel_host_unix::paths::current_user_tmp(pixel_host_unix::paths::Layout::Linux).ok(),
             ),
             density_recorder: crate::monitor_density::DensityRecorder::new(
-                dsa_host_unix::paths::current_user_tmp(dsa_host_unix::paths::Layout::Linux).ok(),
+                pixel_host_unix::paths::current_user_tmp(pixel_host_unix::paths::Layout::Linux).ok(),
             ),
             windows: BTreeMap::new(),
             seat_state: seat::SeatState::default(),

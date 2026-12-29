@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::apk_info::inflate::inflate;
+use pixel_host_core::apk_info::inflate::inflate;
 
 use super::{run_bounded, Bounded};
 
@@ -283,14 +283,14 @@ impl Adb {
         )?;
         let pixels = newest_raw_frame(&recorded.stdout, width, height)
             .ok_or_else(|| screenrecord_failure(name, &size, &recorded))?;
-        let picture = dsa_host_linux::shell::png::Rgba {
+        let picture = pixel_host_linux::shell::png::Rgba {
             width: width as u32,
             height: height as u32,
             pixels,
         };
         let _ = std::fs::write(
             dir.join(format!("{name}-record.png")),
-            dsa_host_linux::shell::png::encode(&picture, false),
+            pixel_host_linux::shell::png::encode(&picture, false),
         );
         Ok(picture.pixels)
     }

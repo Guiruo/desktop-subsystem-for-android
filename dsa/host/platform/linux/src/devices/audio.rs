@@ -4,7 +4,7 @@
 //! PulseAudio's API is what every Linux desktop speaks: PipeWire serves it through
 //! `pipewire-pulse`, and PulseAudio itself where it still runs. The library is loaded when a
 //! stream opens (`libpulse-simple.so.0`, `libpulse.so.0`), so a computer without it still
-//! runs DSA, without sound. Each stream goes to the user's default device and follows it when
+//! runs Pixel, without sound. Each stream goes to the user's default device and follows it when
 //! the user picks another, because no device is named.
 //!
 //! The microphone is read through the simple API. Each output plays through the asynchronous
@@ -21,8 +21,8 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::thread::{self, JoinHandle};
 
-use dsa_host_core::app_audio::AppVolumes;
-use dsa_host_core::audio::{
+use pixel_host_core::app_audio::AppVolumes;
+use pixel_host_core::audio::{
     AudioDevice, CaptureSink, DeviceFormat, Playback, Recording, Renderer, SampleType, SharedBuffer,
 };
 
@@ -120,7 +120,7 @@ fn pulse() -> Result<&'static Pulse, String> {
                 );
             }
             let common = open_library(c"libpulse.so.0");
-            let missing = || "libpulse-simple.so.0 lacks a function DSA uses".to_string();
+            let missing = || "libpulse-simple.so.0 lacks a function Pixel uses".to_string();
             // SAFETY: each symbol is looked up with the type the simple API declares for it.
             unsafe {
                 Ok(Pulse {
@@ -188,7 +188,7 @@ impl Stream {
         let handle = unsafe {
             (pulse.new)(
                 std::ptr::null(),
-                c"Desktop Subsystem for Android".as_ptr(),
+                c"归若的Pixel For Windows".as_ptr(),
                 direction,
                 std::ptr::null(),
                 stream_name.as_ptr(),
@@ -258,7 +258,7 @@ impl Running {
         let delay = Arc::new(AtomicU32::new(0));
         let (thread_stop, thread_delay) = (Arc::clone(&stop), Arc::clone(&delay));
         let thread = thread::Builder::new()
-            .name(format!("dsa-audio-{name}"))
+            .name(format!("pixel-audio-{name}"))
             .spawn(move || run(stream, &thread_stop, &thread_delay))
             .map_err(|e| format!("cannot start the stream's thread: {e}"))?;
         Ok(Running {

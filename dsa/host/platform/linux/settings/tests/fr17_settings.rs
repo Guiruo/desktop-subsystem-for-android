@@ -1,4 +1,4 @@
-//! DSA Settings for Linux, without a display: the requests it makes through the local API,
+//! Pixel Settings for Linux, without a display: the requests it makes through the local API,
 //! what it reads from the answers, what its pages show, its translations and its desktop
 //! files.
 
@@ -6,10 +6,10 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use dsa_settings_linux::api::{Dsa, Failure, Problem};
-use dsa_settings_linux::model::{Client, LogLine, Memory, Outcome, Settings, State, Status};
-use dsa_settings_linux::pages::Page;
-use dsa_settings_linux::view;
+use pixel_settings_linux::api::{Pixel, Failure, Problem};
+use pixel_settings_linux::model::{Client, LogLine, Memory, Outcome, Settings, State, Status};
+use pixel_settings_linux::pages::Page;
+use pixel_settings_linux::view;
 use serde_json::json;
 
 /// A stand-in for the service: it records each command line and answers with `answer`.
@@ -38,7 +38,7 @@ impl Fake {
     }
 }
 
-impl Dsa for Fake {
+impl Pixel for Fake {
     fn run(&self, args: &[String]) -> Result<String, Failure> {
         self.calls.lock().unwrap().push(args.to_vec());
         self.answer.lock().unwrap().clone()
@@ -59,7 +59,7 @@ fn settings_json() -> serde_json::Value {
         "program_updates": false, "image_updates": true,
         "prerelease_updates": true, "update_channel_available": true,
         "image_updates_available": true, "version": "0.1.0",
-        "log_dir": "/var/lib/dsa/logs", "android_version": "17.0.0-1",
+        "log_dir": "/var/lib/pixel/logs", "android_version": "17.0.0-1",
         "developer_mode": false, "adb_port": 58526, "memory_limit_mb": 0,
         "shared_folders": ["Documents", "Pictures"], "advanced_networking": false,
         "network": { "mode": "nat", "addresses": ["10.0.2.15"], "dns_servers": ["10.0.2.3"],
@@ -78,7 +78,7 @@ fn crate_dir() -> PathBuf {
 #[test]
 fn fr17_the_app_has_every_page_the_windows_settings_app_has() {
     let main_window = std::fs::read_to_string(
-        repo().join("dsa/host/platform/windows/settings/DsaSettings/MainWindow.xaml"),
+        repo().join("dsa/host/platform/windows/settings/PixelSettings/MainWindow.xaml"),
     )
     .unwrap();
     // Each page is a pane item: the app's own `PaneItem` (a NavigationViewItem
@@ -158,7 +158,7 @@ fn fr17_settings_of_every_user_ask_for_an_administrator() {
 #[test]
 fn fr17_the_windows_settings_app_makes_the_same_requests() {
     let service = std::fs::read_to_string(
-        repo().join("dsa/host/platform/windows/settings/DsaSettings.Core/DsaService.cs"),
+        repo().join("dsa/host/platform/windows/settings/PixelSettings.Core/PixelService.cs"),
     )
     .unwrap();
     for request in [
@@ -173,7 +173,7 @@ fn fr17_the_windows_settings_app_makes_the_same_requests() {
     ] {
         assert!(
             service.contains(request),
-            "DsaService.cs no longer makes {request}"
+            "PixelService.cs no longer makes {request}"
         );
     }
     let fake = Fake::new(json!({}));
@@ -189,14 +189,14 @@ fn fr17_the_windows_settings_app_makes_the_same_requests() {
         "com.example",
         true,
         Some((412, 915)),
-        dsa_settings_linux::model::DpiScaling::Auto,
+        pixel_settings_linux::model::DpiScaling::Auto,
     )
     .unwrap();
     c.set_app_window(
         "com.example",
         false,
         None,
-        dsa_settings_linux::model::DpiScaling::System,
+        pixel_settings_linux::model::DpiScaling::System,
     )
     .unwrap();
     assert_eq!(
@@ -239,12 +239,12 @@ fn fr17_the_windows_settings_app_makes_the_same_requests() {
 fn fr17_the_device_identity_is_set_and_reset_through_the_service() {
     let fake = Fake::new(json!({
         "chosen": { "model": "Pixel" },
-        "effective": { "model": "Pixel", "brand": "DSA" }
+        "effective": { "model": "Pixel", "brand": "Pixel" }
     }));
     let c = client(&fake, &fake);
     let identity = c.set_identity("model", "Pixel").unwrap();
     assert_eq!(identity.chosen("model"), "Pixel");
-    assert_eq!(identity.effective("brand"), "DSA");
+    assert_eq!(identity.effective("brand"), "Pixel");
     c.set_identity("fingerprint.tags", "").unwrap();
     c.reset_identity().unwrap();
     assert_eq!(
@@ -257,33 +257,33 @@ fn fr17_the_device_identity_is_set_and_reset_through_the_service() {
     );
     assert!(view::identity_problem("brand", "has space").is_some());
     assert!(view::identity_problem("brand", "").is_none());
-    assert!(view::identity_problem("brand", "DSA").is_none());
+    assert!(view::identity_problem("brand", "Pixel").is_none());
 }
 
 #[test]
 fn fr17_the_identity_page_shows_the_computers_values_and_where_defaults_came_from() {
-    let identity = dsa_settings_linux::model::Identity::read(&json!({
+    let identity = pixel_settings_linux::model::Identity::read(&json!({
         "chosen": { "model": "" },
         "effective": {
-            "manufacturer": "Samsung", "model": "NT960XGP-G72AG", "device": "dsa_x86_64",
-            "model_name": "Galaxy Book4 Ultra", "device_name": "BREW-BOOK",
+            "manufacturer": "Google", "model": "Pixel 10 Pro", "device": "pixel_x86_64",
+            "model_name": "Pixel 10 Pro", "device_name": "BREW-BOOK",
             "soc_manufacturer": "Intel", "soc_model": ""
         },
         "sources": {
-            "manufacturer": "computer", "model": "computer", "device": "dsa",
-            "model_name": "computer", "device_name": "computer",
-            "soc_manufacturer": "computer", "soc_model": "dsa"
+            "manufacturer": "pixel", "model": "pixel", "device": "pixel",
+            "model_name": "pixel", "device_name": "computer",
+            "soc_manufacturer": "computer", "soc_model": "pixel"
         }
     }));
-    assert_eq!(identity.effective("model"), "NT960XGP-G72AG");
-    assert_eq!(identity.origin("model"), "computer");
-    assert_eq!(identity.origin("device"), "dsa");
+    assert_eq!(identity.effective("model"), "Pixel 10 Pro");
+    assert_eq!(identity.origin("model"), "pixel");
+    assert_eq!(identity.origin("device"), "pixel");
     assert_eq!(
         identity.origin("fingerprint.type"),
-        "dsa",
-        "not named: DSA's"
+        "pixel",
+        "not named: Pixel's"
     );
-    assert_eq!(identity.computer("model_name"), "Galaxy Book4 Ultra");
+    assert_eq!(identity.computer("model_name"), "Pixel 10 Pro");
     assert_eq!(identity.computer("device_name"), "BREW-BOOK");
     assert_eq!(identity.origin("device_name"), "computer");
     assert_eq!(
@@ -291,17 +291,17 @@ fn fr17_the_identity_page_shows_the_computers_values_and_where_defaults_came_fro
         "Intel"
     );
     assert_ne!(view::computer_value(identity.computer("soc_model")), "");
-    assert_ne!(view::origin_label("computer"), view::origin_label("dsa"));
+    assert_ne!(view::origin_label("computer"), view::origin_label("pixel"));
     assert_ne!(
         view::identity_label("device_name"),
         view::identity_label("fingerprint")
     );
 
-    // A service from before the computer's identity: every default is DSA's.
-    let old = dsa_settings_linux::model::Identity::read(&json!({
-        "chosen": {}, "effective": { "model": "Desktop Subsystem for Android" }
+    // A service from before the computer's identity: every default is Pixel's.
+    let old = pixel_settings_linux::model::Identity::read(&json!({
+        "chosen": {}, "effective": { "model": "Pixel 10 Pro" }
     }));
-    assert_eq!(old.origin("model"), "dsa");
+    assert_eq!(old.origin("model"), "pixel");
     assert_eq!(old.computer("device_name"), "");
 }
 
@@ -327,7 +327,7 @@ fn fr17_settings_are_read_as_the_service_reports_them() {
 
 #[test]
 fn fr17_the_start_button_becomes_restart_while_android_runs() {
-    use dsa_host_core::start_button::{StartAction, StartButton};
+    use pixel_host_core::start_button::{StartAction, StartButton};
     let status = |state: &str| Status::read(&json!({ "state": state }));
 
     let stopped = view::start_button(Some(&status("Stopped")), None);
@@ -357,7 +357,7 @@ fn fr17_the_start_button_becomes_restart_while_android_runs() {
     // An unknown state leaves the button locked.
     assert_eq!(view::start_button(None, None), None);
 
-    // Restart runs `dsa android restart` and waits for Android to run again.
+    // Restart runs `pixel android restart` and waits for Android to run again.
     let fake = Fake::new(json!({ "state": "Active", "restarting": null }));
     let elevated = Fake::new(json!({}));
     let restarted = client(&fake, &elevated).restart().unwrap();
@@ -562,7 +562,7 @@ fn fr17_every_memory_row_has_a_description_in_every_language() {
 
 #[test]
 fn fr17_the_android_page_warns_before_moving_to_an_older_version() {
-    let info = dsa_settings_linux::model::AndroidVersion::read(&json!({
+    let info = pixel_settings_linux::model::AndroidVersion::read(&json!({
         "version": "17.0.0-1", "android_major": 17, "channel": "latest",
         "supported_majors": [16, 17], "target_major": 17
     }));
@@ -585,7 +585,7 @@ fn fr17_the_apps_page_searches_and_reads_refusals() {
     let apps: Vec<_> = [("com.b", "Beta"), ("com.a", "alpha"), ("org.c", "Gamma")]
         .iter()
         .map(|(package, label)| {
-            dsa_settings_linux::model::App::read(&json!({ "package": package, "label": label }))
+            pixel_settings_linux::model::App::read(&json!({ "package": package, "label": label }))
         })
         .collect();
     let all: Vec<&str> = view::filter_apps(&apps, "")
@@ -613,7 +613,7 @@ fn fr17_the_apps_page_searches_and_reads_refusals() {
     assert_eq!(outcome.status, "downgrade");
 
     assert_eq!(view::start_size_index(None), Some(0));
-    let phone = dsa_settings_linux::model::AppWindow::read(
+    let phone = pixel_settings_linux::model::AppWindow::read(
         &json!({ "package": "a", "start_size": [412, 915] }),
     );
     assert_eq!(view::start_size_index(Some(&phone)), Some(1));
@@ -622,9 +622,9 @@ fn fr17_the_apps_page_searches_and_reads_refusals() {
 #[test]
 fn fr17_problems_are_told_apart() {
     let unreachable =
-        Failure::from_client("dsa: cannot reach the DSA service at /run/dsa/host.sock");
+        Failure::from_client("pixel: cannot reach the Pixel service at /run/pixel/host.sock");
     assert_eq!(unreachable.problem, Problem::ServiceUnreachable);
-    assert!(!unreachable.detail.starts_with("dsa: "));
+    assert!(!unreachable.detail.starts_with("pixel: "));
     assert_eq!(Failure::from_client("no").problem, Problem::Refused);
     let fake = Fake::new(json!(null));
     let fake2 = Arc::new(Fake {
@@ -901,7 +901,7 @@ fn fr17_every_string_is_translated_into_every_interface_language() {
     let mut wanted = shown_strings();
     wanted.extend(Page::ALL.iter().map(|p| p.title().to_string()));
     wanted.extend(
-        dsa_settings_linux::model::ALL_FOLDERS
+        pixel_settings_linux::model::ALL_FOLDERS
             .iter()
             .map(|f| f.to_string()),
     );
@@ -1148,15 +1148,15 @@ fn appstream_languages() -> [&'static str; 13] {
 #[test]
 fn fr17_the_desktop_entry_appstream_and_icons_are_there() {
     let data = crate_dir().join("data");
-    let id = dsa_settings_linux::APP_ID;
+    let id = pixel_settings_linux::APP_ID;
     let desktop = std::fs::read_to_string(data.join(format!("{id}.desktop"))).unwrap();
     for key in [
         "[Desktop Entry]",
         "Type=Application",
-        "Name=DSA Settings",
+        "Name=Pixel Settings",
         "Name[ko]=",
         &format!("Icon={id}"),
-        "Exec=/usr/lib/dsa/bin/dsa-settings",
+        "Exec=/usr/lib/pixel/bin/pixel-settings",
         "Categories=",
     ] {
         assert!(desktop.contains(key), "the desktop entry has no {key}");
@@ -1182,8 +1182,8 @@ fn fr17_the_desktop_entry_appstream_and_icons_are_there() {
             .find_map(|line| line.strip_prefix(&format!("Name[{key}]=")))
             .unwrap();
         assert!(
-            name.contains("DSA"),
-            "Name[{key}] does not name DSA: {name}"
+            name.contains("Pixel"),
+            "Name[{key}] does not name Pixel: {name}"
         );
     }
     for lang in appstream_languages() {
@@ -1207,8 +1207,8 @@ fn fr17_the_desktop_entry_appstream_and_icons_are_there() {
     for icon in [
         format!("icons/hicolor/scalable/apps/{id}.svg"),
         format!("icons/hicolor/symbolic/apps/{id}-symbolic.svg"),
-        "icons/hicolor/scalable/apps/io.github.thisisthepy.DSA.svg".into(),
-        "icons/hicolor/symbolic/apps/io.github.thisisthepy.DSA-symbolic.svg".into(),
+        "icons/hicolor/scalable/apps/io.github.guiruo.Pixel.svg".into(),
+        "icons/hicolor/symbolic/apps/io.github.guiruo.Pixel-symbolic.svg".into(),
     ] {
         let svg =
             std::fs::read_to_string(data.join(&icon)).unwrap_or_else(|e| panic!("{icon}: {e}"));
@@ -1265,7 +1265,7 @@ fn fr15_the_release_channel_is_read_and_chosen_as_an_administrator() {
 
 #[test]
 fn fr14_the_updates_page_shows_the_version_followed_and_the_download_with_its_progress() {
-    let read = |value: serde_json::Value| dsa_settings_linux::model::AndroidVersion::read(&value);
+    let read = |value: serde_json::Value| pixel_settings_linux::model::AndroidVersion::read(&value);
     let downloading = read(json!({
         "version": "17.0.0-1", "android_major": 17, "channel": "latest",
         "supported_majors": [16, 17], "target_major": 17,
@@ -1295,7 +1295,7 @@ fn fr14_the_updates_page_shows_the_version_followed_and_the_download_with_its_pr
 
 #[test]
 fn fr14_with_no_image_the_updates_page_says_none_is_installed_not_android_0() {
-    let read = |value: serde_json::Value| dsa_settings_linux::model::AndroidVersion::read(&value);
+    let read = |value: serde_json::Value| pixel_settings_linux::model::AndroidVersion::read(&value);
     let none = read(json!({
         "version": "none", "android_major": 0, "channel": "latest",
         "supported_majors": [16, 17], "target_major": 17
@@ -1315,7 +1315,7 @@ fn fr14_with_no_image_the_updates_page_says_none_is_installed_not_android_0() {
 
 #[test]
 fn fr14_a_downloaded_image_is_applied_without_the_user_restarting() {
-    let read = |value: serde_json::Value| dsa_settings_linux::model::AndroidVersion::read(&value);
+    let read = |value: serde_json::Value| pixel_settings_linux::model::AndroidVersion::read(&value);
     let waiting = read(json!({
         "version": "17.0.0-1", "android_major": 17, "channel": "latest",
         "supported_majors": [16, 17], "target_major": 17,
@@ -1335,7 +1335,7 @@ fn fr14_a_downloaded_image_is_applied_without_the_user_restarting() {
     assert_eq!(idle.restart_pending, None);
 
     // The setting is on unless the service says it is off.
-    let settings = |value: serde_json::Value| dsa_settings_linux::model::Settings::read(&value);
+    let settings = |value: serde_json::Value| pixel_settings_linux::model::Settings::read(&value);
     assert!(settings(json!({"render_gpu": "display"})).image_auto_restart);
     assert!(!settings(json!({"image_auto_restart": false})).image_auto_restart);
 }
@@ -1357,45 +1357,45 @@ fn fr14_check_now_chooses_the_version_already_followed_as_an_administrator() {
 
 #[test]
 fn fr17_the_identity_page_opens_with_this_computer_read_only_and_copies_its_specifications() {
-    // The computer reports its maker and model as Android's defaults; the model chosen for
-    // Android is not the computer's.
-    let identity = dsa_settings_linux::model::Identity::read(&json!({
+    // Pixel's own maker and model are Android's defaults; the model chosen for Android is
+    // not the default the page lists.
+    let identity = pixel_settings_linux::model::Identity::read(&json!({
         "chosen": { "model": "My tablet" },
         "effective": {
-            "manufacturer": "LENOVO", "model": "My tablet", "model_name": "ThinkPad X1",
+            "manufacturer": "Google", "model": "My tablet", "model_name": "Pixel 10 Pro",
             "device_name": "DESK-42", "soc_manufacturer": "Intel", "soc_model": ""
         },
-        "defaults": { "manufacturer": "LENOVO", "model": "21KC" },
+        "defaults": { "manufacturer": "Google", "model": "Pixel 10 Pro" },
         "sources": {
-            "manufacturer": "computer", "model": "computer", "model_name": "computer",
-            "device_name": "computer", "soc_manufacturer": "computer", "soc_model": "dsa"
+            "manufacturer": "pixel", "model": "pixel", "model_name": "pixel",
+            "device_name": "computer", "soc_manufacturer": "computer", "soc_model": "pixel"
         }
     }));
     assert_eq!(identity.of_computer("device_name"), "DESK-42");
-    assert_eq!(identity.of_computer("model"), "21KC");
-    assert_eq!(identity.computer_make_model(), "LENOVO 21KC");
+    assert_eq!(identity.of_computer("model"), "Pixel 10 Pro");
+    assert_eq!(identity.computer_make_model(), "Google Pixel 10 Pro");
     assert_eq!(identity.of_computer("soc_model"), "");
     let text = identity.about_text(|key| key.to_string(), "?");
     let lines: Vec<&str> = text.lines().collect();
-    assert_eq!(lines.len(), dsa_settings_linux::model::ABOUT_KEYS.len());
+    assert_eq!(lines.len(), pixel_settings_linux::model::ABOUT_KEYS.len());
     assert_eq!(lines[0], "device_name	DESK-42");
     assert_eq!(lines[5], "soc_model	?");
-    // A default that is DSA's own is not this computer's.
-    let dsa = dsa_settings_linux::model::Identity::read(&json!({
-        "chosen": {}, "effective": { "manufacturer": "thisisthepy" },
-        "defaults": { "manufacturer": "thisisthepy" }, "sources": { "manufacturer": "dsa" }
+    // Pixel's own default manufacturer is listed even though it is not the firmware's.
+    let pixel = pixel_settings_linux::model::Identity::read(&json!({
+        "chosen": {}, "effective": { "manufacturer": "Google" },
+        "defaults": { "manufacturer": "Google" }, "sources": { "manufacturer": "pixel" }
     }));
-    assert_eq!(dsa.of_computer("manufacturer"), "");
+    assert_eq!(pixel.of_computer("manufacturer"), "Google");
 }
 
 #[test]
 fn fr17_the_command_line_group_offers_one_copy_button_per_command() {
     // The group once showed a single command, and the other settings apps showed
-    // "dsa status | dsa settings | dsa memory" on one line, which reads as a shell pipeline and
+    // "pixel status | pixel settings | pixel memory" on one line, which reads as a shell pipeline and
     // could not be copied. Each command is its own row with a button that copies only it.
     assert_eq!(
         view::COMMAND_LINE_COMMANDS,
-        ["dsa status", "dsa settings", "dsa memory"]
+        ["pixel status", "pixel settings", "pixel memory"]
     );
     for command in view::COMMAND_LINE_COMMANDS {
         assert!(!command.contains(" | "), "{command:?} reads as a pipeline");

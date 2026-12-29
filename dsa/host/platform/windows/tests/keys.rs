@@ -2,8 +2,8 @@
 //! turn them into the guest's key events.
 #![cfg(windows)]
 
-use dsa_host_core::keys::keycode;
-use dsa_host_windows::app_window::keys::{guest_key, scan_and_extended};
+use pixel_host_core::keys::keycode;
+use pixel_host_windows::app_window::keys::{guest_key, scan_and_extended};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::*;
 
 #[test]
@@ -117,7 +117,7 @@ fn fr16_the_scan_code_and_extended_flag_come_from_the_lparam() {
 
 #[test]
 fn fr6_a_key_that_types_a_character_is_told_by_the_character_queued_for_it() {
-    use dsa_host_windows::app_window::keys::types_text;
+    use pixel_host_windows::app_window::keys::types_text;
     use windows_sys::Win32::UI::WindowsAndMessaging::{WM_CHAR, WM_DEADCHAR, WM_SYSCHAR};
     // A letter, a German layout's sharp s, a space: text.
     for unit in [u16::from(b'a'), 0xdf, u16::from(b' ')] {

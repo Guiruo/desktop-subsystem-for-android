@@ -17,7 +17,7 @@ use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use dsa_transport::Connector;
+use pixel_transport::Connector;
 
 use crate::host_api::HostApiClient;
 use crate::notifications::Notification;
@@ -29,9 +29,9 @@ use crate::ui_language::UiLanguage;
 pub const CRASH_PREFIX: &str = "Android crashed (";
 
 /// The key of the host's notice that Android stopped unexpectedly. It is under the prefix of
-/// the host's notices about recoveries, so every platform shows it as DSA's own, with nothing
+/// the host's notices about recoveries, so every platform shows it as Pixel's own, with nothing
 /// for Android to open or dismiss.
-pub const NOTICE_KEY: &str = "dsa:recovery:android-crashed";
+pub const NOTICE_KEY: &str = "pixel:recovery:android-crashed";
 
 /// How many console lines before a crash are kept for its report: enough for an oops, its
 /// registers and its call trace.
@@ -67,10 +67,10 @@ impl ConsoleEvent {
     pub fn sentence(&self) -> &'static str {
         match self {
             ConsoleEvent::KernelPanic => {
-                "Android's kernel panicked and its VM restarted by itself, so DSA stopped it"
+                "Android's kernel panicked and its VM restarted by itself, so Pixel stopped it"
             }
             ConsoleEvent::Reset => {
-                "Android's VM restarted by itself while it ran, so DSA stopped it"
+                "Android's VM restarted by itself while it ran, so Pixel stopped it"
             }
         }
     }
@@ -418,7 +418,7 @@ pub fn watch_in_background(
     log: Arc<dyn Fn(&str) + Send + Sync>,
 ) -> std::io::Result<thread::JoinHandle<()>> {
     thread::Builder::new()
-        .name("dsa-crash-watch".into())
+        .name("pixel-crash-watch".into())
         .spawn(move || {
             let mut notices = CrashNotices::new();
             // A computer that cannot run Android at all is told the same way, with what to

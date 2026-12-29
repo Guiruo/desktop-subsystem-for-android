@@ -1,4 +1,4 @@
-//! The graphics renderer in a process of its own, `dsa-gfx`, and the window manager that
+//! The graphics renderer in a process of its own, `pixel-gfx`, and the window manager that
 //! starts it.
 //!
 //! The renderer (gfxstream) owns the guest's graphics streams and the render GPU, and puts
@@ -34,29 +34,29 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_protocol::renderer::types::{
+use pixel_protocol::renderer::types::{
     envelope::Body, DeviceState, MemoryReport, Note, RendererLog, Role, Start, Started, Stop,
     Target, TargetRequest,
 };
-use dsa_protocol::renderer::{
+use pixel_protocol::renderer::{
     decode_body, local_hello, renderer_connect, send_on, window_manager_accept,
 };
-use dsa_transport::{Connection, FrameSender, TransportError};
+use pixel_transport::{Connection, FrameSender, TransportError};
 
 use crate::android_presence::SharedPresence;
 use crate::memory::{floor_line, mib, FloorMemory, HeldMemory, RendererMemory};
 
 /// The renderer's program name, without the platform's extension.
-pub const RENDERER_PROGRAM: &str = "dsa-gfx";
+pub const RENDERER_PROGRAM: &str = "pixel-gfx";
 
-/// The argument that tells the renderer where its window manager waits: `dsa-gfx
+/// The argument that tells the renderer where its window manager waits: `pixel-gfx
 /// --window-manager <address>`, where the address is a pipe name (Windows) or a socket's
 /// descriptor or path (Linux, macOS).
 pub const WINDOW_MANAGER_ARGUMENT: &str = "--window-manager";
 
 /// Where the renderer finds its window manager's address when it is not given as an
 /// argument: a test that runs the renderer inside its own test program passes it this way.
-pub const ADDRESS_VARIABLE: &str = "DSA_RENDERER_ADDRESS";
+pub const ADDRESS_VARIABLE: &str = "PIXEL_RENDERER_ADDRESS";
 
 /// The window manager's address from the renderer's arguments (`--window-manager
 /// <address>`), else from [`ADDRESS_VARIABLE`].
@@ -419,7 +419,7 @@ pub fn renderer_memory_line(
 }
 
 /// One guest process's Vulkan device and what it cost the renderer beside its allocations, as
-/// the renderer lists it (`dsa_gfx_describe_device_costs`).
+/// the renderer lists it (`pixel_gfx_describe_device_costs`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DeviceCost {
     pub pid: u32,
@@ -859,7 +859,7 @@ fn run_one(
 }
 
 fn send(connection: &mut dyn Connection, body: Body) -> Result<(), TransportError> {
-    dsa_protocol::renderer::send(connection, body)
+    pixel_protocol::renderer::send(connection, body)
 }
 
 /// Waits for the renderer's `Started`. `None` when the window manager is stopping, or the
@@ -1004,7 +1004,7 @@ pub fn spawn_supervisor(
     stop: Arc<AtomicBool>,
 ) -> std::io::Result<thread::JoinHandle<()>> {
     thread::Builder::new()
-        .name("dsa-wm-renderer".into())
+        .name("pixel-wm-renderer".into())
         .spawn(move || supervise(&mut *launcher, &*handler, &build, &stop))
 }
 
@@ -1055,7 +1055,7 @@ pub fn spawn_supervisor_for(
         presence: Arc::clone(&presence),
     };
     thread::Builder::new()
-        .name("dsa-wm-renderer".into())
+        .name("pixel-wm-renderer".into())
         .spawn(move || {
             let wanted = move || presence.renderer_wanted();
             supervise_while(&mut *launcher, &handler, &build, &stop, &wanted)
@@ -1396,7 +1396,7 @@ impl WindowManagerLink {
 /// (an app's hardware bitmaps and icons, its glyph caches, SurfaceFlinger's buffers). A fresh
 /// renderer has none of them, and Android's apps do not make them again: on the owner's PC,
 /// after the window manager alone was ended and started again, every app drew only its solid
-/// shapes, with no text, no images and black icons, until DSA was stopped and started. A
+/// shapes, with no text, no images and black icons, until Pixel was stopped and started. A
 /// renderer that is taken over keeps all of it, and the apps never notice.
 pub const ADOPTION_WAIT: Duration = Duration::from_secs(60);
 
@@ -1623,7 +1623,7 @@ pub fn follow_device_state(
     read: Box<dyn Fn() -> (u64, u64) + Send>,
 ) -> std::io::Result<thread::JoinHandle<()>> {
     thread::Builder::new()
-        .name("dsa-gfx-device-state".into())
+        .name("pixel-gfx-device-state".into())
         .spawn(move || {
             let mut watch = DeviceWatch::new();
             while !link.is_ended() {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks the version rules of the release channels: a stable DSA release moves only
+# Checks the version rules of the release channels: a stable Pixel release moves only
 # major.minor with patch 0, a pre-release moves only the patch on the newest stable's
 # major.minor, and a development build leads up to the next pre-release. The image lists
 # installed stable computers read name stable images only, and image releases are never

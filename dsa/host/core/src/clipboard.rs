@@ -13,7 +13,7 @@
 use std::io::Cursor;
 use std::sync::Arc;
 
-use dsa_protocol::control;
+use pixel_protocol::control;
 
 /// The longest text that crosses, in bytes of UTF-8.
 ///
@@ -513,7 +513,7 @@ const SYNC_POLL: std::time::Duration = std::time::Duration::from_millis(50);
 /// not cross ([`Clip::check`]) is logged through `note` and left out. The service decides
 /// whether anything crosses, from the user's clipboard setting.
 pub fn sync(
-    mut connector: Box<dyn dsa_transport::Connector>,
+    mut connector: Box<dyn pixel_transport::Connector>,
     build: &str,
     clipboard: &mut dyn HostClipboard,
     changes: std::sync::mpsc::Receiver<Clip>,

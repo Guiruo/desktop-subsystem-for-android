@@ -21,7 +21,7 @@ for workflow in .github/workflows/test-image.yml .github/workflows/release-image
 done
 
 # DocumentsUI is built in the Framework build's services tree and kept for the image.
-grep -Fq '"$DSA_TRANSLATOR_WORK/default-apps"' .github/workflows/framework.yml
+grep -Fq '"$PIXEL_TRANSLATOR_WORK/default-apps"' .github/workflows/framework.yml
 grep -Fq 'name: default-app-documentsui-${{ matrix.android }}-${{ steps.pins.outputs.version }}' .github/workflows/framework.yml
 grep -Fq 'name="default-app-documentsui-$android-$version"' .github/scripts/apps/download-documentsui.sh
 

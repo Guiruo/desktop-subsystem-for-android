@@ -5,19 +5,19 @@ use std::path::PathBuf;
 use std::thread;
 use std::time::Duration;
 
-use dsa_protocol::renderer::types::{
+use pixel_protocol::renderer::types::{
     envelope::Body, DeviceState, Envelope, FrameDone, RejectReason, Role, Target, TargetRequest,
 };
-use dsa_protocol::renderer::{
+use pixel_protocol::renderer::{
     decode, decode_body, encode_body, local_hello, renderer_connect, window_manager_accept,
     HandshakeError, SCHEMA_HASH, SCHEMA_HASH_HEX,
 };
-use dsa_protocol_schema::{schema_hash, to_hex};
-use dsa_transport::{memory, Connection, Connector, Listener};
+use pixel_protocol_schema::{schema_hash, to_hex};
+use pixel_transport::{memory, Connection, Connector, Listener};
 
 const WAIT: Duration = Duration::from_secs(5);
 
-type Hello = dsa_protocol::renderer::types::Hello;
+type Hello = pixel_protocol::renderer::types::Hello;
 
 fn connected() -> (Box<dyn Connection>, Box<dyn Connection>) {
     let (mut listener, mut connector) = memory::pair();
@@ -52,7 +52,7 @@ fn pr2_the_renderer_hash_matches_its_definition() {
     assert_eq!(
         schema_hash(&definition),
         SCHEMA_HASH,
-        "renderer.proto changed without regenerating; run dsa-protocol-codegen"
+        "renderer.proto changed without regenerating; run pixel-protocol-codegen"
     );
     assert_eq!(to_hex(&SCHEMA_HASH), SCHEMA_HASH_HEX);
     let file = std::fs::read_to_string(protocol_dir().join("renderer.sha256")).unwrap();

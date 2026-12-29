@@ -2,8 +2,8 @@
 //!
 //! On macOS no privilege is needed to run a VM: a process signed with the
 //! `com.apple.security.virtualization` entitlement may create one. So the host is a per-user
-//! launchd agent, `dsa-hostd`, which runs as the user, owns that user's VM, and serves the
-//! local API on a Unix socket in the user's own folder (`dsa-host-unix`). There is no system
+//! launchd agent, `pixel-hostd`, which runs as the user, owns that user's VM, and serves the
+//! local API on a Unix socket in the user's own folder (`pixel-host-unix`). There is no system
 //! service between the user and their Android.
 //!
 //! The VM boots the same image as the Windows host: the kernel (`Image` on Apple silicon,
@@ -22,16 +22,16 @@
 //!   drag and drop, and opening links and files on the host.
 //! - [`devices`]: sound, video decoding, cameras, location, printing, web links, shared
 //!   folders, game controllers, and the system settings each user's Android follows, lent by
-//!   the user's device lender (`dsa-devices`).
+//!   the user's device lender (`pixel-devices`).
 //! - [`power`]: the Mac's battery, Low Power Mode, and its sleep and wake, which each user's
 //!   Android follows.
-//! - [`wm`]: the window manager (`dsa-wm`): the renderer, the guest's graphics streams, and
+//! - [`wm`]: the window manager (`pixel-wm`): the renderer, the guest's graphics streams, and
 //!   one window host per app, each given its tasks' frames.
-//! - [`ui_language`]: which of DSA's languages the host's own words are in, from the user's
+//! - [`ui_language`]: which of Pixel's languages the host's own words are in, from the user's
 //!   preferred languages.
 //! - [`root_approval`]: the administrator dialog an Android app's root request waits for,
 //!   through Authorization Services.
-//! - [`keychain`], [`secure_enclave`] and `host_services`: the app data backup in `~/DSA Backup`,
+//! - [`keychain`], [`secure_enclave`] and `host_services`: the app data backup in `~/Pixel Backup`,
 //!   the passkey check and KeyMint's root key: the backup key in the user's login keychain, the
 //!   KeyMint root key sealed by the Secure Enclave first.
 //! - `host_certificates`: the root certificates the administrator's and the user's trust
@@ -60,7 +60,7 @@ pub mod shell;
 pub mod ui_language;
 pub mod user_disk;
 /// The image's VHDX disks read into raw images, shared with the Linux host.
-pub use dsa_host_unix::vhdx;
+pub use pixel_host_unix::vhdx;
 pub mod vm_config;
 pub mod wm;
 

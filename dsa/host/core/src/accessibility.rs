@@ -22,8 +22,8 @@ use std::fmt;
 use std::sync::mpsc::Receiver;
 use std::time::{Duration, Instant};
 
-use dsa_protocol::control;
-use dsa_protocol::host_api::types as wire;
+use pixel_protocol::control;
+use pixel_protocol::host_api::types as wire;
 
 use crate::input::WindowGeometry;
 use crate::tasks::Bounds;
@@ -435,7 +435,7 @@ pub fn focus_trace_line(
 
 /// The host service's focus trace line as its log keeps it: after the ID of the user whose
 /// Android the move came from (`S-1-5-21-...: `). The service's log is shared by every user,
-/// and a user's diagnostics (`dsa logs collect`) keep only the lines about that user, so the
+/// and a user's diagnostics (`pixel logs collect`) keep only the lines about that user, so the
 /// line reaches the archive of the user whose window raised the same move, and no one else's.
 pub fn service_focus_trace_line(user: &str, line: &str) -> String {
     format!("{user}: {line}")

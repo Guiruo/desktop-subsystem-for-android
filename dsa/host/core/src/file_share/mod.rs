@@ -24,8 +24,8 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_protocol::auth::BootSecret;
-use dsa_transport::{Connection, Listener, TransportError};
+use pixel_protocol::auth::BootSecret;
+use pixel_transport::{Connection, Listener, TransportError};
 
 /// The vsock port of the host's file server.
 pub const SHARE_PORT: u32 = 5590;
@@ -194,7 +194,7 @@ pub fn serve_shares(
         };
         let (host, sharing, stop) = (Arc::clone(&host), Arc::clone(&sharing), Arc::clone(&stop));
         let spawned = thread::Builder::new()
-            .name("dsa-file-share".into())
+            .name("pixel-file-share".into())
             .spawn(move || {
                 let served = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     serve_connection(connection, &*host, &sharing, &secret, &*stop)
@@ -221,7 +221,7 @@ pub fn serve_connection(
     secret: &BootSecret,
     stop: &dyn Fn() -> bool,
 ) -> Result<(), String> {
-    let nonce = dsa_protocol::auth::nonce()?;
+    let nonce = pixel_protocol::auth::nonce()?;
     connection
         .send(&nonce)
         .map_err(|e| format!("sending the nonce: {e}"))?;

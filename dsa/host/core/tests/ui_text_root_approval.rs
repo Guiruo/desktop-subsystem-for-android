@@ -3,10 +3,10 @@
 
 use std::time::Duration;
 
-use dsa_host_core::root_approval::{ApprovalRequest, Purpose};
-use dsa_host_core::tasks::AppInfo;
-use dsa_host_core::ui_language::{placeholders, UiLanguage};
-use dsa_host_core::ui_text::root_approval::{
+use pixel_host_core::root_approval::{ApprovalRequest, Purpose};
+use pixel_host_core::tasks::AppInfo;
+use pixel_host_core::ui_language::{placeholders, UiLanguage};
+use pixel_host_core::ui_text::root_approval::{
     confirm_text, confirm_text_for, confirm_words, time_limit_text, time_words, AskedWords,
 };
 
@@ -95,7 +95,7 @@ fn fr17_the_root_prompt_speaks_every_language() {
         assert!(shown.text.contains("id -u"), "{language:?}");
         assert!(shown.text.contains("90"), "{language:?}: {}", shown.text);
         assert!(!shown.text.contains('{'), "{language:?}: {}", shown.text);
-        assert!(shown.text.contains("Desktop Subsystem for Android"));
+        assert!(shown.text.contains("归若的Pixel For Windows"));
         let unnamed = confirm_text(" ", "", "id", language);
         assert!(unnamed.caption.contains("Android"), "{language:?}");
     }

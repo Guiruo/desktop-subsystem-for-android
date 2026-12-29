@@ -30,7 +30,7 @@
 
 use std::time::Duration;
 
-/// The partition the host's disk for zram has (`dsa_host_core::disk::zram_backing`).
+/// The partition the host's disk for zram has (`pixel_host_core::disk::zram_backing`).
 pub const PARTITION_NAME: &str = "dsa_zram_backing";
 /// The dm-crypt mapping's name.
 pub const MAPPING_NAME: &str = "dsa-zram-backing";

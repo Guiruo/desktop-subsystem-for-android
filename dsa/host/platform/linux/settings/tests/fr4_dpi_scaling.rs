@@ -1,12 +1,12 @@
-//! How each app's windows follow a monitor of another scale, on the Apps page of DSA Settings
-//! for Linux, without a display: what it reads from `dsa app-window`, what it sends, and how it
+//! How each app's windows follow a monitor of another scale, on the Apps page of Pixel Settings
+//! for Linux, without a display: what it reads from `pixel app-window`, what it sends, and how it
 //! shows System (forced) while Android cannot do it yet.
 
 use std::sync::{Arc, Mutex};
 
-use dsa_settings_linux::api::{Dsa, Failure, Problem};
-use dsa_settings_linux::model::{AppWindow, Client, DpiScaling};
-use dsa_settings_linux::view;
+use pixel_settings_linux::api::{Pixel, Failure, Problem};
+use pixel_settings_linux::model::{AppWindow, Client, DpiScaling};
+use pixel_settings_linux::view;
 use serde_json::json;
 
 /// A stand-in for the service: it records each command line and gives the answer the test
@@ -32,7 +32,7 @@ impl Fake {
     }
 }
 
-impl Dsa for Fake {
+impl Pixel for Fake {
     fn run(&self, args: &[String]) -> Result<String, Failure> {
         let line = args.join(" ");
         self.calls.lock().unwrap().push(line.clone());
@@ -78,7 +78,7 @@ fn fr4_dpi_scaling_choice_is_read_and_sent() {
         .find(|w| w.package == "com.example.reader")
         .unwrap();
     assert_eq!(reader.dpi_scaling, DpiScaling::System);
-    // A dsa that names nothing for an app leaves it automatic.
+    // A pixel that names nothing for an app leaves it automatic.
     let notes = list
         .apps
         .iter()
@@ -101,7 +101,7 @@ fn fr4_dpi_scaling_choice_is_read_and_sent() {
 
 #[test]
 fn fr4_system_forced_is_marked_not_available_yet() {
-    // A dsa that does not say whether Android can do it counts as one that cannot yet.
+    // A pixel that does not say whether Android can do it counts as one that cannot yet.
     let fake = Fake::new(&[(
         "app-window --json",
         json!({"apps": [{"package": "com.example.reader", "dpi_scaling": "system-forced"}]}),
@@ -156,7 +156,7 @@ fn fr4_youtube_scales_the_system_way_by_default() {
         view::dpi_scaling_choices_for(false, false)[0].0,
         "Automatic (app)"
     );
-    // A dsa that does not name the list has none.
+    // A pixel that does not name the list has none.
     let fake = Fake::new(&[("app-window --json", json!({"apps": []}))]);
     assert!(client(fake)
         .app_window_list()
@@ -184,7 +184,7 @@ fn fr4_the_users_choice_wins_over_the_built_in_list() {
 }
 
 #[test]
-fn fr4_dpi_scaling_words_are_the_ones_dsa_takes() {
+fn fr4_dpi_scaling_words_are_the_ones_pixel_takes() {
     let codes: Vec<&str> = DpiScaling::ALL.iter().map(|s| s.code()).collect();
     assert_eq!(codes, ["auto", "app", "system", "system-forced"]);
     for scaling in DpiScaling::ALL {

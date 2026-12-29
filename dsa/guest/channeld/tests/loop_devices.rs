@@ -1,7 +1,7 @@
 //! Which file backs each loop device and whether the kernel reads it with direct I/O, as the
 //! daemon logs it once Android has booted.
 
-use dsa_guest_channeld::loop_devices::{
+use pixel_guest_channeld::loop_devices::{
     encrypted_direct_io, mount_of, parse, summary_line, unescape, LoopDevice,
 };
 

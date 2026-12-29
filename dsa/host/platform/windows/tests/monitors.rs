@@ -2,11 +2,11 @@
 
 use std::path::PathBuf;
 
-use dsa_host_core::guest_display::{with_display_size, Monitor};
-use dsa_host_windows::monitors::{record_path, recorded_display, recorded_monitors, write_record};
+use pixel_host_core::guest_display::{with_display_size, Monitor};
+use pixel_host_windows::monitors::{record_path, recorded_display, recorded_monitors, write_record};
 
 fn empty_dir(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("dsa-monitors-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("pixel-monitors-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
@@ -74,8 +74,8 @@ fn fr4_the_service_reads_the_monitors_the_users_session_recorded() {
 
 #[test]
 fn fr4_android_starts_at_the_main_monitors_density() {
-    use dsa_host_core::guest_display::with_display_density;
-    use dsa_host_windows::monitors::{recorded_density, write_density_record};
+    use pixel_host_core::guest_display::with_display_density;
+    use pixel_host_windows::monitors::{recorded_density, write_density_record};
     let dir = empty_dir("density");
     // No record: a 100% monitor's.
     assert_eq!(recorded_density(&dir), 130);
@@ -113,8 +113,8 @@ fn fr4_a_record_that_is_not_text_is_no_record() {
 
 #[test]
 fn fr10_battery_saver_caps_the_guest_refresh_rate_the_users_session_recorded() {
-    use dsa_host_core::guest_refresh::refresh_rate;
-    use dsa_host_windows::monitors::{recorded_refresh, write_refresh_record};
+    use pixel_host_core::guest_refresh::refresh_rate;
+    use pixel_host_windows::monitors::{recorded_refresh, write_refresh_record};
     let dir = empty_dir("refresh");
     assert_eq!(recorded_refresh(&dir), None);
     write_refresh_record(&dir, 120).unwrap();
@@ -127,7 +127,7 @@ fn fr10_battery_saver_caps_the_guest_refresh_rate_the_users_session_recorded() {
 
 #[test]
 fn fr10_a_monitor_at_the_hardwares_default_rate_has_no_known_rate() {
-    use dsa_host_windows::monitors::frequency_hz;
+    use pixel_host_windows::monitors::frequency_hz;
     assert_eq!(frequency_hz(0), 0);
     assert_eq!(frequency_hz(1), 0);
     assert_eq!(frequency_hz(144), 144);

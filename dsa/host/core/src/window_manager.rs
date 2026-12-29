@@ -70,19 +70,19 @@ impl<H: WindowManagerHost> WindowManagerKeeper<H> {
                 self.next_start = Some(now + retry_after(self.starts));
                 self.waiting = if self.starts > KEEPS_EXITING_AFTER {
                     format!(
-                        "the DSA Window Manager keeps exiting (started {} times), and Android \
+                        "the Pixel Window Manager keeps exiting (started {} times), and Android \
                          cannot boot without its renderer. Its log says why",
                         self.starts
                     )
                 } else {
-                    "the DSA Window Manager is starting; Android needs its renderer".to_string()
+                    "the Pixel Window Manager is starting; Android needs its renderer".to_string()
                 };
                 eprintln!("window manager: started it (start {})", self.starts);
             }
             Err(why) => {
                 self.next_start = Some(now + FAILED_RETRY);
                 self.waiting = format!(
-                    "the DSA Window Manager is not running and cannot be started, and Android \
+                    "the Pixel Window Manager is not running and cannot be started, and Android \
                      cannot boot without its renderer: {why}"
                 );
             }

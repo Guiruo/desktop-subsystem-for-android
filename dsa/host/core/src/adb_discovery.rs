@@ -5,7 +5,7 @@
 //! watches the user's adb server (`127.0.0.1:5037`, or the port `ANDROID_ADB_SERVER_PORT`
 //! names). When the server runs and does not list `127.0.0.1:<adb port>`, the host asks it to
 //! connect, with the server's own `host:connect` request, so Android Studio and `adb devices`
-//! show DSA with nothing typed. adb itself is never looked for or run: the host speaks the adb
+//! show Pixel with nothing typed. adb itself is never looked for or run: the host speaks the adb
 //! server protocol on the server's socket. A request is four hex digits giving its length,
 //! then the request; the server answers `OKAY` followed by a length-prefixed answer, or `FAIL`
 //! followed by a length-prefixed reason.
@@ -14,9 +14,9 @@
 //! The server holds it until the server ends, so its end marks the end of that server
 //! instance: a restart is seen even when the new server is up again before the next look.
 //!
-//! A user who runs `adb disconnect` means it. When DSA was attached as a ready device, the
-//! same server instance still runs, and DSA is gone from its list, the host leaves it alone
-//! until that server ends and another starts. Turning developer mode off detaches DSA with
+//! A user who runs `adb disconnect` means it. When Pixel was attached as a ready device, the
+//! same server instance still runs, and Pixel is gone from its list, the host leaves it alone
+//! until that server ends and another starts. Turning developer mode off detaches Pixel with
 //! `host:disconnect`. Turning auto-connect off stops the watching and sends nothing at all.
 //!
 //! **mDNS.** While developer mode is on, the platform advertises the port as an `_adb._tcp`
@@ -50,7 +50,7 @@ pub const MDNS_SERVICE_TYPE: &str = "_adb._tcp";
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(1);
 
 /// How long one answer of the adb server may take. `host:connect` waits for the TCP connect
-/// to DSA's own loopback port, which is quick.
+/// to Pixel's own loopback port, which is quick.
 const REPLY_TIMEOUT: Duration = Duration::from_secs(10);
 
 /// The most connect attempts in a row that wait an extra look each before the next one.
@@ -72,7 +72,7 @@ pub fn serial(port: u16) -> String {
 
 /// The mDNS instance name of developer mode's port. adb shows it in `adb mdns services`.
 pub fn mdns_instance_name(port: u16) -> String {
-    format!("adb-DSA-{port}")
+    format!("adb-Pixel-{port}")
 }
 
 /// One connection to the adb server.
@@ -224,13 +224,13 @@ pub enum AutoConnectState {
     /// Developer mode or auto-connect is off, so the host does not watch the adb server.
     #[default]
     Off,
-    /// No adb server runs on this computer yet. The host attaches DSA when one starts.
+    /// No adb server runs on this computer yet. The host attaches Pixel when one starts.
     WaitingForServer,
     /// The adb server runs, but Android is not running or adb in Android has not answered yet.
     WaitingForAndroid,
-    /// The adb server lists DSA as a ready device.
+    /// The adb server lists Pixel as a ready device.
     Attached,
-    /// The user detached DSA from this adb server. The host attaches it again only once the
+    /// The user detached Pixel from this adb server. The host attaches it again only once the
     /// server restarts.
     Detached,
 }
@@ -283,13 +283,13 @@ pub struct AutoConnect {
     link: AdbServerLink,
     /// The `host:track-devices` connection of the server instance being watched.
     instance: Option<Box<dyn AdbServerStream>>,
-    /// The port DSA asked this server to connect, or saw it list.
+    /// The port Pixel asked this server to connect, or saw it list.
     ours: Option<u16>,
     /// The port this server listed as a ready device.
     attached: Option<u16>,
-    /// Set when the user detached DSA from this server instance.
+    /// Set when the user detached Pixel from this server instance.
     stay_away: bool,
-    /// Connect attempts in a row that did not end with DSA ready, and the looks still to wait
+    /// Connect attempts in a row that did not end with Pixel ready, and the looks still to wait
     /// before the next.
     attempts: u32,
     wait_looks: u32,
@@ -517,7 +517,7 @@ struct WatchShared {
 }
 
 /// Runs [`AutoConnect`] on a thread of its own, looking every interval and at once when
-/// developer mode or the setting changes. Dropping it detaches DSA as developer mode's end
+/// developer mode or the setting changes. Dropping it detaches Pixel as developer mode's end
 /// does, then stops.
 pub struct AutoConnectWatcher {
     shared: Arc<WatchShared>,
@@ -546,7 +546,7 @@ impl AutoConnectWatcher {
         let thread = {
             let shared = Arc::clone(&shared);
             thread::Builder::new()
-                .name("dsa-adb-auto-connect".into())
+                .name("pixel-adb-auto-connect".into())
                 .spawn(move || watch(AutoConnect::new(link), guest_ready, interval, shared))?
         };
         Ok(AutoConnectWatcher {
@@ -949,7 +949,7 @@ mod tests {
 
     #[test]
     fn fr20_the_mdns_name_carries_the_port() {
-        assert_eq!(mdns_instance_name(58526), "adb-DSA-58526");
+        assert_eq!(mdns_instance_name(58526), "adb-Pixel-58526");
         assert_eq!(MDNS_SERVICE_TYPE, "_adb._tcp");
     }
 }

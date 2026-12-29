@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-<!-- The APK Installer: an open cardboard box, three-quarter view, left flap raised. DSA's own
-     drawing, with no DSA mark on it, so it reads as "install a package" at every size. -->
+<!-- The APK Installer: an open cardboard box, three-quarter view, left flap raised. Pixel's own
+     drawing, with no Pixel mark on it, so it reads as "install a package" at every size. -->
 <defs>
 <linearGradient id="front" x1="40" y1="70" x2="165" y2="250" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#DEB87F"/><stop offset="1" stop-color="#D3A564"/></linearGradient>
 <linearGradient id="side" x1="190" y1="90" x2="195" y2="250" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C38C45"/><stop offset="0.15" stop-color="#CD984F"/><stop offset="1" stop-color="#C9924B"/></linearGradient>

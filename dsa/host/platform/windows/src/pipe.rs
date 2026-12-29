@@ -11,9 +11,9 @@ use std::ffi::c_void;
 use std::io::{self, Read, Write};
 use std::time::{Duration, Instant};
 
-use dsa_transport::local::{LocalListener, Peer};
-use dsa_transport::stream::{FramedConnection, StreamSocket};
-use dsa_transport::{Connection, Connector, TransportError};
+use pixel_transport::local::{LocalListener, Peer};
+use pixel_transport::stream::{FramedConnection, StreamSocket};
+use pixel_transport::{Connection, Connector, TransportError};
 use windows_sys::Win32::Foundation::{
     CloseHandle, DuplicateHandle, LocalFree, DUPLICATE_SAME_ACCESS, ERROR_BROKEN_PIPE,
     ERROR_CANNOT_IMPERSONATE, ERROR_IO_PENDING, ERROR_NO_DATA, ERROR_PIPE_BUSY,

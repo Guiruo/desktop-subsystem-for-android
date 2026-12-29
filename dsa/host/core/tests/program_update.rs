@@ -1,4 +1,4 @@
-//! Updating DSA itself: the signed program list, the setup download, when setup runs, and
+//! Updating Pixel itself: the signed program list, the setup download, when setup runs, and
 //! what the users are told before and after.
 
 use std::collections::HashMap;
@@ -9,21 +9,21 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::host_api::{ProgramPhase, ProgramProgress, UserAndroid, UserAndroids};
-use dsa_host_core::host_api_conformance::{FakeAndroid, FakeAndroids};
-use dsa_host_core::input::{PointerAction, PointerEvent, PointerTool};
-use dsa_host_core::session::SessionState;
-use dsa_host_core::ui_language::UiLanguage;
-use dsa_host_core::update::manifest;
-use dsa_host_core::update::program::{
+use pixel_host_core::host_api::{ProgramPhase, ProgramProgress, UserAndroid, UserAndroids};
+use pixel_host_core::host_api_conformance::{FakeAndroid, FakeAndroids};
+use pixel_host_core::input::{PointerAction, PointerEvent, PointerTool};
+use pixel_host_core::session::SessionState;
+use pixel_host_core::ui_language::UiLanguage;
+use pixel_host_core::update::manifest;
+use pixel_host_core::update::program::{
     self, ProgramDecision, ProgramError, ProgramManifest, ReleaseChannel, SetupFile, Version,
     FORMAT,
 };
-use dsa_host_core::update::program_service::{
+use pixel_host_core::update::program_service::{
     after_setup, restart_into_files, AfterSetup, CheckOutcome, ProgramInstaller, ProgramSettings,
     ProgramStatus, ProgramUpdates, RunningSetup, SetupOutcome, Timing, WithProgramStatus,
 };
-use dsa_host_core::update::store::Fetch;
+use pixel_host_core::update::store::Fetch;
 use ed25519_dalek::{Signer, SigningKey};
 use sha2::{Digest, Sha256};
 
@@ -524,7 +524,7 @@ fn fr15_a_setup_file_of_the_wrong_size_or_hash_is_not_installed_and_says_why() {
         assert_eq!(h.installer.runs(), 0);
         assert_eq!(status.notices.get(), None);
 
-        // dsa update reports the same reason and runs nothing.
+        // pixel update reports the same reason and runs nothing.
         let why = updates.install_now().unwrap_err();
         assert!(why.to_string().contains(says), "{why}");
         assert_eq!(h.installer.runs(), 0);
@@ -556,7 +556,7 @@ fn fr15_an_equal_or_lower_version_is_never_installed_and_says_why() {
         h.fetch.publish(&list, b"setup", &project_key());
         let (updates, _) = h.service(running);
         match updates.check().unwrap() {
-            CheckOutcome::NotNewer(why) => assert!(why.contains("offers DSA 0.1.1"), "{why}"),
+            CheckOutcome::NotNewer(why) => assert!(why.contains("offers Pixel 0.1.1"), "{why}"),
             other => panic!("{other:?}"),
         }
         assert_eq!(h.fetch.count(SETUP_URL), 0);
@@ -676,7 +676,7 @@ fn fr15_an_update_waits_while_an_android_runs_and_installs_when_all_stop() {
     );
     let told = status.notices.get().unwrap();
     assert!(
-        told.contains("DSA 0.1.1 is downloaded and installs when Android is not running"),
+        told.contains("Pixel 0.1.1 is downloaded and installs when Android is not running"),
         "{told}"
     );
     assert_eq!(
@@ -727,7 +727,7 @@ fn fr15_an_update_waits_while_an_android_runs_and_installs_when_all_stop() {
     assert_eq!(log, h.root.join("logs").join("setup-0.1.1.log"));
     assert_eq!(status.installing().as_deref(), Some("0.1.1"));
     let told = status.notices.get().unwrap();
-    assert!(told.contains("installing DSA 0.1.1"), "{told}");
+    assert!(told.contains("installing Pixel 0.1.1"), "{told}");
 }
 
 #[test]
@@ -748,9 +748,9 @@ fn fr15_no_android_starts_while_setup_runs_and_the_user_is_told_why() {
     android.start();
     assert_eq!(android.state(), SessionState::Stopped);
     let why = android.last_reason().unwrap();
-    assert!(why.contains("DSA 0.1.1 is being installed"), "{why}");
+    assert!(why.contains("Pixel 0.1.1 is being installed"), "{why}");
     let notice = android.update_notice().unwrap();
-    assert!(notice.contains("installing DSA 0.1.1"), "{notice}");
+    assert!(notice.contains("installing Pixel 0.1.1"), "{notice}");
 }
 
 #[test]
@@ -771,7 +771,7 @@ fn fr5_pointer_input_reaches_an_android_through_the_updating_service() {
 }
 
 #[test]
-fn fr15_dsa_update_installs_at_once_stopping_every_android() {
+fn fr15_pixel_update_installs_at_once_stopping_every_android() {
     let h = Harness::new();
     h.fetch
         .publish(&list_of("0.1.1", b"setup"), b"setup", &project_key());
@@ -790,7 +790,7 @@ fn fr15_dsa_update_installs_at_once_stopping_every_android() {
     let answer = updates.install_now().unwrap();
     assert_eq!(answer.installing.as_deref(), Some("0.1.1"));
     assert!(
-        answer.detail.contains("installing DSA 0.1.1"),
+        answer.detail.contains("installing Pixel 0.1.1"),
         "{}",
         answer.detail
     );
@@ -805,7 +805,7 @@ fn fr15_dsa_update_installs_at_once_stopping_every_android() {
 }
 
 #[test]
-fn fr15_dsa_update_downloads_first_when_nothing_is_downloaded() {
+fn fr15_pixel_update_downloads_first_when_nothing_is_downloaded() {
     let h = Harness::new();
     h.fetch
         .publish(&list_of("0.1.1", b"setup"), b"setup", &project_key());
@@ -828,7 +828,7 @@ fn fr15_after_setup_the_new_service_reports_the_update() {
     let (_new, status) = h.service("0.1.1");
     assert_eq!(
         status.notices.get().as_deref(),
-        Some("DSA was updated to 0.1.1")
+        Some("Pixel was updated to 0.1.1")
     );
     assert!(
         h.downloads().is_empty(),
@@ -855,12 +855,12 @@ fn fr15_when_setup_fails_the_old_version_reports_why_and_does_not_retry_on_its_o
     assert_eq!(
         told,
         format!(
-            "updating DSA to 0.1.1 failed (see {}); DSA 0.1.0 is still installed",
+            "updating Pixel to 0.1.1 failed (see {}); Pixel 0.1.0 is still installed",
             log.display()
         )
     );
     match again.check().unwrap() {
-        CheckOutcome::FailedBefore(why) => assert!(why.contains("dsa update"), "{why}"),
+        CheckOutcome::FailedBefore(why) => assert!(why.contains("pixel update"), "{why}"),
         other => panic!("{other:?}"),
     }
     assert_eq!(again.install_when_idle().unwrap(), None);
@@ -891,7 +891,7 @@ fn fr15_setup_that_installed_and_asks_for_a_restart_is_no_failure() {
     );
     // The files say otherwise: setup did not put the new version in place.
     match after_setup(SetupOutcome::Installed, 0, "0.1.10", Some("0.1.9.0")) {
-        AfterSetup::Failed(why) => assert!(why.contains("still DSA 0.1.9.0"), "{why}"),
+        AfterSetup::Failed(why) => assert!(why.contains("still Pixel 0.1.9.0"), "{why}"),
         other => panic!("{other:?}"),
     }
     match after_setup(SetupOutcome::Failed, 1603, "0.1.10", Some("0.1.10.0")) {
@@ -926,7 +926,7 @@ fn fr15_a_service_still_running_after_setup_installed_restarts_into_the_new_vers
     let (_new, status) = h.service("0.1.1");
     assert_eq!(
         status.notices.get().as_deref(),
-        Some("DSA was updated to 0.1.1")
+        Some("Pixel was updated to 0.1.1")
     );
 }
 
@@ -982,14 +982,14 @@ fn fr15_a_service_started_while_setup_runs_reports_why_once_setup_fails() {
     h.installer.end(0, 1603);
     assert!(eventually(|| status.installing().is_none()));
     let told = status.notices.get().unwrap();
-    assert!(told.starts_with("updating DSA to 0.1.1 failed"), "{told}");
+    assert!(told.starts_with("updating Pixel to 0.1.1 failed"), "{told}");
     assert!(told.contains("exit code 1603"), "{told}");
     assert_eq!(h.installer.restarts(), 0);
 }
 
 #[test]
 fn fr15_an_update_taken_for_failed_is_reported_applied_once_the_new_version_runs() {
-    // As DSA 0.1.9 did: the old service came back while setup ran, found its own version
+    // As Pixel 0.1.9 did: the old service came back while setup ran, found its own version
     // and reported the update as failed, though setup went on to install it.
     let h = Harness::new();
     h.fetch
@@ -1005,7 +1005,7 @@ fn fr15_an_update_taken_for_failed_is_reported_applied_once_the_new_version_runs
     let (new, status) = h.service("0.1.1");
     assert_eq!(
         status.notices.get().as_deref(),
-        Some("DSA was updated to 0.1.1")
+        Some("Pixel was updated to 0.1.1")
     );
     h.fetch
         .publish(&list_of("0.1.1", b"setup"), b"setup", &project_key());
@@ -1068,9 +1068,9 @@ fn fr15_a_setup_that_ends_without_replacing_the_service_is_reported_as_failed() 
     }
     assert_eq!(status.installing(), None, "Android may start again");
     let told = status.notices.get().unwrap();
-    assert!(told.starts_with("updating DSA to 0.1.1 failed"), "{told}");
+    assert!(told.starts_with("updating Pixel to 0.1.1 failed"), "{told}");
     assert!(told.contains("exit code 1603"), "{told}");
-    assert!(told.contains("DSA 0.1.0 is still installed"), "{told}");
+    assert!(told.contains("Pixel 0.1.0 is still installed"), "{told}");
 }
 
 #[test]
@@ -1087,7 +1087,7 @@ fn fr15_a_setup_that_cannot_start_is_reported_and_android_may_start_again() {
     assert!(why.to_string().contains("access denied"), "{why}");
     assert_eq!(status.installing(), None);
     let told = status.notices.get().unwrap();
-    assert!(told.contains("updating DSA to 0.1.1 failed"), "{told}");
+    assert!(told.contains("updating Pixel to 0.1.1 failed"), "{told}");
 }
 
 #[test]
@@ -1130,7 +1130,7 @@ fn fr15_a_setup_file_still_in_use_after_the_update_is_removed_later() {
     let (new, status) = h.service("0.1.1");
     assert_eq!(
         status.notices.get().as_deref(),
-        Some("DSA was updated to 0.1.1")
+        Some("Pixel was updated to 0.1.1")
     );
     // Setup was still running from its file when the new service started, so the file
     // could not go then; the next round of the service removes it.
@@ -1409,14 +1409,14 @@ fn fr15_on_the_prerelease_channel_a_list_that_cannot_be_read_does_not_stop_the_o
 }
 
 /// Connects as `user`, as if the operating system had reported that user.
-struct DesktopOf(dsa_transport::local::MemoryLocalConnector, &'static str);
+struct DesktopOf(pixel_transport::local::MemoryLocalConnector, &'static str);
 
-impl dsa_transport::Connector for DesktopOf {
+impl pixel_transport::Connector for DesktopOf {
     fn connect(
         &mut self,
         _: Duration,
-    ) -> Result<Box<dyn dsa_transport::Connection>, dsa_transport::TransportError> {
-        self.0.connect_as(dsa_transport::local::Peer {
+    ) -> Result<Box<dyn pixel_transport::Connection>, pixel_transport::TransportError> {
+        self.0.connect_as(pixel_transport::local::Peer {
             user: self.1.into(),
             administrator: false,
         })
@@ -1428,31 +1428,31 @@ impl dsa_transport::Connector for DesktopOf {
 fn desktops(
     status: &Arc<ProgramStatus>,
 ) -> (
-    dsa_host_core::host_api_conformance::RunningService,
-    dsa_transport::local::MemoryLocalConnector,
+    pixel_host_core::host_api_conformance::RunningService,
+    pixel_transport::local::MemoryLocalConnector,
 ) {
-    let (listener, connector) = dsa_transport::local::pair();
+    let (listener, connector) = pixel_transport::local::pair();
     let status = Arc::clone(status);
-    let androids = Arc::new(dsa_host_core::host_api::PerUser::new(move |_: &str| {
+    let androids = Arc::new(pixel_host_core::host_api::PerUser::new(move |_: &str| {
         Ok(Arc::new(WithProgramStatus {
             android: Arc::new(FakeAndroid::new()),
             status: Arc::clone(&status),
         }) as Arc<dyn UserAndroid>)
     }));
     let service =
-        dsa_host_core::host_api_conformance::RunningService::start(Box::new(listener), androids);
+        pixel_host_core::host_api_conformance::RunningService::start(Box::new(listener), androids);
     (service, connector)
 }
 
 /// What `user`'s desktop is given to show when it watches their notifications now, as a
 /// window manager does: each notification posted until the watch has been quiet a while.
 fn shown_on_desktop(
-    connector: &dsa_transport::local::MemoryLocalConnector,
+    connector: &pixel_transport::local::MemoryLocalConnector,
     user: &'static str,
-) -> Vec<dsa_host_core::notifications::Notification> {
-    use dsa_host_core::notifications::NotificationEvent;
+) -> Vec<pixel_host_core::notifications::Notification> {
+    use pixel_host_core::notifications::NotificationEvent;
     let mut desktop = DesktopOf(connector.clone(), user);
-    let mut watch = dsa_host_core::host_api::HostApiClient::connect(
+    let mut watch = pixel_host_core::host_api::HostApiClient::connect(
         &mut desktop,
         "desktop",
         Duration::from_secs(10),
@@ -1469,13 +1469,13 @@ fn shown_on_desktop(
     shown
 }
 
-fn keys(shown: &[dsa_host_core::notifications::Notification]) -> Vec<&str> {
+fn keys(shown: &[pixel_host_core::notifications::Notification]) -> Vec<&str> {
     shown.iter().map(|n| n.key.as_str()).collect()
 }
 
 #[test]
 fn fr15_each_desktop_is_told_once_that_an_update_waits_to_install() {
-    use dsa_host_core::native_abi::in_user_language;
+    use pixel_host_core::native_abi::in_user_language;
     let h = Harness::new();
     h.fetch
         .publish(&list_of("0.1.1", b"setup"), b"setup", &project_key());
@@ -1485,12 +1485,12 @@ fn fr15_each_desktop_is_told_once_that_an_update_waits_to_install() {
 
     updates.check().unwrap();
     let shown = shown_on_desktop(&desktop, "alice");
-    assert_eq!(keys(&shown), ["dsa:update:program:ready:0.1.1"]);
+    assert_eq!(keys(&shown), ["pixel:update:program:ready:0.1.1"]);
     let korean = in_user_language(shown[0].clone(), UiLanguage::Korean);
-    assert_eq!(korean.title, "DSA 업데이트가 준비되었습니다");
-    assert!(korean.text.contains("DSA 0.1.1"), "{}", korean.text);
+    assert_eq!(korean.title, "Pixel 업데이트가 준비되었습니다");
+    assert!(korean.text.contains("Pixel 0.1.1"), "{}", korean.text);
     let english = in_user_language(shown[0].clone(), UiLanguage::English);
-    assert_eq!(english.title, "DSA update ready");
+    assert_eq!(english.title, "Pixel update ready");
     assert!(
         english
             .text
@@ -1508,13 +1508,13 @@ fn fr15_each_desktop_is_told_once_that_an_update_waits_to_install() {
     // Each user is told on their own desktop.
     assert_eq!(
         keys(&shown_on_desktop(&desktop, "bob")),
-        ["dsa:update:program:ready:0.1.1"]
+        ["pixel:update:program:ready:0.1.1"]
     );
 }
 
 #[test]
 fn fr15_after_an_update_the_desktop_is_told_the_new_version_once() {
-    use dsa_host_core::native_abi::in_user_language;
+    use pixel_host_core::native_abi::in_user_language;
     let h = Harness::new();
     h.fetch
         .publish(&list_of("0.1.1", b"setup"), b"setup", &project_key());
@@ -1525,20 +1525,20 @@ fn fr15_after_an_update_the_desktop_is_told_the_new_version_once() {
     let (_new, status) = h.service("0.1.1");
     let (_service, desktop) = desktops(&status);
     let shown = shown_on_desktop(&desktop, "alice");
-    assert_eq!(keys(&shown), ["dsa:update:program:applied:0.1.1"]);
+    assert_eq!(keys(&shown), ["pixel:update:program:applied:0.1.1"]);
     let english = in_user_language(shown[0].clone(), UiLanguage::English);
-    assert_eq!(english.title, "DSA updated");
-    assert_eq!(english.text, "DSA 0.1.1 is installed.");
+    assert_eq!(english.title, "Pixel updated");
+    assert_eq!(english.text, "Pixel 0.1.1 is installed.");
     assert_eq!(
         in_user_language(shown[0].clone(), UiLanguage::Korean).title,
-        "DSA를 업데이트했습니다"
+        "Pixel를 업데이트했습니다"
     );
     assert!(shown_on_desktop(&desktop, "alice").is_empty());
 }
 
 #[test]
 fn fr15_a_failed_update_is_told_on_the_desktop_with_why_and_only_once() {
-    use dsa_host_core::native_abi::in_user_language;
+    use pixel_host_core::native_abi::in_user_language;
     let h = Harness::new();
     h.fetch
         .publish(&list_of("0.1.1", b"setup"), b"setup", &project_key());
@@ -1549,9 +1549,9 @@ fn fr15_a_failed_update_is_told_on_the_desktop_with_why_and_only_once() {
     let (again, status) = h.service("0.1.0");
     let (_service, desktop) = desktops(&status);
     let shown = shown_on_desktop(&desktop, "alice");
-    assert_eq!(keys(&shown), ["dsa:update:program:failed:0.1.1"]);
+    assert_eq!(keys(&shown), ["pixel:update:program:failed:0.1.1"]);
     let english = in_user_language(shown[0].clone(), UiLanguage::English);
-    assert_eq!(english.title, "DSA update failed");
+    assert_eq!(english.title, "Pixel update failed");
     assert!(
         english.text.contains("previous version is still in use")
             && english.text.contains("setup-0.1.1.log"),
@@ -1570,11 +1570,11 @@ fn fr15_a_failed_update_is_told_on_the_desktop_with_why_and_only_once() {
 
 #[test]
 fn fr15_a_click_on_an_update_alert_does_not_reach_android() {
-    use dsa_host_core::notifications::NotificationAction;
+    use pixel_host_core::notifications::NotificationAction;
     let h = Harness::new();
     let (_updates, status) = h.service("0.1.0");
     let (_service, desktop) = desktops(&status);
-    let mut client = dsa_host_core::host_api::HostApiClient::connect(
+    let mut client = pixel_host_core::host_api::HostApiClient::connect(
         &mut DesktopOf(desktop.clone(), "alice"),
         "desktop",
         Duration::from_secs(10),
@@ -1583,7 +1583,7 @@ fn fr15_a_click_on_an_update_alert_does_not_reach_android() {
     // Android is not even running; the click is the host's to act on, so it is taken.
     client
         .act_on_notification(&NotificationAction::Open {
-            key: "dsa:update:program:ready:0.1.1".into(),
+            key: "pixel:update:program:ready:0.1.1".into(),
         })
         .unwrap();
 }
@@ -1674,7 +1674,7 @@ fn observed_service(h: &Harness, running: &str, stuck: bool) -> Observed {
 /// Where the update stands, as a settings app reads it from the local API.
 fn status_on_desktop(status: &Arc<ProgramStatus>) -> Option<ProgramProgress> {
     let (_service, desktop) = desktops(status);
-    dsa_host_core::host_api::HostApiClient::connect(
+    pixel_host_core::host_api::HostApiClient::connect(
         &mut DesktopOf(desktop, "alice"),
         "settings",
         Duration::from_secs(10),
@@ -1734,7 +1734,7 @@ fn fr15_the_status_reports_each_phase_of_an_update_until_the_new_version_runs() 
         ProgramProgress::new(ProgramPhase::Applied, "0.1.1")
     );
     assert!(!applied.phase.in_progress());
-    assert_eq!(applied.to_string(), "updated to DSA 0.1.1");
+    assert_eq!(applied.to_string(), "updated to Pixel 0.1.1");
 }
 
 #[test]

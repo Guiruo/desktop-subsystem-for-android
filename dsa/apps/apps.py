@@ -16,7 +16,7 @@ library of apps.json: patch-tree lays its patches over the tree once, before the
 (tree-order).
 
 Nothing upstream is kept in this repository. `fetch` clones the pinned commit into
-.scratch/apps/<app> (or --src), checks that it is the pinned one, copies DSA's design files
+.scratch/apps/<app> (or --src), checks that it is the pinned one, copies Pixel's design files
 (design/) into the app and applies dsa/apps/<app>/patches/*.patch in order.
 
 The LineageOS apps carry their own Gradle builds, so `build` runs the app's Gradle wrapper
@@ -76,7 +76,7 @@ def is_library(app):
 
 
 def libraries(app, apps=None):
-    """The libraries of the tree `app` is built from with DSA's patches (SettingsLib)."""
+    """The libraries of the tree `app` is built from with Pixel's patches (SettingsLib)."""
     return [app_entry(name, apps) for name in app.get("libraries", [])]
 
 
@@ -123,7 +123,7 @@ def digest(path):
 
 def provenance(app, android=None):
     """What an app is built from: its pin and the SHA-256 of each patch and design file. The
-    image check compares this with the repository, so an APK built without DSA's patches, or
+    image check compares this with the repository, so an APK built without Pixel's patches, or
     with other ones, is refused."""
     record = {
         "name": app["name"],
@@ -159,7 +159,7 @@ def apply_patches(app, src):
 
 def fetch(name, src=None):
     """Clones `name` at its pinned commit into `src` (.scratch/apps/<name> by default), checks
-    the commit and applies DSA's design files and patches."""
+    the commit and applies Pixel's design files and patches."""
     app = app_entry(name)
     if app["build"]["kind"] != "gradle":
         raise AppsError(f"{name} is built inside the Android tree; use patch-tree")

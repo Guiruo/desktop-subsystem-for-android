@@ -1,12 +1,13 @@
-namespace Dsa.Setup
+namespace Pixel.Setup
 {
     using System;
     using System.Diagnostics;
     using System.IO;
     using System.Text.RegularExpressions;
-    using System.Windows;
-    using System.Windows.Interop;
-    using System.Windows.Threading;
+    using System.Threading;
+    using System.Threading.Tasks;
+    using Microsoft.UI.Dispatching;
+    using Microsoft.UI.Xaml;
     using WixToolset.BootstrapperApplicationApi;
     using ErrorEventArgs = WixToolset.BootstrapperApplicationApi.ErrorEventArgs;
     using StartupEventArgs = WixToolset.BootstrapperApplicationApi.StartupEventArgs;
@@ -14,12 +15,14 @@ namespace Dsa.Setup
     /// <summary>
     /// The bootstrapper application: it answers the Burn engine and drives the window.
     /// Engine callbacks arrive on the engine's thread; everything the window shows is handed
-    /// to the window's own thread through its dispatcher.
+    /// to the window's own thread through its dispatcher queue. When nothing is shown, the
+    /// same handing-over goes through a hidden window's message loop instead, and WinUI is
+    /// never initialized: a quiet installation runs as SYSTEM, with no desktop.
     /// </summary>
     internal sealed class SetupApplication : BootstrapperApplication
     {
         /// <summary>The package's id in bundle.wxs.</summary>
-        private const string PackageId = "DsaPackage";
+        private const string PackageId = "PixelPackage";
 
         private const int ErrorSuccess = 0;
         private const int ErrorInstallUserExit = 1602;
@@ -27,6 +30,7 @@ namespace Dsa.Setup
         private const int ErrorSuccessRebootRequired = 3010;
         private const int HresultUserExit = unchecked((int)0x80070642);
         private const int HresultCancelled = unchecked((int)0x800704C7);
+        private const int HresultInstallFailure = unchecked((int)0x8007064C);
 
         private static readonly Regex ActionStart = new Regex(
             @"^Action\s+\d+:\d+:\d+:\s+(?<name>[^.]*)\.\s*(?<text>.*)$",
@@ -36,9 +40,9 @@ namespace Dsa.Setup
 
         private IBootstrapperCommand command;
         private IMbaCommand mbaCommand;
-        private Dispatcher dispatcher;
+        private DispatcherQueue dispatcherQueue;
         private MainWindow window;
-        private HwndSource hiddenWindow;
+        private EnginePump pump;
         private IntPtr parentWindow;
 
         private volatile bool canceled;
@@ -108,46 +112,54 @@ namespace Dsa.Setup
             base.OnStartup(args);
         }
 
-        /// <summary>The window's thread: shows the window (unless quiet) and runs until setup ends.</summary>
+        /// <summary>The screens' thread: shows the window (unless quiet) and runs until setup ends.</summary>
         protected override void Run()
         {
-            this.dispatcher = Dispatcher.CurrentDispatcher;
+            bool showWindow = this.command.Display == Display.Full || this.command.Display == Display.Passive;
             this.Log("running the setup screens, display " + this.command.Display + ", action " + this.command.Action +
-                     ", Windows build " + Palette.Build + (Palette.HasMica ? ", Mica and rounded corners" : ", solid background"));
+                     ", Windows build " + Environment.OSVersion.Version.Build +
+                     (showWindow ? ", WinUI screens" : ", no window"));
             AppDomain.CurrentDomain.UnhandledException += (sender, e) => this.Log("failed: " + e.ExceptionObject);
-            this.dispatcher.UnhandledException += (sender, e) =>
-            {
-                // A fault in the window must not leave the engine waiting forever.
-                this.Log("failed: " + e.Exception);
-                this.result = unchecked((int)0x8007064C); // ERROR_INSTALL_FAILURE
-                e.Handled = true;
-                this.dispatcher.InvokeShutdown();
-            };
 
             try
             {
-                if (this.command.Display == Display.Full || this.command.Display == Display.Passive)
+                if (showWindow)
                 {
-                    this.window = new MainWindow(this);
-                    this.window.Closed += (sender, e) => this.dispatcher.InvokeShutdown();
-                    this.window.Show();
-                    this.parentWindow = this.window.Handle;
-                    this.Log("window manager answered: " + Palette.BackdropResult);
+                    Application.Start(p =>
+                    {
+                        this.dispatcherQueue = DispatcherQueue.GetForCurrentThread();
+                        SynchronizationContext.SetSynchronizationContext(
+                            new DispatcherQueueSynchronizationContext(this.dispatcherQueue));
+                        var app = new App(this);
+                        try
+                        {
+                            this.window = new MainWindow(this);
+                            this.window.Closed += (sender, e) => Application.Current.Exit();
+                            this.window.Activate();
+                            this.parentWindow = this.window.Handle;
+                        }
+                        catch (Exception e)
+                        {
+                            this.OnUiFault(e);
+                            return;
+                        }
+
+                        this.engine.Detect(this.parentWindow);
+                    });
                 }
                 else
                 {
                     // The engine wants a parent window for apply even when nothing is shown.
-                    this.hiddenWindow = new HwndSource(new HwndSourceParameters("DsaSetup") { Width = 0, Height = 0, WindowStyle = 0 });
-                    this.parentWindow = this.hiddenWindow.Handle;
+                    this.pump = new EnginePump();
+                    this.parentWindow = this.pump.Handle;
+                    this.engine.Detect(this.parentWindow);
+                    this.pump.RunMessageLoop();
                 }
-
-                this.engine.Detect(this.parentWindow);
-                Dispatcher.Run();
             }
             catch (Exception e)
             {
                 this.Log("failed: " + e);
-                this.result = unchecked((int)0x8007064C);
+                this.result = HresultInstallFailure;
             }
 
             int exitCode = this.result;
@@ -161,8 +173,29 @@ namespace Dsa.Setup
                 exitCode = this.restartAccepted ? ErrorSuccessRebootInitiated : ErrorSuccessRebootRequired;
             }
 
-            this.hiddenWindow?.Dispose();
+            this.pump?.Dispose();
             this.engine.Quit(exitCode);
+        }
+
+        /// <summary>A fault in the window must not leave the engine waiting forever.</summary>
+        internal void OnUiFault(Exception e)
+        {
+            this.Log("failed: " + e);
+            this.result = HresultInstallFailure;
+            this.StopScreens();
+        }
+
+        /// <summary>Ends the screens' thread, whichever kind it is.</summary>
+        private void StopScreens()
+        {
+            if (this.dispatcherQueue != null)
+            {
+                this.dispatcherQueue.TryEnqueue(() => Application.Current?.Exit());
+            }
+            else
+            {
+                this.pump?.Stop();
+            }
         }
 
         // ---- What the window asks for (on the window's thread) ----
@@ -186,23 +219,36 @@ namespace Dsa.Setup
 
         internal void Start(LaunchAction action)
         {
-            if (action == LaunchAction.Install || action == LaunchAction.Repair)
-            {
-                this.DecideVirtualization();
-            }
+            _ = this.StartAsync(action);
+        }
 
-            this.PlannedAction = action;
-            this.canceled = false;
-            this.lastError = null;
-            this.window?.ShowProgress(action);
+        private async Task StartAsync(LaunchAction action)
+        {
             try
             {
-                this.engine.Plan(action);
+                if (action == LaunchAction.Install || action == LaunchAction.Repair)
+                {
+                    await this.DecideVirtualizationAsync();
+                }
+
+                this.PlannedAction = action;
+                this.canceled = false;
+                this.lastError = null;
+                this.window?.ShowProgress(action);
+                try
+                {
+                    this.engine.Plan(action);
+                }
+                catch (Exception e)
+                {
+                    this.Log("could not plan: " + e.Message);
+                    this.Finish(e.HResult < 0 ? e.HResult : HresultInstallFailure);
+                }
             }
             catch (Exception e)
             {
-                this.Log("could not plan: " + e.Message);
-                this.Finish(e.HResult < 0 ? e.HResult : unchecked((int)0x8007064C));
+                this.Log("failed: " + e);
+                this.Finish(e.HResult < 0 ? e.HResult : HresultInstallFailure);
             }
         }
 
@@ -210,8 +256,8 @@ namespace Dsa.Setup
         /// reads what it can, shows what is off, and asks whether to turn it on now; the package
         /// then turns on, as the system, only the causes the user agreed to that read as off.
         /// A quiet or passive installation asks nothing and changes nothing unless the command
-        /// line says DSA_ENABLE_VIRTUALIZATION=1.</summary>
-        private void DecideVirtualization()
+        /// line says PIXEL_ENABLE_VIRTUALIZATION=1.</summary>
+        private async Task DecideVirtualizationAsync()
         {
             var commandLine = this.ReadVariable(VirtualizationOffer.Variable);
             bool interactive = this.command.Display == Display.Full && this.window != null;
@@ -223,8 +269,7 @@ namespace Dsa.Setup
                 offered = VirtualizationOffer.Causes(reading);
                 if (offered.Count > 0)
                 {
-                    agreed = MessageBox.Show(this.window, VirtualizationOffer.Question(reading, offered), Text.Caption,
-                        MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+                    agreed = await this.window.AskYesNoAsync(VirtualizationOffer.Question(reading, offered));
                     this.Log("asked whether to turn on " + string.Join(", ", offered) + ": " + (agreed ? "yes" : "no"));
                 }
             }
@@ -234,8 +279,8 @@ namespace Dsa.Setup
             this.Log(VirtualizationOffer.Variable + " is " + value);
         }
 
-        /// <summary>Cancel during apply. Returns false when the user chose to keep going.</summary>
-        internal bool RequestCancel()
+        /// <summary>Cancel during apply. False when the user chose to keep going.</summary>
+        internal async Task<bool> RequestCancelAsync()
         {
             if (!this.applying)
             {
@@ -243,7 +288,7 @@ namespace Dsa.Setup
             }
 
             if (this.command.Display == Display.Full && this.window != null &&
-                MessageBox.Show(this.window, Text.ConfirmCancel, Text.Caption, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                !await this.window.AskYesNoAsync(Text.ConfirmCancel))
             {
                 return false;
             }
@@ -253,16 +298,14 @@ namespace Dsa.Setup
             return true;
         }
 
-        /// <summary>The window is closing. Returns false to keep it open until apply ends.</summary>
+        /// <summary>The window is closing. False to keep it open until apply ends; the
+        /// question is asked without blocking the close, and a yes closes the window
+        /// when apply has finished, as the WPF screens did.</summary>
         internal bool CanClose()
         {
             if (this.applying)
             {
-                if (this.RequestCancel())
-                {
-                    this.autoClose = true;
-                }
-
+                _ = this.ConfirmCloseAsync();
                 return false;
             }
 
@@ -272,6 +315,21 @@ namespace Dsa.Setup
             }
 
             return true;
+        }
+
+        private async Task ConfirmCloseAsync()
+        {
+            if (await this.RequestCancelAsync())
+            {
+                this.autoClose = true;
+            }
+        }
+
+        /// <summary>The migration screen's answer, passed to the package.</summary>
+        internal void DecideMigration(bool migrate)
+        {
+            this.engine.SetVariableString(MigrationCheck.Variable, migrate ? "1" : "0", false);
+            this.Log(MigrationCheck.Variable + " is " + (migrate ? "1" : "0"));
         }
 
         internal void AcceptRestart()
@@ -378,6 +436,13 @@ namespace Dsa.Setup
             {
                 this.window.ShowNewer();
             }
+            else if (this.ReadVariable(MigrationCheck.Variable) != "1" && MigrationCheck.Read(this.Log).Found)
+            {
+                // An old DSA installation: offer to migrate its data before installing,
+                // so the two subsystems never reach for the same disk. A command line
+                // that already said PIXEL_MIGRATE_FROM_DSA=1 skips the question.
+                this.window.ShowMigration();
+            }
             else
             {
                 this.window.ShowInstall();
@@ -441,7 +506,7 @@ namespace Dsa.Setup
                 // An engine that refuses to apply calls back no more, so setup ends here.
                 this.Log("could not apply: " + e.Message);
                 this.applying = false;
-                int status = e.HResult < 0 ? e.HResult : unchecked((int)0x8007064C);
+                int status = e.HResult < 0 ? e.HResult : HresultInstallFailure;
                 this.OnWindowThread(() => this.Finish(status));
             }
         }
@@ -562,16 +627,14 @@ namespace Dsa.Setup
                 // (retry, ignore) needs an answer now.
                 if (this.command.Display == Display.Full && buttons != 0 && this.window != null)
                 {
-                    var box = buttons == 1 ? MessageBoxButton.OKCancel
-                        : buttons == 3 ? MessageBoxButton.YesNoCancel
-                        : buttons == 4 ? MessageBoxButton.YesNo
-                        : MessageBoxButton.OK;
-                    var answer = MessageBoxResult.None;
-                    this.dispatcher.Invoke(() =>
-                        answer = MessageBox.Show(this.window, args.ErrorMessage, Text.Caption, box, MessageBoxImage.Error));
-                    if ((int)box == buttons)
+                    var box = buttons == 1 ? MainWindow.DialogButtons.OkCancel
+                        : buttons == 3 ? MainWindow.DialogButtons.YesNoCancel
+                        : buttons == 4 ? MainWindow.DialogButtons.YesNo
+                        : MainWindow.DialogButtons.Ok;
+                    var answer = this.window.ShowDialogSync(args.ErrorMessage, box);
+                    if (answer != Result.None)
                     {
-                        args.Result = (Result)answer;
+                        args.Result = answer;
                     }
                 }
             }
@@ -604,7 +667,7 @@ namespace Dsa.Setup
         {
             if (this.window == null)
             {
-                this.dispatcher.InvokeShutdown();
+                this.StopScreens();
                 return;
             }
 
@@ -629,6 +692,7 @@ namespace Dsa.Setup
                 this.window.ShowFailure(this.PlannedAction, cancelled ? null : this.lastError, cancelled, promptRestart);
             }
         }
+
         private void LaunchWindowManager()
         {
             try
@@ -636,10 +700,10 @@ namespace Dsa.Setup
                 var installFolder = this.GetFolder("InstallFolder");
                 if (string.IsNullOrEmpty(installFolder))
                 {
-                    installFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "DSA");
+                    installFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Pixel");
                 }
 
-                var exePath = Path.Combine(installFolder, "dsa-wm.exe");
+                var exePath = Path.Combine(installFolder, "pixel-wm.exe");
                 if (File.Exists(exePath))
                 {
                     var startInfo = new ProcessStartInfo
@@ -656,7 +720,6 @@ namespace Dsa.Setup
                 this.Log("could not launch the window manager: " + e.Message);
             }
         }
-
 
         protected override void OnShutdown(ShutdownEventArgs args)
         {
@@ -676,7 +739,7 @@ namespace Dsa.Setup
             this.result = status;
             if (this.window == null)
             {
-                this.dispatcher.InvokeShutdown();
+                this.StopScreens();
             }
             else if (status < 0 && this.command.Display == Display.Full)
             {
@@ -725,7 +788,18 @@ namespace Dsa.Setup
 
         private void OnWindowThread(Action action)
         {
-            this.dispatcher?.BeginInvoke(action);
+            if (this.dispatcherQueue != null)
+            {
+                this.dispatcherQueue.TryEnqueue(() => action());
+            }
+            else if (this.pump != null)
+            {
+                this.pump.Post(action);
+            }
+            else
+            {
+                action();
+            }
         }
 
         private string ReadVariable(string name)
@@ -742,7 +816,7 @@ namespace Dsa.Setup
 
         private void Log(string message)
         {
-            this.engine.Log(LogLevel.Standard, "DsaSetup: " + message);
+            this.engine.Log(LogLevel.Standard, "PixelSetup: " + message);
         }
     }
 }

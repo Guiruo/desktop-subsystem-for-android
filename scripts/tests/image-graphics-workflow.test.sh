@@ -21,6 +21,6 @@ done
 grep -Fq 'verify.py fetch-cts' "$workflow"
 grep -Fq 'test: graphics' "$workflow"
 grep -Eq -- '--test graphics( --test [a-z_]+)* --no-run' "$workflow"
-grep -Fq 'DSA_GRAPHICS_TEST_APPS=' "$workflow"
+grep -Fq 'PIXEL_GRAPHICS_TEST_APPS=' "$workflow"
 grep -Fq 'artifact: graphics-check-results' "$workflow"
 grep -Fq '/tmp/graphics-test-*/cts/' "$workflow"

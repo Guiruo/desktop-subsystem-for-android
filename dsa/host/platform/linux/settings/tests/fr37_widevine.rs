@@ -1,12 +1,12 @@
-//! The protected content item of DSA Settings for Linux, without a display: the command lines its
+//! The protected content item of Pixel Settings for Linux, without a display: the command lines its
 //! buttons run, the state it shows before an install, after one and while a restart is due, and
 //! what it says of Google's terms and of L3.
 
 use std::sync::{Arc, Mutex};
 
-use dsa_settings_linux::api::{Dsa, Failure};
-use dsa_settings_linux::model::{Client, Widevine, WidevineState};
-use dsa_settings_linux::view;
+use pixel_settings_linux::api::{Pixel, Failure};
+use pixel_settings_linux::model::{Client, Widevine, WidevineState};
+use pixel_settings_linux::view;
 use serde_json::json;
 
 /// A stand-in for the service: it records each command line and answers with `answer`.
@@ -15,7 +15,7 @@ struct Fake {
     answer: String,
 }
 
-impl Dsa for Fake {
+impl Pixel for Fake {
     fn run(&self, args: &[String]) -> Result<String, Failure> {
         self.calls.lock().unwrap().push(args.to_vec());
         Ok(self.answer.clone())

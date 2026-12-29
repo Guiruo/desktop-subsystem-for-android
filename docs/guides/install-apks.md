@@ -2,8 +2,8 @@
 
 **English** · [한국어](ko/install-apks.md) · [日本語](ja/install-apks.md) · [简体中文](zh-CN/install-apks.md) · [繁體中文](zh-TW/install-apks.md) · [Español](es/install-apks.md) · [Français](fr/install-apks.md) · [Deutsch](de/install-apks.md) · [Português (Brasil)](pt-BR/install-apks.md) · [Русский](ru/install-apks.md) · [Italiano](it/install-apks.md) · [Tiếng Việt](vi/install-apks.md) · [Bahasa Indonesia](id/install-apks.md) · [Türkçe](tr/install-apks.md)
 
-Desktop Subsystem for Android™ (DSA) ships no app store. You install apps from APK files,
-with the APK Installer or the `dsa` command. This page describes DSA on Windows.
+Pixel for Windows (Pixel) ships no app store. You install apps from APK files,
+with the APK Installer or the `pixel` command. This page describes Pixel on Windows.
 
 ## Install with the APK Installer
 
@@ -27,18 +27,18 @@ While Android is running, the window also says whether the file is a new install
 update, the same version again, or something Android refuses: an older version, or the same
 app signed with another key.
 
-You can also drop APK files on the APK Installer, on DSA Settings, or on an app's window.
+You can also drop APK files on the APK Installer, on Pixel Settings, or on an app's window.
 Each APK opens in an installer window of its own.
 
 ## Install from the command line
 
 ```
-dsa apk-info app.apk            # what the APK is; reads the file without starting Android
-dsa install app.apk             # install it; starts Android when it is not running
-dsa install app.apk --progress  # also print each step
+pixel apk-info app.apk            # what the APK is; reads the file without starting Android
+pixel install app.apk             # install it; starts Android when it is not running
+pixel install app.apk --progress  # also print each step
 ```
 
-When Android refuses the APK, `dsa install` exits with code 1, and its message starts with
+When Android refuses the APK, `pixel install` exits with code 1, and its message starts with
 `not installed (<reason>):`.
 
 ## Why an install is refused
@@ -60,12 +60,12 @@ An APK can be up to 2 GiB. Installs run one at a time: a second one waits for th
 Use any of these:
 
 - Windows **Settings** > **Apps** > **Installed apps**.
-- The **Apps** page of DSA Settings: **Uninstall** next to the app.
-- `dsa apps uninstall <package>`.
+- The **Apps** page of Pixel Settings: **Uninstall** next to the app.
+- `pixel apps uninstall <package>`.
 
 Apps that are part of Android cannot be uninstalled.
 
 ---
 
 Android is a trademark of Google LLC. Windows is a trademark of the Microsoft group of
-companies. DSA is not affiliated with, endorsed by or sponsored by Google or Microsoft.
+companies. Pixel is not affiliated with, endorsed by or sponsored by Google or Microsoft.

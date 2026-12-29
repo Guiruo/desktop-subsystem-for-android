@@ -3,34 +3,33 @@
 [English](../apps.md) · **한국어** · [日本語](../ja/apps.md) · [简体中文](../zh-CN/apps.md) · [繁體中文](../zh-TW/apps.md) · [Español](../es/apps.md) · [Français](../fr/apps.md) · [Deutsch](../de/apps.md) · [Português (Brasil)](../pt-BR/apps.md) · [Русский](../ru/apps.md) · [Italiano](../it/apps.md) · [Tiếng Việt](../vi/apps.md) · [Bahasa Indonesia](../id/apps.md) · [Türkçe](../tr/apps.md)
 
 Android 앱의 작업은 하나하나 독립된 데스크톱 창으로 열리고, 작업 표시줄 단추도 따로 가집니다.
-휴대폰 화면을 둘러싼 에뮬레이터 틀은 없습니다. 이 페이지는 Windows용 Desktop Subsystem for
-Android™(DSA)를 설명합니다.
+휴대폰 화면을 둘러싼 에뮬레이터 틀은 없습니다. 이 페이지는 Windows용 Pixel for Windows(Pixel)를 설명합니다.
 
 ## 앱 열기
 
 - **시작 메뉴**: 설치된 앱마다 자기 이름과 아이콘으로 시작 메뉴에 항목이 생기므로 Windows
   검색으로도 찾을 수 있습니다. Android가 실행 중이 아니면 먼저 Android를 시작합니다.
-- **DSA 설정**: **앱** 페이지에서 앱 옆의 **열기**를 누릅니다.
-- **명령줄**: `dsa apps list`는 설치된 앱과 패키지 이름을 보여 줍니다. `dsa launch <package>`는
-  앱을 엽니다. 예: `dsa launch com.android.settings`
+- **Pixel 설정**: **앱** 페이지에서 앱 옆의 **열기**를 누릅니다.
+- **명령줄**: `pixel apps list`는 설치된 앱과 패키지 이름을 보여 줍니다. `pixel launch <package>`는
+  앱을 엽니다. 예: `pixel launch com.android.settings`
 
-다른 프로그램의 시작 메뉴 항목이 이미 같은 이름을 쓰고 있으면, DSA는 이름 뒤에 패키지 이름을
-붙입니다. 예: `Clock (com.example.clock)`. DSA는 자기가 만든 항목만 바꾸거나 지웁니다.
+다른 프로그램의 시작 메뉴 항목이 이미 같은 이름을 쓰고 있으면, Pixel는 이름 뒤에 패키지 이름을
+붙입니다. 예: `Clock (com.example.clock)`. Pixel는 자기가 만든 항목만 바꾸거나 지웁니다.
 
 ## 바탕 화면 바로 가기와 점프 목록
 
 앱 아이콘은 Android 홈 화면이 아니라 Windows 앱과 같은 방식으로 다룹니다.
 
-- **바탕 화면 바로 가기**: DSA 설정의 **앱** 페이지에서 앱 옆의 **바탕 화면 바로 가기 만들기**를
+- **바탕 화면 바로 가기**: Pixel 설정의 **앱** 페이지에서 앱 옆의 **바탕 화면 바로 가기 만들기**를
   누릅니다. 앱의 작업 표시줄 단추를 마우스 오른쪽 단추로 눌러 **바탕 화면 바로 가기 만들기**를
-  골라도 됩니다. 명령줄에서는 `dsa apps desktop-shortcut <package>`를 씁니다. 바로 가기는 시작
+  골라도 됩니다. 명령줄에서는 `pixel apps desktop-shortcut <package>`를 씁니다. 바로 가기는 시작
   메뉴 항목과 똑같이 앱을 엽니다.
 - **앱 바로 가기**: 메신저의 새 채팅처럼 Android 앱이 제공하는 바로 가기는 앱의 작업 표시줄
   단추나 시작 메뉴 항목을 마우스 오른쪽 단추로 누르면 나옵니다. 하나를 고르면 앱의 그 화면이
   창으로 열리고, Android가 실행 중이 아니면 먼저 시작합니다. 앱이 바로 가기를 바꾸면 목록도 따라
-  바뀝니다. 명령줄에서는 `dsa apps shortcut <package> <id>`를 쓰며, ID는
-  `dsa apps info <package> --json`으로 확인합니다.
-- **앱이 요청한 바로 가기**: 앱이 자기 바로 가기를 바탕 화면에 추가하려고 하면 DSA가 먼저 묻고,
+  바뀝니다. 명령줄에서는 `pixel apps shortcut <package> <id>`를 쓰며, ID는
+  `pixel apps info <package> --json`으로 확인합니다.
+- **앱이 요청한 바로 가기**: 앱이 자기 바로 가기를 바탕 화면에 추가하려고 하면 Pixel가 먼저 묻고,
   동의할 때만 추가합니다.
 
 업데이트 뒤처럼 앱의 이름이 바뀌면, 시작 메뉴 항목, 바탕 화면 바로 가기, 작업 표시줄 고정이 새
@@ -69,7 +68,7 @@ Android™(DSA)를 설명합니다.
 - **화면 비율**: 큰 창에서 늘어나 보이는 앱을 위해, 앱의 화면 비율을 정하는 Android 설정을
   엽니다.
 - **링크 열기 설정**: 앱이 지원하는 링크를 앱에서 열지, 브라우저에서 열지 고릅니다.
-- **앱 정보**: DSA 설정 **앱** 페이지에서 그 앱의 항목을 엽니다.
+- **앱 정보**: Pixel 설정 **앱** 페이지에서 그 앱의 항목을 엽니다.
 
 ## 전체 화면
 
@@ -86,7 +85,7 @@ Android™(DSA)를 설명합니다.
 | 분명한 전체 화면 요청 | 동영상 플레이어의 전체 화면 단추 | 화면 전체로 |
 | 막대만 숨기기 | 짧은 동영상 피드 | 창 안에서 |
 
-기본값은 DSA 설정 **디스플레이 및 GPU** 페이지의 **앱의 전체 화면**과 **막대를 숨기는 앱**에서
+기본값은 Pixel 설정 **디스플레이 및 GPU** 페이지의 **앱의 전체 화면**과 **막대를 숨기는 앱**에서
 바꿉니다. 앱 하나만 바꾸려면 **앱** 페이지의 **전체 화면 요청**과 **막대만 숨길 때**를 씁니다. 앱마다 고른
 값이 먼저입니다. F11과 창 메뉴의 **전체 화면**은 설정과 관계없이 언제든 화면 전체로 보는 전체
 화면을 켜고 끕니다.
@@ -94,15 +93,15 @@ Android™(DSA)를 설명합니다.
 명령줄에서는 다음과 같이 합니다.
 
 ```
-dsa settings set app-fullscreen screen|window           # 분명한 요청의 기본값
-dsa settings set app-immersive screen|window            # 막대를 숨길 때의 기본값
-dsa app-window <package> --fullscreen screen|window|default
-dsa app-window <package> --immersive screen|window|default
+pixel settings set app-fullscreen screen|window           # 분명한 요청의 기본값
+pixel settings set app-immersive screen|window            # 막대를 숨길 때의 기본값
+pixel app-window <package> --fullscreen screen|window|default
+pixel app-window <package> --immersive screen|window|default
 ```
 
 ## 앱 창 크기 정하기
 
-DSA 설정의 **앱** 페이지에서 정합니다.
+Pixel 설정의 **앱** 페이지에서 정합니다.
 
 - **크기 조절**을 끄면 앱 창이 열린 크기 그대로 유지됩니다.
 - 앱 창이 처음 열리는 크기를 고릅니다. Android가 정한 크기, 또는 휴대폰이나 태블릿의 세로, 가로
@@ -111,21 +110,21 @@ DSA 설정의 **앱** 페이지에서 정합니다.
 바꾼 설정은 앱이 다음에 여는 창부터 적용됩니다. 명령줄에서는 다음과 같이 합니다.
 
 ```
-dsa app-window <package> --fixed-size on        # 크기 조정과 최대화를 막습니다
-dsa app-window <package> --start-size 1280x800  # 이 크기로 엽니다. auto는 Android가 정합니다
-dsa app-window <package> --dpi-scaling system   # 다른 모니터에서 맞추는 방식입니다. 아래를 참고하십시오
-dsa app-window <package> reset                  # 기본값으로 되돌립니다
+pixel app-window <package> --fixed-size on        # 크기 조정과 최대화를 막습니다
+pixel app-window <package> --start-size 1280x800  # 이 크기로 엽니다. auto는 Android가 정합니다
+pixel app-window <package> --dpi-scaling system   # 다른 모니터에서 맞추는 방식입니다. 아래를 참고하십시오
+pixel app-window <package> reset                  # 기본값으로 되돌립니다
 ```
 
 ## 제목 표시줄 아래에서 앱 시작하기
 
 앱은 창 맨 위, 제목 표시줄 밑까지 그립니다. 그러면 위쪽 바가 눌리거나 일부가 제목 표시줄에 가려지는 앱이
-있습니다. 그런 앱은 DSA 설정 **앱** 페이지에서 **제목 표시줄 아래에서 시작**을 켭니다. 그러면 앱의 내용이
+있습니다. 그런 앱은 Pixel 설정 **앱** 페이지에서 **제목 표시줄 아래에서 시작**을 켭니다. 그러면 앱의 내용이
 제목 표시줄 아래에서 시작하고, 제목 표시줄은 앱이 그 자리에 보이는 색을 따릅니다. 기본은 꺼짐이고, 앱 창을
 다음에 열 때부터 적용됩니다. 명령줄에서는 이렇게 합니다.
 
 ```
-dsa app-window <package> --below-title-bar on   # off는 기본값으로 되돌립니다
+pixel app-window <package> --below-title-bar on   # off는 기본값으로 되돌립니다
 ```
 
 ## 배율이 다른 모니터로 앱 옮기기
@@ -133,9 +132,9 @@ dsa app-window <package> --below-title-bar on   # off는 기본값으로 되돌�
 Android는 주 모니터의 배율로 시작하므로, 앱은 주 모니터에서 맞는 크기로 열립니다.
 창을 배율이 다른 모니터로 옮기면 앱은 화면에서 같은 크기를 유지하고, **자동**과 **시스템**
 방식에서는 재시작되지 않습니다. 앱마다 다음 방식 중 하나로 맞추며, **앱** 페이지의 **배율**이나
-`dsa app-window <package> --dpi-scaling`으로 고릅니다.
+`pixel app-window <package> --dpi-scaling`으로 고릅니다.
 
-- **자동**(`auto`, 기본값): 실행 중에 배율이 바뀌면 깨지는 앱을 모은 DSA의 기본 목록에 있는 앱은
+- **자동**(`auto`, 기본값): 실행 중에 배율이 바뀌면 깨지는 앱을 모은 Pixel의 기본 목록에 있는 앱은
   **시스템** 방식입니다. 그 밖의 앱은 배율 변화를 직접 처리한다고 밝혔으면 **앱**, 아니면
   **시스템** 방식입니다. 목록에는 YouTube가 있습니다. YouTube는 시작할 때의 배율에 맞춘
   레이아웃을 지니고 있어, 옮긴 뒤에는 다시 시작할 때까지 아래 탭과 미니플레이어가 깨진 채
@@ -145,7 +144,7 @@ Android는 주 모니터의 배율로 시작하므로, 앱은 주 모니터에�
   처리한다고 밝히지 않은 앱은 Android가 화면을 다시 만들고 상태(스크롤 위치, 입력한 글자)를
   되살리므로, 모니터를 옮길 때 잠깐 다시 그려질 수 있습니다. Windows 프로그램의 "응용 프로그램"
   크기 조정과 같습니다.
-- **시스템**(`system`): 앱은 배율을 그대로 두고, DSA가 창을 새 모니터에 맞게 늘이거나 줄입니다.
+- **시스템**(`system`): 앱은 배율을 그대로 두고, Pixel가 창을 새 모니터에 맞게 늘이거나 줄입니다.
   늘이면 글자가 조금 흐려질 수 있습니다.
 - **시스템(강제)**(`system-forced`): 배율 변화를 처리한다고 밝히지 않은 앱에도 재시작 없이 새
   배율을 넘깁니다. 아직 쓸 수 없습니다. 이 버전에 없는 Android 변경이 필요하므로, 그때까지는
@@ -169,61 +168,61 @@ Android 알림은 앱 이름과 아이콘이 붙은 Windows 알림으로 나타�
 - 아이콘을 누르면 앱이 열립니다.
 - 마우스 오른쪽 단추로 누르면 **열기**, 알림에 있는 동작, **중지**가 나옵니다.
 - **중지**는 먼저 확인을 묻습니다. **다시 묻지 않음**을 선택하면 다음부터 묻지 않습니다. 다시
-  묻게 하려면 DSA 설정 **백그라운드에서 실행 중** 페이지에서 **알림 영역에서 앱을 중지하기 전에
+  묻게 하려면 Pixel 설정 **백그라운드에서 실행 중** 페이지에서 **알림 영역에서 앱을 중지하기 전에
   묻기**를 켭니다.
 - 미디어를 재생하는 앱은 미디어 키와 Windows 미디어 컨트롤로도 조작할 수 있습니다.
 
-DSA 설정의 **백그라운드에서 실행 중** 페이지에 이런 앱이 나열되며, 앱마다 **열기**와 **중지**가
-있습니다. 명령줄에서는 `dsa background`, `dsa background open <package>`,
-`dsa background stop <package>`를 씁니다.
+Pixel 설정의 **백그라운드에서 실행 중** 페이지에 이런 앱이 나열되며, 앱마다 **열기**와 **중지**가
+있습니다. 명령줄에서는 `pixel background`, `pixel background open <package>`,
+`pixel background stop <package>`를 씁니다.
 
 ## 바탕 화면 위젯
 
 Android 위젯을 바탕 화면에 독립된 창으로 놓을 수 있습니다. 위젯은 다른 창 아래에 있고, 바탕
 화면 보기를 해도 사라지지 않으며, 작업 표시줄과 Alt+Tab에는 나타나지 않습니다.
 
-1. DSA 설정의 **위젯** 페이지를 엽니다.
+1. Pixel 설정의 **위젯** 페이지를 엽니다.
 2. **앱이 제공하는 위젯**에서 원하는 위젯 옆의 **바탕 화면에 추가**를 누릅니다. 앱이 위젯 설정을
    요구하면 설정 창이 열립니다.
 3. 위젯을 옮기려면 위젯의 아무 곳이나 누른 채 0.5초 동안 움직이지 않습니다. 위젯이 들리며
    테두리와, 크기를 바꿀 수 있는 가장자리마다 손잡이가 나타납니다. 그대로 끌면 옮겨지고,
    손잡이를 끌면 크기가 바뀝니다. 바로 끌면 위젯 자체의 동작이 되므로 위젯의 목록은 그대로
    스크롤됩니다. 들지 않고 위젯의 가장자리를 끌어도 크기가 바뀝니다. 크기를 바꿀 수 있는
-   가장자리만 그렇습니다. 놓은 위치와 크기는 DSA가 기억합니다.
+   가장자리만 그렇습니다. 놓은 위치와 크기는 Pixel가 기억합니다.
 4. 위젯을 마우스 오른쪽 단추로 누르거나 길게 누른 뒤 놓으면 **위젯 설정**(위젯을 다시 설정할 수
    있는 경우), **크기 조정**(위젯이 허용하는 크기 중에서 고르기), **제거**가 나옵니다. 메뉴 키나
    Shift+F10으로도 열립니다. 이 메뉴에서는 화살표 키, Enter, Esc를 쓸 수 있고, 글자 키로 항목을
    고를 수 있습니다. **크기 조정**은 R, **제거**는 M입니다.
 
-명령줄에서는 `dsa widgets list`, `dsa widgets add <provider>`, `dsa widgets remove <id>`를
+명령줄에서는 `pixel widgets list`, `pixel widgets add <provider>`, `pixel widgets remove <id>`를
 씁니다.
 
 ## 링크와 클립보드
 
 - Android 앱에서 누른 웹 링크는 기본 브라우저에서 열립니다. 설치된 앱이 자기 것으로 확인한
   링크는 그 앱에서 열립니다.
-- 모든 웹 링크를 Android 앱에서 열려면 DSA 설정 **고급** 페이지에서 **Android 앱에서 웹 링크
-  열기**를 켭니다(`dsa settings set links-in-android on`).
+- 모든 웹 링크를 Android 앱에서 열려면 Pixel 설정 **고급** 페이지에서 **Android 앱에서 웹 링크
+  열기**를 켭니다(`pixel settings set links-in-android on`).
 - 복사한 텍스트는 Windows와 Android 사이에서 양쪽으로 공유됩니다. 끄려면 **고급** 페이지에서
-  **Android와 클립보드 공유**를 끕니다(`dsa settings set clipboard off`).
+  **Android와 클립보드 공유**를 끕니다(`pixel settings set clipboard off`).
 
 ## Google Play와 보호된 동영상
 
-DSA에는 Google 소프트웨어가 들어 있지 않습니다. 원하면 DSA가 출처와 약관을 보여 준 뒤 출처에서
+Pixel에는 Google 소프트웨어가 들어 있지 않습니다. 원하면 Pixel가 출처와 약관을 보여 준 뒤 출처에서
 대신 내려받습니다. 둘 다 다음에 Android를 시작할 때부터 적용되고, 다시 제거할 수 있습니다.
 
-- **Google Play.** DSA 설정 **고급** 페이지의 **Google Play** 아래에서 **설치**를 누르거나
-  `dsa gapps install`을 실행합니다. DSA가 내 Android 버전에 맞는 공개 LiteGapps Core
+- **Google Play.** Pixel 설정 **고급** 페이지의 **Google Play** 아래에서 **설치**를 누르거나
+  `pixel gapps install`을 실행합니다. Pixel가 내 Android 버전에 맞는 공개 LiteGapps Core
   패키지(Google Play 서비스, Play 스토어, 계정 동기화)를 내려받습니다. 이 Android는 Google 인증
   기기가 아니므로, 기기를 등록하기 전에는 Google이 로그인을 거부할 수 있습니다. **이 기기를
-  Google에 등록**에 Android ID가 나오고, 등록 페이지를 열 수 있습니다. `dsa gapps status`는
-  상태를 보여 주고, `dsa gapps remove`는 Android가 멈춘 동안에도 Google 앱을 제거합니다.
+  Google에 등록**에 Android ID가 나오고, 등록 페이지를 열 수 있습니다. `pixel gapps status`는
+  상태를 보여 주고, `pixel gapps remove`는 Android가 멈춘 동안에도 Google 앱을 제거합니다.
 - **Widevine.** 스트리밍 앱이 보호된 동영상을 재생하려면 Google의 Widevine 모듈이 필요합니다.
-  **고급** 페이지의 **보호된 콘텐츠** 아래에서 **받기**를 누르거나 `dsa drm widevine install`을
-  실행합니다. DSA가 내 Android 버전용 Google Android 에뮬레이터 이미지(약 2GB)를 내려받아
+  **고급** 페이지의 **보호된 콘텐츠** 아래에서 **받기**를 누르거나 `pixel drm widevine install`을
+  실행합니다. Pixel가 내 Android 버전용 Google Android 에뮬레이터 이미지(약 2GB)를 내려받아
   Widevine 모듈만 바꾸지 않고 남기고, 나머지는 지웁니다. 여기의 Widevine은 보안 수준 L3이라
   스트리밍 서비스는 표준 화질까지만 보냅니다. 고화질로 보려면 Windows 브라우저나 앱을 쓰십시오.
-  `dsa drm widevine remove`로 제거합니다.
+  `pixel drm widevine remove`로 제거합니다.
 
 ## ARM 전용 앱
 
@@ -232,34 +231,34 @@ x64 PC에서 ARM 프로세서용 코드만 있는 앱은 ARM 번역기를 거쳐
 대신 쓸 수도 있습니다.
 
 - **Google의 ARM 번역기.** **고급** 페이지의 **Google의 ARM 번역기** 옆 **받기**를 선택하거나
-  `dsa arm-translation fetch google`을 실행합니다. DSA가 먼저 출처와 Google의 약관
+  `pixel arm-translation fetch google`을 실행합니다. Pixel가 먼저 출처와 Google의 약관
   ([Android SDK 라이선스](https://developer.android.com/studio/terms))을 보여 주며, 동의하기
   전에는 아무것도 받지 않습니다. 그다음 PC가 Google이 이 Android 버전용으로 제공하는 Android
-  에뮬레이터 이미지(약 2GB)를 받아 번역기만 남기고 나머지는 지웁니다. DSA는 Google의 번역기를
+  에뮬레이터 이미지(약 2GB)를 받아 번역기만 남기고 나머지는 지웁니다. Pixel는 Google의 번역기를
   싣거나 다시 배포하지 않습니다.
 - **직접 만들거나 따로 구한 패키지.** 오픈 소스 번역기 Digitalis로 만든 패키지 같은 것입니다:
-  `dsa arm-translation install <folder>`
+  `pixel arm-translation install <folder>`
 
-그다음 Android를 다시 시작합니다. DSA 설정 **일반** 페이지에서 Android를 종료한 다음 앱을 엽니다.
+그다음 Android를 다시 시작합니다. Pixel 설정 **일반** 페이지에서 Android를 종료한 다음 앱을 엽니다.
 
 Android에 함께 들어 있는 번역기로 돌아가려면 **고급** 페이지의 **기본 번역기 사용** 옆 **사용**을
-선택하거나 `dsa arm-translation use-default`를 실행합니다. 설치한 패키지를 지우며, 다음에
+선택하거나 `pixel arm-translation use-default`를 실행합니다. 설치한 패키지를 지우며, 다음에
 Android를 시작할 때부터 적용됩니다.
 
-Android가 쓰는 번역기는 `dsa arm-translation status`로 확인합니다. **고급** 페이지의 **ARM 전용
+Android가 쓰는 번역기는 `pixel arm-translation status`로 확인합니다. **고급** 페이지의 **ARM 전용
 앱 실행** 스위치는 아무것도 지우지 않고 번역을 켜거나 끕니다. ARM 코드와 x64 코드가 모두 있는
-앱은 **앱** 페이지의 **ARM으로 실행**(`dsa apps run-as-arm <package> on`)을 켜면 ARM 코드로
+앱은 **앱** 페이지의 **ARM으로 실행**(`pixel apps run-as-arm <package> on`)을 켜면 ARM 코드로
 실행됩니다. 64비트 ARM 앱(`arm64-v8a`)만 실행할 수 있습니다. ARM64 PC에서는 Android가 ARM 앱을
 직접 실행하므로 번역기가 필요 없습니다.
 
 ## 루트 권한
 
-백업 도구처럼 루트가 필요한 앱이 있습니다. DSA는 Linux PC의 `sudo`와 같은 방식으로 루트를
+백업 도구처럼 루트가 필요한 앱이 있습니다. Pixel는 Linux PC의 `sudo`와 같은 방식으로 루트를
 줍니다. PC의 관리자가 승인할 때만, 요청 하나씩 줍니다. 기본값은 꺼짐이고, 허용되지 않은 앱에는
 `su`가 아예 보이지 않습니다.
 
-1. 관리자가 DSA 설정 **고급** 페이지의 **루트 권한** 아래에서 **Android 앱의 루트 권한 요청
-   허용**을 켭니다(`dsa settings set root-elevation on`). 다음에 Android를 시작할 때부터
+1. 관리자가 Pixel 설정 **고급** 페이지의 **루트 권한** 아래에서 **Android 앱의 루트 권한 요청
+   허용**을 켭니다(`pixel settings set root-elevation on`). 다음에 Android를 시작할 때부터
    적용됩니다.
 2. **앱** 페이지에서 앱의 **루트 권한**을 정합니다.
    - **루트: 요청 불가**(기본값): 앱에 `su`가 없습니다.
@@ -269,10 +268,10 @@ Android가 쓰는 번역기는 `dsa arm-translation status`로 확인합니다. 
    - **루트: 기억(묻지 않음)**: 앱이 묻지 않고 `su`를 씁니다. 이 수준을 고르려면 관리자 승인이
      필요합니다.
 
-   명령줄에서는 `dsa apps root <package> off|ask|remember`를 씁니다.
+   명령줄에서는 `pixel apps root <package> off|ask|remember`를 씁니다.
 
 개발자 모드가 켜져 있으면 `adb shell`도 `su`를 쓸 수 있습니다. **앱** 페이지에 **adb 셸**이라는
-자기 행이 있고, 기본으로 매번 묻습니다(`dsa apps root adb ask`). 이 확인 창의 이름은 **adb
+자기 행이 있고, 기본으로 매번 묻습니다(`pixel apps root adb ask`). 이 확인 창의 이름은 **adb
 셸**이고, 실행할 명령을 보여 줍니다.
 
 Android 자체의 구성 요소가 요청하면 확인 창에 그 이름이 나옵니다: **Android 시스템**, **Android
@@ -284,5 +283,5 @@ Android 자체의 구성 요소가 요청하면 확인 창에 그 이름이 나�
 
 ---
 
-Android는 Google LLC의 상표입니다. Windows는 Microsoft 그룹의 상표입니다. DSA는 Google,
+Android는 Google LLC의 상표입니다. Windows는 Microsoft 그룹의 상표입니다. Pixel는 Google,
 Microsoft와 제휴하거나 그들의 보증 또는 후원을 받지 않습니다.

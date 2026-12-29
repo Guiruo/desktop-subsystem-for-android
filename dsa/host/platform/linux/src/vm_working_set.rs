@@ -1,5 +1,5 @@
 //! Emptying the working set of a VM's crosvm process, for the core's idle VM trim
-//! ([`dsa_host_core::idle_vm_trim`]).
+//! ([`pixel_host_core::idle_vm_trim`]).
 //!
 //! crosvm keeps the guest's memory in a memory file (a memfd) that it maps shared, so the guest's
 //! pages are shared memory. `process_madvise` with `MADV_PAGEOUT` (Linux 5.10 and later) on those
@@ -77,7 +77,7 @@ mod system {
     use std::io;
     use std::os::fd::{AsRawFd, FromRawFd, OwnedFd, RawFd};
 
-    use dsa_host_core::idle_vm_trim::{EmptyRefused, VmMemoryLook, VmWorkingSet};
+    use pixel_host_core::idle_vm_trim::{EmptyRefused, VmMemoryLook, VmWorkingSet};
 
     use super::{guest_memory_ranges, has_swap, resident_kb, swapped_out_pages};
 
@@ -204,7 +204,7 @@ mod tests {
 7f0080000000-7f0090000000 rw-s 80000000 00:01 5678       /memfd:crosvm_guest (deleted)
 7f00a0000000-7f00a1000000 r--s 00000000 00:01 9999       /memfd:readonly (deleted)
 7f00b0000000-7f00b1000000 rw-p 00000000 00:00 0          [heap]
-7f00c0000000-7f00c4000000 rw-s 00000000 08:01 4321       /var/lib/dsa/direct-mapped/system.img
+7f00c0000000-7f00c4000000 rw-s 00000000 08:01 4321       /var/lib/pixel/direct-mapped/system.img
 7f00d0000000-7f00d1000000 rw-p 00000000 00:00 0
 ";
         assert_eq!(

@@ -2,9 +2,9 @@
 
 [English](../install-apks.md) · [한국어](../ko/install-apks.md) · [日本語](../ja/install-apks.md) · [简体中文](../zh-CN/install-apks.md) · [繁體中文](../zh-TW/install-apks.md) · **Español** · [Français](../fr/install-apks.md) · [Deutsch](../de/install-apks.md) · [Português (Brasil)](../pt-BR/install-apks.md) · [Русский](../ru/install-apks.md) · [Italiano](../it/install-apks.md) · [Tiếng Việt](../vi/install-apks.md) · [Bahasa Indonesia](../id/install-apks.md) · [Türkçe](../tr/install-apks.md)
 
-Desktop Subsystem for Android™ (DSA) no incluye ninguna tienda de aplicaciones. Las
-aplicaciones se instalan desde archivos APK, con el APK Installer o con el comando `dsa`.
-Esta página describe DSA en Windows.
+Pixel for Windows (Pixel) no incluye ninguna tienda de aplicaciones. Las
+aplicaciones se instalan desde archivos APK, con el APK Installer o con el comando `pixel`.
+Esta página describe Pixel en Windows.
 
 ## Instalar con el APK Installer
 
@@ -30,18 +30,18 @@ Mientras Android se está ejecutando, la ventana también indica si el archivo e
 instalación nueva, una actualización, la misma versión otra vez o algo que Android rechaza:
 una versión anterior, o la misma aplicación firmada con otra clave.
 
-También puede soltar archivos APK sobre el APK Installer, sobre DSA Settings o sobre la
+También puede soltar archivos APK sobre el APK Installer, sobre Pixel Settings o sobre la
 ventana de una aplicación. Cada APK se abre en su propia ventana del instalador.
 
 ## Instalar desde la línea de comandos
 
 ```
-dsa apk-info app.apk            # qué es el APK; lee el archivo sin iniciar Android
-dsa install app.apk             # lo instala; inicia Android si no se está ejecutando
-dsa install app.apk --progress  # además muestra cada paso
+pixel apk-info app.apk            # qué es el APK; lee el archivo sin iniciar Android
+pixel install app.apk             # lo instala; inicia Android si no se está ejecutando
+pixel install app.apk --progress  # además muestra cada paso
 ```
 
-Cuando Android rechaza el APK, `dsa install` termina con el código 1, y su mensaje empieza
+Cuando Android rechaza el APK, `pixel install` termina con el código 1, y su mensaje empieza
 por `not installed (<reason>):`.
 
 ## Por qué se rechaza una instalación
@@ -64,13 +64,13 @@ espera a que termine la primera.
 Use cualquiera de estas opciones:
 
 - **Configuración** de Windows > **Aplicaciones** > **Aplicaciones instaladas**.
-- La página **Apps** de DSA Settings: **Uninstall** (desinstalar) junto a la aplicación.
-- `dsa apps uninstall <package>`.
+- La página **Apps** de Pixel Settings: **Uninstall** (desinstalar) junto a la aplicación.
+- `pixel apps uninstall <package>`.
 
 Las aplicaciones que forman parte de Android no se pueden desinstalar.
 
 ---
 
 Android es una marca comercial de Google LLC. Windows es una marca comercial del grupo de
-empresas Microsoft. DSA no está afiliado a Google ni a Microsoft, ni cuenta con su respaldo
+empresas Microsoft. Pixel no está afiliado a Google ni a Microsoft, ni cuenta con su respaldo
 o patrocinio.

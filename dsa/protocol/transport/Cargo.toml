@@ -1,5 +1,5 @@
 [package]
-name = "dsa-transport"
+name = "pixel-transport"
 version = "0.1.0"
 description = "The control channel's transport: framing, the connection traits and the in-memory fake"
 edition.workspace = true
@@ -12,4 +12,4 @@ publish.workspace = true
 conformance = []
 
 [dev-dependencies]
-dsa-transport = { path = ".", features = ["conformance"] }
+pixel-transport = { path = ".", features = ["conformance"] }

@@ -11,7 +11,7 @@
 //!
 //! Read at every start of Android, so a renamed PC is followed from the next start.
 
-use dsa_host_core::computer_identity::ComputerInfo;
+use pixel_host_core::computer_identity::ComputerInfo;
 
 /// What this PC says it is now.
 pub fn read() -> ComputerInfo {
@@ -25,10 +25,10 @@ pub fn read() -> ComputerInfo {
         &info.cpu_name,
     ]
     .iter()
-    .any(|value| dsa_host_core::computer_identity::is_placeholder(value));
+    .any(|value| pixel_host_core::computer_identity::is_placeholder(value));
     if lacking {
         if let Some(tables) = smbios_tables() {
-            info.fill_from(&dsa_host_core::computer_identity::from_smbios(&tables));
+            info.fill_from(&pixel_host_core::computer_identity::from_smbios(&tables));
         }
     }
     info

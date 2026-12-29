@@ -1,9 +1,9 @@
-//! Which Android versions DSA supports, and which one a computer follows.
+//! Which Android versions Pixel supports, and which one a computer follows.
 //!
 //! The supported major versions are written once, in `dsa/android-versions.json`. The host
 //! reads them from there at build time, the image release workflow builds the release list
 //! from the same file, and a repository check holds the README and the image workflows to it.
-//! A release list that names other versions (a newer DSA has shipped a new major) wins at run
+//! A release list that names other versions (a newer Pixel has shipped a new major) wins at run
 //! time, since it is what the project publishes now.
 //!
 //! The image store follows a [`Channel`]: the newest supported major (the default), or one
@@ -23,7 +23,7 @@ struct SupportedList {
     supported_majors: Vec<u32>,
 }
 
-/// The Android major versions this build of DSA supports, oldest first.
+/// The Android major versions this build of Pixel supports, oldest first.
 pub fn supported_majors() -> Vec<u32> {
     let list: SupportedList =
         serde_json::from_str(SUPPORTED_LIST).expect("android-versions.json is valid");
@@ -52,7 +52,7 @@ pub enum Channel {
 }
 
 impl Channel {
-    /// Parses `latest` or a major version number, as `dsa android use` takes it.
+    /// Parses `latest` or a major version number, as `pixel android use` takes it.
     pub fn parse(text: &str) -> Option<Channel> {
         match text.trim() {
             "latest" => Some(Channel::Latest),
@@ -105,7 +105,7 @@ pub fn major_of_version(version: &str) -> Option<u32> {
     digits.parse().ok()
 }
 
-/// DSA's own revision of an image, read from its version
+/// Pixel's own revision of an image, read from its version
 /// (`<android>-<build id>-<revision>[-dev.<k>][-<arch>]`). The revision says the release
 /// channel the image was made for:
 ///
@@ -264,7 +264,7 @@ impl VersionReport {
 /// Why a version was not chosen.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ChooseError {
-    /// The major version is not one DSA supports.
+    /// The major version is not one Pixel supports.
     Unsupported(String),
     /// Moving to it would erase user data, and the caller did not agree to that.
     DataWouldBeLost(String),

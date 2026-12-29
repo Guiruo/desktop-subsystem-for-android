@@ -4,7 +4,7 @@
 
 use std::ffi::c_void;
 
-use dsa_host_core::audio::{
+use pixel_host_core::audio::{
     AudioDevice, CaptureSink, DeviceFormat, Playback, Recording, Renderer, SampleType, SharedBuffer,
 };
 
@@ -261,7 +261,7 @@ impl AudioDevice for CoreAudio {
             if status != 0 {
                 drop(Box::from_raw(user));
                 return Err(format!(
-                    "the Mac's microphone could not be opened: the user may not have allowed DSA \
+                    "the Mac's microphone could not be opened: the user may not have allowed Pixel \
                      to use it, in System Settings, Privacy & Security, Microphone (Core Audio \
                      status {status})"
                 ));

@@ -41,7 +41,7 @@ use crate::tasks::{AppSettingsPage, TaskRequest, TaskRequestError, TaskWatch};
 use crate::widgets::{WidgetError, WidgetGallery, WidgetPreview, WidgetProvider, WidgetSize};
 use std::sync::mpsc::Receiver;
 
-/// The latest news about the image, shared by every user's Android: in words for `dsa status`
+/// The latest news about the image, shared by every user's Android: in words for `pixel status`
 /// and the settings app, and as the alerts each user's desktop shows.
 #[derive(Default)]
 pub struct UpdateNotices {
@@ -149,7 +149,7 @@ pub struct Download<'a> {
 }
 
 impl Download<'_> {
-    /// The download in words, for `dsa status`.
+    /// The download in words, for `pixel status`.
     pub fn notice(&self) -> String {
         let percent = (self.done as u128 * 100)
             .checked_div(self.total as u128)
@@ -301,7 +301,7 @@ fn apply_list(
 }
 
 /// How to collect the logs to report a failure with, as the user types it.
-const COLLECT_LOGS: &str = "dsa logs collect -o dsa-logs.zip";
+const COLLECT_LOGS: &str = "pixel logs collect -o pixel-logs.zip";
 
 /// The news when nothing can be installed because every image that would replace `installed`
 /// (no longer supported, or no image at all) failed to start on this computer: which images,
@@ -345,7 +345,7 @@ fn failed_here_notice(
     );
     words.push(format!(
         "The service does not download them again by itself. To try again, choose a version \
-         under Updates in the settings app (or press Check now there), or run `dsa android use \
+         under Updates in the settings app (or press Check now there), or run `pixel android use \
          {major}`. If it fails again, collect the logs with `{COLLECT_LOGS}` and attach the \
          file to your report."
     ));
@@ -519,7 +519,7 @@ impl Boot for SessionBoot {
 }
 
 /// A user's rollback while it runs. The guest belongs to it until the previous image has
-/// booted or failed to: a stop asked for meanwhile (`dsa stop`, a restart from the tray) is
+/// booted or failed to: a stop asked for meanwhile (`pixel stop`, a restart from the tray) is
 /// remembered and made once the rollback is over. Stopping in the middle used to cancel the
 /// previous image's boot, which left the user with no Android and a rollback reported as
 /// failed although nothing was wrong with the previous image.
@@ -649,8 +649,8 @@ fn kept_notice(image: &InstalledImage, first: bool) -> String {
 /// What happens to an image that failed its trial, in words for the user.
 fn not_retried(failed: &InstalledImage) -> String {
     format!(
-        "Android {} is not tried again until a newer build of it or a new version of DSA is \
-         available, or until Android {} is chosen again in the settings app (dsa android use \
+        "Android {} is not tried again until a newer build of it or a new version of Pixel is \
+         available, or until Android {} is chosen again in the settings app (pixel android use \
          {})",
         failed.version, failed.android_major, failed.android_major
     )
@@ -660,7 +660,7 @@ const ROLLING_BACK: &str = "the new Android image did not start, so the service 
      to the previous one; Android starts with it in a moment";
 
 const NO_IMAGE_YET: &str = "no Android image is installed yet; the service downloads one after \
-     installation, and `dsa status` says when it is ready. Start Android again then";
+     installation, and `pixel status` says when it is ready. Start Android again then";
 
 impl UpdatingAndroid {
     /// Whether the current image is only a name, with no files to boot from.
@@ -711,7 +711,7 @@ pub fn follow_waiting_image(android: &Arc<UpdatingAndroid>, every: Duration) {
     let events = android.session.events();
     let watched = Arc::downgrade(android);
     let spawned = thread::Builder::new()
-        .name("dsa-image-boots".into())
+        .name("pixel-image-boots".into())
         .spawn(move || loop {
             match events.recv_timeout(every) {
                 Ok(event) => {
@@ -736,7 +736,7 @@ pub fn follow_waiting_image(android: &Arc<UpdatingAndroid>, every: Duration) {
     }
     let watched = Arc::downgrade(android);
     let spawned = thread::Builder::new()
-        .name("dsa-image-restart".into())
+        .name("pixel-image-restart".into())
         .spawn(move || loop {
             thread::sleep(every);
             let Some(android) = watched.upgrade() else {
@@ -961,7 +961,7 @@ impl UserAndroid for UpdatingAndroid {
                 if refused != current {
                     return Some(format!(
                         "during the update, Android {refused} from before it could not talk to \
-                         this DSA, which is expected; this is resolved, and Android starts \
+                         this Pixel, which is expected; this is resolved, and Android starts \
                          from {current} next\ndetails: {why}"
                     ));
                 }
@@ -983,7 +983,7 @@ impl UserAndroid for UpdatingAndroid {
     fn update_notice(&self) -> Option<String> {
         if let Some(version) = self.image_restart.asked() {
             return Some(format!(
-                "Android {version} is downloaded; restart Android to use it now (dsa android \
+                "Android {version} is downloaded; restart Android to use it now (pixel android \
                  restart), or it is used once every Android app window is closed"
             ));
         }
@@ -1274,7 +1274,7 @@ impl UserAndroid for UpdatingAndroid {
                     why,
                 }) => format!(
                     "Android {} did not start ({reason}), so Android {} is in use again, but \
-                     it has not finished starting yet ({why}). Start Android again (dsa \
+                     it has not finished starting yet ({why}). Start Android again (pixel \
                      start) to boot Android {}. {}",
                     failed.version,
                     image.version,
@@ -1284,8 +1284,8 @@ impl UserAndroid for UpdatingAndroid {
                 Ok(Outcome::GaveUp { failed, reason }) => format!(
                     "Android {} did not start ({reason}); no other image is installed. The \
                      service downloads another image if there is one. To try this one \
-                     again, choose Android {} in the settings app (dsa android use {}); \
-                     the next version of DSA also tries it again",
+                     again, choose Android {} in the settings app (pixel android use {}); \
+                     the next version of Pixel also tries it again",
                     failed.version, failed.android_major, failed.android_major
                 ),
                 Ok(Outcome::Undecided { image, reason }) => format!(
@@ -1308,7 +1308,7 @@ impl UserAndroid for UpdatingAndroid {
     fn backup(&self) -> Option<std::sync::Arc<crate::backup::BackupService>> {
         UserAndroid::backup(&*self.session)
     }
-    fn backup_now(&self) -> Result<dsa_protocol::control::BackupRunResult, TaskRequestError> {
+    fn backup_now(&self) -> Result<pixel_protocol::control::BackupRunResult, TaskRequestError> {
         UserAndroid::backup_now(&*self.session)
     }
     fn restore_backup(&self) -> Result<crate::session::RestoreOutcome, TaskRequestError> {
@@ -1363,7 +1363,7 @@ impl UserAndroid for UpdatingAndroid {
     fn language_answer(
         &self,
         server: u64,
-        envelope: dsa_protocol::control::Envelope,
+        envelope: pixel_protocol::control::Envelope,
     ) -> Result<(), String> {
         UserAndroid::language_answer(&*self.session, server, envelope)
     }
@@ -1417,7 +1417,7 @@ impl UserAndroid for UpdatingAndroid {
     }
     fn widget_pointer(
         &self,
-        pointer: dsa_protocol::control::WidgetPointer,
+        pointer: pixel_protocol::control::WidgetPointer,
     ) -> Result<(), TaskRequestError> {
         UserAndroid::widget_pointer(&*self.session, pointer)
     }

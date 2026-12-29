@@ -1,8 +1,8 @@
-//! DSA Settings for Linux: the settings app of the Linux host, in the style of GNOME
+//! Pixel Settings for Linux: the settings app of the Linux host, in the style of GNOME
 //! Settings.
 //!
-//! The app is a thin client of the local API. It asks the DSA service through the same
-//! client the `dsa` command is ([`api`]), reads the JSON that client prints ([`model`]),
+//! The app is a thin client of the local API. It asks the Pixel service through the same
+//! client the `pixel` command is ([`api`]), reads the JSON that client prints ([`model`]),
 //! and turns it into what the pages show ([`view`]). It checks, stores and works out
 //! nothing of its own, so the Linux, Windows and macOS settings apps behave the same.
 //!
@@ -19,7 +19,7 @@ pub mod view;
 pub mod ui;
 
 /// The app's ID: its D-Bus name, its `.desktop` file and its AppStream component.
-pub const APP_ID: &str = "io.github.thisisthepy.DSA.Settings";
+pub const APP_ID: &str = "io.github.guiruo.Pixel.Settings";
 
 /// The gettext domain of the app's translations.
-pub const TEXT_DOMAIN: &str = "dsa-settings";
+pub const TEXT_DOMAIN: &str = "pixel-settings";

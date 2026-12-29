@@ -2,8 +2,8 @@
 
 use std::path::PathBuf;
 
-use dsa_host_core::host_paths::HostPaths;
-use dsa_host_unix::paths::{Layout, UnixHostPaths};
+use pixel_host_core::host_paths::HostPaths;
+use pixel_host_unix::paths::{Layout, UnixHostPaths};
 
 fn home(user: &str) -> Result<PathBuf, String> {
     match user {
@@ -15,13 +15,13 @@ fn home(user: &str) -> Result<PathBuf, String> {
 #[test]
 fn fr19_linux_follows_the_xdg_base_directories() {
     let paths = UnixHostPaths::standard(Layout::Linux, Box::new(home));
-    let machine = PathBuf::from("/var/lib").join("dsa");
+    let machine = PathBuf::from("/var/lib").join("pixel");
     assert_eq!(paths.machine_data(), machine);
     assert_eq!(paths.images(), machine.join("images"));
     let user = PathBuf::from("/home/alice")
         .join(".local")
         .join("share")
-        .join("dsa");
+        .join("pixel");
     assert_eq!(paths.user_data("1000").unwrap(), user);
     assert_eq!(paths.apps("1000").unwrap(), user.join("apps"));
 }
@@ -35,7 +35,7 @@ fn fr19_linux_xdg_data_home_wins_for_its_user() {
     }
     let paths =
         UnixHostPaths::standard(Layout::Linux, Box::new(home)).with_xdg_data_home("1000", &data);
-    assert_eq!(paths.user_data("1000").unwrap(), data.join("dsa"));
+    assert_eq!(paths.user_data("1000").unwrap(), data.join("pixel"));
 }
 
 #[test]
@@ -44,7 +44,7 @@ fn fr19_macos_uses_application_support() {
     assert_eq!(
         paths.settings(),
         PathBuf::from("/Library/Application Support")
-            .join("DSA")
+            .join("Pixel")
             .join("settings")
     );
     assert_eq!(
@@ -52,7 +52,7 @@ fn fr19_macos_uses_application_support() {
         PathBuf::from("/home/alice")
             .join("Library")
             .join("Application Support")
-            .join("DSA")
+            .join("Pixel")
             .join("logs")
     );
 }

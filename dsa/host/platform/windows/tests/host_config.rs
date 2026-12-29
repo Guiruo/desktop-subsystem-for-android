@@ -3,30 +3,30 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use dsa_host_core::host_config::HostConfigFile;
-use dsa_host_core::memory::start_mb;
-use dsa_host_windows::host_config::{
+use pixel_host_core::host_config::HostConfigFile;
+use pixel_host_core::memory::start_mb;
+use pixel_host_windows::host_config::{
     expand_locations, page_reporting_order_for_build, profile_disk, HostConfig,
 };
-use dsa_host_windows::vm::GuestArch;
+use pixel_host_windows::vm::GuestArch;
 
 const MINIMAL: &str = r#"{
-  "kernel": "C:\\Program Files\\DSA\\vm\\bzImage",
-  "system_image": "C:\\Program Files\\DSA\\vm\\system.vhdx",
-  "data_disk": "C:\\ProgramData\\DSA\\data.vhdx"
+  "kernel": "C:\\Program Files\\Pixel\\vm\\bzImage",
+  "system_image": "C:\\Program Files\\Pixel\\vm\\system.vhdx",
+  "data_disk": "C:\\ProgramData\\Pixel\\data.vhdx"
 }"#;
 
 #[test]
 fn fr2_a_minimal_configuration_gets_working_defaults() {
     let config = HostConfig::parse(MINIMAL).unwrap();
-    assert_eq!(config.vm_name, "dsa-android");
+    assert_eq!(config.vm_name, "pixel-android");
     assert_eq!(config.control_port, 5000);
     assert_eq!(config.log_port, 5001);
     let session = config.session_config();
     assert_eq!(session.connect_timeout, Duration::from_secs(120));
     assert_eq!(session.stop_timeout, Duration::from_secs(30));
     let vm = config.vm_config(Some("S-1-5-21-1-2-3-1001")).unwrap();
-    assert_eq!(vm.kernel, PathBuf::from(r"C:\Program Files\DSA\vm\bzImage"));
+    assert_eq!(vm.kernel, PathBuf::from(r"C:\Program Files\Pixel\vm\bzImage"));
     // Without memory_mb and without a user limit, the VM starts at its 1.5 GiB default.
     assert_eq!(vm.memory_mb, start_mb(0));
     assert_eq!(vm.memory_mb, 1536);
@@ -112,7 +112,7 @@ fn fr2_a_missing_required_path_is_reported() {
 
 #[test]
 fn fr2_the_example_configuration_is_valid() {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("dsa-hostd.example.json");
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("pixel-hostd.example.json");
     let config = HostConfig::parse(&std::fs::read_to_string(path).unwrap()).unwrap();
     config
         .vm_config_with(Some("S-1-5-21-1-2-3-1001"), &profiles)
@@ -123,7 +123,7 @@ fn fr2_the_example_configuration_is_valid() {
 
 #[test]
 fn fr19_the_example_configuration_keeps_each_users_disk_in_their_profile() {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("dsa-hostd.example.json");
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("pixel-hostd.example.json");
     let config = HostConfig::parse(&std::fs::read_to_string(path).unwrap()).unwrap();
     assert_eq!(
         config.data_dir, None,
@@ -134,28 +134,28 @@ fn fr19_the_example_configuration_keeps_each_users_disk_in_their_profile() {
         .unwrap();
     assert_eq!(
         alice.config.data_disk,
-        PathBuf::from(r"C:\Users\alice\AppData\Local\DSA\android.vhdx")
+        PathBuf::from(r"C:\Users\alice\AppData\Local\Pixel\android.vhdx")
     );
 }
 
 #[test]
 fn fr19_the_machine_root_is_the_configuration_files_folder() {
     let mut config = HostConfig::parse(PROFILES).unwrap();
-    config.machine_root = Some(PathBuf::from(r"D:\Data\DSA"));
+    config.machine_root = Some(PathBuf::from(r"D:\Data\Pixel"));
     assert_eq!(
         config.machine_root().tmp(),
-        PathBuf::from(r"D:\Data\DSA\tmp")
+        PathBuf::from(r"D:\Data\Pixel\tmp")
     );
     assert_eq!(
         config.settings_dir(),
-        PathBuf::from(r"D:\Data\DSA\settings")
+        PathBuf::from(r"D:\Data\Pixel\settings")
     );
 }
 
 const SERVICE: &str = r#"{
-  "kernel": "C:\\Program Files\\DSA\\vm\\bzImage",
-  "system_image": "C:\\Program Files\\DSA\\vm\\system.vhdx",
-  "data_dir": "C:\\ProgramData\\DSA\\users"
+  "kernel": "C:\\Program Files\\Pixel\\vm\\bzImage",
+  "system_image": "C:\\Program Files\\Pixel\\vm\\system.vhdx",
+  "data_dir": "C:\\ProgramData\\Pixel\\users"
 }"#;
 
 #[test]
@@ -163,10 +163,10 @@ fn pr5_each_user_gets_their_own_vm_data_disk_and_socket_access() {
     let config = HostConfig::parse(SERVICE).unwrap();
     let alice = config.user_vm("S-1-5-21-1-2-3-1001").unwrap();
     let bob = config.user_vm("S-1-5-21-1-2-3-1002").unwrap();
-    assert_eq!(alice.vm_name, "dsa-android-S-1-5-21-1-2-3-1001");
+    assert_eq!(alice.vm_name, "pixel-android-S-1-5-21-1-2-3-1001");
     assert_eq!(
         alice.config.data_disk,
-        PathBuf::from(r"C:\ProgramData\DSA\users\S-1-5-21-1-2-3-1001\data.vhdx")
+        PathBuf::from(r"C:\ProgramData\Pixel\users\S-1-5-21-1-2-3-1001\data.vhdx")
     );
     assert_eq!(alice.config.socket_sids, ["S-1-5-21-1-2-3-1001"]);
     assert_ne!(alice.vm_name, bob.vm_name);
@@ -198,8 +198,8 @@ fn profiles(sid: &str) -> Result<PathBuf, String> {
 }
 
 const PROFILES: &str = r#"{
-  "kernel": "C:\\Program Files\\DSA\\vm\\bzImage",
-  "system_image": "C:\\Program Files\\DSA\\vm\\system.vhdx"
+  "kernel": "C:\\Program Files\\Pixel\\vm\\bzImage",
+  "system_image": "C:\\Program Files\\Pixel\\vm\\system.vhdx"
 }"#;
 
 #[test]
@@ -210,7 +210,7 @@ fn pr5_each_users_disk_is_in_their_own_profile_without_a_data_folder() {
         .unwrap();
     assert_eq!(
         alice.config.data_disk,
-        PathBuf::from(r"C:\Users\alice\AppData\Local\DSA\android.vhdx")
+        PathBuf::from(r"C:\Users\alice\AppData\Local\Pixel\android.vhdx")
     );
     assert!(alice.disk_in_profile);
     let bob = config
@@ -218,7 +218,7 @@ fn pr5_each_users_disk_is_in_their_own_profile_without_a_data_folder() {
         .unwrap();
     assert_eq!(
         bob.config.data_disk,
-        PathBuf::from(r"D:\Profiles\bob\Local\DSA\android.vhdx")
+        PathBuf::from(r"D:\Profiles\bob\Local\Pixel\android.vhdx")
     );
     // A user Windows has no profile for gets no VM, and is told why.
     let error = config
@@ -231,20 +231,20 @@ fn pr5_each_users_disk_is_in_their_own_profile_without_a_data_folder() {
 #[test]
 fn fr32_the_disks_the_service_writes_are_in_the_machines_folder_not_the_users_profile() {
     let mut config = HostConfig::parse(PROFILES).unwrap();
-    config.machine_root = Some(PathBuf::from(r"C:\ProgramData\DSA"));
+    config.machine_root = Some(PathBuf::from(r"C:\ProgramData\Pixel"));
     let alice = config
         .user_vm_with("S-1-5-21-1-2-3-1001", &profiles)
         .unwrap();
     assert_eq!(
         alice.config.addon_disk,
         Some(PathBuf::from(
-            r"C:\ProgramData\DSA\users\S-1-5-21-1-2-3-1001\addons.vhd"
+            r"C:\ProgramData\Pixel\users\S-1-5-21-1-2-3-1001\addons.vhd"
         ))
     );
     assert_eq!(
         alice.config.pstore_disk,
         Some(PathBuf::from(
-            r"C:\ProgramData\DSA\users\S-1-5-21-1-2-3-1001\pstore.vhd"
+            r"C:\ProgramData\Pixel\users\S-1-5-21-1-2-3-1001\pstore.vhd"
         ))
     );
     // A data folder is the service's own, so they stay beside the disk there.
@@ -253,7 +253,7 @@ fn fr32_the_disks_the_service_writes_are_in_the_machines_folder_not_the_users_pr
     assert_eq!(
         bob.config.addon_disk,
         Some(PathBuf::from(
-            r"C:\ProgramData\DSA\users\S-1-5-21-1-2-3-1002\addons.vhd"
+            r"C:\ProgramData\Pixel\users\S-1-5-21-1-2-3-1002\addons.vhd"
         ))
     );
 }
@@ -263,21 +263,21 @@ fn nfr1_the_zram_backing_disk_is_in_a_folder_only_the_service_writes() {
     // The service deletes and writes it at every start, as SYSTEM: never in a folder the user
     // can change.
     let mut config = HostConfig::parse(PROFILES).unwrap();
-    config.machine_root = Some(PathBuf::from(r"C:\ProgramData\DSA"));
+    config.machine_root = Some(PathBuf::from(r"C:\ProgramData\Pixel"));
     let alice = config
         .user_vm_with("S-1-5-21-1-2-3-1001", &profiles)
         .unwrap();
     assert_eq!(
         alice.config.zram_disk,
         Some(PathBuf::from(
-            r"C:\ProgramData\DSA\users\S-1-5-21-1-2-3-1001\zram-backing.vhd"
+            r"C:\ProgramData\Pixel\users\S-1-5-21-1-2-3-1001\zram-backing.vhd"
         ))
     );
     let shared = HostConfig::parse(SERVICE).unwrap();
     let bob = shared.user_vm("S-1-5-21-1-2-3-1002").unwrap();
     assert_eq!(
         bob.config.zram_disk,
-        Some(dsa_host_windows::paths::zram_disk_beside(
+        Some(pixel_host_windows::paths::zram_disk_beside(
             &bob.config.data_disk
         ))
     );
@@ -291,7 +291,7 @@ fn fr2_one_vm_by_hand_keeps_its_disk_in_the_users_profile_without_a_data_disk() 
         .unwrap();
     assert_eq!(
         vm.data_disk,
-        PathBuf::from(r"C:\Users\alice\AppData\Local\DSA\android.vhdx")
+        PathBuf::from(r"C:\Users\alice\AppData\Local\Pixel\android.vhdx")
     );
     let error = config
         .vm_config_with(None, &profiles)
@@ -301,19 +301,19 @@ fn fr2_one_vm_by_hand_keeps_its_disk_in_the_users_profile_without_a_data_disk() 
 }
 
 #[test]
-fn pr5_the_pipe_defaults_to_dsa_host() {
+fn pr5_the_pipe_defaults_to_pixel_host() {
     let config = HostConfig::parse(SERVICE).unwrap();
-    assert_eq!(config.pipe_name, "dsa-host");
+    assert_eq!(config.pipe_name, "pixel-host");
     assert_eq!(config.pipe_sddl, None);
 }
 
 const UPDATING: &str = r#"{
-  "kernel": "C:\\Program Files\\DSA\\vm\\bzImage",
-  "images_dir": "C:\\ProgramData\\DSA\\images",
+  "kernel": "C:\\Program Files\\Pixel\\vm\\bzImage",
+  "images_dir": "C:\\ProgramData\\Pixel\\images",
   "first_image": {"version": "16.0.1", "android_major": 16, "build": 1},
-  "data_dir": "C:\\ProgramData\\DSA\\users",
+  "data_dir": "C:\\ProgramData\\Pixel\\users",
   "update": {
-    "list_url": "https://example.invalid/dsa/images.json",
+    "list_url": "https://example.invalid/pixel/images.json",
     "trusted_keys": ["17cb79fb2b4120f2b1ec65e4198d6e08b28e813feb01e4a400839b85e18080ce"]
   }
 }"#;
@@ -340,7 +340,7 @@ fn fr14_the_vm_boots_the_image_folder_it_is_given() {
     assert_eq!(files.disk_template, None);
     assert_eq!(
         files.kernel,
-        PathBuf::from(r"C:\Program Files\DSA\vm\bzImage"),
+        PathBuf::from(r"C:\Program Files\Pixel\vm\bzImage"),
         "no kernel in the image"
     );
     std::fs::write(dir.join("bzImage"), b"kernel").unwrap();
@@ -395,7 +395,7 @@ fn fr14_an_image_made_from_aosp_boots_from_one_disk_made_from_its_template() {
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(
         dir.join("image.json"),
-        r#"{"version": "17.0.0-16373615", "kernel_cmdline": "androidboot.boot_part_uuid=6b1ad5ad androidboot.fstab_suffix=dsa"}"#,
+        r#"{"version": "17.0.0-16373615", "kernel_cmdline": "androidboot.boot_part_uuid=6b1ad5ad androidboot.fstab_suffix=pixel"}"#,
     )
     .unwrap();
     let files = config.image_files(Some(&dir)).unwrap();
@@ -404,7 +404,7 @@ fn fr14_an_image_made_from_aosp_boots_from_one_disk_made_from_its_template() {
     assert_eq!(files.initrd, Some(dir.join("initrd.img")));
     assert_eq!(
         files.kernel_cmdline,
-        "androidboot.boot_part_uuid=6b1ad5ad androidboot.fstab_suffix=dsa"
+        "androidboot.boot_part_uuid=6b1ad5ad androidboot.fstab_suffix=pixel"
     );
 
     let user = config.user_vm("S-1-5-21-1-2-3-1001").unwrap();
@@ -436,7 +436,7 @@ fn fr14_an_image_made_from_aosp_boots_from_one_disk_made_from_its_template() {
     assert!(kernel["KernelCmdLine"]
         .as_str()
         .unwrap()
-        .contains("androidboot.fstab_suffix=dsa"));
+        .contains("androidboot.fstab_suffix=pixel"));
     assert!(kernel["InitRdPath"]
         .as_str()
         .unwrap()
@@ -449,34 +449,34 @@ fn fr1_the_folders_chosen_at_installation_fill_in_the_configuration() {
   "kernel": "{program}\\vm\\bzImage",
   "images_dir": "{data}\\images",
   "first_image": {"version": "none", "android_major": 0, "build": 0},
-  "log_file": "{data}\\logs\\dsa-hostd.log"
+  "log_file": "{data}\\logs\\pixel-hostd.log"
 }"#;
     let expanded = expand_locations(
         text,
         &PathBuf::from(r"D:\Android Data\"),
-        &PathBuf::from(r"E:\Apps\DSA"),
+        &PathBuf::from(r"E:\Apps\Pixel"),
     );
     let config = HostConfig::parse(&expanded).unwrap();
-    assert_eq!(config.kernel, PathBuf::from(r"E:\Apps\DSA\vm\bzImage"));
+    assert_eq!(config.kernel, PathBuf::from(r"E:\Apps\Pixel\vm\bzImage"));
     assert_eq!(
         config.images_dir,
         Some(PathBuf::from(r"D:\Android Data\images"))
     );
     assert_eq!(
         config.log_file,
-        Some(PathBuf::from(r"D:\Android Data\logs\dsa-hostd.log"))
+        Some(PathBuf::from(r"D:\Android Data\logs\pixel-hostd.log"))
     );
 }
 
 const SELF_UPDATING: &str = r#"{
-  "kernel": "C:\\Program Files\\DSA\\vm\\bzImage",
-  "images_dir": "C:\\ProgramData\\DSA\\images",
+  "kernel": "C:\\Program Files\\Pixel\\vm\\bzImage",
+  "images_dir": "C:\\ProgramData\\Pixel\\images",
   "first_image": {"version": "16.0.1", "android_major": 16, "build": 1},
-  "log_file": "C:\\ProgramData\\DSA\\logs\\dsa-hostd.log",
+  "log_file": "C:\\ProgramData\\Pixel\\logs\\pixel-hostd.log",
   "update": {
-    "list_url": "https://example.invalid/dsa/images.json",
-    "program_list_url": "https://example.invalid/dsa/program.json",
-    "program_dir": "C:\\ProgramData\\DSA\\updates",
+    "list_url": "https://example.invalid/pixel/images.json",
+    "program_list_url": "https://example.invalid/pixel/program.json",
+    "program_dir": "C:\\ProgramData\\Pixel\\updates",
     "trusted_keys": ["17cb79fb2b4120f2b1ec65e4198d6e08b28e813feb01e4a400839b85e18080ce"]
   }
 }"#;
@@ -487,14 +487,14 @@ fn fr15_the_program_list_and_the_folder_for_setup_files_come_from_the_configurat
     let settings = config.program_settings("0.1.0").unwrap().unwrap();
     assert_eq!(
         settings.list_url.as_deref(),
-        Some("https://example.invalid/dsa/program.json")
+        Some("https://example.invalid/pixel/program.json")
     );
     assert!(settings.enabled, "on unless a setting turns it off");
     assert_eq!(settings.keys.len(), 1);
-    assert_eq!(settings.dir, PathBuf::from(r"C:\ProgramData\DSA\updates"));
+    assert_eq!(settings.dir, PathBuf::from(r"C:\ProgramData\Pixel\updates"));
     assert_eq!(
         settings.log_dir,
-        PathBuf::from(r"C:\ProgramData\DSA\logs"),
+        PathBuf::from(r"C:\ProgramData\Pixel\logs"),
         "setup logs go beside the service's"
     );
     assert_eq!(settings.running, "0.1.0");
@@ -502,7 +502,7 @@ fn fr15_the_program_list_and_the_folder_for_setup_files_come_from_the_configurat
 }
 
 #[test]
-fn fr15_a_setting_turns_updating_dsa_off() {
+fn fr15_a_setting_turns_updating_pixel_off() {
     let off = SELF_UPDATING.replace(
         r#""program_dir""#,
         r#""program": false,
@@ -517,13 +517,13 @@ fn fr15_a_setting_turns_updating_dsa_off() {
 }
 
 #[test]
-fn fr15_without_a_program_folder_dsa_does_not_update_itself() {
+fn fr15_without_a_program_folder_pixel_does_not_update_itself() {
     // An older configuration names no program list: nothing changes for it.
     let config = HostConfig::parse(UPDATING).unwrap();
     assert!(config.program_settings("0.1.0").unwrap().is_none());
     // A program list needs the folder the setup files are downloaded to.
     let no_dir = SELF_UPDATING.replace(
-        r#"    "program_dir": "C:\\ProgramData\\DSA\\updates",
+        r#"    "program_dir": "C:\\ProgramData\\Pixel\\updates",
 "#,
         "",
     );
@@ -539,11 +539,11 @@ fn fr2_each_users_console_is_kept_in_the_service_log_folder() {
         .unwrap();
     assert_eq!(
         alice.console_log,
-        PathBuf::from(r"C:\ProgramData\DSA\logs\android-S-1-5-21-1-2-3-1001.log")
+        PathBuf::from(r"C:\ProgramData\Pixel\logs\android-S-1-5-21-1-2-3-1001.log")
     );
     assert_eq!(
         alice.config.console_pipe.as_deref(),
-        Some(r"\\.\pipe\dsa-console-dsa-android-S-1-5-21-1-2-3-1001")
+        Some(r"\\.\pipe\pixel-console-pixel-android-S-1-5-21-1-2-3-1001")
     );
     assert_eq!(alice.config.image_version.as_deref(), Some("16.0.1"));
     let bob = config
@@ -561,7 +561,7 @@ fn fr2_without_a_service_log_the_console_is_kept_beside_the_users_disk() {
         .unwrap();
     assert_eq!(
         alice.console_log,
-        PathBuf::from(r"C:\Users\alice\AppData\Local\DSA\android-S-1-5-21-1-2-3-1001.log")
+        PathBuf::from(r"C:\Users\alice\AppData\Local\Pixel\android-S-1-5-21-1-2-3-1001.log")
     );
     assert_eq!(alice.config.image_version, None, "no versioned image");
 }
@@ -620,7 +620,7 @@ fn fr14_an_image_with_two_disks_attaches_system_image_and_data_disk() {
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(
         dir.join("image.json"),
-        r#"{"version": "17.0.0-16373615", "kernel_cmdline": "androidboot.boot_devices=vmbus androidboot.fstab_suffix=dsa", "files": {"system.vhdx": {}, "data.vhdx": {}}}"#,
+        r#"{"version": "17.0.0-16373615", "kernel_cmdline": "androidboot.boot_devices=vmbus androidboot.fstab_suffix=pixel", "files": {"system.vhdx": {}, "data.vhdx": {}}}"#,
     )
     .unwrap();
     let files = config.image_files(Some(&dir)).unwrap();
@@ -629,7 +629,7 @@ fn fr14_an_image_with_two_disks_attaches_system_image_and_data_disk() {
     assert_eq!(files.initrd, Some(dir.join("initrd.img")));
     assert_eq!(
         files.kernel_cmdline,
-        "androidboot.boot_devices=vmbus androidboot.fstab_suffix=dsa"
+        "androidboot.boot_devices=vmbus androidboot.fstab_suffix=pixel"
     );
 
     let user = config.user_vm("S-1-5-21-1-2-3-1001").unwrap();
@@ -671,14 +671,14 @@ fn fr1_a_test_package_says_what_it_is_and_a_real_one_does_not() {
 /// A configuration a test package left behind: a local mirror for its release lists and the
 /// image that package bundled. The user then raised the check interval by hand.
 const LEFT_BY_A_TEST_PACKAGE: &str = r#"{
-  "kernel": "C:\\Program Files\\DSA\\vm\\bzImage",
-  "images_dir": "C:\\ProgramData\\DSA\\images",
+  "kernel": "C:\\Program Files\\Pixel\\vm\\bzImage",
+  "images_dir": "C:\\ProgramData\\Pixel\\images",
   "first_image": {"version": "17.0.0-1", "android_major": 17, "build": 1},
   "test_package": true,
   "update": {
-    "list_url": "D:\\a\\dsa\\mirror\\images.json",
-    "program_list_url": "D:\\a\\dsa\\mirror\\program.json",
-    "program_dir": "C:\\ProgramData\\DSA\\updates",
+    "list_url": "D:\\a\\pixel\\mirror\\images.json",
+    "program_list_url": "D:\\a\\pixel\\mirror\\program.json",
+    "program_dir": "C:\\ProgramData\\Pixel\\updates",
     "check_interval_hours": 48,
     "trusted_keys": ["17cb79fb2b4120f2b1ec65e4198d6e08b28e813feb01e4a400839b85e18080ce"]
   }
@@ -687,16 +687,16 @@ const LEFT_BY_A_TEST_PACKAGE: &str = r#"{
 const REAL_PACKAGE: &str = r#"{
   "first_image": {"version": "17.0.0-5", "android_major": 17, "build": 5},
   "update": {
-    "list_url": "https://example.invalid/dsa/images.json",
-    "program_list_url": "https://example.invalid/dsa/program.json",
-    "program_dir": "C:\\ProgramData\\DSA\\updates",
+    "list_url": "https://example.invalid/pixel/images.json",
+    "program_list_url": "https://example.invalid/pixel/program.json",
+    "program_dir": "C:\\ProgramData\\Pixel\\updates",
     "trusted_keys": ["8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"]
   }
 }"#;
 
 #[test]
 fn fr15_an_upgrade_names_the_image_its_package_bundled() {
-    use dsa_host_windows::host_config::InstalledPackage;
+    use pixel_host_windows::host_config::InstalledPackage;
     let mut config = HostConfig::parse(UPDATING).unwrap();
     let package = InstalledPackage::parse(REAL_PACKAGE).unwrap();
     config.apply_package(&package);
@@ -719,14 +719,14 @@ fn fr15_an_upgrade_names_the_image_its_package_bundled() {
 
 #[test]
 fn fr15_a_test_packages_configuration_does_not_survive_a_real_upgrade_silently() {
-    use dsa_host_windows::host_config::InstalledPackage;
+    use pixel_host_windows::host_config::InstalledPackage;
     let mut config = HostConfig::parse(LEFT_BY_A_TEST_PACKAGE).unwrap();
     let notes = config.apply_package(&InstalledPackage::parse(REAL_PACKAGE).unwrap());
     let update = config.update.as_ref().unwrap();
-    assert_eq!(update.list_url, "https://example.invalid/dsa/images.json");
+    assert_eq!(update.list_url, "https://example.invalid/pixel/images.json");
     assert_eq!(
         update.program_list_url.as_deref(),
-        Some("https://example.invalid/dsa/program.json")
+        Some("https://example.invalid/pixel/program.json")
     );
     assert_eq!(
         update.trusted_keys,
@@ -741,7 +741,7 @@ fn fr15_a_test_packages_configuration_does_not_survive_a_real_upgrade_silently()
     assert!(
         notes
             .iter()
-            .any(|n| n.contains(r"D:\\a\\dsa\\mirror\\images.json")),
+            .any(|n| n.contains(r"D:\\a\\pixel\\mirror\\images.json")),
         "{notes:?}"
     );
     assert_eq!(config.package_notes, notes);
@@ -749,7 +749,7 @@ fn fr15_a_test_packages_configuration_does_not_survive_a_real_upgrade_silently()
 
 #[test]
 fn fr15_a_release_list_the_user_chose_is_kept_and_reported() {
-    use dsa_host_windows::host_config::InstalledPackage;
+    use pixel_host_windows::host_config::InstalledPackage;
     let mut config = HostConfig::parse(SELF_UPDATING).unwrap();
     let notes = config.apply_package(&InstalledPackage::parse(REAL_PACKAGE).unwrap());
     assert_eq!(
@@ -761,13 +761,13 @@ fn fr15_a_release_list_the_user_chose_is_kept_and_reported() {
     // The same lists: nothing to say.
     let mut config = HostConfig::parse(SELF_UPDATING).unwrap();
     let same = SELF_UPDATING.replace(
-        r#""kernel": "C:\\Program Files\\DSA\\vm\\bzImage",
-  "images_dir": "C:\\ProgramData\\DSA\\images",
+        r#""kernel": "C:\\Program Files\\Pixel\\vm\\bzImage",
+  "images_dir": "C:\\ProgramData\\Pixel\\images",
 "#,
         "",
     );
     let same = same.replace(
-        r#"  "log_file": "C:\\ProgramData\\DSA\\logs\\dsa-hostd.log",
+        r#"  "log_file": "C:\\ProgramData\\Pixel\\logs\\pixel-hostd.log",
 "#,
         "",
     );
@@ -779,9 +779,9 @@ fn fr15_a_release_list_the_user_chose_is_kept_and_reported() {
 #[cfg(windows)]
 #[test]
 fn fr15_the_service_boots_the_newer_image_an_upgrade_bundled() {
-    use dsa_host_core::host_config::updates_config;
-    use dsa_host_core::update::service::open_updates;
-    use dsa_host_windows::host_config::InstalledPackage;
+    use pixel_host_core::host_config::updates_config;
+    use pixel_host_core::update::service::open_updates;
+    use pixel_host_windows::host_config::InstalledPackage;
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
         .join(format!("fr15-bundled-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
@@ -833,19 +833,19 @@ fn fr15_the_service_boots_the_newer_image_an_upgrade_bundled() {
 const CHANNEL_PACKAGE: &str = r#"{
   "first_image": {"version": "17.0.0-9", "android_major": 17, "build": 9},
   "update": {
-    "list_url": "https://example.invalid/dsa/images.json",
-    "program_list_url": "https://example.invalid/dsa/program-stable.json",
-    "prerelease_program_list_url": "https://example.invalid/dsa/program-prerelease.json",
+    "list_url": "https://example.invalid/pixel/images.json",
+    "program_list_url": "https://example.invalid/pixel/program-stable.json",
+    "prerelease_program_list_url": "https://example.invalid/pixel/program-prerelease.json",
     "channel": "prerelease",
-    "program_dir": "C:\\ProgramData\\DSA\\updates",
+    "program_dir": "C:\\ProgramData\\Pixel\\updates",
     "trusted_keys": ["17cb79fb2b4120f2b1ec65e4198d6e08b28e813feb01e4a400839b85e18080ce"]
   }
 }"#;
 
 #[test]
 fn fr15_an_upgrade_from_before_the_channels_reads_the_lists_of_both_channels() {
-    use dsa_host_core::update::program::ReleaseChannel;
-    use dsa_host_windows::host_config::InstalledPackage;
+    use pixel_host_core::update::program::ReleaseChannel;
+    use pixel_host_windows::host_config::InstalledPackage;
     // Kept from an installation before the channels: one list, no channel.
     let mut config = HostConfig::parse(SELF_UPDATING).unwrap();
     assert_eq!(
@@ -856,11 +856,11 @@ fn fr15_an_upgrade_from_before_the_channels_reads_the_lists_of_both_channels() {
     let settings = config.program_settings("0.1.10").unwrap().unwrap();
     assert_eq!(
         settings.list_url.as_deref(),
-        Some("https://example.invalid/dsa/program-stable.json")
+        Some("https://example.invalid/pixel/program-stable.json")
     );
     assert_eq!(
         settings.prerelease_list_url.as_deref(),
-        Some("https://example.invalid/dsa/program-prerelease.json")
+        Some("https://example.invalid/pixel/program-prerelease.json")
     );
     assert_eq!(settings.channel, ReleaseChannel::Prerelease);
     assert!(config.program_updates_available());
@@ -884,7 +884,7 @@ fn pr3_gpu_paravirtualization_is_off_unless_the_file_turns_it_on() {
     let config = HostConfig::parse(MINIMAL).unwrap();
     assert!(!config.gpu_paravirtualization);
     assert!(!config.vm_config(Some(sid)).unwrap().gpu_paravirtualization);
-    let example = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("dsa-hostd.example.json");
+    let example = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("pixel-hostd.example.json");
     let example = HostConfig::parse(&std::fs::read_to_string(example).unwrap()).unwrap();
     assert!(
         !example.gpu_paravirtualization,

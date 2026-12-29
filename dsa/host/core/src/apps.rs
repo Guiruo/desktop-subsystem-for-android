@@ -6,8 +6,8 @@
 
 use std::fmt;
 
-use dsa_protocol::control;
-use dsa_protocol::host_api::types;
+use pixel_protocol::control;
+use pixel_protocol::host_api::types;
 
 /// A short name for a shortcut's ID that any file name or bundle identifier can carry: an
 /// FNV-1a hash of it, in hex. Android takes any text as an ID, which a file name cannot always.

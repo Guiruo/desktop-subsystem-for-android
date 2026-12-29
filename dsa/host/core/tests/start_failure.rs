@@ -1,9 +1,9 @@
 //! Telling a start the host refused apart from one the image failed.
 
-use dsa_host_core::start_failure::{
+use pixel_host_core::start_failure::{
     host_problem, host_problem_reason, host_problem_text, localized_host_problem, FailureSide,
 };
-use dsa_host_core::ui_language::UiLanguage;
+use pixel_host_core::ui_language::UiLanguage;
 
 #[test]
 fn fr14_a_guest_that_printed_nothing_failed_on_the_host() {
@@ -56,11 +56,11 @@ fn fr14_every_language_says_a_host_problem_with_its_reason() {
 const HYPER_V_NOT_INSTALLED: &str = "HcsCreateComputeSystem failed (HRESULT 0x80370102): \
     {\"Error\":-2143878910,\"ErrorMessage\":\"The virtual machine could not be started because \
     a required feature is not installed.\",\"ErrorEvents\":[{\"Message\":\"Cannot create system \
-    'dsa-android' since Hyper-V is not installed on the host.\"}]}";
+    'pixel-android' since Hyper-V is not installed on the host.\"}]}";
 
 #[test]
 fn fr14_virtualization_off_is_read_from_the_hosts_words_and_codes() {
-    use dsa_host_core::start_failure::{virtualization_off, HYPERVISOR_NOT_RUNNING};
+    use pixel_host_core::start_failure::{virtualization_off, HYPERVISOR_NOT_RUNNING};
     for reason in [
         HYPER_V_NOT_INSTALLED.to_string(),
         host_problem(HYPER_V_NOT_INSTALLED),
@@ -85,7 +85,7 @@ fn fr14_virtualization_off_is_read_from_the_hosts_words_and_codes() {
 
 #[test]
 fn fr14_a_failure_recorded_for_the_host_is_told_apart_from_the_images() {
-    use dsa_host_core::start_failure::host_side_reason;
+    use pixel_host_core::start_failure::host_side_reason;
     assert!(host_side_reason(&host_problem(
         "the network service refused"
     )));
@@ -100,7 +100,7 @@ fn fr14_a_failure_recorded_for_the_host_is_told_apart_from_the_images() {
 
 #[test]
 fn fr14_every_language_says_virtualization_is_off_with_its_three_fixes() {
-    use dsa_host_core::start_failure::{
+    use pixel_host_core::start_failure::{
         virtualization_notification, virtualization_off_text, virtualization_off_title,
     };
     let english = virtualization_off_text(UiLanguage::English);
@@ -153,8 +153,8 @@ fn fr14_every_language_says_virtualization_is_off_with_its_three_fixes() {
         assert_eq!(notice.title, virtualization_off_title(lang));
         assert!(text.ends_with(&notice.text), "{lang:?}");
         assert!(
-            notice.key.starts_with("dsa:recovery:"),
-            "shown as DSA's own"
+            notice.key.starts_with("pixel:recovery:"),
+            "shown as Pixel's own"
         );
     }
 }
@@ -163,16 +163,16 @@ mod found {
     //! Naming only the causes of virtualization being off that the host found.
 
     use super::HYPER_V_NOT_INSTALLED;
-    use dsa_host_core::host_virtualization::{
+    use pixel_host_core::host_virtualization::{
         causes_in_reason, with_reading, HostVirtualization, HypervisorLaunch, Reading,
         VirtualizationCause,
     };
-    use dsa_host_core::start_failure::{
+    use pixel_host_core::start_failure::{
         host_problem, localized_host_problem, virtualization_cause_text,
         virtualization_notification, virtualization_off_text, virtualization_off_title,
         virtualization_text,
     };
-    use dsa_host_core::ui_language::UiLanguage;
+    use pixel_host_core::ui_language::UiLanguage;
 
     /// A computer where everything the host reads is as it should be, but for what `change`
     /// sets.
@@ -470,8 +470,8 @@ mod found {
 
 #[test]
 fn fr14_the_desktop_is_told_virtualization_is_off_at_first_look_and_at_each_new_stop() {
-    use dsa_host_core::session::SessionState;
-    use dsa_host_core::start_failure::VirtualizationNotices;
+    use pixel_host_core::session::SessionState;
+    use pixel_host_core::start_failure::VirtualizationNotices;
     let off = host_problem(HYPER_V_NOT_INSTALLED);
     let mut notices = VirtualizationNotices::new();
     // A window manager that starts after the service found it: told at once.

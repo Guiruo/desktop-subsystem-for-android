@@ -1,12 +1,12 @@
-//! The "Run as ARM" switch of the Apps page of DSA Settings for Linux, without a display: what
-//! it reads from `dsa apps list`, the requests it makes, and what it shows when it cannot be
+//! The "Run as ARM" switch of the Apps page of Pixel Settings for Linux, without a display: what
+//! it reads from `pixel apps list`, the requests it makes, and what it shows when it cannot be
 //! changed.
 
 use std::sync::{Arc, Mutex};
 
-use dsa_settings_linux::api::{Dsa, Failure, Problem};
-use dsa_settings_linux::model::{App, Client};
-use dsa_settings_linux::view::{self, RunAsArmNext};
+use pixel_settings_linux::api::{Pixel, Failure, Problem};
+use pixel_settings_linux::model::{App, Client};
+use pixel_settings_linux::view::{self, RunAsArmNext};
 use serde_json::json;
 
 /// A stand-in for the service: it records each command line and gives the answer the test
@@ -38,7 +38,7 @@ impl Fake {
     }
 }
 
-impl Dsa for Fake {
+impl Pixel for Fake {
     fn run(&self, args: &[String]) -> Result<String, Failure> {
         let line = args.join(" ");
         self.calls.lock().unwrap().push(line.clone());
@@ -92,7 +92,7 @@ fn fr25_the_switch_is_off_with_its_reason_when_it_cannot_be_changed() {
     let available = app(json!({"on": false, "available": true, "reason": ""}));
     let on = view::run_as_arm_view(&available);
     assert!(on.sensitive && !on.on);
-    // A dsa that says nothing of the switch leaves it off.
+    // A pixel that says nothing of the switch leaves it off.
     let older = App::read(&json!({"package": "com.example.game"}));
     let unknown = view::run_as_arm_view(&older);
     assert!(!unknown.sensitive);
@@ -108,7 +108,7 @@ fn fr25_switching_keeps_the_data_or_asks_before_it_goes() {
     let fake = Fake::new(&[
         (
             "apps run-as-arm com.example.game on --json",
-            Err("dsa: not changed (data-would-be-erased): com.example.game: Android cannot change how the app runs and keep its data"),
+            Err("pixel: not changed (data-would-be-erased): com.example.game: Android cannot change how the app runs and keep its data"),
         ),
         (
             "apps run-as-arm com.example.game on --erase-data --json",
@@ -139,7 +139,7 @@ fn fr25_switching_keeps_the_data_or_asks_before_it_goes() {
 fn fr25_a_refusal_says_why() {
     let fake = Fake::new(&[(
         "apps run-as-arm com.example.game off --json",
-        Err("dsa: not changed (no-libraries): com.example.game: The app's APKs on the device hold no code for that ABI"),
+        Err("pixel: not changed (no-libraries): com.example.game: The app's APKs on the device hold no code for that ABI"),
     )]);
     let outcome = client(fake)
         .run_as_arm("com.example.game", false, false)

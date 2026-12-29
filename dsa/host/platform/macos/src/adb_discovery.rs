@@ -9,7 +9,7 @@
 use std::ffi::{c_char, c_void, CString};
 use std::sync::Arc;
 
-use dsa_host_core::adb_discovery::{
+use pixel_host_core::adb_discovery::{
     adb_server_port, mdns_instance_name, AdbAdvertise, AdbServerLink, ADB_SERVER_PORT_VARIABLE,
     MDNS_SERVICE_TYPE,
 };
@@ -84,7 +84,7 @@ pub fn adb_server_port_now() -> u16 {
 
 /// A link to the user's adb server.
 pub fn adb_server() -> AdbServerLink {
-    dsa_host_core::adb_discovery::loopback_link(adb_server_port_now)
+    pixel_host_core::adb_discovery::loopback_link(adb_server_port_now)
 }
 
 /// An advertisement, ended when dropped.
@@ -109,7 +109,7 @@ impl Drop for Advertised {
 /// Advertises developer mode's port as an `_adb._tcp` service on `127.0.0.1`, to programs on
 /// this computer only.
 pub fn advertise(port: u16) -> Option<Box<dyn Send>> {
-    let host = format!("dsa-adb-{port}.local.");
+    let host = format!("pixel-adb-{port}.local.");
     let (Ok(host_c), Ok(name), Ok(regtype)) = (
         CString::new(host),
         CString::new(mdns_instance_name(port)),

@@ -5,22 +5,22 @@
 
 use std::time::Instant;
 
-use dsa_host_core::pin_questions::{answer, OpenQuestions};
-use dsa_host_core::tasks::PinShortcutRequest;
-use dsa_host_core::ui_language::UiLanguage;
-use dsa_host_core::ui_text::fill;
-use dsa_host_core::ui_text::pin_shortcut::pin_question_text;
+use pixel_host_core::pin_questions::{answer, OpenQuestions};
+use pixel_host_core::tasks::PinShortcutRequest;
+use pixel_host_core::ui_language::UiLanguage;
+use pixel_host_core::ui_text::fill;
+use pixel_host_core::ui_text::pin_shortcut::pin_question_text;
 
 use super::desktop_entry::app_id;
 use super::notifications::{body_text, Notify};
 
 /// The action of [Add to desktop].
-pub const ADD: &str = "dsa-pin-add";
+pub const ADD: &str = "pixel-pin-add";
 
 /// The action of [Cancel].
-pub const CANCEL: &str = "dsa-pin-cancel";
+pub const CANCEL: &str = "pixel-pin-cancel";
 
-pub use dsa_host_core::pin_questions::ASK_FOR;
+pub use pixel_host_core::pin_questions::ASK_FOR;
 
 /// The `Notify` call that asks the user about `request`, in `language`.
 pub fn question(request: &PinShortcutRequest, language: UiLanguage) -> Notify {
@@ -80,7 +80,7 @@ impl Questions {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_host_core::tasks::AppShortcut;
+    use pixel_host_core::tasks::AppShortcut;
 
     fn request(request_id: u32) -> PinShortcutRequest {
         PinShortcutRequest {
@@ -101,7 +101,7 @@ mod tests {
         assert_eq!(asked.actions, vec![ADD, "Add to desktop", CANCEL, "Cancel"]);
         assert!(asked.summary.contains("Ana <3"));
         assert!(asked.body.starts_with("Chat"));
-        assert_eq!(asked.desktop_entry, "dsa-com.example.chat");
+        assert_eq!(asked.desktop_entry, "pixel-com.example.chat");
         assert!(asked.resident);
         let korean = question(&request(1), UiLanguage::Korean);
         assert_eq!(korean.actions[1], "바탕 화면에 추가");
@@ -110,7 +110,7 @@ mod tests {
 
     #[test]
     fn fr17_a_pin_request_asks_in_every_interface_language() {
-        use dsa_host_core::ui_language::placeholders;
+        use pixel_host_core::ui_language::placeholders;
         let english = pin_question_text(UiLanguage::English);
         for language in UiLanguage::ALL {
             let text = pin_question_text(language);

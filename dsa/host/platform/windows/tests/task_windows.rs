@@ -14,25 +14,25 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::compositor::window_sizing::{density_for_dpi, min_client_size, rescale};
-use dsa_host_core::compositor::FakeRenderer;
-use dsa_host_core::host_api::{HostApiService, ServiceFacts, UserAndroid, UserAndroids};
-use dsa_host_core::host_api_conformance::{FakeAndroid, FakeAndroids, RunningService};
-use dsa_host_core::ime::{ImeCursor, ImeEditor, ImeEvent, InputKind};
-use dsa_host_core::input::{buttons, PointerAction, PointerEvent, PointerTool};
-use dsa_host_core::keys::{keycode, meta, KeyAction, KeyEvent};
-use dsa_host_core::settings::MemorySettings;
-use dsa_host_core::tasks::{AppInfo, Bounds, Task, TaskEvent, TaskRequest};
-use dsa_host_windows::app_window::window::OpenWindow;
-use dsa_host_windows::app_window::{self, HostSetup};
-use dsa_host_windows::compositor::adapter::{DisplayPresenter, DisplaySink};
-use dsa_host_windows::compositor::hosts::HostLauncher;
-use dsa_host_windows::compositor::tasks::serve_input;
-use dsa_host_windows::compositor::touch_gestures::TouchGestureSetup;
-use dsa_host_windows::compositor::{Compositor, CompositorConfig};
-use dsa_transport::local::{self, MemoryLocalConnector, Peer};
-use dsa_transport::memory::{self, MemoryConnector};
-use dsa_transport::{Connection, Connector, Listener, TransportError};
+use pixel_host_core::compositor::window_sizing::{density_for_dpi, min_client_size, rescale};
+use pixel_host_core::compositor::FakeRenderer;
+use pixel_host_core::host_api::{HostApiService, ServiceFacts, UserAndroid, UserAndroids};
+use pixel_host_core::host_api_conformance::{FakeAndroid, FakeAndroids, RunningService};
+use pixel_host_core::ime::{ImeCursor, ImeEditor, ImeEvent, InputKind};
+use pixel_host_core::input::{buttons, PointerAction, PointerEvent, PointerTool};
+use pixel_host_core::keys::{keycode, meta, KeyAction, KeyEvent};
+use pixel_host_core::settings::MemorySettings;
+use pixel_host_core::tasks::{AppInfo, Bounds, Task, TaskEvent, TaskRequest};
+use pixel_host_windows::app_window::window::OpenWindow;
+use pixel_host_windows::app_window::{self, HostSetup};
+use pixel_host_windows::compositor::adapter::{DisplayPresenter, DisplaySink};
+use pixel_host_windows::compositor::hosts::HostLauncher;
+use pixel_host_windows::compositor::tasks::serve_input;
+use pixel_host_windows::compositor::touch_gestures::TouchGestureSetup;
+use pixel_host_windows::compositor::{Compositor, CompositorConfig};
+use pixel_transport::local::{self, MemoryLocalConnector, Peer};
+use pixel_transport::memory::{self, MemoryConnector};
+use pixel_transport::{Connection, Connector, Listener, TransportError};
 use windows_sys::Win32::Foundation::{HWND, POINT, RECT};
 use windows_sys::Win32::Graphics::Gdi::{
     ClientToScreen, GetMonitorInfoW, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST,
@@ -356,10 +356,10 @@ fn fr3_an_apps_window_host_is_made_with_the_apps_name_and_icon() {
     );
 }
 
-/// The 256-pixel PNG of the DSA icon, standing in for an app's launcher icon.
+/// The 256-pixel PNG of the Pixel icon, standing in for an app's launcher icon.
 fn logo_png() -> Vec<u8> {
     let icon = include_bytes!("../installer/setup-ui/assets/logo.ico");
-    dsa_exe_resources::parse_ico(icon)
+    pixel_exe_resources::parse_ico(icon)
         .unwrap()
         .into_iter()
         .find(|image| image.width == 0)
@@ -395,7 +395,7 @@ fn icon_width(icon: isize) -> i32 {
 
 #[test]
 fn fr7_an_open_window_takes_its_apps_new_icon_at_once() {
-    use dsa_host_windows::app_window::live_icon::icon_sides;
+    use pixel_host_windows::app_window::live_icon::icon_sides;
     use windows_sys::Win32::UI::WindowsAndMessaging::{ICON_BIG, ICON_SMALL};
     let running = start(None);
     // The guest could not draw the app's icon when its window host was started.
@@ -1407,7 +1407,7 @@ fn nfr5_every_input_of_a_window_taken_over_after_a_gpu_reset_reaches_the_new_tas
     );
 
     // The title bar's back arrow, which the new task shows since it can go back.
-    use dsa_host_windows::app_window::caption::HT_BACK;
+    use pixel_host_windows::app_window::caption::HT_BACK;
     unsafe {
         PostMessageW(window, WM_NCLBUTTONDOWN, HT_BACK as usize, 0);
         PostMessageW(window, WM_NCLBUTTONUP, HT_BACK as usize, 0);
@@ -1494,7 +1494,7 @@ fn fr3_a_window_host_names_its_app_by_its_file_or_its_argument() {
     let none: Vec<String> = Vec::new();
     assert_eq!(
         app_window::package_of(
-            Path::new(r"C:\Users\u\AppData\Local\DSA\apps\com.android.settings.exe"),
+            Path::new(r"C:\Users\u\AppData\Local\Pixel\apps\com.android.settings.exe"),
             &none
         ),
         Some("com.android.settings".to_string())
@@ -1502,25 +1502,25 @@ fn fr3_a_window_host_names_its_app_by_its_file_or_its_argument() {
     // Each app's program is in a folder named after its package, and named after the app.
     assert_eq!(
         app_window::package_of(
-            Path::new(r"C:\Users\u\AppData\Local\DSA\apps\com.android.deskclock\Clock.exe"),
+            Path::new(r"C:\Users\u\AppData\Local\Pixel\apps\com.android.deskclock\Clock.exe"),
             &none
         ),
         Some("com.android.deskclock".to_string())
     );
     assert_eq!(
         app_window::package_of(
-            Path::new(r"C:\Users\u\AppData\Local\DSA\apps\com.example.notes\My.Notes.exe"),
+            Path::new(r"C:\Users\u\AppData\Local\Pixel\apps\com.example.notes\My.Notes.exe"),
             &none
         ),
         Some("com.example.notes".to_string())
     );
     assert_eq!(
-        app_window::package_of(Path::new(r"C:\Program Files\DSA\dsa-app-window.exe"), &none),
+        app_window::package_of(Path::new(r"C:\Program Files\Pixel\pixel-app-window.exe"), &none),
         None
     );
     let named = vec!["--package".to_string(), "org.example.notes".to_string()];
     assert_eq!(
-        app_window::package_of(Path::new("dsa-app-window.exe"), &named),
+        app_window::package_of(Path::new("pixel-app-window.exe"), &named),
         Some("org.example.notes".to_string())
     );
     let bad = vec!["--package".to_string(), r"..\evil".to_string()];
@@ -2063,7 +2063,7 @@ fn fr10_minimizing_and_closing_every_task_window_tells_the_guest_none_is_shown()
 /// desktop.
 mod real_input {
     use super::*;
-    use dsa_host_windows::compositor::touch_gestures::{GestureSetting, SystemGestures};
+    use pixel_host_windows::compositor::touch_gestures::{GestureSetting, SystemGestures};
     use std::ffi::c_void;
     use windows_sys::Win32::Foundation::CloseHandle;
     use windows_sys::Win32::System::Threading::{
@@ -2869,8 +2869,8 @@ mod real_input {
     #[test]
     #[ignore = "changes the machine's real touch gestures; the Installer test workflow runs it"]
     fn fr5_real_touch_gestures_are_off_only_while_a_task_window_is_in_front() {
-        use dsa_host_core::host_api::HostApiClient;
-        use dsa_host_core::settings::Settings;
+        use pixel_host_core::host_api::HostApiClient;
+        use pixel_host_core::settings::Settings;
         use windows_sys::Win32::UI::WindowsAndMessaging::DestroyWindow;
 
         let found = SystemGestures::default()

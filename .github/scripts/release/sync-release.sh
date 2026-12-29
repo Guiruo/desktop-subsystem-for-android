@@ -3,7 +3,7 @@
 #
 # Produces or updates the public branch from `develop`.
 #
-# `develop` has everything. The public tree is the source code under dsa/, the
+# `develop` has everything. The public tree is the source code under pixel/, the
 # root README.md, and the subdirectories of docs/ (docs/locales/ holds the README
 # translations). The internal planning documents (PROJECT.md, AGENTS.md, CLAUDE.md
 # if one is ever added, and everything directly under docs/, which is where
@@ -152,7 +152,7 @@ done < <(git ls-tree --name-only "$source_commit:docs" 2>/dev/null | while IFS= 
 done)
 
 # --- build the filtered tree in a temporary index ---------------------------
-tmp_index="$(mktemp -t dsa-publish-index.XXXXXX)"
+tmp_index="$(mktemp -t pixel-publish-index.XXXXXX)"
 trap 'rm -f "$tmp_index"' EXIT
 rm -f "$tmp_index"   # git wants to create the index file itself
 

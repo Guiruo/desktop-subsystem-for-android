@@ -4,8 +4,8 @@
 //! Every VM reaches the host on the same vsock ports, and only one program can listen on a
 //! port, so the service listens and tells the VMs apart by the CID the kernel stamps on each
 //! connection. For each user's VM it passes the device ports' connections on, byte for byte,
-//! to a Unix socket in that user's runtime folder (`/run/user/<uid>/dsa/devices/<port>.sock`),
-//! where the user's `dsa-devices` serves them inside the user's desktop session. So any
+//! to a Unix socket in that user's runtime folder (`/run/user/<uid>/pixel/devices/<port>.sock`),
+//! where the user's `pixel-devices` serves them inside the user's desktop session. So any
 //! number of users can be signed in at once, each guest reaches only its own user's sound,
 //! cameras and sensors, and nothing of one session reaches another.
 //!
@@ -18,15 +18,15 @@ use std::path::{Path, PathBuf};
 use std::thread;
 use std::time::Duration;
 
-use dsa_transport::stream::StreamSocket;
-use dsa_transport::TransportError;
+use pixel_transport::stream::StreamSocket;
+use pixel_transport::TransportError;
 
 /// The ports the service relays to each user's device lender.
 pub const RELAYED_PORTS: [u32; 4] = [
-    dsa_host_core::audio::AUDIO_PORT,
-    dsa_host_core::camera::CAMERA_PORT,
-    dsa_host_core::sensors::SENSOR_PORT,
-    dsa_host_core::video::VIDEO_PORT,
+    pixel_host_core::audio::AUDIO_PORT,
+    pixel_host_core::camera::CAMERA_PORT,
+    pixel_host_core::sensors::SENSOR_PORT,
+    pixel_host_core::video::VIDEO_PORT,
 ];
 
 /// Ports whose lender may rightly be absent, so a guest that finds none is not worth a
@@ -34,11 +34,11 @@ pub const RELAYED_PORTS: [u32; 4] = [
 /// decoder for it, and the guest's own software decoders play everything otherwise. With
 /// nothing serving the port the guest's codec store hears of no host decoder, as before the
 /// port was relayed; the image's boot check serves it with a decoder of its own.
-pub const OPTIONAL_PORTS: [u32; 1] = [dsa_host_core::video::VIDEO_PORT];
+pub const OPTIONAL_PORTS: [u32; 1] = [pixel_host_core::video::VIDEO_PORT];
 
 /// The folder of a user's device sockets, below their runtime folder.
 pub fn socket_dir(runtime_dir: &Path) -> PathBuf {
-    runtime_dir.join("dsa").join("devices")
+    runtime_dir.join("pixel").join("devices")
 }
 
 /// The socket the user's lender serves `port` on.
@@ -51,7 +51,7 @@ pub fn user_runtime_dir(uid: u32) -> PathBuf {
     PathBuf::from(format!("/run/user/{uid}"))
 }
 
-pub use dsa_host_unix::device_socket::{owned_by, peer_allowed, DeviceSocketListener};
+pub use pixel_host_unix::device_socket::{owned_by, peer_allowed, DeviceSocketListener};
 
 /// Copies `from` to `to` until either ends, then ends both.
 fn pump(mut from: impl Read, mut to: impl Write, end: impl FnOnce()) {
@@ -70,7 +70,7 @@ pub fn relay(
     user: String,
 ) -> io::Result<thread::JoinHandle<()>> {
     thread::Builder::new()
-        .name(format!("dsa-relay-{port}"))
+        .name(format!("pixel-relay-{port}"))
         .spawn(move || {
             let socket = device_socket(&user_runtime_dir(uid), port);
             let mut warned = false;
@@ -92,7 +92,7 @@ pub fn relay(
                         if !warned && !OPTIONAL_PORTS.contains(&port) {
                             eprintln!(
                                 "{user}: vsock port {port}: the user's device lender \
-                                 (dsa-devices) is not running: {why}"
+                                 (pixel-devices) is not running: {why}"
                             );
                             warned = true;
                         }
@@ -106,7 +106,7 @@ pub fn relay(
                 };
                 let lender_ender = lender.try_clone();
                 let _ = thread::Builder::new()
-                    .name(format!("dsa-relay-{port}-in"))
+                    .name(format!("pixel-relay-{port}-in"))
                     .spawn(move || {
                         // The guest closed: the lender hears the end, and its answer ends too.
                         pump(guest_in, lender, move || {
@@ -117,7 +117,7 @@ pub fn relay(
                     });
                 let lender_end = lender_in.try_clone();
                 let _ = thread::Builder::new()
-                    .name(format!("dsa-relay-{port}-out"))
+                    .name(format!("pixel-relay-{port}-out"))
                     .spawn(move || {
                         let mut guest = guest;
                         pump(lender_in, &mut guest, move || {
@@ -137,25 +137,25 @@ mod tests {
 
     #[test]
     fn fr26_the_video_port_reaches_the_users_lender_and_may_have_none() {
-        let video = dsa_host_core::video::VIDEO_PORT;
+        let video = pixel_host_core::video::VIDEO_PORT;
         assert!(RELAYED_PORTS.contains(&video));
         assert!(OPTIONAL_PORTS.contains(&video));
-        assert!(!OPTIONAL_PORTS.contains(&dsa_host_core::audio::AUDIO_PORT));
+        assert!(!OPTIONAL_PORTS.contains(&pixel_host_core::audio::AUDIO_PORT));
         assert_eq!(
             device_socket(&user_runtime_dir(1000), video),
-            PathBuf::from("/run/user/1000/dsa/devices/5569.sock")
+            PathBuf::from("/run/user/1000/pixel/devices/5569.sock")
         );
     }
 
     #[test]
     fn fr26_each_users_device_ports_go_to_their_own_runtime_folder() {
         assert_eq!(
-            device_socket(&user_runtime_dir(1000), dsa_host_core::camera::CAMERA_PORT),
-            PathBuf::from("/run/user/1000/dsa/devices/5572.sock")
+            device_socket(&user_runtime_dir(1000), pixel_host_core::camera::CAMERA_PORT),
+            PathBuf::from("/run/user/1000/pixel/devices/5572.sock")
         );
         assert_ne!(
-            device_socket(&user_runtime_dir(1000), dsa_host_core::audio::AUDIO_PORT),
-            device_socket(&user_runtime_dir(1001), dsa_host_core::audio::AUDIO_PORT)
+            device_socket(&user_runtime_dir(1000), pixel_host_core::audio::AUDIO_PORT),
+            device_socket(&user_runtime_dir(1001), pixel_host_core::audio::AUDIO_PORT)
         );
     }
 }

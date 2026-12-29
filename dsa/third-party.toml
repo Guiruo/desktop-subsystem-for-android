@@ -1,4 +1,4 @@
-# Every third-party component DSA ships that Cargo does not list.
+# Every third-party component Pixel ships that Cargo does not list.
 #
 # Rust crates come from Cargo.lock and are checked against deny.toml. Everything else that
 # goes into the installer, the settings app, the setup program or the guest image is listed
@@ -8,20 +8,20 @@
 # the agent's module.yaml is missing from this list.
 #
 # The licence rule:
-# - A component that is linked into, or built into, a DSA program must carry only licences
+# - A component that is linked into, or built into, a Pixel program must carry only licences
 #   from `policy.allow` (permissive licences that can be distributed beside Apache-2.0).
 # - A licence from `policy.weak_copyleft` (file-level reciprocal licences) is allowed for a
-#   component DSA ships unmodified, with `modified = false` and a `source` to get it from.
+#   component Pixel ships unmodified, with `modified = false` and a `source` to get it from.
 # - A licence from `policy.separate_program` (GPL) is allowed only for a program that runs
-#   on its own and is not linked with DSA code (`distribution = "separate-program"`), with
+#   on its own and is not linked with Pixel code (`distribution = "separate-program"`), with
 #   its corresponding source shipped beside it in every release that ships it
 #   (`shipped_source`, the notice that says where). The guest kernel is one such component:
-#   it runs in its own virtual machine, and DSA talks to it only through system calls and
+#   it runs in its own virtual machine, and Pixel talks to it only through system calls and
 #   devices, never by linking. passt, the Linux host's user-mode NAT, is the other: it runs as
 #   its own process and crosvm reaches it only through a vhost-user socket.
 #
 # crosvm's own crates are not in Cargo.lock: dsa/host/platform/linux/crosvm/check-licenses.py
-# lists them for the build DSA ships and fails on any GPL, LGPL or AGPL one.
+# lists them for the build Pixel ships and fails on any GPL, LGPL or AGPL one.
 
 [policy]
 allow = [
@@ -48,7 +48,7 @@ separate_program = ["GPL-2.0-only", "GPL-2.0-only WITH Linux-syscall-note", "GPL
 # LicenseRef-Public-Domain is data its makers put in the public domain.
 data = ["CC-BY-4.0", "LicenseRef-KOGL-Type-1", "LicenseRef-Public-Domain"]
 
-# The setup program (setup.exe and DsaSetup.exe).
+# The setup program (setup.exe and PixelSetup.exe).
 
 [[component]]
 name = "WiX Toolset Burn engine and bootstrapper runtime"
@@ -69,7 +69,7 @@ part = "setup"
 distribution = "build-only"
 source = "https://github.com/microsoft/dotnet"
 
-# The settings app (settings\DsaSettings.exe).
+# The settings app (settings\PixelSettings.exe).
 
 [[component]]
 name = "WPF UI"
@@ -85,6 +85,26 @@ name = ".NET runtime and WPF"
 version = "8.0"
 license = "MIT"
 part = "settings"
+distribution = "linked"
+source = "https://github.com/dotnet/runtime"
+
+[[component]]
+name = "Windows App SDK (WinUI 3)"
+package = "Microsoft.WindowsAppSDK"
+version = "1.7.250310001"
+license = "MIT"
+part = "settings"
+distribution = "linked"
+source = "https://github.com/microsoft/WindowsAppSDK"
+
+# The setup program (setup.exe and PixelSetup.exe).
+
+[[component]]
+name = "System.Management (.NET WMI client)"
+package = "System.Management"
+version = "8.0.0"
+license = "MIT"
+part = "setup"
 distribution = "linked"
 source = "https://github.com/dotnet/runtime"
 
@@ -141,7 +161,7 @@ part = "graphics"
 distribution = "linked"
 source = "https://android.googlesource.com/"
 
-# The Linux host's VM (/usr/lib/dsa/bin), from dsa/host/platform/linux/crosvm/build.sh.
+# The Linux host's VM (/usr/lib/pixel/bin), from dsa/host/platform/linux/crosvm/build.sh.
 
 [[component]]
 name = "crosvm"
@@ -149,7 +169,7 @@ version = "b1aa4d87ea41273aad8be3ac8e37ba7d86b9b1c4"
 license = "BSD-3-Clause"
 part = "linux"
 distribution = "separate-program"
-notice = "Built with DSA's patches applied (a virtio-mem device), contributed under crosvm's BSD-3-Clause. Every crate and shared library crosvm links, with its licence, is listed in crosvm-crates.txt."
+notice = "Built with Pixel's patches applied (a virtio-mem device), contributed under crosvm's BSD-3-Clause. Every crate and shared library crosvm links, with its licence, is listed in crosvm-crates.txt."
 source = "https://chromium.googlesource.com/crosvm/crosvm"
 
 [[component]]
@@ -168,7 +188,7 @@ distribution = "separate-program"
 source = "https://passt.top/passt"
 shipped_source = "passt-source.tar.gz, installed beside these notices"
 
-# The guest image: AOSP, DSA's own guest programs and what they are built from.
+# The guest image: AOSP, Pixel's own guest programs and what they are built from.
 
 [[component]]
 name = "Android Open Source Project system image"
@@ -180,8 +200,8 @@ source = "https://android.googlesource.com/"
 
 # The typeface of the screens Android draws itself (Settings, the system dialogs, the share
 # sheet), at its bold weight for titles. It is the image's own: the system screen overlays
-# name the family "sans-serif" and add no font file. Every drawing in those overlays is DSA's
-# own, under DSA's licence.
+# name the family "sans-serif" and add no font file. Every drawing in those overlays is Pixel's
+# own, under Pixel's licence.
 [[component]]
 name = "Roboto (the system screens' typeface, from the AOSP image)"
 version = "3.005"
@@ -192,7 +212,7 @@ notice = "AOSP's external/roboto-fonts ships it under the Apache License 2.0 (it
 source = "https://android.googlesource.com/platform/external/roboto-fonts"
 
 [[component]]
-name = "Guest kernel (WSL2 Linux kernel with DSA's configuration)"
+name = "Guest kernel (WSL2 Linux kernel with Pixel's configuration)"
 license = "GPL-2.0-only WITH Linux-syscall-note"
 part = "guest"
 distribution = "separate-program"
@@ -200,7 +220,7 @@ source = "https://github.com/microsoft/WSL2-Linux-Kernel"
 shipped_source = "kernel-source-offer.txt (release asset kernel-source.tar.gz)"
 
 [[component]]
-name = "Protocol Buffers C++ runtime (dsa-hwcomposer, dsa-codec2, dsa power HAL)"
+name = "Protocol Buffers C++ runtime (dsa-hwcomposer, dsa-codec2, pixel power HAL)"
 version = "3.21.12"
 license = "BSD-3-Clause"
 part = "guest"
@@ -208,14 +228,14 @@ distribution = "linked"
 source = "https://github.com/protocolbuffers/protobuf"
 
 [[component]]
-name = "AOSP hardware/interfaces, frameworks/native and frameworks/av generated code (DSA guest HALs)"
+name = "AOSP hardware/interfaces, frameworks/native and frameworks/av generated code (Pixel guest HALs)"
 license = "Apache-2.0"
 part = "guest"
 distribution = "linked"
 source = "https://android.googlesource.com/"
 
 [[component]]
-name = "Protocol Buffers Java lite runtime (DSA agent)"
+name = "Protocol Buffers Java lite runtime (Pixel agent)"
 package = "com.google.protobuf:protobuf-javalite"
 version = "3.21.12"
 license = "BSD-3-Clause"
@@ -224,17 +244,17 @@ distribution = "linked"
 source = "https://github.com/protocolbuffers/protobuf"
 
 [[component]]
-name = "Kotlin standard library (DSA agent)"
+name = "Kotlin standard library (Pixel agent)"
 version = "2.2.20"
 license = "Apache-2.0"
 part = "guest"
 distribution = "linked"
 source = "https://github.com/JetBrains/kotlin"
 
-# The guest image's default apps (dsa/apps): each built from its pinned upstream source with
-# DSA's patches (the AOSP package name and DSA's design), with the libraries its own build
-# bundles into the APK. Each app is a program of its own in the guest; DSA's design files are
-# under DSA's licence. Versions are the ones each app's pinned build names.
+# The guest image's default apps (pixel/apps): each built from its pinned upstream source with
+# Pixel's patches (the AOSP package name and Pixel's design), with the libraries its own build
+# bundles into the APK. Each app is a program of its own in the guest; Pixel's design files are
+# under Pixel's licence. Versions are the ones each app's pinned build names.
 
 [[component]]
 name = "Clock (LineageOS DeskClock, modified)"
@@ -411,7 +431,7 @@ part = "data"
 distribution = "data"
 modified = true
 source = "https://github.com/vuski/admdongkor"
-notice = "This data is derived from administrative-dong boundaries released by Statistics Korea SGIS (https://sgis.kostat.go.kr) under KOGL Type 1 (https://www.kogl.or.kr/info/licenseType1.do), modified by vuski/admdongkor (https://github.com/vuski/admdongkor), distributed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). DSA simplified the boundaries and keeps only their names."
+notice = "This data is derived from administrative-dong boundaries released by Statistics Korea SGIS (https://sgis.kostat.go.kr) under KOGL Type 1 (https://www.kogl.or.kr/info/licenseType1.do), modified by vuski/admdongkor (https://github.com/vuski/admdongkor), distributed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Pixel simplified the boundaries and keeps only their names."
 
 [[component]]
 name = "Natural Earth admin-1 states and provinces, countries and populated places (1:10m)"

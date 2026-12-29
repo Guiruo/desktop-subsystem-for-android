@@ -6,14 +6,14 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::handshake::ControlHandshake;
-use dsa_host_core::session::{GuestLauncher, Session, SessionConfig};
-use dsa_host_core::video_slots::{DEFAULT_REGION_BYTES, REGION_NAME};
-use dsa_protocol::auth::BootSecret;
-use dsa_protocol::control::{self, envelope::Body, Role};
-use dsa_protocol::handshake::{guest_connect, local_hello};
-use dsa_transport::memory::{self, MemoryConnector};
-use dsa_transport::{Connection, Connector};
+use pixel_host_core::handshake::ControlHandshake;
+use pixel_host_core::session::{GuestLauncher, Session, SessionConfig};
+use pixel_host_core::video_slots::{DEFAULT_REGION_BYTES, REGION_NAME};
+use pixel_protocol::auth::BootSecret;
+use pixel_protocol::control::{self, envelope::Body, Role};
+use pixel_protocol::handshake::{guest_connect, local_hello};
+use pixel_transport::memory::{self, MemoryConnector};
+use pixel_transport::{Connection, Connector};
 
 const WAIT: Duration = Duration::from_secs(10);
 
@@ -54,7 +54,7 @@ fn secret_of(launcher: &SharingLauncher) -> BootSecret {
 }
 
 fn session_with(launcher: SharingLauncher) -> (Session, MemoryConnector) {
-    let handshake = ControlHandshake::new("dsa-host test", WAIT);
+    let handshake = ControlHandshake::new("pixel-host test", WAIT);
     let (listener, connector) = memory::pair();
     let config = SessionConfig {
         connect_timeout: WAIT,
@@ -73,7 +73,7 @@ fn next_region(guest: &mut Box<dyn Connection>) -> control::GuestSharedMemory {
     loop {
         assert!(Instant::now() < deadline, "the host never said where");
         let frame = guest.recv(Some(WAIT)).expect("a message for the guest");
-        let body = dsa_protocol::decode(&frame)
+        let body = pixel_protocol::decode(&frame)
             .expect("well formed")
             .body
             .expect("a body");

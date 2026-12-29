@@ -14,28 +14,28 @@ Each part prints its numbers and the environment they were taken in (RAM, CPU, W
 build), so they can be recorded as they are. -Json prints the same as one JSON object.
 
   -Part memory   Waits until Android is Dozing and has run -SettleMinutes (10) since it
-                 started, then reads `dsa memory`: the guest's total PSS, the VM's working
+                 started, then reads `pixel memory`: the guest's total PSS, the VM's working
                  set, the window processes and the service. The sum is compared with 800 MB.
-  -Part cpu      Samples the CPU time of the VM and of the DSA processes for -CpuMinutes
+  -Part cpu      Samples the CPU time of the VM and of the Pixel processes for -CpuMinutes
                  (10) while Android is Dozing, as a percentage of one logical core.
   -Part window   For each -Package, with Android Dozing: the time from the launch request
                  to the app's new window presenting its first frame and to that frame being
-                 shown on the screen, as `dsa launch --wait-first-frame` reads them from the
+                 shown on the screen, as `pixel launch --wait-first-frame` reads them from the
                  window. With -Cold, it also stops Android first and measures the start to
                  Active, then the launch, and their sum.
   -Part click    Opens the first -Package and presses at -TapX, -TapY (Android display
-                 pixels in its task) -Repeat times with `dsa tap`, which sends the press
+                 pixels in its task) -Repeat times with `pixel tap`, which sends the press
                  through the local API: the mouse never moves and no other window gets
                  input. Then reads the input trace with scripts/input-trace.py and reports,
                  for each press, the time to the first app frame, to the first visible change
                  around the press point, and to the next screen. The input trace must be on
-                 (`dsa settings set input-trace on` as an administrator, then reopen the
+                 (`pixel settings set input-trace on` as an administrator, then reopen the
                  app). With -Relaunch the app is stopped and opened again before each press,
                  so a press that opens another screen is measured from the same screen.
   -Part return   Opens each -Package, stops Android, and measures how long the VM's memory
                  takes to go back to the host, and how much came back.
   -Part open     Opens the first -Package, leaves it untouched for a minute, then reads each
-                 DSA process's private working set and `dsa memory` (with the guest kernel's
+                 Pixel process's private working set and `pixel memory` (with the guest kernel's
                  breakdown). The sum is compared with the near-term 400 MiB target.
   -Part close    Opens the first -Package, closes its window, and reads the VM's working set
                  every second for 30 seconds: how much went back to the host, and how fast.
@@ -54,7 +54,7 @@ pwsh -File measure.ps1 -Part click -Package com.android.settings -TapX 300 -TapY
 param(
     [ValidateSet('all', 'memory', 'cpu', 'window', 'return', 'open', 'close', 'click', 'grow')]
     [string]$Part = 'all',
-    [string]$Dsa = 'dsa',
+    [string]$Pixel = 'pixel',
     [string[]]$Package = @('com.android.settings'),
     [double]$SettleMinutes = 10,
     [double]$CpuMinutes = 10,
@@ -88,7 +88,7 @@ function Get-CorePercent([double]$CpuSecondsBefore, [double]$CpuSecondsAfter, [d
     [math]::Round(($CpuSecondsAfter - $CpuSecondsBefore) / $WallSeconds * 100, 3)
 }
 
-# Sums what `dsa memory --json` reports and the service's working set into the idle memory
+# Sums what `pixel memory --json` reports and the service's working set into the idle memory
 # figures. `$ServiceKb` is $null when the service could not be read.
 function Get-IdleMemorySummary($Memory, $ServiceKb) {
     $roles = @{}
@@ -129,14 +129,14 @@ function Get-Median([double[]]$Values) {
     ($sorted[$mid - 1] + $sorted[$mid]) / 2
 }
 
-# The host's monotonic clock in milliseconds, as every DSA process logs it: the performance
+# The host's monotonic clock in milliseconds, as every Pixel process logs it: the performance
 # counter's ticks over its frequency.
 function ConvertTo-HostMs([long]$Ticks, [long]$Frequency) {
     if ($Ticks -le 0 -or $Frequency -le 0) { return 0.0 }
     [double]([decimal]$Ticks * 1000 / [decimal]$Frequency)
 }
 
-# What `dsa launch --wait-first-frame --json` printed, as one launch's numbers. The shown
+# What `pixel launch --wait-first-frame --json` printed, as one launch's numbers. The shown
 # time stands in for the first frame when it is known, since that is when the user sees it.
 function Get-FirstFrameSummary($Frame, [double]$CommandMs) {
     [ordered]@{
@@ -165,15 +165,15 @@ function Get-ClickSummary($Trace) {
 
 if ($FunctionsOnly) { return }
 
-function Invoke-Dsa {
-    $output = & $Dsa @args 2>&1
-    if ($LASTEXITCODE -ne 0) { throw "dsa $($args -join ' ') failed: $output" }
+function Invoke-Pixel {
+    $output = & $Pixel @args 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "pixel $($args -join ' ') failed: $output" }
     ($output | Where-Object { $_ -is [string] }) -join "`n"
 }
 
-function Get-DsaJson { Invoke-Dsa @args --json | ConvertFrom-Json }
+function Get-PixelJson { Invoke-Pixel @args --json | ConvertFrom-Json }
 
-function Get-State { (Get-DsaJson status).state }
+function Get-State { (Get-PixelJson status).state }
 
 function Get-Environment {
     $os = Get-CimInstance Win32_OperatingSystem
@@ -198,9 +198,9 @@ function Wait-State([string]$State, [double]$TimeoutSeconds) {
     $false
 }
 
-# Every window of the user's Android apps: the processes run from %LOCALAPPDATA%\DSA\apps.
+# Every window of the user's Android apps: the processes run from %LOCALAPPDATA%\Pixel\apps.
 function Get-AppWindowProcesses([string]$PackageName = '*') {
-    $root = Join-Path $env:LOCALAPPDATA 'DSA\apps'
+    $root = Join-Path $env:LOCALAPPDATA 'Pixel\apps'
     Get-Process | Where-Object {
         try { $_.Path -and $_.Path -like (Join-Path $root "$PackageName\*") } catch { $false }
     }
@@ -209,7 +209,7 @@ function Get-AppWindowProcesses([string]$PackageName = '*') {
 function Wait-Dozing {
     if ((Get-State) -eq 'Stopped') {
         Write-Host 'starting Android'
-        Invoke-Dsa start --wait | Out-Null
+        Invoke-Pixel start --wait | Out-Null
     }
     foreach ($process in Get-AppWindowProcesses) {
         Write-Host "closing $($process.ProcessName)"
@@ -224,10 +224,10 @@ function Get-ProcessSafe([int]$Id) {
 }
 
 function Get-ServiceProcess {
-    try { Get-Process -Name 'dsa-hostd' | Select-Object -First 1 } catch { $null }
+    try { Get-Process -Name 'pixel-hostd' | Select-Object -First 1 } catch { $null }
 }
 
-# The CPU seconds used so far by the VM and by the DSA processes on the host.
+# The CPU seconds used so far by the VM and by the Pixel processes on the host.
 function Get-CpuSeconds($VmPid) {
     $vm = $null
     if ($VmPid) {
@@ -236,7 +236,7 @@ function Get-CpuSeconds($VmPid) {
     }
     $hostSeconds = 0.0
     $readable = $true
-    $companions = @(Get-AppWindowProcesses) + @(Get-Process -Name 'dsa-wm', 'dsa-app-window' -ErrorAction SilentlyContinue)
+    $companions = @(Get-AppWindowProcesses) + @(Get-Process -Name 'pixel-wm', 'pixel-app-window' -ErrorAction SilentlyContinue)
     $service = Get-ServiceProcess
     if ($service) { $companions += $service }
     foreach ($p in $companions) {
@@ -253,7 +253,7 @@ function Measure-IdleMemory {
     # The VM's process started with Android; when its start time cannot be read, the whole
     # settling time is waited.
     $waitSeconds = $SettleMinutes * 60
-    $vm = @((Get-DsaJson memory).host) | Where-Object { $_.role -eq 'vm' } | Select-Object -First 1
+    $vm = @((Get-PixelJson memory).host) | Where-Object { $_.role -eq 'vm' } | Select-Object -First 1
     $vmProcess = if ($vm) { Get-ProcessSafe $vm.pid } else { $null }
     $startTime = if ($vmProcess) { try { $vmProcess.StartTime } catch { $null } } else { $null }
     if ($startTime) { $waitSeconds = [math]::Max(0, $SettleMinutes * 60 - ((Get-Date) - $startTime).TotalSeconds) }
@@ -262,7 +262,7 @@ function Measure-IdleMemory {
         Start-Sleep -Seconds $waitSeconds
     }
     $state = Get-State
-    $memory = Get-DsaJson memory
+    $memory = Get-PixelJson memory
     $service = Get-ServiceProcess
     $serviceKb = if ($service -and $service.WorkingSet64) { $service.WorkingSet64 / 1KB } else { $null }
     $summary = Get-IdleMemorySummary $memory $serviceKb
@@ -272,7 +272,7 @@ function Measure-IdleMemory {
 
 function Measure-IdleCpu {
     Wait-Dozing
-    $memory = Get-DsaJson memory
+    $memory = Get-PixelJson memory
     $vmPid = (@($memory.host) | Where-Object { $_.role -eq 'vm' } | Select-Object -First 1).pid
     $before = Get-CpuSeconds $vmPid
     $clock = [Diagnostics.Stopwatch]::StartNew()
@@ -301,7 +301,7 @@ function Measure-IdleCpu {
 # Launches the app and waits for its new window's first frame, then closes the window.
 function Measure-WindowShow([string]$PackageName) {
     $clock = [Diagnostics.Stopwatch]::StartNew()
-    $frame = Get-DsaJson launch $PackageName --wait-first-frame --timeout 60
+    $frame = Get-PixelJson launch $PackageName --wait-first-frame --timeout 60
     $summary = Get-FirstFrameSummary $frame $clock.Elapsed.TotalMilliseconds
     $summary['state_after'] = Get-State
     foreach ($process in Get-AppWindowProcesses $PackageName) { $null = $process.CloseMainWindow() }
@@ -326,9 +326,9 @@ function Measure-Windows {
         }
         if ($Cold) {
             Write-Host 'stopping Android for a cold start'
-            Invoke-Dsa stop --wait | Out-Null
+            Invoke-Pixel stop --wait | Out-Null
             $clock = [Diagnostics.Stopwatch]::StartNew()
-            Invoke-Dsa start --wait | Out-Null
+            Invoke-Pixel start --wait | Out-Null
             $toActive = $clock.Elapsed.TotalMilliseconds
             $entry['cold_start_to_active_ms'] = [math]::Round($toActive)
             $cold = Measure-WindowShow $name
@@ -343,16 +343,16 @@ function Measure-Windows {
 function Get-AvailableMib { [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1KB, 1) }
 
 function Measure-MemoryReturn {
-    if ((Get-State) -eq 'Stopped') { Invoke-Dsa start --wait | Out-Null }
+    if ((Get-State) -eq 'Stopped') { Invoke-Pixel start --wait | Out-Null }
     foreach ($name in $Package) {
-        Invoke-Dsa launch $name | Out-Null
+        Invoke-Pixel launch $name | Out-Null
         Start-Sleep -Seconds 5
     }
-    $memory = Get-DsaJson memory
+    $memory = Get-PixelJson memory
     $vm = @($memory.host) | Where-Object { $_.role -eq 'vm' } | Select-Object -First 1
     $availableBefore = Get-AvailableMib
     $clock = [Diagnostics.Stopwatch]::StartNew()
-    Invoke-Dsa stop --wait | Out-Null
+    Invoke-Pixel stop --wait | Out-Null
     $stopped = $clock.Elapsed.TotalMilliseconds
     $gone = $null
     while ($clock.Elapsed.TotalSeconds -lt $ReturnTimeoutSeconds) {
@@ -381,12 +381,12 @@ function Get-PrivateWorkingSetKb([int]$Id) {
 }
 
 function Measure-OpenApp {
-    if ((Get-State) -eq 'Stopped') { Invoke-Dsa start --wait | Out-Null }
+    if ((Get-State) -eq 'Stopped') { Invoke-Pixel start --wait | Out-Null }
     $name = $Package[0]
-    Invoke-Dsa launch $name | Out-Null
+    Invoke-Pixel launch $name | Out-Null
     Write-Host "waiting a minute with $name open"
     Start-Sleep -Seconds 60
-    $memory = Get-DsaJson memory
+    $memory = Get-PixelJson memory
     $processes = @()
     $ids = @(@($memory.host) | ForEach-Object { [int]$_.pid })
     $service = Get-ServiceProcess
@@ -413,11 +413,11 @@ function Measure-OpenApp {
 }
 
 function Measure-CloseApp {
-    if ((Get-State) -eq 'Stopped') { Invoke-Dsa start --wait | Out-Null }
+    if ((Get-State) -eq 'Stopped') { Invoke-Pixel start --wait | Out-Null }
     $name = $Package[0]
-    Invoke-Dsa launch $name | Out-Null
+    Invoke-Pixel launch $name | Out-Null
     Start-Sleep -Seconds 20
-    $vm = @((Get-DsaJson memory).host) | Where-Object { $_.role -eq 'vm' } | Select-Object -First 1
+    $vm = @((Get-PixelJson memory).host) | Where-Object { $_.role -eq 'vm' } | Select-Object -First 1
     $read = { $p = if ($vm) { Get-ProcessSafe $vm.pid } else { $null }; if ($p) { ConvertTo-Mib ($p.WorkingSet64 / 1KB) } else { $null } }
     $before = & $read
     foreach ($process in Get-AppWindowProcesses $name) { $null = $process.CloseMainWindow() }
@@ -435,11 +435,11 @@ function Measure-CloseApp {
 }
 
 function Measure-Click {
-    if ((Get-State) -eq 'Stopped') { Invoke-Dsa start --wait | Out-Null }
-    $settings = Get-DsaJson settings
+    if ((Get-State) -eq 'Stopped') { Invoke-Pixel start --wait | Out-Null }
+    $settings = Get-PixelJson settings
     $traceOn = if ($settings.PSObject.Properties['input_trace']) { $settings.input_trace } else { $settings.settings.input_trace }
     if (-not $traceOn) {
-        throw 'the input trace is off: run `dsa settings set input-trace on` as an administrator, close the app''s windows, and measure again'
+        throw 'the input trace is off: run `pixel settings set input-trace on` as an administrator, close the app''s windows, and measure again'
     }
     if (-not (Test-Path $InputTrace)) { throw "scripts/input-trace.py is not at $InputTrace; pass -InputTrace" }
     $name = $Package[0]
@@ -447,14 +447,14 @@ function Measure-Click {
     $traced = 0
     for ($i = 0; $i -lt $Repeat; $i++) {
         if ($i -eq 0 -or $Relaunch) {
-            if ($Relaunch) { Invoke-Dsa stop-app $name | Out-Null; Start-Sleep -Seconds 2 }
+            if ($Relaunch) { Invoke-Pixel stop-app $name | Out-Null; Start-Sleep -Seconds 2 }
             if (-not (Get-AppWindowProcesses $name | Where-Object { $_.MainWindowHandle -ne 0 })) {
-                Get-DsaJson launch $name --wait-first-frame --timeout 60 | Out-Null
+                Get-PixelJson launch $name --wait-first-frame --timeout 60 | Out-Null
             }
             # The app settles after its first frame before it is pressed.
             Start-Sleep -Seconds 3
         }
-        $tap = Get-DsaJson tap $name $TapX $TapY
+        $tap = Get-PixelJson tap $name $TapX $TapY
         if ($tap.traced) { $traced++ }
         Start-Sleep -Milliseconds $TapGapMs
     }
@@ -469,7 +469,7 @@ function Measure-Click {
 
 # The service's "memory:" log lines written since $Since.
 function Get-MemoryLogLines([datetime]$Since) {
-    $log = Join-Path $env:ProgramData 'DSA\logs\dsa-hostd.log'
+    $log = Join-Path $env:ProgramData 'Pixel\logs\pixel-hostd.log'
     try {
         Get-Content $log -ErrorAction Stop | Where-Object { $_ -match 'memory: ' } | Where-Object {
             $stamp = $null
@@ -480,12 +480,12 @@ function Get-MemoryLogLines([datetime]$Since) {
 }
 
 function Measure-Growth {
-    if ((Get-State) -eq 'Stopped') { Invoke-Dsa start --wait | Out-Null }
+    if ((Get-State) -eq 'Stopped') { Invoke-Pixel start --wait | Out-Null }
     $since = Get-Date
     $samples = @()
     $sample = {
         param($Step)
-        $memory = Get-DsaJson memory
+        $memory = Get-PixelJson memory
         $vm = @($memory.host) | Where-Object { $_.role -eq 'vm' } | Select-Object -First 1
         [ordered]@{
             step = $Step
@@ -496,7 +496,7 @@ function Measure-Growth {
     }
     $samples += & $sample 'start'
     foreach ($name in $Package) {
-        Invoke-Dsa launch $name | Out-Null
+        Invoke-Pixel launch $name | Out-Null
         Start-Sleep -Seconds 20
         $samples += & $sample "opened $name"
     }

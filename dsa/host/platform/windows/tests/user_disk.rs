@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use dsa_host_windows::user_disk::{access_list, prepare_user_data_disk, prepare_user_disk_folder};
+use pixel_host_windows::user_disk::{access_list, prepare_user_data_disk, prepare_user_disk_folder};
 
 fn fresh_dir(name: &str) -> PathBuf {
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
@@ -72,7 +72,7 @@ fn pr5_only_the_system_administrators_and_vms_may_open_a_users_folder() {
 
 #[test]
 fn pr5_a_disk_folder_in_a_profile_keeps_what_the_profile_allows() {
-    let disk = fresh_dir("profile").join("DSA").join("android.vhdx");
+    let disk = fresh_dir("profile").join("Pixel").join("android.vhdx");
     prepare_user_disk_folder(&disk, false).unwrap();
     let folder = access_list(disk.parent().unwrap()).unwrap();
     assert!(
@@ -87,8 +87,8 @@ fn pr5_a_disk_folder_in_a_profile_keeps_what_the_profile_allows() {
 
 #[test]
 fn pr5_a_users_local_app_data_is_found_from_their_sid() {
-    let sid = dsa_host_windows::account::current_user_sid().unwrap();
-    let found = dsa_host_windows::profile::local_app_data(&sid).unwrap();
+    let sid = pixel_host_windows::account::current_user_sid().unwrap();
+    let found = pixel_host_windows::profile::local_app_data(&sid).unwrap();
     let expected = PathBuf::from(std::env::var("LOCALAPPDATA").unwrap());
     assert_eq!(
         found.to_string_lossy().to_lowercase(),
@@ -107,7 +107,7 @@ fn fr1_user_profile_disk_preparation_leaves_wslconfig_byte_identical() {
     let disk = profile
         .join("AppData")
         .join("Local")
-        .join("DSA")
+        .join("Pixel")
         .join("android.vhdx");
     prepare_user_disk_folder(&disk, false).unwrap();
     prepare_user_data_disk(&disk, 8).unwrap();
@@ -115,7 +115,7 @@ fn fr1_user_profile_disk_preparation_leaves_wslconfig_byte_identical() {
     let after = std::fs::read(&wslconfig).unwrap();
     assert_eq!(
         after, original,
-        "the user's .wslconfig must remain byte-identical after DSA disk preparation"
+        "the user's .wslconfig must remain byte-identical after Pixel disk preparation"
     );
-    assert!(disk.exists(), "DSA profile disk was created");
+    assert!(disk.exists(), "Pixel profile disk was created");
 }

@@ -1,7 +1,7 @@
 //! The guest's graphics streams.
 //!
 //! Only the process that owns the VM can accept the guest's vsock connections, so the agent
-//! (`dsa-hostd`) relays each connection to the graphics ports to a Unix socket of the window
+//! (`pixel-hostd`) relays each connection to the graphics ports to a Unix socket of the window
 //! manager's, `<user folder>/vsock/<port>.sock`. The window manager serves each one on a
 //! thread of its own through the renderer: the command stream on port 5566, the process pipe
 //! on 5567. A stream that breaks ends its own thread and nothing else; a VM that restarts
@@ -15,7 +15,7 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-use dsa_host_core::compositor::GraphicsStreamKind;
+use pixel_host_core::compositor::GraphicsStreamKind;
 
 use super::log;
 use crate::compositor::renderer::Renderer;
@@ -34,7 +34,7 @@ pub fn serve(
         .set_nonblocking(true)
         .map_err(|e| format!("listening on {}: {e}", socket.display()))?;
     thread::Builder::new()
-        .name(format!("dsa-wm-graphics-{}", kind.port()))
+        .name(format!("pixel-wm-graphics-{}", kind.port()))
         .spawn(move || {
             let mut refused_logged = false;
             while !stop.load(Ordering::Relaxed) {
@@ -58,7 +58,7 @@ pub fn serve(
                     continue;
                 };
                 let _ = thread::Builder::new()
-                    .name(format!("dsa-wm-stream-{}", kind.port()))
+                    .name(format!("pixel-wm-stream-{}", kind.port()))
                     .spawn(move || serve_one(stream, kind, &renderer));
             }
             let _ = std::fs::remove_file(&socket);

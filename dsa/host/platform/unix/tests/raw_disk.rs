@@ -5,10 +5,10 @@ use std::fs::File;
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 
-use dsa_host_core::disk::gpt::partitions;
-use dsa_host_core::disk::{bring_disk_to, disk_image_version, DiskBackend};
-use dsa_host_unix::raw_disk::RawDiskBackend;
-use dsa_host_unix::vhdx::{
+use pixel_host_core::disk::gpt::partitions;
+use pixel_host_core::disk::{bring_disk_to, disk_image_version, DiskBackend};
+use pixel_host_unix::raw_disk::RawDiskBackend;
+use pixel_host_unix::vhdx::{
     guid_bytes, BAT_REGION, FILE_PARAMETERS, LOGICAL_SECTOR_SIZE, METADATA_REGION,
     VIRTUAL_DISK_SIZE,
 };

@@ -95,7 +95,7 @@ impl DirectMappedImages {
         });
         let worker = Arc::clone(&images);
         let spawned = std::thread::Builder::new()
-            .name("dsa-direct-mapped".into())
+            .name("pixel-direct-mapped".into())
             .spawn(move || {
                 if let Err(why) = lower_priority() {
                     (worker.log)(&format!(

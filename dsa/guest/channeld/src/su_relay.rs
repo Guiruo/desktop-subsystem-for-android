@@ -33,8 +33,8 @@ use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::{
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::{
     Envelope, RootApp, RootElevationConfig, RootLevel, SuDecision, SuRequest,
 };
 
@@ -621,7 +621,7 @@ fn run_bridge(bridge: Arc<HelperBridge>, socket_path: PathBuf, start_wait: Durat
         while let Ok(bytes) = conn.recv() {
             if let Ok(Envelope {
                 body: Some(Body::SuRequest(req)),
-            }) = dsa_protocol::decode(&bytes)
+            }) = pixel_protocol::decode(&bytes)
             {
                 let (id, frame, wait) =
                     bridge
@@ -860,7 +860,7 @@ impl ConfigApplier {
 }
 
 fn encode(body: Body) -> Vec<u8> {
-    dsa_protocol::encode(&Envelope { body: Some(body) })
+    pixel_protocol::encode(&Envelope { body: Some(body) })
 }
 
 #[cfg(test)]

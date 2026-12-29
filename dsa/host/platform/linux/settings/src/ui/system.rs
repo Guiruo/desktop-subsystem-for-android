@@ -68,7 +68,7 @@ pub fn identity(ctx: &Shared) -> gtk::Widget {
 
     let names = group(&tr("Device"), None);
     let print = group(&tr("Build fingerprint"), None);
-    let keys: Vec<&'static str> = dsa_host_core::device_identity::Field::ALL
+    let keys: Vec<&'static str> = pixel_host_core::device_identity::Field::ALL
         .iter()
         .map(|f| f.key())
         .collect();
@@ -276,7 +276,7 @@ pub fn identity(ctx: &Shared) -> gtk::Widget {
             confirm(
                 &ctx,
                 &tr("Reset the device identity?"),
-                &tr("Every value goes back to its default: this computer's, or DSA's own where the computer does not say.\n\nIt applies from the next start of Android."),
+                &tr("Every value goes back to its default: this computer's, or Pixel's own where the computer does not say.\n\nIt applies from the next start of Android."),
                 &tr("Reset to defaults"),
                 true,
                 move || {
@@ -569,7 +569,7 @@ pub fn advanced(ctx: &Shared) -> gtk::Widget {
     files.add(&folders_row);
     let android_files = link_row(
         &tr("Android files"),
-        &tr("Opens Android's shared storage in the file manager: the files Android apps saved, such as photos.\nAndroid starts if it is not running. DSA Files in the app grid does the same."),
+        &tr("Opens Android's shared storage in the file manager: the files Android apps saved, such as photos.\nAndroid starts if it is not running. Pixel Files in the app grid does the same."),
     );
     files.add(&android_files);
     // A row of its own, so the text wraps inside the group like the other rows.
@@ -603,7 +603,7 @@ pub fn advanced(ctx: &Shared) -> gtk::Widget {
     let arm = user_switch(
         "arm-translation",
         tr("Run apps built only for ARM"),
-        tr("Many Android apps have code only for ARM processors. They run here only through an ARM translator.\nAndroid uses its own open source translator, unless you install another (dsa arm-translation install) or Google's.\nOff, Android uses no translator at all. Changes apply from the next start of Android.\nOnly 64-bit ARM apps (arm64-v8a) can run."),
+        tr("Many Android apps have code only for ARM processors. They run here only through an ARM translator.\nAndroid uses its own open source translator, unless you install another (pixel arm-translation install) or Google's.\nOff, Android uses no translator at all. Changes apply from the next start of Android.\nOnly 64-bit ARM apps (arm64-v8a) can run."),
     );
     arm_group.add(&arm.row);
     let (arm_status_row, arm_status) = value_row(&tr("Status"), "");
@@ -739,18 +739,18 @@ pub fn advanced(ctx: &Shared) -> gtk::Widget {
     // Diagnostics: they apply to every user of the computer.
     let diagnostics = group(
         &tr("Diagnostics"),
-        Some(&tr("The traces make the DSA logs below grow, so turn them on only to report a problem.\nThey apply to every user of this computer, so changing them asks for an administrator's permission.")),
+        Some(&tr("The traces make the Pixel logs below grow, so turn them on only to report a problem.\nThey apply to every user of this computer, so changing them asks for an administrator's permission.")),
     );
     let input_trace = machine_switch(
         "input-trace",
         tr("Input trace"),
-        tr("Every DSA process records when each touch, click and key reaches it, to measure the delay to the picture.\nOff by default."),
+        tr("Every Pixel process records when each touch, click and key reaches it, to measure the delay to the picture.\nOff by default."),
     );
     diagnostics.add(&input_trace.row);
     let resize_trace = machine_switch(
         "resize-trace",
         tr("Resize trace"),
-        tr("Every DSA process records each stage of each window resize, to find where it is slow or flickers.\nOff by default."),
+        tr("Every Pixel process records each stage of each window resize, to find where it is slow or flickers.\nOff by default."),
     );
     diagnostics.add(&resize_trace.row);
     page.add(&diagnostics);
@@ -764,7 +764,7 @@ pub fn advanced(ctx: &Shared) -> gtk::Widget {
     logs.add(&user_logs);
     let service_logs = link_row(
         &tr("Open the service's log folder (administrators)"),
-        &tr("The logs of the DSA service and of Android itself."),
+        &tr("The logs of the Pixel service and of Android itself."),
     );
     logs.add(&service_logs);
     {
@@ -780,7 +780,7 @@ pub fn advanced(ctx: &Shared) -> gtk::Widget {
     }
     let command = group(&tr("Command line"), None);
     let cli_row = action_row(
-        &tr("The dsa command"),
+        &tr("The pixel command"),
         &tr("Everything on these pages is also available from a terminal."),
     );
     command.add(&cli_row);
@@ -813,7 +813,7 @@ pub fn advanced(ctx: &Shared) -> gtk::Widget {
             confirm(
                 &ctx,
                 &tr("Reset Android's data?"),
-                &tr("This erases from Android:\n• every app you installed\n• the accounts you signed in to\n• the data of every app\n\nAndroid stops now. Its next start is as it was first installed.\n\nThe Android image and DSA's settings stay.\n\nThis cannot be undone."),
+                &tr("This erases from Android:\n• every app you installed\n• the accounts you signed in to\n• the data of every app\n\nAndroid stops now. Its next start is as it was first installed.\n\nThe Android image and Pixel's settings stay.\n\nThis cannot be undone."),
                 &tr("Reset"),
                 true,
                 move || {
@@ -975,7 +975,7 @@ fn developer(ctx: &Shared, page: &Rc<Page>) -> adw::PreferencesGroup {
 }
 
 /// The rows of the ARM apps section for Google's ARM translator: getting it, the notice while
-/// it downloads, and Google's terms. They show only where dsa can fetch it.
+/// it downloads, and Google's terms. They show only where pixel can fetch it.
 #[derive(Clone)]
 struct GoogleArm {
     get_row: adw::ActionRow,
@@ -987,7 +987,7 @@ struct GoogleArm {
 fn google_arm_rows(arm_group: &adw::PreferencesGroup) -> GoogleArm {
     let (get_row, get) = button_row(
         &tr("Google's ARM translator"),
-        &tr("Installs the ARM translator from the Android emulator image Google offers for this Android version.\nDownloads about 2 GB from Google, under Google's Android SDK License, and keeps only the translator.\nNothing is downloaded until you agree. DSA does not include or pass on Google's translator.\nA package built from another translator, such as Digitalis, does the same job."),
+        &tr("Installs the ARM translator from the Android emulator image Google offers for this Android version.\nDownloads about 2 GB from Google, under Google's Android SDK License, and keeps only the translator.\nNothing is downloaded until you agree. Pixel does not include or pass on Google's translator.\nA package built from another translator, such as Digitalis, does the same job."),
         &tr("Get"),
     );
     get.add_css_class("suggested-action");
@@ -1009,14 +1009,14 @@ fn google_arm_rows(arm_group: &adw::PreferencesGroup) -> GoogleArm {
 }
 
 impl GoogleArm {
-    /// Shows the rows where dsa can fetch Google's translator, and hides them elsewhere.
+    /// Shows the rows where pixel can fetch Google's translator, and hides them elsewhere.
     fn offer(&self, available: bool) {
         self.get_row.set_visible(available);
         self.terms.set_visible(available);
     }
 
     /// Asks first, saying where the download comes from and under which terms, then fetches
-    /// the translator and shows the section as dsa reports it.
+    /// the translator and shows the section as pixel reports it.
     fn connect(
         &self,
         ctx: &Shared,
@@ -1060,7 +1060,7 @@ impl GoogleArm {
 fn google_play(ctx: &Shared, page: &Rc<Page>) {
     let gapps_group = group(
         &tr("Google Play"),
-        Some(&tr("Google Play services and the Play Store are not part of DSA.\nWhen you ask, DSA downloads LiteGapps Core, a public package of Google's apps, and installs it in your Android.\nWithout it, the rest of DSA works as before.")),
+        Some(&tr("Google Play services and the Play Store are not part of Pixel.\nWhen you ask, Pixel downloads LiteGapps Core, a public package of Google's apps, and installs it in your Android.\nWithout it, the rest of Pixel works as before.")),
     );
     let (status_row, status) = value_row(&tr("Status"), "");
     gapps_group.add(&status_row);
@@ -1196,7 +1196,7 @@ fn google_play(ctx: &Shared, page: &Rc<Page>) {
 fn alt_stores(ctx: &Shared, page: &Rc<Page>) {
     let stores_group = group(
         &tr("Alternative stores"),
-        Some(&tr("DSA downloads a store from its official site, checks who signed it, and installs it like any other app. DSA does not ship these stores, and each name is a trademark of its owner. Installed stores appear in the app list like any other app, and you uninstall them there.")),
+        Some(&tr("Pixel downloads a store from its official site, checks who signed it, and installs it like any other app. Pixel does not ship these stores, and each name is a trademark of its owner. Installed stores appear in the app list like any other app, and you uninstall them there.")),
     );
     page.add(&stores_group);
     type Row = (adw::ActionRow, gtk::Button, gtk::Button);
@@ -1359,7 +1359,7 @@ fn widevine(ctx: &Shared, page: &Rc<Page>) {
     let terms = link_row(
         &tr("Android SDK License"),
         &tr(
-            "Widevine is Google's software and follows Google's terms. DSA does not distribute it.",
+            "Widevine is Google's software and follows Google's terms. Pixel does not distribute it.",
         ),
     );
     group_.add(&terms);

@@ -1,10 +1,10 @@
-//! The notifications of the user's Android, and DSA's own news about updates, in macOS's
+//! The notifications of the user's Android, and Pixel's own news about updates, in macOS's
 //! Notification Center.
 //!
 //! The window manager watches the user's notifications over the service's local API and posts
 //! each one ([`crate::shell::notifications`]), reconnecting whenever the service restarts. What
 //! the user does with a banner comes back from the Notification Center: a click or a clearing
-//! of an Android notification goes to the service, which passes it to Android; a click on DSA's
+//! of an Android notification goes to the service, which passes it to Android; a click on Pixel's
 //! news about an update opens the settings app's Updates page instead, and [Restart now] on
 //! its question whether Android restarts into a downloaded image asks the service to restart.
 //! An app's request to pin a shortcut is asked the same way, with [Add to desktop] and
@@ -18,11 +18,11 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use dsa_host_core::compositor::frame_stall::is_recovery_key;
-use dsa_host_core::native_abi::in_user_language;
-use dsa_host_core::notifications::{Notification, NotificationAction, NotificationEvent};
-use dsa_host_core::tasks::PinShortcutRequest;
-use dsa_host_core::update::alerts::is_update_key;
+use pixel_host_core::compositor::frame_stall::is_recovery_key;
+use pixel_host_core::native_abi::in_user_language;
+use pixel_host_core::notifications::{Notification, NotificationAction, NotificationEvent};
+use pixel_host_core::tasks::PinShortcutRequest;
+use pixel_host_core::update::alerts::is_update_key;
 
 use super::hosts::connect;
 use super::launch::AppLauncher;
@@ -74,7 +74,7 @@ fn open_updates() {
     {
         Ok(mut child) => {
             let _ = thread::Builder::new()
-                .name("dsa-wm-open-updates".into())
+                .name("pixel-wm-open-updates".into())
                 .spawn(move || {
                     let _ = child.wait();
                 });
@@ -84,7 +84,7 @@ fn open_updates() {
 }
 
 /// Passes what the user did with each banner on: to the service for Android's notifications,
-/// to the settings app for DSA's news about updates.
+/// to the settings app for Pixel's news about updates.
 fn act(
     host_api: PathBuf,
     responses: Receiver<Response>,
@@ -107,7 +107,7 @@ fn act(
                 }
                 continue;
             }
-            // [Restart now] on DSA's question: the service restarts Android into the new image.
+            // [Restart now] on Pixel's question: the service restarts Android into the new image.
             Response::RestartForUpdate => {
                 let asked = connect(&host_api)
                     .and_then(|mut client| client.restart_for_update().map_err(|e| e.to_string()));
@@ -123,7 +123,7 @@ fn act(
             }
             continue;
         }
-        // A notice about a recovery says what DSA did; Android has nothing to open.
+        // A notice about a recovery says what Pixel did; Android has nothing to open.
         if is_recovery_key(action.key()) {
             continue;
         }
@@ -142,7 +142,7 @@ fn act(
 
 /// Shows the user's notifications until `stop`, from a thread of its own, and asks about each
 /// app's request to pin a shortcut that arrives on `pin_requests`. Without the Notification
-/// Center (a program not run from DSA.app) it says why and shows none, and each pin request
+/// Center (a program not run from Pixel.app) it says why and shows none, and each pin request
 /// is declined.
 pub fn show(
     host_api: PathBuf,
@@ -153,10 +153,10 @@ pub fn show(
     launcher: Arc<AppLauncher>,
 ) {
     let _ = thread::Builder::new()
-        .name("dsa-wm-notifications".into())
+        .name("pixel-wm-notifications".into())
         .spawn(move || {
             let (actions, acted) = channel();
-            // The buttons of DSA's questions are named once, in the language the user reads
+            // The buttons of Pixel's questions are named once, in the language the user reads
             // as the window manager starts; each question's words follow the language as it is
             // when it is asked.
             let lang = crate::ui_language::current();
@@ -176,16 +176,16 @@ pub fn show(
                 let (host_api, pins, launcher) =
                     (host_api.clone(), Arc::clone(&pins), Arc::clone(&launcher));
                 let _ = thread::Builder::new()
-                    .name("dsa-wm-notification-actions".into())
+                    .name("pixel-wm-notification-actions".into())
                     .spawn(move || act(host_api, acted, pins, launcher));
             }
             // Asks about each pin request as it comes, and declines the ones left too long.
-            // DSA's own news that the window manager raises (that Android restarts because
+            // Pixel's own news that the window manager raises (that Android restarts because
             // its graphics did not recover) is posted as it comes too; it needs no service.
             let ask_pins = |center: &NotificationCenter| {
                 while let Ok(notice) = news.try_recv() {
                     if let Err(why) = center.post(&notice) {
-                        log(&format!("DSA's notice was not shown: {why}"));
+                        log(&format!("Pixel's notice was not shown: {why}"));
                     }
                 }
                 while let Ok(request) = pin_requests.try_recv() {
@@ -217,7 +217,7 @@ pub fn show(
                     Ok(stream) => stream,
                     Err(why) => {
                         if !warned {
-                            log(&format!("notifications wait for the DSA service: {why}"));
+                            log(&format!("notifications wait for the Pixel service: {why}"));
                             warned = true;
                         }
                         ask_pins(&center);
@@ -251,7 +251,7 @@ pub fn show(
                         }
                     }
                 }
-                // Android's notifications are news no longer once the service is gone; DSA's
+                // Android's notifications are news no longer once the service is gone; Pixel's
                 // news about updates stays.
                 for key in posted {
                     center.remove(&key);

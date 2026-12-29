@@ -3,7 +3,7 @@
 //! The service runs as root and cannot reach the user's pasteboard, so the window manager,
 //! which runs as the user, carries it: a thread reads the pasteboard's change count on a timer
 //! and hands each new text or image to the loop every host runs
-//! ([`dsa_host_core::clipboard::sync`]), which passes it to the service and puts what the
+//! ([`pixel_host_core::clipboard::sync`]), which passes it to the service and puts what the
 //! user's Android copies on the pasteboard. The service decides whether anything crosses, from
 //! the user's clipboard setting.
 
@@ -14,13 +14,13 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-use dsa_host_unix::socket::UnixLocalConnector;
+use pixel_host_unix::socket::UnixLocalConnector;
 
 use super::log;
 use crate::shell::clipboard::Pasteboard;
 
 /// The build the window manager names itself by on the local API for the clipboard.
-const BUILD: &str = concat!("dsa-wm clipboard ", env!("CARGO_PKG_VERSION"));
+const BUILD: &str = concat!("pixel-wm clipboard ", env!("CARGO_PKG_VERSION"));
 
 /// How often the pasteboard's change count is read. A copy reaches Android this long after it
 /// is made at most.
@@ -41,7 +41,7 @@ pub fn share(host_api: PathBuf, stop: Arc<AtomicBool>) {
     {
         let stop = Arc::clone(&stop);
         let started = thread::Builder::new()
-            .name("dsa-wm-pasteboard".into())
+            .name("pixel-wm-pasteboard".into())
             .spawn(move || {
                 while !stop.load(Ordering::Relaxed) {
                     if let Some(clip) = watched.changed() {
@@ -58,9 +58,9 @@ pub fn share(host_api: PathBuf, stop: Arc<AtomicBool>) {
         }
     }
     let started = thread::Builder::new()
-        .name("dsa-wm-clipboard".into())
+        .name("pixel-wm-clipboard".into())
         .spawn(move || {
-            dsa_host_core::clipboard::sync(
+            pixel_host_core::clipboard::sync(
                 Box::new(UnixLocalConnector { path: host_api }),
                 BUILD,
                 &mut board,

@@ -1,10 +1,10 @@
 // Writes the .DS_Store that lays out the disk image window, without Finder: the window size,
-// the background picture and where DSA.app and the Applications link sit.
+// the background picture and where Pixel.app and the Applications link sit.
 //
 //   swift make-dmg-store.swift <mounted volume>
 //
 // The volume is the read-write image build-app.sh mounted (hdiutil attach -nobrowse), and it
-// holds DSA.app, the Applications link and .background/background.tiff. The background is
+// holds Pixel.app, the Applications link and .background/background.tiff. The background is
 // named by an alias record (version 2), which Finder resolves by the volume's name and
 // creation date and the file's catalog ID, so the store is written against the mounted
 // volume and the image is compressed afterwards without changing either.
@@ -12,7 +12,7 @@ import Foundation
 
 let windowWidth = 600, windowHeight = 400
 let iconSize = 128
-let icons = [("Applications", 450, 190), ("DSA.app", 150, 190)]
+let icons = [("Applications", 450, 190), ("Pixel.app", 150, 190)]
 let backgroundPath = ".background/background.tiff"
 
 guard CommandLine.arguments.count == 2 else {

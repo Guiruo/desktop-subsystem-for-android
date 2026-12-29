@@ -26,8 +26,8 @@
 //! specific than any default route a VPN adds. Both are checked while the VM runs
 //! ([`nat_path_problem`]) and reported in the status when they do not hold. That adapter is
 //! known as the one that holds the gateway address, never by its name: Windows names it
-//! `vEthernet (<network>)` with the network's name cut short (`vEthernet (DSA dsa-test-fr)`
-//! for the network `DSA dsa-test-fr28-routes`), so the name does not tell apart the networks
+//! `vEthernet (<network>)` with the network's name cut short (`vEthernet (Pixel pixel-test-fr)`
+//! for the network `Pixel pixel-test-fr28-routes`), so the name does not tell apart the networks
 //! of two VMs whose names start alike.
 //!
 //! The user's WSL network and the Hyper-V switches the user made are never touched: the
@@ -87,12 +87,12 @@ fn schema() -> Value {
 
 /// The name of the network made for VM `vm_name`.
 pub fn network_name(vm_name: &str) -> String {
-    format!("DSA {vm_name}")
+    format!("Pixel {vm_name}")
 }
 
 /// The name of the VM's endpoint.
 pub fn endpoint_name(vm_name: &str) -> String {
-    format!("DSA {vm_name} eth0")
+    format!("Pixel {vm_name} eth0")
 }
 
 /// An IPv4 subnet, as a prefix and its length.
@@ -275,7 +275,7 @@ pub fn object_name(properties: &str) -> Option<String> {
 }
 
 /// Whether `name` is a network or endpoint made to move VM `vm_name`'s adapter to another host
-/// adapter (`DSA <vm> <n>` and `DSA <vm> <n> eth0`). The move names them after a count so they
+/// adapter (`Pixel <vm> <n>` and `Pixel <vm> <n> eth0`). The move names them after a count so they
 /// do not take the place of the one the VM is on; a service that ends while such a network is
 /// in use leaves it behind under that name, which the VM's own network name never matches.
 pub fn moved_leftover(vm_name: &str, name: &str) -> bool {
@@ -673,7 +673,7 @@ impl NetworkStatusFacts {
     /// The status as the local API reports it. The addresses are the ones seen in use, else
     /// those HCN gave the endpoint; the DNS servers are the endpoint's, else the gateway, whose
     /// DNS proxy a NAT network has.
-    pub fn to_status(&self) -> dsa_host_core::host_api::NetworkStatus {
+    pub fn to_status(&self) -> pixel_host_core::host_api::NetworkStatus {
         let mut addresses: Vec<IpAddr> = self.seen.clone();
         for address in &self.endpoint.addresses {
             if !addresses.contains(address) {
@@ -689,7 +689,7 @@ impl NetworkStatusFacts {
         } else {
             Vec::new()
         };
-        dsa_host_core::host_api::NetworkStatus {
+        pixel_host_core::host_api::NetworkStatus {
             mode: self.mode.name().into(),
             addresses: addresses.iter().map(IpAddr::to_string).collect(),
             dns_servers: dns.iter().map(IpAddr::to_string).collect(),

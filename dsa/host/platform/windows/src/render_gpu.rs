@@ -7,7 +7,7 @@
 //!
 //! The user chooses another GPU in the settings app, which keeps the choice in the service's
 //! settings; the window manager asks the service for it when it starts. Before the settings
-//! app, the choice was made in `%LOCALAPPDATA%\DSA\compositor.json`, and that file still
+//! app, the choice was made in `%LOCALAPPDATA%\Pixel\compositor.json`, and that file still
 //! counts: the service starts a user who has never saved settings from it, and the window
 //! manager reads it when it cannot reach the service.
 //!
@@ -17,7 +17,7 @@
 //!
 //! `render_gpu` is `display` (the default), `integrated`, `discrete`, or part of a GPU's name
 //! (`"RTX"`, `"Arc"`), matched ignoring case. The renderer chooses when it starts, so a new
-//! value takes effect when `dsa-wm` starts again. When no GPU matches, the renderer
+//! value takes effect when `pixel-wm` starts again. When no GPU matches, the renderer
 //! ranks the GPUs itself (a discrete GPU first) and the window manager's log says so.
 //!
 //! Everything here is plain data, so it is tested on every platform; the Windows calls that
@@ -28,7 +28,7 @@ use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
-pub use dsa_host_core::render_gpu::RenderGpu;
+pub use pixel_host_core::render_gpu::RenderGpu;
 
 /// The render GPU a user chose in their `compositor.json`, below their local application
 /// data folder, before the settings app kept it. `None` when the file is missing or unusable.
@@ -50,7 +50,7 @@ pub fn previous_render_gpu(local_app_data: &Path) -> Option<String> {
     }
 }
 
-/// The window manager's per-user settings file, `%LOCALAPPDATA%\DSA\compositor.json`. Unknown
+/// The window manager's per-user settings file, `%LOCALAPPDATA%\Pixel\compositor.json`. Unknown
 /// keys are an error, so a misspelt setting is reported rather than silently ignored.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -101,12 +101,12 @@ pub fn render_gpu_setting(
     match service.and_then(|value| RenderGpu::parse(&value)) {
         Ok(setting) => (
             setting,
-            vec!["render GPU setting from the DSA service's settings".into()],
+            vec!["render GPU setting from the Pixel service's settings".into()],
         ),
         Err(why) => {
             let (settings, problem) = file();
             let mut notes = vec![format!(
-                "the DSA service's settings could not be read ({why}); using compositor.json"
+                "the Pixel service's settings could not be read ({why}); using compositor.json"
             )];
             notes.extend(problem);
             (settings.render_gpu, notes)
@@ -114,7 +114,7 @@ pub fn render_gpu_setting(
     }
 }
 
-/// Where the window manager's settings are: `compositor.json` in `%LOCALAPPDATA%\DSA`, beside
+/// Where the window manager's settings are: `compositor.json` in `%LOCALAPPDATA%\Pixel`, beside
 /// the `logs` folder.
 pub fn default_settings_file(local_app_data: Option<&Path>) -> PathBuf {
     match local_app_data {
@@ -366,7 +366,7 @@ mod tests {
         assert!(CompositorSettings::parse(r#"{"render_gpu": 1}"#).is_err());
         assert!(CompositorSettings::parse(r#"{"render_gpus": "discrete"}"#).is_err());
 
-        let dir = std::env::temp_dir().join(format!("dsa-render-gpu-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-render-gpu-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let bad = dir.join("compositor.json");
         std::fs::write(&bad, r#"{"render_gpu": ""}"#).unwrap();
@@ -418,23 +418,23 @@ mod tests {
 
     #[test]
     fn fr17_a_render_gpu_chosen_in_compositor_json_is_kept() {
-        let dir = std::env::temp_dir().join(format!("dsa-previous-gpu-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-previous-gpu-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(previous_render_gpu(&dir), None, "no file, nothing chosen");
-        std::fs::create_dir_all(dir.join("DSA")).unwrap();
+        std::fs::create_dir_all(dir.join("Pixel")).unwrap();
         std::fs::write(
-            dir.join("DSA").join("compositor.json"),
+            dir.join("Pixel").join("compositor.json"),
             r#"{"render_gpu": " RTX 4050 "}"#,
         )
         .unwrap();
         assert_eq!(previous_render_gpu(&dir).as_deref(), Some("RTX 4050"));
         std::fs::write(
-            dir.join("DSA").join("compositor.json"),
+            dir.join("Pixel").join("compositor.json"),
             r#"{"render_gpu": "Discrete"}"#,
         )
         .unwrap();
         assert_eq!(previous_render_gpu(&dir).as_deref(), Some("discrete"));
-        std::fs::write(dir.join("DSA").join("compositor.json"), "{").unwrap();
+        std::fs::write(dir.join("Pixel").join("compositor.json"), "{").unwrap();
         assert_eq!(
             previous_render_gpu(&dir),
             None,
@@ -446,7 +446,7 @@ mod tests {
     #[test]
     fn pr3_render_gpu_settings_live_beside_the_compositor_logs() {
         let path = default_settings_file(Some(Path::new("C:/Users/u/AppData/Local")));
-        assert!(path.ends_with("DSA/compositor.json"));
+        assert!(path.ends_with("Pixel/compositor.json"));
     }
 
     #[test]

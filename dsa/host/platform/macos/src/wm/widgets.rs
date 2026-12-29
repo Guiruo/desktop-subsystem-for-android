@@ -1,9 +1,9 @@
 //! The widgets placed on the user's desktop, as panels of the window manager on the Mac's
-//! desktop, which the widget desk (`dsa_host_core::widget_windows::desk`) drives.
+//! desktop, which the widget desk (`pixel_host_core::widget_windows::desk`) drives.
 //!
 //! The window manager's main thread runs AppKit for them, as an accessory app (no Dock icon,
 //! no menu bar of its own); the rest of the window manager runs on threads of its own. The
-//! widgets' watch runs on one too ([`dsa_host_core::widget_windows::sync`]) and hands each of
+//! widgets' watch runs on one too ([`pixel_host_core::widget_windows::sync`]) and hands each of
 //! its commands to the main thread, which hands the panels' reports back.
 //!
 //! Each widget is a borderless, non-activating `NSPanel` on the desktop's layer (see
@@ -24,11 +24,11 @@ use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 
 use block2::RcBlock;
-use dsa_host_core::widget_windows::desk::{Anchor, Desk, Effect};
-use dsa_host_core::widget_windows::menu::Entry;
-use dsa_host_core::widget_windows::paint::Image;
-use dsa_host_core::widget_windows::{WidgetWindows, WindowCommand, WindowReport};
-use dsa_host_unix::socket::UnixLocalConnector;
+use pixel_host_core::widget_windows::desk::{Anchor, Desk, Effect};
+use pixel_host_core::widget_windows::menu::Entry;
+use pixel_host_core::widget_windows::paint::Image;
+use pixel_host_core::widget_windows::{WidgetWindows, WindowCommand, WindowReport};
+use pixel_host_unix::socket::UnixLocalConnector;
 use objc2::msg_send;
 use objc2::rc::{Allocated, Retained};
 use objc2::runtime::{AnyClass, AnyObject, Bool, ClassBuilder, Sel};
@@ -66,7 +66,7 @@ extern "C" {
 const BITMAP_BGRA: u32 = 2 | (2 << 12);
 
 /// What the window manager calls itself to the service for the widgets.
-const BUILD: &str = "dsa-wm widgets";
+const BUILD: &str = "pixel-wm widgets";
 
 /// How often the desk is looked at while a press may become a long press or a resize has a
 /// size to pass on.
@@ -359,7 +359,7 @@ fn view_class() -> Result<&'static AnyClass, String> {
     CLASS
         .get_or_init(|| unsafe {
             type Event<'a> = unsafe extern "C-unwind" fn(&'a AnyObject, Sel, *mut AnyObject);
-            let mut b = ClassBuilder::new(c"DSAWidgetView", class(c"NSView")?)
+            let mut b = ClassBuilder::new(c"PixelWidgetView", class(c"NSView")?)
                 .ok_or("the widget view class is already defined")?;
             for selector in [sel!(mouseDown:), sel!(rightMouseDown:)] {
                 b.add_method(selector, mouse_down as Event<'_>);
@@ -396,7 +396,7 @@ fn panel_class() -> Result<&'static AnyClass, String> {
     static CLASS: OnceLock<Result<&'static AnyClass, String>> = OnceLock::new();
     CLASS
         .get_or_init(|| unsafe {
-            let mut b = ClassBuilder::new(c"DSAWidgetPanel", class(c"NSPanel")?)
+            let mut b = ClassBuilder::new(c"PixelWidgetPanel", class(c"NSPanel")?)
                 .ok_or("the widget panel class is already defined")?;
             // A borderless panel takes the keyboard only when it says it can: while its
             // widget is edited, for Escape.
@@ -425,7 +425,7 @@ fn target_class() -> Result<&'static AnyClass, String> {
     static CLASS: OnceLock<Result<&'static AnyClass, String>> = OnceLock::new();
     CLASS
         .get_or_init(|| unsafe {
-            let mut b = ClassBuilder::new(c"DSAWidgetMenuTarget", class(c"NSObject")?)
+            let mut b = ClassBuilder::new(c"PixelWidgetMenuTarget", class(c"NSObject")?)
                 .ok_or("the widget menu's target class is already defined")?;
             b.add_method(
                 sel!(chooseWidgetItem:),
@@ -849,8 +849,8 @@ pub fn run_main(
     }
     let (reports, received) = channel();
     let (dark, accent) = unsafe { appearance() };
-    let decode: dsa_host_core::widget_windows::desk::Decode = Box::new(|png: &[u8]| {
-        dsa_host_core::png::decode(png)
+    let decode: pixel_host_core::widget_windows::desk::Decode = Box::new(|png: &[u8]| {
+        pixel_host_core::png::decode(png)
             .map(|image| Image::from_rgba(image.width, image.height, &image.pixels))
     });
     let dpi = dpi_of_backing(unsafe { main_scale() });
@@ -866,11 +866,11 @@ pub fn run_main(
     {
         let stop = Arc::clone(&stop);
         std::thread::Builder::new()
-            .name("dsa-wm-widgets".into())
+            .name("pixel-wm-widgets".into())
             .spawn(move || {
                 let mut panels = MainPanels { reports: received };
                 let connector = UnixLocalConnector { path: host_api };
-                dsa_host_core::widget_windows::sync(
+                pixel_host_core::widget_windows::sync(
                     Box::new(connector),
                     &mut panels,
                     stop,

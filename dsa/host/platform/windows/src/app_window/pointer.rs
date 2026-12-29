@@ -19,10 +19,10 @@ use std::cell::{Cell, RefCell};
 use std::sync::mpsc::Sender;
 
 use crate::compositor::log::{input_trace, input_trace_on};
-use dsa_host_core::compositor::overlay_windows::InputRemap;
-use dsa_host_core::compositor::window_sizing::{frame_placement, FramePlacement};
-use dsa_host_core::drag::{DragOut, LeaveWatch};
-use dsa_host_core::input::{
+use pixel_host_core::compositor::overlay_windows::InputRemap;
+use pixel_host_core::compositor::window_sizing::{frame_placement, FramePlacement};
+use pixel_host_core::drag::{DragOut, LeaveWatch};
+use pixel_host_core::input::{
     buttons, Capture, ContactPhase, InputEvent, MouseButton, PointerAction, PointerMapper,
     PointerTool, WindowGeometry, WindowInput,
 };
@@ -362,7 +362,7 @@ impl PointerWindow {
                 task_id: self.task_id,
                 x,
                 y,
-                tool: dsa_protocol::control::PointerTool::Mouse as i32,
+                tool: pixel_protocol::control::PointerTool::Mouse as i32,
                 pointer_id: 0,
             },
         );

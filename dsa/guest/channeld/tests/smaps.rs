@@ -1,7 +1,7 @@
 //! What a process's file mappings hold, from `/proc/<pid>/smaps` and the mounts in
 //! `/proc/self/mountinfo`, against text in the kernel's own formats.
 
-use dsa_guest_channeld::smaps::{
+use pixel_guest_channeld::smaps::{
     cached_files, mappings, mounts, process_shares, Backing, Mapping, ProcessShares,
 };
 

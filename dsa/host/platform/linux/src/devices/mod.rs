@@ -2,7 +2,7 @@
 //! location, the sensors, printing, the user's folders, the user's settings, web links and
 //! the computer's power, and the desktop's speech and spelling.
 //!
-//! Each device has a platform-neutral half in `dsa-host-core` (the guest's port, the rules,
+//! Each device has a platform-neutral half in `pixel-host-core` (the guest's port, the rules,
 //! the messages) and a Linux half here that reaches the desktop's own service for it:
 //!
 //! ```text
@@ -15,7 +15,7 @@
 //! folders            the XDG user folders, opened with the user's own rights
 //! settings           the time zone, the locale, and the portal's appearance settings
 //! web links          xdg-open
-//! address lookups    the administrative boundaries in /usr/lib/dsa/geodata
+//! address lookups    the administrative boundaries in /usr/lib/pixel/geodata
 //! sharing            the OpenURI portal's app chooser, else xdg-open
 //! power              UPower, power-profiles-daemon, logind and /proc/meminfo
 //! speech             Speech Dispatcher; no speech recognition
@@ -55,15 +55,15 @@ use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use std::thread::JoinHandle;
 
-use dsa_transport::{Connector, Listener};
+use pixel_transport::{Connector, Listener};
 
-pub use dsa_host_core::follower::{spawn, Log};
+pub use pixel_host_core::follower::{spawn, Log};
 /// Makes a new connection to the local API for each follower.
 pub type ConnectorFactory = Arc<dyn Fn() -> Box<dyn Connector> + Send + Sync>;
 
 /// The build each device names itself by.
 fn build(device: &str) -> String {
-    format!("dsa-devices {} {device}", crate::VERSION)
+    format!("pixel-devices {} {device}", crate::VERSION)
 }
 
 /// Listens on vsock `port` for the guest, or logs why it cannot.
@@ -102,43 +102,43 @@ pub fn start_guest_ports(
 ) -> Vec<JoinHandle<()>> {
     let mut threads = Vec::new();
 
-    if let Some(mut listener) = listen(dsa_host_core::audio::AUDIO_PORT, "sound", log) {
-        let volumes = dsa_host_core::app_audio::AppVolumes::new();
+    if let Some(mut listener) = listen(pixel_host_core::audio::AUDIO_PORT, "sound", log) {
+        let volumes = pixel_host_core::app_audio::AppVolumes::new();
         {
             let (mut connector, stop, log) = (connect(), Arc::clone(stop), Arc::clone(log));
             let volumes = Arc::clone(&volumes);
-            threads.extend(spawn("dsa-app-audio", &Arc::clone(&log), move || {
-                dsa_host_core::app_audio::follow(
+            threads.extend(spawn("pixel-app-audio", &Arc::clone(&log), move || {
+                pixel_host_core::app_audio::follow(
                     &mut *connector,
                     &build("app audio"),
                     &volumes,
                     &stop,
                     &*log,
-                    &|_: &[dsa_host_core::app_audio::AppStream]| {},
+                    &|_: &[pixel_host_core::app_audio::AppStream]| {},
                 )
             }));
         }
         let (stop, log) = (Arc::clone(stop), Arc::clone(log));
-        let device: Arc<dyn dsa_host_core::audio::AudioDevice> =
+        let device: Arc<dyn pixel_host_core::audio::AudioDevice> =
             Arc::new(audio::PulseAudio::new(volumes));
-        threads.extend(spawn("dsa-audio", &Arc::clone(&log), move || {
-            dsa_host_core::audio::serve_port(&mut *listener, device, &build("audio"), &stop, log)
+        threads.extend(spawn("pixel-audio", &Arc::clone(&log), move || {
+            pixel_host_core::audio::serve_port(&mut *listener, device, &build("audio"), &stop, log)
         }));
     }
 
-    if let Some(listener) = listen(dsa_host_core::camera::CAMERA_PORT, "the cameras", log) {
+    if let Some(listener) = listen(pixel_host_core::camera::CAMERA_PORT, "the cameras", log) {
         let (stop, log) = (Arc::clone(stop), Arc::clone(log));
         let cameras = Arc::new(portal_camera::HostCameras::new(Arc::clone(&log)));
-        threads.extend(spawn("dsa-camera", &Arc::clone(&log), move || {
-            dsa_host_core::camera::serve(listener, cameras, build("camera"), stop, log)
+        threads.extend(spawn("pixel-camera", &Arc::clone(&log), move || {
+            pixel_host_core::camera::serve(listener, cameras, build("camera"), stop, log)
         }));
     }
 
-    if let Some(listener) = listen(dsa_host_core::sensors::SENSOR_PORT, "the sensors", log) {
+    if let Some(listener) = listen(pixel_host_core::sensors::SENSOR_PORT, "the sensors", log) {
         let (stop, log) = (Arc::clone(stop), Arc::clone(log));
         let sensors = Arc::new(sensors::LinuxSensors::new());
-        threads.extend(spawn("dsa-sensors", &Arc::clone(&log), move || {
-            dsa_host_core::sensors::serve(listener, sensors, build("sensors"), stop, log)
+        threads.extend(spawn("pixel-sensors", &Arc::clone(&log), move || {
+            pixel_host_core::sensors::serve(listener, sensors, build("sensors"), stop, log)
         }));
     }
 
@@ -153,7 +153,7 @@ pub fn start_monitor_refresh(stop: &Arc<AtomicBool>, log: &Log) -> Option<JoinHa
         return None;
     }
     let (stop, run_log) = (Arc::clone(stop), Arc::clone(log));
-    spawn("dsa-monitor-refresh", log, move || {
+    spawn("pixel-monitor-refresh", log, move || {
         if let Err(why) = crate::monitor_refresh::follow_x11(stop, &*run_log) {
             run_log(&format!(
                 "display: the monitors' refresh rate is not followed, so Android keeps the \
@@ -204,44 +204,44 @@ pub fn start_followers(
     let mut threads = Vec::new();
     if which.location {
         let (connector, stop, log) = (connect(), Arc::clone(stop), Arc::clone(log));
-        threads.extend(spawn("dsa-location", &Arc::clone(&log), move || {
+        threads.extend(spawn("pixel-location", &Arc::clone(&log), move || {
             location::follow(connector, stop, log)
         }));
     }
     if which.print {
         let (connector, stop, log) = (connect(), Arc::clone(stop), Arc::clone(log));
-        threads.extend(spawn("dsa-print", &Arc::clone(&log), move || {
+        threads.extend(spawn("pixel-print", &Arc::clone(&log), move || {
             let printer: Arc<dyn print::Printer> = Arc::new(print::DesktopPrinter);
             print::serve(connector, printer, print::default_spool_dir(), stop, log)
         }));
     }
     if which.links {
         let (connector, stop, log) = (connect(), Arc::clone(stop), Arc::clone(log));
-        threads.extend(spawn("dsa-links", &Arc::clone(&log), move || {
+        threads.extend(spawn("pixel-links", &Arc::clone(&log), move || {
             links::follow(connector, &mut links::XdgOpener, stop, log)
         }));
     }
     if which.settings {
         let (connector, stop, log) = (connect(), Arc::clone(stop), Arc::clone(log));
-        threads.extend(spawn("dsa-settings", &Arc::clone(&log), move || {
+        threads.extend(spawn("pixel-settings", &Arc::clone(&log), move || {
             settings::follow(connector, stop, log)
         }));
     }
     if which.language {
         let (connector, stop, log) = (connect(), Arc::clone(stop), Arc::clone(log));
-        threads.extend(spawn("dsa-language", &Arc::clone(&log), move || {
+        threads.extend(spawn("pixel-language", &Arc::clone(&log), move || {
             language::serve(connector, stop, log)
         }));
     }
     if which.geocoding {
         let (connector, stop, log) = (connect(), Arc::clone(stop), Arc::clone(log));
-        threads.extend(spawn("dsa-geocode", &Arc::clone(&log), move || {
-            dsa_host_core::geocode::serve_follower(connector, stop, log)
+        threads.extend(spawn("pixel-geocode", &Arc::clone(&log), move || {
+            pixel_host_core::geocode::serve_follower(connector, stop, log)
         }));
     }
     if which.share {
         let (connector, stop, log) = (connect(), Arc::clone(stop), Arc::clone(log));
-        threads.extend(spawn("dsa-share", &Arc::clone(&log), move || {
+        threads.extend(spawn("pixel-share", &Arc::clone(&log), move || {
             share::serve(connector, stop, log)
         }));
     }

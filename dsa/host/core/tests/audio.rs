@@ -7,24 +7,24 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use dsa_host_core::app_audio::{self, AppStream, AppVolumes, VolumeChange};
-use dsa_host_core::audio::{
+use pixel_host_core::app_audio::{self, AppStream, AppVolumes, VolumeChange};
+use pixel_host_core::audio::{
     serve_port, serve_stream, AudioDevice, CaptureSink, DeviceFormat, JitterBuffer, Playback,
     Recording, Renderer, SampleType, SharedBuffer, StreamEnd, BYTES_PER_FRAME, MAX_BUFFER_FRAMES,
     MAX_STREAMS, TARGET_BUFFER_FRAMES,
 };
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_core::host_api_conformance::{sample_app_stream, FakeAndroids, RunningService};
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::{
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_core::host_api_conformance::{sample_app_stream, FakeAndroids, RunningService};
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::{
     AudioInputOpen, AudioInputOpened, AudioOutputCommand, AudioOutputControl, AudioOutputOpen,
     AudioPcm, AudioSampleFormat, Envelope, Hello, RejectReason, Role,
 };
-use dsa_protocol::handshake::local_hello;
-use dsa_protocol::{decode, encode};
-use dsa_transport::local;
-use dsa_transport::memory;
-use dsa_transport::{Connection, Connector, Listener, TransportError};
+use pixel_protocol::handshake::local_hello;
+use pixel_protocol::{decode, encode};
+use pixel_transport::local;
+use pixel_transport::memory;
+use pixel_transport::{Connection, Connector, Listener, TransportError};
 
 const WAIT: Duration = Duration::from_secs(10);
 
@@ -356,12 +356,12 @@ fn serve(
     let guest = connector.connect(WAIT).unwrap();
     let mut host = listener.accept(WAIT).unwrap();
     let handle =
-        thread::spawn(move || serve_stream(host.as_mut(), &device, "dsa-wm test", &|_: &str| {}));
+        thread::spawn(move || serve_stream(host.as_mut(), &device, "pixel-wm test", &|_: &str| {}));
     (handle, guest)
 }
 
 fn guest_hello() -> Hello {
-    local_hello(Role::GuestAudio, "dsa-audio test")
+    local_hello(Role::GuestAudio, "pixel-audio test")
 }
 
 #[test]
@@ -477,7 +477,7 @@ fn pr4_streams_play_side_by_side_up_to_the_limit() {
             serve_port(
                 &mut listener,
                 device,
-                "dsa-wm test",
+                "pixel-wm test",
                 &stop,
                 Arc::new(|_: &str| {}),
             )
@@ -616,7 +616,7 @@ fn fr26_a_blocked_microphone_fails_the_open_and_the_host_goes_on() {
             serve_port(
                 &mut listener,
                 device,
-                "dsa-wm test",
+                "pixel-wm test",
                 &stop,
                 Arc::new(|_: &str| {}),
             )
@@ -725,7 +725,7 @@ fn fr26_volume_is_controlled_on_the_host_only() {
         thread::spawn(move || {
             app_audio::follow(
                 &mut connector,
-                "dsa-wm test",
+                "pixel-wm test",
                 &volumes,
                 &stop,
                 &|_: &str| {},
@@ -759,7 +759,7 @@ fn fr26_volume_is_controlled_on_the_host_only() {
     let mut host = listener.accept(WAIT).unwrap();
     let handle = {
         let device = device.clone();
-        thread::spawn(move || serve_stream(host.as_mut(), &device, "dsa-wm test", &|_: &str| {}))
+        thread::spawn(move || serve_stream(host.as_mut(), &device, "pixel-wm test", &|_: &str| {}))
     };
     send(guest.as_mut(), Body::Hello(guest_hello()));
     assert!(matches!(recv(guest.as_mut()), Some(Body::HelloAccepted(_))));

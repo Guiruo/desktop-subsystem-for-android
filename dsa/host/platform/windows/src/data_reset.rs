@@ -1,6 +1,6 @@
 //! Resetting a user's Android data on Windows: their data disk is replaced by a fresh one.
 //!
-//! The disk is where the service keeps it for that user (their profile's `DSA` folder, or the
+//! The disk is where the service keeps it for that user (their profile's `Pixel` folder, or the
 //! configuration's `data_dir`), as [`HostConfig::user_vm`] finds it through the paths module.
 //! The fresh disk is made the way a new user's is: a copy of the current Android image's disk
 //! template, with the image version recorded beside it, or an empty disk for an installation
@@ -9,8 +9,8 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use dsa_host_core::data_reset::{TemplateDataDisk, UserDataReset};
-use dsa_host_core::update::store::ImageStore;
+use pixel_host_core::data_reset::{TemplateDataDisk, UserDataReset};
+use pixel_host_core::update::store::ImageStore;
 
 use crate::host_config::HostConfig;
 use crate::user_disk::{prepare_user_data_disk, VhdxBackend};
@@ -79,7 +79,7 @@ fn make_fresh_disk(
     let Some(store) = images else {
         return prepare_user_data_disk(disk, config.data_disk_size_gb);
     };
-    dsa_host_core::boot::make_fresh_disk(
+    pixel_host_core::boot::make_fresh_disk(
         &VhdxBackend,
         &config.image_rules(),
         (Some(store), None),

@@ -3,7 +3,7 @@
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use dsa_host_core::window_manager::{WindowManagerHost, WindowManagerKeeper};
+use pixel_host_core::window_manager::{WindowManagerHost, WindowManagerKeeper};
 
 #[derive(Default)]
 struct Fake {

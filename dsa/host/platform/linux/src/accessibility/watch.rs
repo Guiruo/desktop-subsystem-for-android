@@ -17,12 +17,12 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::accessibility::{
+use pixel_host_core::accessibility::{
     AccessibilityTarget, ActionRequest, GuestAccessibility, NodeAction, PresenceChange, TreeError,
     TreeUpdate,
 };
-use dsa_host_core::host_api::HostApiClient;
-use dsa_transport::Connector;
+use pixel_host_core::host_api::HostApiClient;
+use pixel_transport::Connector;
 
 use super::objects::{Access, Event, Object, TitleCommand, WindowFacts};
 
@@ -41,7 +41,7 @@ pub trait EventSink: Send + Sync {
 }
 
 /// The build a watch names itself by.
-const BUILD: &str = "dsa-compositor accessibility";
+const BUILD: &str = "pixel-compositor accessibility";
 
 /// The key a desktop widget's window has among the windows: its widget ID, negated, so it
 /// never meets a task's ID (never negative) and a widget's window and a task's window of the
@@ -194,7 +194,7 @@ impl Shared {
         ));
         let shared = Arc::clone(self);
         let spawned = thread::Builder::new()
-            .name("dsa-compositor-accessibility".into())
+            .name("pixel-compositor-accessibility".into())
             .spawn(move || watch(shared, task_id, id, connect, actions));
         if let Err(why) = spawned {
             self.log(&format!("could not watch the accessibility tree: {why}"));

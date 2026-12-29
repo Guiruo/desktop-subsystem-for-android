@@ -27,7 +27,7 @@ run_py dsa/host/platform/linux/crosvm/test_check_licenses.py
 
 # 1. Check licence policy against allow-list
 run_py dsa/host/platform/windows/installer/generate-licenses.py \
-    --workspace dsa --check-only
+    --workspace pixel --check-only
 
 # 2. Test licence bundle generation
 out_dir=".scratch/nfr7-lic-test"
@@ -35,7 +35,7 @@ rm -rf "$out_dir"
 mkdir -p "$out_dir"
 
 run_py dsa/host/platform/windows/installer/generate-licenses.py \
-    --workspace dsa \
+    --workspace pixel \
     --out-dir "$out_dir/licenses" \
     --master-notice "$out_dir/NOTICE.txt"
 

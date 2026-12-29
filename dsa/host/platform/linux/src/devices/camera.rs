@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::Duration;
 
-use dsa_host_core::camera::{
+use pixel_host_core::camera::{
     sensor_orientation, Camera, CameraStream, Cameras, Facing, Frame, Mode,
 };
 
@@ -140,7 +140,7 @@ impl V4l2Cameras {
         }
         if modes.is_empty() {
             (self.log)(&format!(
-                "camera {name} ({id}) is not lent to Android: it delivers no format DSA converts"
+                "camera {name} ({id}) is not lent to Android: it delivers no format Pixel converts"
             ));
             return None;
         }

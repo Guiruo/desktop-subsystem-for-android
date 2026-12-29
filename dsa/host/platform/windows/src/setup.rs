@@ -1,6 +1,6 @@
-//! Running a downloaded `setup.exe` to update DSA.
+//! Running a downloaded `setup.exe` to update Pixel.
 //!
-//! Setup stops the DsaHost service, replaces it and starts the new one, so it must not
+//! Setup stops the Pixel service, replaces it and starts the new one, so it must not
 //! be a part of the service that it stops. It runs as a process of its own: detached from
 //! the service's console, in a new process group, and out of the service's job when the
 //! job lets it leave (a service is usually in no job at all). It inherits no handles,
@@ -12,7 +12,7 @@
 
 use std::path::Path;
 
-use dsa_host_core::update::program_service::SetupOutcome;
+use pixel_host_core::update::program_service::SetupOutcome;
 
 /// Windows Installer's "the installation worked; restart to finish it" (setup ends with it
 /// when a file was in use and is replaced at the next start).
@@ -49,8 +49,8 @@ pub fn parse_process_key(key: &str) -> Option<(u32, u64)> {
     Some((pid.parse().ok()?, created.parse().ok()?))
 }
 
-/// The command line that restarts the service from `program` (the dsa-hostd installed now):
-/// it waits for the service to stop, ends DSA's programs left running from the old files in
+/// The command line that restarts the service from `program` (the pixel-hostd installed now):
+/// it waits for the service to stop, ends Pixel's programs left running from the old files in
 /// every session, starts the service and every signed-in user's window manager.
 pub fn restart_command_line(program: &Path) -> String {
     format!("\"{}\" restart-service", program.display())
@@ -106,7 +106,7 @@ mod windows_impl {
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::Arc;
 
-    use dsa_host_core::update::program_service::{ProgramInstaller, RunningSetup, SetupOutcome};
+    use pixel_host_core::update::program_service::{ProgramInstaller, RunningSetup, SetupOutcome};
     use windows_sys::Win32::Foundation::{
         CloseHandle, GetLastError, ERROR_ACCESS_DENIED, FILETIME, HANDLE, STILL_ACTIVE,
         WAIT_OBJECT_0,
@@ -243,7 +243,7 @@ mod windows_impl {
             return None;
         }
         // The release's own version as text, which a development build's fixed numbers
-        // cannot hold (0.2.4-dev.7 would read as 0.2.4.0, newer than itself). DSA's programs
+        // cannot hold (0.2.4-dev.7 would read as 0.2.4.0, newer than itself). Pixel's programs
         // carry it in English (United States), Unicode.
         let text_key = wide("\\StringFileInfo\\040904B0\\ProductVersion");
         let mut text: *mut std::ffi::c_void = std::ptr::null_mut();
@@ -262,7 +262,7 @@ mod windows_impl {
             let units = unsafe { std::slice::from_raw_parts(text as *const u16, chars as usize) };
             let end = units.iter().position(|c| *c == 0).unwrap_or(units.len());
             let version = String::from_utf16_lossy(&units[..end]).trim().to_string();
-            if dsa_host_core::update::program::Version::parse(&version).is_ok() {
+            if pixel_host_core::update::program::Version::parse(&version).is_ok() {
                 return Some(version);
             }
         }
@@ -372,7 +372,7 @@ mod windows_impl {
     }
 
     struct ServiceRestart {
-        /// The installed dsa-hostd, which setup replaces.
+        /// The installed pixel-hostd, which setup replaces.
         program: PathBuf,
         /// The service's stop flag.
         stop: Arc<AtomicBool>,
@@ -409,7 +409,7 @@ mod windows_impl {
             windows_installer_running()
         }
 
-        /// Starts the installed dsa-hostd to wait for this service to stop and start it
+        /// Starts the installed pixel-hostd to wait for this service to stop and start it
         /// again, then stops this service. The helper runs apart from the service, as setup
         /// does, so it outlives it.
         fn restart_into_installed(&self) -> Result<(), String> {

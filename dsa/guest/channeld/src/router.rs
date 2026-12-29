@@ -62,8 +62,8 @@ use std::sync::mpsc::Sender;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::Duration;
 
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::{
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::{
     AddonImage, AddonImagePart, AddonImageRead, AndroidFiles, ArmTranslationState, Envelope,
     FileSharing, GappsState, GoogleDeviceId, GuestBoot, GuestMemory, GuestSharedMemory,
     HostCertificates, LocationRequest, PowerHintKind, RootElevationConfig,
@@ -221,7 +221,7 @@ impl State {
 
     /// What the host is told about how far the guest has got.
     fn boot_report(&self) -> Vec<u8> {
-        dsa_protocol::encode(&Envelope {
+        pixel_protocol::encode(&Envelope {
             body: Some(Body::GuestBoot(GuestBoot {
                 boot_completed: self.boot_completed,
                 agent_connected: self.agent.is_some(),
@@ -257,7 +257,7 @@ impl State {
                     .unwrap_or(0),
             }
         };
-        dsa_protocol::encode(&Envelope {
+        pixel_protocol::encode(&Envelope {
             body: Some(Body::LocationRequest(request)),
         })
     }
@@ -537,7 +537,7 @@ impl Router {
             }
             _ => return false,
         };
-        let _ = self.to_host.send(dsa_protocol::encode(&Envelope {
+        let _ = self.to_host.send(pixel_protocol::encode(&Envelope {
             body: Some(Body::ArmTranslationState(state)),
         }));
         true
@@ -557,7 +557,7 @@ impl Router {
             },
             _ => return false,
         };
-        let _ = self.to_host.send(dsa_protocol::encode(&Envelope {
+        let _ = self.to_host.send(pixel_protocol::encode(&Envelope {
             body: Some(Body::GappsState(state)),
         }));
         true
@@ -592,7 +592,7 @@ impl Router {
                 ..AddonImagePart::default()
             },
         };
-        let _ = self.to_host.send(dsa_protocol::encode(&Envelope {
+        let _ = self.to_host.send(pixel_protocol::encode(&Envelope {
             body: Some(Body::AddonImagePart(answer)),
         }));
     }
@@ -744,7 +744,7 @@ impl Router {
 
     /// Passes a frame from the host to every listener.
     pub fn from_host(&self, frame: &[u8]) {
-        let body = dsa_protocol::decode(frame).ok().and_then(|e| e.body);
+        let body = pixel_protocol::decode(frame).ok().and_then(|e| e.body);
         if let Some(Body::DeveloperMode(mode)) = body {
             // For the daemon alone: no client of the channel acts on it.
             self.set_developer_mode(mode.on);
@@ -871,9 +871,9 @@ impl Router {
     /// Passes a frame a guest client sent: to the host, and task bounds and task ends also
     /// to the listeners of every other process.
     pub fn from_guest(&self, sender: Peer, mut frame: Vec<u8>) -> Result<(), SendError> {
-        dsa_transport::check_frame_len(frame.len())
+        pixel_transport::check_frame_len(frame.len())
             .map_err(|error| SendError::Malformed(error.to_string()))?;
-        let mut envelope = dsa_protocol::decode(&frame)
+        let mut envelope = pixel_protocol::decode(&frame)
             .map_err(|error| SendError::Malformed(error.to_string()))?;
         // Read before the state is locked: reading a process's mappings takes a moment, and
         // other frames need not wait for it.
@@ -881,7 +881,7 @@ impl Router {
             (envelope.body.as_mut(), self.dax_share.as_ref())
         {
             if fill_dax_shares(memory, read.as_ref()) {
-                frame = dsa_protocol::encode(&envelope);
+                frame = pixel_protocol::encode(&envelope);
             }
         }
         let mut state = self.lock();
@@ -931,7 +931,7 @@ impl Router {
                 })?;
                 if answer.id.trim().is_empty() {
                     if let Some(id) = self.google_device_id.as_ref().and_then(|read| read()) {
-                        frame = dsa_protocol::encode(&Envelope {
+                        frame = pixel_protocol::encode(&Envelope {
                             body: Some(Body::GoogleDeviceId(GoogleDeviceId { id })),
                         });
                     }

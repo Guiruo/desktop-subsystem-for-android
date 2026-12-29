@@ -4,7 +4,7 @@
 use std::cell::RefCell;
 use std::time::Duration;
 
-use dsa_guest_channeld::memory_report::{
+use pixel_guest_channeld::memory_report::{
     allocation_sites, io_lines, kernel_thread_kind, last_report, process, process_io, report,
     slab_caches, thread_groups, vmalloc_users, vmstat_files, Sources, MARK, REPORT_FILE,
     SNAPSHOT_PROPERTY, VMSTAT_FILES, VMSTAT_INTERVAL,
@@ -361,7 +361,7 @@ fn nfr1_the_diagnostics_take_the_last_whole_kernel_memory_report_from_the_log() 
 
 #[test]
 fn nfr1_the_report_names_the_files_the_mapped_page_cache_holds() {
-    use dsa_guest_channeld::smaps::mappings;
+    use pixel_guest_channeld::smaps::mappings;
     let mounts = "\
 20 1 253:0 / / ro,relatime - erofs /dev/block/dm-0 ro,dax=always\n\
 22 20 253:5 / /data rw,nosuid - ext4 /dev/block/dm-5 rw,seclabel\n";

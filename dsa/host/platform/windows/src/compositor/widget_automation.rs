@@ -33,13 +33,13 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
-use dsa_host_core::accessibility::{
+use pixel_host_core::accessibility::{
     from_screen, to_screen, ActionRequest, Changes, ClientPresence, GuestAccessibility, Node,
     NodeAction, PresenceChange, Tree, TreeError,
 };
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_core::input::WindowGeometry;
-use dsa_transport::Connector;
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_core::input::WindowGeometry;
+use pixel_transport::Connector;
 use windows::core::{
     implement, Error, IUnknown, IUnknownImpl, Interface, BOOL, BSTR, HRESULT, PCWSTR,
 };
@@ -69,7 +69,7 @@ pub const WM_WIDGET_TREE: u32 = WM_APP + 0x52;
 pub type TreeConnect = Arc<Mutex<Box<dyn Connector>>>;
 
 /// The build a widget window names itself by when it watches a tree.
-const BUILD: &str = "dsa-wm widget accessibility";
+const BUILD: &str = "pixel-wm widget accessibility";
 
 /// How long the watch waits for the service, and between two tries after it failed.
 const CONNECT: Duration = Duration::from_secs(5);
@@ -739,7 +739,7 @@ impl WidgetTree {
             ),
         );
         let spawned = thread::Builder::new()
-            .name("dsa-wm-widget-accessibility".into())
+            .name("pixel-wm-widget-accessibility".into())
             .spawn(move || {
                 watch(
                     widget_id,
@@ -1083,8 +1083,8 @@ fn sleep_unless_stopped(stop: &AtomicBool, wait: Duration) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_host_core::accessibility::{NodeStates, TreeUpdate};
-    use dsa_host_core::tasks::Bounds;
+    use pixel_host_core::accessibility::{NodeStates, TreeUpdate};
+    use pixel_host_core::tasks::Bounds;
 
     /// A clock widget's tree: its time, and a button that opens its app.
     fn clock_tree() -> TreeUpdate {

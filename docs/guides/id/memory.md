@@ -2,13 +2,13 @@
 
 [English](../memory.md) · [한국어](../ko/memory.md) · [日本語](../ja/memory.md) · [简体中文](../zh-CN/memory.md) · [繁體中文](../zh-TW/memory.md) · [Español](../es/memory.md) · [Français](../fr/memory.md) · [Deutsch](../de/memory.md) · [Português (Brasil)](../pt-BR/memory.md) · [Русский](../ru/memory.md) · [Italiano](../it/memory.md) · [Tiếng Việt](../vi/memory.md) · **Bahasa Indonesia** · [Türkçe](../tr/memory.md)
 
-Desktop Subsystem for Android™ (DSA) mengembalikan memori ke PC Anda selama Android berjalan,
+Pixel for Windows (Pixel) mengembalikan memori ke PC Anda selama Android berjalan,
 tidak hanya saat Android berhenti. Tidak ada yang perlu disiapkan untuk ini. Halaman ini
 menjelaskan apa yang terjadi, dan cara melihatnya.
 
 ## Melihat berapa banyak memori yang digunakan Android
 
-Buka halaman **Memory** (memori) DSA Settings, atau jalankan `dsa memory`. Keduanya
+Buka halaman **Memory** (memori) Pixel Settings, atau jalankan `pixel memory`. Keduanya
 menampilkan:
 
 - **On this PC** (di PC ini): memori yang dipegang mesin virtual Android, pengelola jendela,
@@ -22,7 +22,7 @@ Saat setiap jendela Android telah ditutup atau diminimalkan selama 30 detik, lay
 mati dan Android masuk ke Doze, seperti ponsel di dalam saku.
 
 - Pemberitahuan, alarm, dan widget tetap berfungsi dalam Doze. CPU beristirahat di sela-selanya.
-- `dsa status` menampilkan `Dozing`. Halaman **General** (umum) DSA Settings menampilkan
+- `pixel status` menampilkan `Dozing`. Halaman **General** (umum) Pixel Settings menampilkan
   **Dozing (idle)**.
 - Menampilkan jendela Android mana pun langsung membangunkan Android.
 
@@ -32,13 +32,13 @@ menyetel jamnya saat PC bangun.
 ## Pembekuan (nonaktif secara bawaan)
 
 Pembekuan menghentikan setiap proses di Android. Android tidak menggunakan CPU saat itu, tetapi
-pemberitahuan, alarm, dan widget juga berhenti. Itulah sebabnya DSA tidak pernah membekukan
+pemberitahuan, alarm, dan widget juga berhenti. Itulah sebabnya Pixel tidak pernah membekukan
 Android kecuali Anda memintanya.
 
 - Untuk membekukan sekarang: **Freeze** di bawah **Freeze Android now** di halaman **General**,
-  atau `dsa freeze`.
+  atau `pixel freeze`.
 - Untuk membekukan setelah 30 menit dalam Doze: aktifkan **Freeze Android when idle** di
-  halaman **Advanced** (lanjutan), atau `dsa settings set freeze on`.
+  halaman **Advanced** (lanjutan), atau `pixel settings set freeze on`.
 - Membuka jendela Android, atau input di dalamnya, melanjutkan Android.
 
 ## Bagaimana memori dikembalikan
@@ -51,7 +51,7 @@ Android kecuali Anda memintanya.
   atau yang masih bekerja di latar belakang (seperti pemutar musik), tetap berjalan.
 - Aplikasi yang mempertahankan layanan latar belakang tanpa jendela, tanpa pemberitahuan,
   tanpa suara, dan tanpa widget dihentikan setelah lima menit. Jika Android terus memulainya
-  lagi, DSA menunggu lebih lama setiap kali, hingga satu jam.
+  lagi, Pixel menunggu lebih lama setiap kali, hingga satu jam.
 - Selama tidak ada jendela aplikasi yang terbuka, Android membuang cache file-nya dan
   memindahkan memori yang menganggur ke memori terkompresi, sehingga lebih banyak memori yang
   dapat dikembalikan.
@@ -67,8 +67,8 @@ digunakannya.
 Untuk menetapkan batas, gunakan **Memory limit** di halaman **Memory**, atau:
 
 ```
-dsa settings set memory-limit 4g     # 4 GiB
-dsa settings set memory-limit auto   # kembali ke otomatis
+pixel settings set memory-limit 4g     # 4 GiB
+pixel settings set memory-limit auto   # kembali ke otomatis
 ```
 
 Batas baru berlaku sejak Android dimulai berikutnya.
@@ -76,5 +76,5 @@ Batas baru berlaku sejak Android dimulai berikutnya.
 ---
 
 Android adalah merek dagang Google LLC. Windows adalah merek dagang grup perusahaan Microsoft.
-DSA tidak berafiliasi dengan, tidak didukung oleh, dan tidak disponsori oleh Google maupun
+Pixel tidak berafiliasi dengan, tidak didukung oleh, dan tidak disponsori oleh Google maupun
 Microsoft.

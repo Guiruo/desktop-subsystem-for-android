@@ -17,7 +17,7 @@
 //!   it, and the operating system has asked an administrator. The service, which runs with the
 //!   system's rights, never changes them on a user's click: the boot configuration is the whole
 //!   computer's, so only an administrator may change it. A settings app runs the helper
-//!   (`dsa virtualization fix`, [`fix_arguments`]) with the administrator's approval instead.
+//!   (`pixel virtualization fix`, [`fix_arguments`]) with the administrator's approval instead.
 //! - The order is the one the user would fix them in: the feature first, then the boot
 //!   configuration.
 //! - The helper says how it went by its exit code ([`FixOutcome`]); after a change the user is
@@ -102,14 +102,14 @@ pub fn decide(
         .collect()
 }
 
-/// The `dsa` subcommand that changes causes as an administrator.
+/// The `pixel` subcommand that changes causes as an administrator.
 pub const FIX_COMMAND: [&str; 2] = ["virtualization", "fix"];
 
 /// The word that asks the helper for every cause software can change that reads as off, as setup
-/// does when the user (or an unattended installation's `DSA_ENABLE_VIRTUALIZATION=1`) agreed.
+/// does when the user (or an unattended installation's `PIXEL_ENABLE_VIRTUALIZATION=1`) agreed.
 pub const ALL_FIXABLE: &str = "all";
 
-/// The arguments of `dsa` that change `causes` as an administrator: [`FIX_COMMAND`], then each
+/// The arguments of `pixel` that change `causes` as an administrator: [`FIX_COMMAND`], then each
 /// cause software can change by its name, once, in the order the user fixes them. `None` when
 /// none of them can be changed, and then no button shows.
 pub fn fix_arguments(causes: &[VirtualizationCause]) -> Option<Vec<String>> {
@@ -160,7 +160,7 @@ pub fn parse_requested(words: &[&str]) -> Result<Vec<VirtualizationCause>, Strin
             }
             None => {
                 return Err(format!(
-                    "{name:?} is not a cause DSA can change; name {} or {}, or {ALL_FIXABLE}",
+                    "{name:?} is not a cause Pixel can change; name {} or {}, or {ALL_FIXABLE}",
                     VirtualizationCause::PlatformFeatureOff.as_str(),
                     VirtualizationCause::HypervisorLaunchOff.as_str()
                 ))
@@ -219,7 +219,7 @@ impl FixOutcome {
         FixOutcome::Unsupported,
     ];
 
-    /// The helper's exit code. They are above the codes `dsa` itself ends with (1 for a refused
+    /// The helper's exit code. They are above the codes `pixel` itself ends with (1 for a refused
     /// command, 2 for a command line it cannot read), which a settings app reads as
     /// [`FixOutcome::Failed`].
     pub fn exit_code(self) -> u8 {
@@ -250,7 +250,7 @@ impl FixOutcome {
         )
     }
 
-    /// The outcome's name in `dsa virtualization plan --json` and the helper's log.
+    /// The outcome's name in `pixel virtualization plan --json` and the helper's log.
     pub fn as_str(self) -> &'static str {
         match self {
             FixOutcome::Changed => "changed",
@@ -353,7 +353,7 @@ fn fix_words(lang: UiLanguage) -> FixWords {
         UiLanguage::English => FixWords {
             button: "Fix and restart",
             confirm_title: "Change these Windows settings?",
-            confirm_intro: "DSA changes only what is listed here. Windows then asks for an administrator's approval, and the change takes effect when the computer restarts.",
+            confirm_intro: "Pixel changes only what is listed here. Windows then asks for an administrator's approval, and the change takes effect when the computer restarts.",
             confirm_action: "Change",
             feature_change: "Turn on the Windows feature \"Virtual Machine Platform\" (it is off now).",
             launch_change: "Set hypervisorlaunchtype to Auto in the boot configuration of the running Windows (it is Off now), so the hypervisor starts with Windows.",
@@ -363,16 +363,16 @@ fn fix_words(lang: UiLanguage) -> FixWords {
             restart_later: "Later",
             changed: "The settings were changed. They take effect when the computer restarts.",
             nothing: "Nothing needed changing: these settings are on already. If the computer has not restarted since they were turned on, restart it.",
-            partly: "Only some of the settings were changed; the others could not be. The ones changed take effect when the computer restarts, and the others must be changed as the steps above say. The details are in virtualization-fix.log in DSA's logs folder.",
-            failed: "The settings could not be changed. Change them as the steps above say. The details are in virtualization-fix.log in DSA's logs folder.",
+            partly: "Only some of the settings were changed; the others could not be. The ones changed take effect when the computer restarts, and the others must be changed as the steps above say. The details are in virtualization-fix.log in Pixel's logs folder.",
+            failed: "The settings could not be changed. Change them as the steps above say. The details are in virtualization-fix.log in Pixel's logs folder.",
             not_administrator: "Nothing was changed: the change must run as an administrator.",
-            unsupported: "Nothing was changed: this computer's system has nothing DSA can change for this.",
+            unsupported: "Nothing was changed: this computer's system has nothing Pixel can change for this.",
             declined: "Nothing was changed: Windows did not get an administrator's approval.",
         },
         UiLanguage::Korean => FixWords {
             button: "고치고 다시 시작",
             confirm_title: "다음 Windows 설정을 바꾸시겠습니까?",
-            confirm_intro: "DSA는 아래에 적힌 것만 바꿉니다. 그런 다음 Windows가 관리자 승인을 요청하며, 바뀐 설정은 컴퓨터를 다시 시작하면 적용됩니다.",
+            confirm_intro: "Pixel는 아래에 적힌 것만 바꿉니다. 그런 다음 Windows가 관리자 승인을 요청하며, 바뀐 설정은 컴퓨터를 다시 시작하면 적용됩니다.",
             confirm_action: "바꾸기",
             feature_change: "Windows 기능 \"가상 머신 플랫폼\"을 켭니다(지금 꺼져 있습니다).",
             launch_change: "하이퍼바이저가 Windows와 함께 시작되도록, 실행 중인 Windows의 부팅 구성에서 hypervisorlaunchtype을 Auto로 바꿉니다(지금 Off입니다).",
@@ -382,16 +382,16 @@ fn fix_words(lang: UiLanguage) -> FixWords {
             restart_later: "나중에",
             changed: "설정을 바꿨습니다. 컴퓨터를 다시 시작하면 적용됩니다.",
             nothing: "바꿀 것이 없었습니다. 이 설정은 이미 켜져 있습니다. 켠 뒤 컴퓨터를 다시 시작하지 않았다면 다시 시작하십시오.",
-            partly: "설정의 일부만 바꿨고 나머지는 바꾸지 못했습니다. 바꾼 설정은 컴퓨터를 다시 시작하면 적용되며, 나머지는 위의 안내대로 바꿔야 합니다. 자세한 내용은 DSA 로그 폴더의 virtualization-fix.log에 있습니다.",
-            failed: "설정을 바꾸지 못했습니다. 위의 안내대로 바꾸십시오. 자세한 내용은 DSA 로그 폴더의 virtualization-fix.log에 있습니다.",
+            partly: "설정의 일부만 바꿨고 나머지는 바꾸지 못했습니다. 바꾼 설정은 컴퓨터를 다시 시작하면 적용되며, 나머지는 위의 안내대로 바꿔야 합니다. 자세한 내용은 Pixel 로그 폴더의 virtualization-fix.log에 있습니다.",
+            failed: "설정을 바꾸지 못했습니다. 위의 안내대로 바꾸십시오. 자세한 내용은 Pixel 로그 폴더의 virtualization-fix.log에 있습니다.",
             not_administrator: "아무것도 바꾸지 않았습니다. 이 변경은 관리자 권한으로 실행해야 합니다.",
-            unsupported: "아무것도 바꾸지 않았습니다. 이 컴퓨터의 시스템에는 DSA가 바꿀 수 있는 것이 없습니다.",
+            unsupported: "아무것도 바꾸지 않았습니다. 이 컴퓨터의 시스템에는 Pixel가 바꿀 수 있는 것이 없습니다.",
             declined: "아무것도 바꾸지 않았습니다. Windows에서 관리자 승인을 받지 못했습니다.",
         },
         UiLanguage::Japanese => FixWords {
             button: "修正して再起動",
             confirm_title: "次の Windows の設定を変更しますか?",
-            confirm_intro: "DSA はここに挙げたものだけを変更します。その後 Windows が管理者の承認を求め、変更はコンピューターを再起動すると有効になります。",
+            confirm_intro: "Pixel はここに挙げたものだけを変更します。その後 Windows が管理者の承認を求め、変更はコンピューターを再起動すると有効になります。",
             confirm_action: "変更",
             feature_change: "Windows の機能「仮想マシン プラットフォーム」をオンにします (現在はオフです)。",
             launch_change: "ハイパーバイザーが Windows と一緒に起動するように、実行中の Windows のブート構成で hypervisorlaunchtype を Auto にします (現在は Off です)。",
@@ -401,16 +401,16 @@ fn fix_words(lang: UiLanguage) -> FixWords {
             restart_later: "後で",
             changed: "設定を変更しました。コンピューターを再起動すると有効になります。",
             nothing: "変更するものはありませんでした。これらの設定は既にオンです。オンにしてからコンピューターを再起動していない場合は、再起動してください。",
-            partly: "一部の設定だけを変更し、残りは変更できませんでした。変更した設定はコンピューターを再起動すると有効になります。残りは上の手順どおりに変更してください。詳細は DSA のログ フォルダーの virtualization-fix.log にあります。",
-            failed: "設定を変更できませんでした。上の手順どおりに変更してください。詳細は DSA のログ フォルダーの virtualization-fix.log にあります。",
+            partly: "一部の設定だけを変更し、残りは変更できませんでした。変更した設定はコンピューターを再起動すると有効になります。残りは上の手順どおりに変更してください。詳細は Pixel のログ フォルダーの virtualization-fix.log にあります。",
+            failed: "設定を変更できませんでした。上の手順どおりに変更してください。詳細は Pixel のログ フォルダーの virtualization-fix.log にあります。",
             not_administrator: "何も変更していません。この変更は管理者として実行する必要があります。",
-            unsupported: "何も変更していません。このコンピューターのシステムには、DSA が変更できるものはありません。",
+            unsupported: "何も変更していません。このコンピューターのシステムには、Pixel が変更できるものはありません。",
             declined: "何も変更していません。Windows で管理者の承認が得られませんでした。",
         },
         UiLanguage::ChineseSimplified => FixWords {
             button: "修复并重启",
             confirm_title: "要更改以下 Windows 设置吗？",
-            confirm_intro: "DSA 只更改这里列出的项目。随后 Windows 会请求管理员批准，更改在电脑重新启动后生效。",
+            confirm_intro: "Pixel 只更改这里列出的项目。随后 Windows 会请求管理员批准，更改在电脑重新启动后生效。",
             confirm_action: "更改",
             feature_change: "开启 Windows 功能“虚拟机平台”（当前已关闭）。",
             launch_change: "将正在运行的 Windows 的启动配置中的 hypervisorlaunchtype 设为 Auto（当前为 Off），让虚拟机监控程序随 Windows 一起启动。",
@@ -420,16 +420,16 @@ fn fix_words(lang: UiLanguage) -> FixWords {
             restart_later: "稍后",
             changed: "设置已更改，将在电脑重新启动后生效。",
             nothing: "没有需要更改的内容：这些设置已经开启。如果开启后还没有重新启动电脑，请重新启动。",
-            partly: "只更改了部分设置，其余设置无法更改。已更改的设置会在电脑重新启动后生效，其余设置请按上面的步骤更改。详细信息在 DSA 日志文件夹的 virtualization-fix.log 中。",
-            failed: "无法更改设置。请按上面的步骤更改。详细信息在 DSA 日志文件夹的 virtualization-fix.log 中。",
+            partly: "只更改了部分设置，其余设置无法更改。已更改的设置会在电脑重新启动后生效，其余设置请按上面的步骤更改。详细信息在 Pixel 日志文件夹的 virtualization-fix.log 中。",
+            failed: "无法更改设置。请按上面的步骤更改。详细信息在 Pixel 日志文件夹的 virtualization-fix.log 中。",
             not_administrator: "未做任何更改：此更改必须以管理员身份运行。",
-            unsupported: "未做任何更改：此电脑的系统中没有 DSA 可以为此更改的内容。",
+            unsupported: "未做任何更改：此电脑的系统中没有 Pixel 可以为此更改的内容。",
             declined: "未做任何更改：Windows 未获得管理员批准。",
         },
         UiLanguage::ChineseTraditional => FixWords {
             button: "修正並重新啟動",
             confirm_title: "要變更以下 Windows 設定嗎？",
-            confirm_intro: "DSA 只會變更這裡列出的項目。接著 Windows 會要求系統管理員核准，變更會在電腦重新啟動後生效。",
+            confirm_intro: "Pixel 只會變更這裡列出的項目。接著 Windows 會要求系統管理員核准，變更會在電腦重新啟動後生效。",
             confirm_action: "變更",
             feature_change: "開啟 Windows 功能「虛擬機器平台」（目前已關閉）。",
             launch_change: "將正在執行的 Windows 的開機設定中的 hypervisorlaunchtype 設為 Auto（目前為 Off），讓 Hypervisor 隨 Windows 一起啟動。",
@@ -439,16 +439,16 @@ fn fix_words(lang: UiLanguage) -> FixWords {
             restart_later: "稍後",
             changed: "設定已變更，會在電腦重新啟動後生效。",
             nothing: "沒有需要變更的項目：這些設定已經開啟。如果開啟後還沒有重新啟動電腦，請重新啟動。",
-            partly: "只變更了部分設定，其餘設定無法變更。已變更的設定會在電腦重新啟動後生效，其餘設定請依照上面的步驟變更。詳細資訊在 DSA 記錄資料夾的 virtualization-fix.log 中。",
-            failed: "無法變更設定。請依照上面的步驟變更。詳細資訊在 DSA 記錄資料夾的 virtualization-fix.log 中。",
+            partly: "只變更了部分設定，其餘設定無法變更。已變更的設定會在電腦重新啟動後生效，其餘設定請依照上面的步驟變更。詳細資訊在 Pixel 記錄資料夾的 virtualization-fix.log 中。",
+            failed: "無法變更設定。請依照上面的步驟變更。詳細資訊在 Pixel 記錄資料夾的 virtualization-fix.log 中。",
             not_administrator: "未做任何變更：此變更必須以系統管理員身分執行。",
-            unsupported: "未做任何變更：這台電腦的系統中沒有 DSA 可以為此變更的項目。",
+            unsupported: "未做任何變更：這台電腦的系統中沒有 Pixel 可以為此變更的項目。",
             declined: "未做任何變更：Windows 未取得系統管理員核准。",
         },
         UiLanguage::Spanish => FixWords {
             button: "Corregir y reiniciar",
             confirm_title: "¿Cambiar esta configuración de Windows?",
-            confirm_intro: "DSA cambia solo lo que se indica aquí. Después, Windows pide la aprobación de un administrador, y el cambio se aplica al reiniciar el equipo.",
+            confirm_intro: "Pixel cambia solo lo que se indica aquí. Después, Windows pide la aprobación de un administrador, y el cambio se aplica al reiniciar el equipo.",
             confirm_action: "Cambiar",
             feature_change: "Activar la característica de Windows \"Plataforma de máquina virtual\" (ahora está desactivada).",
             launch_change: "Establecer hypervisorlaunchtype en Auto en la configuración de arranque del Windows en ejecución (ahora es Off), para que el hipervisor se inicie con Windows.",
@@ -458,16 +458,16 @@ fn fix_words(lang: UiLanguage) -> FixWords {
             restart_later: "Más tarde",
             changed: "Se cambió la configuración. Se aplicará al reiniciar el equipo.",
             nothing: "No había nada que cambiar: esta configuración ya está activada. Si no has reiniciado el equipo desde que se activó, reinícialo.",
-            partly: "Solo se cambió parte de la configuración; el resto no se pudo cambiar. Lo que se cambió se aplicará al reiniciar el equipo, y el resto debe cambiarse como indican los pasos de arriba. Los detalles están en virtualization-fix.log, en la carpeta de registros de DSA.",
-            failed: "No se pudo cambiar la configuración. Cámbiala como indican los pasos de arriba. Los detalles están en virtualization-fix.log, en la carpeta de registros de DSA.",
+            partly: "Solo se cambió parte de la configuración; el resto no se pudo cambiar. Lo que se cambió se aplicará al reiniciar el equipo, y el resto debe cambiarse como indican los pasos de arriba. Los detalles están en virtualization-fix.log, en la carpeta de registros de Pixel.",
+            failed: "No se pudo cambiar la configuración. Cámbiala como indican los pasos de arriba. Los detalles están en virtualization-fix.log, en la carpeta de registros de Pixel.",
             not_administrator: "No se cambió nada: el cambio debe ejecutarse como administrador.",
-            unsupported: "No se cambió nada: el sistema de este equipo no tiene nada que DSA pueda cambiar para esto.",
+            unsupported: "No se cambió nada: el sistema de este equipo no tiene nada que Pixel pueda cambiar para esto.",
             declined: "No se cambió nada: Windows no obtuvo la aprobación de un administrador.",
         },
         UiLanguage::French => FixWords {
             button: "Corriger et redémarrer",
             confirm_title: "Modifier ces paramètres Windows ?",
-            confirm_intro: "DSA ne modifie que ce qui est indiqué ici. Windows demande ensuite l'approbation d'un administrateur, et la modification s'applique au redémarrage de l'ordinateur.",
+            confirm_intro: "Pixel ne modifie que ce qui est indiqué ici. Windows demande ensuite l'approbation d'un administrateur, et la modification s'applique au redémarrage de l'ordinateur.",
             confirm_action: "Modifier",
             feature_change: "Activer la fonctionnalité Windows « Plateforme de machine virtuelle » (elle est désactivée).",
             launch_change: "Mettre hypervisorlaunchtype à Auto dans la configuration de démarrage du Windows en cours d'exécution (il est à Off), pour que l'hyperviseur démarre avec Windows.",
@@ -477,16 +477,16 @@ fn fix_words(lang: UiLanguage) -> FixWords {
             restart_later: "Plus tard",
             changed: "Les paramètres ont été modifiés. Ils s'appliquent au redémarrage de l'ordinateur.",
             nothing: "Rien n'était à modifier : ces paramètres sont déjà activés. Si l'ordinateur n'a pas redémarré depuis leur activation, redémarrez-le.",
-            partly: "Seule une partie des paramètres a été modifiée ; le reste n'a pas pu l'être. Ce qui a été modifié s'applique au redémarrage de l'ordinateur, et le reste doit être modifié comme l'indiquent les étapes ci-dessus. Les détails se trouvent dans virtualization-fix.log, dans le dossier des journaux de DSA.",
-            failed: "Les paramètres n'ont pas pu être modifiés. Modifiez-les comme l'indiquent les étapes ci-dessus. Les détails se trouvent dans virtualization-fix.log, dans le dossier des journaux de DSA.",
+            partly: "Seule une partie des paramètres a été modifiée ; le reste n'a pas pu l'être. Ce qui a été modifié s'applique au redémarrage de l'ordinateur, et le reste doit être modifié comme l'indiquent les étapes ci-dessus. Les détails se trouvent dans virtualization-fix.log, dans le dossier des journaux de Pixel.",
+            failed: "Les paramètres n'ont pas pu être modifiés. Modifiez-les comme l'indiquent les étapes ci-dessus. Les détails se trouvent dans virtualization-fix.log, dans le dossier des journaux de Pixel.",
             not_administrator: "Rien n'a été modifié : la modification doit s'exécuter en tant qu'administrateur.",
-            unsupported: "Rien n'a été modifié : le système de cet ordinateur n'a rien que DSA puisse modifier pour cela.",
+            unsupported: "Rien n'a été modifié : le système de cet ordinateur n'a rien que Pixel puisse modifier pour cela.",
             declined: "Rien n'a été modifié : Windows n'a pas obtenu l'approbation d'un administrateur.",
         },
         UiLanguage::German => FixWords {
             button: "Beheben und neu starten",
             confirm_title: "Diese Windows-Einstellungen ändern?",
-            confirm_intro: "DSA ändert nur, was hier aufgeführt ist. Danach fragt Windows nach der Zustimmung eines Administrators, und die Änderung wirkt nach einem Neustart des Computers.",
+            confirm_intro: "Pixel ändert nur, was hier aufgeführt ist. Danach fragt Windows nach der Zustimmung eines Administrators, und die Änderung wirkt nach einem Neustart des Computers.",
             confirm_action: "Ändern",
             feature_change: "Das Windows-Feature „VM-Plattform“ einschalten (es ist jetzt ausgeschaltet).",
             launch_change: "In der Startkonfiguration des laufenden Windows hypervisorlaunchtype auf Auto setzen (jetzt Off), damit der Hypervisor mit Windows startet.",
@@ -496,16 +496,16 @@ fn fix_words(lang: UiLanguage) -> FixWords {
             restart_later: "Später",
             changed: "Die Einstellungen wurden geändert. Sie wirken nach einem Neustart des Computers.",
             nothing: "Es gab nichts zu ändern: Diese Einstellungen sind bereits eingeschaltet. Wurde der Computer seit dem Einschalten nicht neu gestartet, starten Sie ihn neu.",
-            partly: "Nur ein Teil der Einstellungen wurde geändert, der Rest ließ sich nicht ändern. Was geändert wurde, wirkt nach einem Neustart des Computers; den Rest ändern Sie wie in den Schritten oben beschrieben. Die Einzelheiten stehen in virtualization-fix.log im Protokollordner von DSA.",
-            failed: "Die Einstellungen ließen sich nicht ändern. Ändern Sie sie wie in den Schritten oben beschrieben. Die Einzelheiten stehen in virtualization-fix.log im Protokollordner von DSA.",
+            partly: "Nur ein Teil der Einstellungen wurde geändert, der Rest ließ sich nicht ändern. Was geändert wurde, wirkt nach einem Neustart des Computers; den Rest ändern Sie wie in den Schritten oben beschrieben. Die Einzelheiten stehen in virtualization-fix.log im Protokollordner von Pixel.",
+            failed: "Die Einstellungen ließen sich nicht ändern. Ändern Sie sie wie in den Schritten oben beschrieben. Die Einzelheiten stehen in virtualization-fix.log im Protokollordner von Pixel.",
             not_administrator: "Nichts wurde geändert: Die Änderung muss als Administrator ausgeführt werden.",
-            unsupported: "Nichts wurde geändert: Das System dieses Computers hat nichts, was DSA dafür ändern kann.",
+            unsupported: "Nichts wurde geändert: Das System dieses Computers hat nichts, was Pixel dafür ändern kann.",
             declined: "Nichts wurde geändert: Windows hat keine Zustimmung eines Administrators erhalten.",
         },
         UiLanguage::PortugueseBrazil => FixWords {
             button: "Corrigir e reiniciar",
             confirm_title: "Alterar estas configurações do Windows?",
-            confirm_intro: "O DSA altera somente o que está listado aqui. Em seguida, o Windows pede a aprovação de um administrador, e a alteração vale depois que o computador reiniciar.",
+            confirm_intro: "O Pixel altera somente o que está listado aqui. Em seguida, o Windows pede a aprovação de um administrador, e a alteração vale depois que o computador reiniciar.",
             confirm_action: "Alterar",
             feature_change: "Ativar o recurso do Windows \"Plataforma de Máquina Virtual\" (agora está desativado).",
             launch_change: "Definir hypervisorlaunchtype como Auto na configuração de inicialização do Windows em execução (agora é Off), para que o hipervisor inicie com o Windows.",
@@ -515,16 +515,16 @@ fn fix_words(lang: UiLanguage) -> FixWords {
             restart_later: "Mais tarde",
             changed: "As configurações foram alteradas. Elas valem depois que o computador reiniciar.",
             nothing: "Não havia nada a alterar: essas configurações já estão ativadas. Se o computador não reiniciou desde que elas foram ativadas, reinicie-o.",
-            partly: "Só parte das configurações foi alterada; o restante não pôde ser alterado. O que foi alterado vale depois que o computador reiniciar, e o restante deve ser alterado como dizem as etapas acima. Os detalhes estão em virtualization-fix.log, na pasta de logs do DSA.",
-            failed: "Não foi possível alterar as configurações. Altere-as como dizem as etapas acima. Os detalhes estão em virtualization-fix.log, na pasta de logs do DSA.",
+            partly: "Só parte das configurações foi alterada; o restante não pôde ser alterado. O que foi alterado vale depois que o computador reiniciar, e o restante deve ser alterado como dizem as etapas acima. Os detalhes estão em virtualization-fix.log, na pasta de logs do Pixel.",
+            failed: "Não foi possível alterar as configurações. Altere-as como dizem as etapas acima. Os detalhes estão em virtualization-fix.log, na pasta de logs do Pixel.",
             not_administrator: "Nada foi alterado: a alteração precisa ser executada como administrador.",
-            unsupported: "Nada foi alterado: o sistema deste computador não tem nada que o DSA possa alterar para isso.",
+            unsupported: "Nada foi alterado: o sistema deste computador não tem nada que o Pixel possa alterar para isso.",
             declined: "Nada foi alterado: o Windows não obteve a aprovação de um administrador.",
         },
         UiLanguage::Russian => FixWords {
             button: "Исправить и перезагрузить",
             confirm_title: "Изменить эти параметры Windows?",
-            confirm_intro: "DSA изменит только то, что указано здесь. Затем Windows запросит подтверждение администратора, а изменения вступят в силу после перезагрузки компьютера.",
+            confirm_intro: "Pixel изменит только то, что указано здесь. Затем Windows запросит подтверждение администратора, а изменения вступят в силу после перезагрузки компьютера.",
             confirm_action: "Изменить",
             feature_change: "Включить компонент Windows «Платформа виртуальной машины» (сейчас он выключен).",
             launch_change: "Установить hypervisorlaunchtype в Auto в конфигурации загрузки запущенной Windows (сейчас Off), чтобы гипервизор запускался вместе с Windows.",
@@ -534,16 +534,16 @@ fn fix_words(lang: UiLanguage) -> FixWords {
             restart_later: "Позже",
             changed: "Параметры изменены. Они вступят в силу после перезагрузки компьютера.",
             nothing: "Менять было нечего: эти параметры уже включены. Если компьютер не перезагружался после их включения, перезагрузите его.",
-            partly: "Изменена только часть параметров, остальные изменить не удалось. Изменённое вступит в силу после перезагрузки компьютера, а остальное нужно изменить, как сказано в шагах выше. Подробности в файле virtualization-fix.log в папке журналов DSA.",
-            failed: "Не удалось изменить параметры. Измените их, как сказано в шагах выше. Подробности в файле virtualization-fix.log в папке журналов DSA.",
+            partly: "Изменена только часть параметров, остальные изменить не удалось. Изменённое вступит в силу после перезагрузки компьютера, а остальное нужно изменить, как сказано в шагах выше. Подробности в файле virtualization-fix.log в папке журналов Pixel.",
+            failed: "Не удалось изменить параметры. Измените их, как сказано в шагах выше. Подробности в файле virtualization-fix.log в папке журналов Pixel.",
             not_administrator: "Ничего не изменено: изменение нужно запускать от имени администратора.",
-            unsupported: "Ничего не изменено: в системе этого компьютера нет ничего, что DSA может для этого изменить.",
+            unsupported: "Ничего не изменено: в системе этого компьютера нет ничего, что Pixel может для этого изменить.",
             declined: "Ничего не изменено: Windows не получила подтверждения администратора.",
         },
         UiLanguage::Italian => FixWords {
             button: "Correggi e riavvia",
             confirm_title: "Modificare queste impostazioni di Windows?",
-            confirm_intro: "DSA modifica solo ciò che è elencato qui. Poi Windows chiede l'approvazione di un amministratore, e la modifica ha effetto al riavvio del computer.",
+            confirm_intro: "Pixel modifica solo ciò che è elencato qui. Poi Windows chiede l'approvazione di un amministratore, e la modifica ha effetto al riavvio del computer.",
             confirm_action: "Modifica",
             feature_change: "Attivare la funzionalità di Windows \"Piattaforma macchina virtuale\" (ora è disattivata).",
             launch_change: "Impostare hypervisorlaunchtype su Auto nella configurazione di avvio del Windows in esecuzione (ora è Off), così l'hypervisor si avvia con Windows.",
@@ -553,16 +553,16 @@ fn fix_words(lang: UiLanguage) -> FixWords {
             restart_later: "Più tardi",
             changed: "Le impostazioni sono state modificate. Hanno effetto al riavvio del computer.",
             nothing: "Non c'era niente da modificare: queste impostazioni sono già attive. Se il computer non è stato riavviato da quando sono state attivate, riavvialo.",
-            partly: "Solo una parte delle impostazioni è stata modificata; il resto non si è potuto modificare. Ciò che è stato modificato ha effetto al riavvio del computer, e il resto va modificato come indicano i passaggi sopra. I dettagli sono in virtualization-fix.log, nella cartella dei log di DSA.",
-            failed: "Non è stato possibile modificare le impostazioni. Modificale come indicano i passaggi sopra. I dettagli sono in virtualization-fix.log, nella cartella dei log di DSA.",
+            partly: "Solo una parte delle impostazioni è stata modificata; il resto non si è potuto modificare. Ciò che è stato modificato ha effetto al riavvio del computer, e il resto va modificato come indicano i passaggi sopra. I dettagli sono in virtualization-fix.log, nella cartella dei log di Pixel.",
+            failed: "Non è stato possibile modificare le impostazioni. Modificale come indicano i passaggi sopra. I dettagli sono in virtualization-fix.log, nella cartella dei log di Pixel.",
             not_administrator: "Non è stato modificato nulla: la modifica deve essere eseguita come amministratore.",
-            unsupported: "Non è stato modificato nulla: il sistema di questo computer non ha nulla che DSA possa modificare per questo.",
+            unsupported: "Non è stato modificato nulla: il sistema di questo computer non ha nulla che Pixel possa modificare per questo.",
             declined: "Non è stato modificato nulla: Windows non ha ottenuto l'approvazione di un amministratore.",
         },
         UiLanguage::Vietnamese => FixWords {
             button: "Sửa và khởi động lại",
             confirm_title: "Thay đổi các cài đặt Windows này?",
-            confirm_intro: "DSA chỉ thay đổi những gì được liệt kê ở đây. Sau đó Windows sẽ yêu cầu quản trị viên chấp thuận, và thay đổi có hiệu lực khi máy tính khởi động lại.",
+            confirm_intro: "Pixel chỉ thay đổi những gì được liệt kê ở đây. Sau đó Windows sẽ yêu cầu quản trị viên chấp thuận, và thay đổi có hiệu lực khi máy tính khởi động lại.",
             confirm_action: "Thay đổi",
             feature_change: "Bật tính năng Windows \"Nền tảng Máy ảo\" (hiện đang tắt).",
             launch_change: "Đặt hypervisorlaunchtype thành Auto trong cấu hình khởi động của Windows đang chạy (hiện là Off), để hypervisor khởi chạy cùng Windows.",
@@ -572,16 +572,16 @@ fn fix_words(lang: UiLanguage) -> FixWords {
             restart_later: "Để sau",
             changed: "Đã thay đổi cài đặt. Cài đặt có hiệu lực khi máy tính khởi động lại.",
             nothing: "Không có gì cần thay đổi: các cài đặt này đã bật. Nếu máy tính chưa khởi động lại kể từ khi bật, hãy khởi động lại.",
-            partly: "Chỉ thay đổi được một phần cài đặt; phần còn lại không thay đổi được. Phần đã thay đổi có hiệu lực khi máy tính khởi động lại, còn phần còn lại cần thay đổi theo các bước ở trên. Chi tiết có trong virtualization-fix.log ở thư mục nhật ký của DSA.",
-            failed: "Không thể thay đổi cài đặt. Hãy thay đổi theo các bước ở trên. Chi tiết có trong virtualization-fix.log ở thư mục nhật ký của DSA.",
+            partly: "Chỉ thay đổi được một phần cài đặt; phần còn lại không thay đổi được. Phần đã thay đổi có hiệu lực khi máy tính khởi động lại, còn phần còn lại cần thay đổi theo các bước ở trên. Chi tiết có trong virtualization-fix.log ở thư mục nhật ký của Pixel.",
+            failed: "Không thể thay đổi cài đặt. Hãy thay đổi theo các bước ở trên. Chi tiết có trong virtualization-fix.log ở thư mục nhật ký của Pixel.",
             not_administrator: "Không có gì được thay đổi: thay đổi này phải chạy với quyền quản trị.",
-            unsupported: "Không có gì được thay đổi: hệ thống của máy tính này không có gì DSA có thể thay đổi cho việc này.",
+            unsupported: "Không có gì được thay đổi: hệ thống của máy tính này không có gì Pixel có thể thay đổi cho việc này.",
             declined: "Không có gì được thay đổi: Windows không nhận được sự chấp thuận của quản trị viên.",
         },
         UiLanguage::Indonesian => FixWords {
             button: "Perbaiki dan mulai ulang",
             confirm_title: "Ubah pengaturan Windows ini?",
-            confirm_intro: "DSA hanya mengubah yang tercantum di sini. Lalu Windows meminta persetujuan administrator, dan perubahan berlaku saat komputer dimulai ulang.",
+            confirm_intro: "Pixel hanya mengubah yang tercantum di sini. Lalu Windows meminta persetujuan administrator, dan perubahan berlaku saat komputer dimulai ulang.",
             confirm_action: "Ubah",
             feature_change: "Aktifkan fitur Windows \"Platform Mesin Virtual\" (saat ini mati).",
             launch_change: "Setel hypervisorlaunchtype ke Auto di konfigurasi boot Windows yang sedang berjalan (saat ini Off), agar hypervisor berjalan bersama Windows.",
@@ -591,16 +591,16 @@ fn fix_words(lang: UiLanguage) -> FixWords {
             restart_later: "Nanti",
             changed: "Pengaturan telah diubah. Pengaturan berlaku saat komputer dimulai ulang.",
             nothing: "Tidak ada yang perlu diubah: pengaturan ini sudah aktif. Jika komputer belum dimulai ulang sejak pengaturan diaktifkan, mulai ulang komputer.",
-            partly: "Hanya sebagian pengaturan yang diubah; sisanya tidak dapat diubah. Yang telah diubah berlaku saat komputer dimulai ulang, dan sisanya harus diubah sesuai langkah di atas. Detailnya ada di virtualization-fix.log dalam folder log DSA.",
-            failed: "Pengaturan tidak dapat diubah. Ubah sesuai langkah di atas. Detailnya ada di virtualization-fix.log dalam folder log DSA.",
+            partly: "Hanya sebagian pengaturan yang diubah; sisanya tidak dapat diubah. Yang telah diubah berlaku saat komputer dimulai ulang, dan sisanya harus diubah sesuai langkah di atas. Detailnya ada di virtualization-fix.log dalam folder log Pixel.",
+            failed: "Pengaturan tidak dapat diubah. Ubah sesuai langkah di atas. Detailnya ada di virtualization-fix.log dalam folder log Pixel.",
             not_administrator: "Tidak ada yang diubah: perubahan ini harus dijalankan sebagai administrator.",
-            unsupported: "Tidak ada yang diubah: sistem komputer ini tidak memiliki apa pun yang dapat diubah DSA untuk hal ini.",
+            unsupported: "Tidak ada yang diubah: sistem komputer ini tidak memiliki apa pun yang dapat diubah Pixel untuk hal ini.",
             declined: "Tidak ada yang diubah: Windows tidak mendapat persetujuan administrator.",
         },
         UiLanguage::Turkish => FixWords {
             button: "Düzelt ve yeniden başlat",
             confirm_title: "Bu Windows ayarları değiştirilsin mi?",
-            confirm_intro: "DSA yalnızca burada listelenenleri değiştirir. Ardından Windows bir yöneticinin onayını ister ve değişiklik bilgisayar yeniden başlatıldığında geçerli olur.",
+            confirm_intro: "Pixel yalnızca burada listelenenleri değiştirir. Ardından Windows bir yöneticinin onayını ister ve değişiklik bilgisayar yeniden başlatıldığında geçerli olur.",
             confirm_action: "Değiştir",
             feature_change: "\"Sanal Makine Platformu\" Windows özelliği açılır (şu anda kapalı).",
             launch_change: "Hipervizörün Windows ile başlaması için çalışan Windows'un önyükleme yapılandırmasında hypervisorlaunchtype Auto yapılır (şu anda Off).",
@@ -610,10 +610,10 @@ fn fix_words(lang: UiLanguage) -> FixWords {
             restart_later: "Daha sonra",
             changed: "Ayarlar değiştirildi. Bilgisayar yeniden başlatıldığında geçerli olur.",
             nothing: "Değiştirilecek bir şey yoktu: bu ayarlar zaten açık. Açıldıklarından beri bilgisayar yeniden başlatılmadıysa yeniden başlatın.",
-            partly: "Ayarların yalnızca bir kısmı değiştirildi, geri kalanı değiştirilemedi. Değiştirilenler bilgisayar yeniden başlatıldığında geçerli olur; geri kalanı yukarıdaki adımlarda anlatıldığı gibi değiştirilmelidir. Ayrıntılar DSA'nın günlük klasöründeki virtualization-fix.log dosyasındadır.",
-            failed: "Ayarlar değiştirilemedi. Yukarıdaki adımlarda anlatıldığı gibi değiştirin. Ayrıntılar DSA'nın günlük klasöründeki virtualization-fix.log dosyasındadır.",
+            partly: "Ayarların yalnızca bir kısmı değiştirildi, geri kalanı değiştirilemedi. Değiştirilenler bilgisayar yeniden başlatıldığında geçerli olur; geri kalanı yukarıdaki adımlarda anlatıldığı gibi değiştirilmelidir. Ayrıntılar Pixel'nın günlük klasöründeki virtualization-fix.log dosyasındadır.",
+            failed: "Ayarlar değiştirilemedi. Yukarıdaki adımlarda anlatıldığı gibi değiştirin. Ayrıntılar Pixel'nın günlük klasöründeki virtualization-fix.log dosyasındadır.",
             not_administrator: "Hiçbir şey değiştirilmedi: değişikliğin yönetici olarak çalıştırılması gerekir.",
-            unsupported: "Hiçbir şey değiştirilmedi: bu bilgisayarın sisteminde DSA'nın bunun için değiştirebileceği bir şey yok.",
+            unsupported: "Hiçbir şey değiştirilmedi: bu bilgisayarın sisteminde Pixel'nın bunun için değiştirebileceği bir şey yok.",
             declined: "Hiçbir şey değiştirilmedi: Windows bir yöneticinin onayını alamadı.",
         },
     }

@@ -1,0 +1,2 @@
+# Turned on when Pixel is installed, as the Windows installer starts its service.
+enable pixel-hostd.service

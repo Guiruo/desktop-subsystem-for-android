@@ -43,7 +43,7 @@ use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime};
 
-use dsa_protocol::control;
+use pixel_protocol::control;
 
 use crate::resize_trace::utc_stamp;
 use crate::root_elevation::{AppLevel, Decision, DecisionDenied, Level, Policy};
@@ -134,7 +134,7 @@ pub enum PromptIcon<'a> {
     App(&'a [u8]),
     /// A generic icon, for a requester that is not an app.
     Generic(GenericIcon),
-    /// None the guest drew: the platform shows DSA's own.
+    /// None the guest drew: the platform shows Pixel's own.
     None,
 }
 
@@ -185,7 +185,7 @@ impl ApprovalRequest {
     }
 
     /// The language the prompt's words are in: the interface language for the user's first
-    /// display language, English when DSA has no translation for it.
+    /// display language, English when Pixel has no translation for it.
     pub fn language(&self) -> UiLanguage {
         UiLanguage::from_tag_or_english(&self.language)
     }
@@ -1015,7 +1015,7 @@ pub fn ask_admin(
     let (tx, rx) = mpsc::channel();
     let (asked, question) = (Arc::clone(prompt), request.clone());
     let spawned = thread::Builder::new()
-        .name("dsa-admin-prompt".into())
+        .name("pixel-admin-prompt".into())
         .spawn(move || {
             let _ = tx.send(asked.ask(&question, timeout));
         });
@@ -1766,7 +1766,7 @@ mod tests {
             .starts_with("사용자 ID를 함께 쓰는 Android 앱 공유 하나(com.shared.one), 공유 둘(com.shared.two)에서"));
     }
 
-    /// The prompt speaks the user's first display language when DSA has it, else English, as
+    /// The prompt speaks the user's first display language when Pixel has it, else English, as
     /// the interface languages map system locales.
     #[test]
     fn fr17_the_root_prompt_language_follows_the_users_first_language() {
@@ -2105,7 +2105,7 @@ mod tests {
     #[test]
     fn fr35_the_folder_approver_records_each_request_and_answers_from_its_file() {
         let dir = std::env::temp_dir().join(format!(
-            "dsa-folder-approver-{}-{}",
+            "pixel-folder-approver-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(SystemTime::UNIX_EPOCH)
@@ -2137,7 +2137,7 @@ mod tests {
         assert_eq!(prompt_timeout(true), SCREEN_READER_PROMPT_TIMEOUT);
         assert!(SCREEN_READER_PROMPT_TIMEOUT > PROMPT_TIMEOUT);
 
-        // The screen reader is asked about as each prompt opens, so one started after DSA
+        // The screen reader is asked about as each prompt opens, so one started after Pixel
         // started still gets the longer time, and one stopped gives the default back.
         let running = Arc::new(std::sync::atomic::AtomicBool::new(false));
         let asked = Arc::new(AtomicUsize::new(0));

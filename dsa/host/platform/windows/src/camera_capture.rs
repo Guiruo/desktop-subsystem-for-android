@@ -14,11 +14,11 @@
 //! The pure parts ([`consent_blocks`], [`panel_from_windows`], [`device_key`],
 //! [`frame_rate`]) are tested on every platform; the rest is Windows only.
 
-use dsa_host_core::camera::Panel;
+use pixel_host_core::camera::Panel;
 
 /// Whether the camera consent values Windows keeps (`Value` under the `webcam` consent
 /// store of the user and of the machine, and the user's `NonPackaged` one for desktop apps)
-/// block DSA from the cameras: any of them `Deny`. A value that is not there allows.
+/// block Pixel from the cameras: any of them `Deny`. A value that is not there allows.
 pub fn consent_blocks(values: &[Option<String>]) -> bool {
     values
         .iter()
@@ -60,7 +60,7 @@ pub fn frame_rate(numerator: u32, denominator: u32) -> u32 {
 }
 
 /// The argument that makes the window manager list the computer's cameras and print them
-/// (`dsa_host_core::camera::list_text`), then end. The window manager runs itself with it, so
+/// (`pixel_host_core::camera::list_text`), then end. The window manager runs itself with it, so
 /// Media Foundation, the camera drivers and the camera frame server's client load in a process
 /// that ends, and into the window manager only once an app opens a camera. The links that
 /// follow it are cameras whose modes the window manager already knows, which the child does
@@ -85,7 +85,7 @@ mod system {
     use std::sync::{Arc, Mutex, OnceLock};
     use std::time::{Duration, Instant};
 
-    use dsa_host_core::camera::{
+    use pixel_host_core::camera::{
         facing_of, list_text, nv12_to_bgr, parse_list_text, sensor_orientation, Camera,
         CameraStream, Cameras, Frame, Mode, Panel,
     };
@@ -168,7 +168,7 @@ mod system {
         Some(String::from_utf16_lossy(&value[..len]))
     }
 
-    /// Whether the user's privacy settings keep DSA from the cameras.
+    /// Whether the user's privacy settings keep Pixel from the cameras.
     fn consent_blocked() -> bool {
         let manager = r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager";
         let webcam = format!(r"{manager}\ConsentStore\webcam");
@@ -571,7 +571,7 @@ mod system {
     const LIST_TIMEOUT: Duration = Duration::from_secs(30);
 
     /// Lists the cameras in this process and returns them as text, one line each: what
-    /// `dsa-wm --list-cameras` runs. The cameras of `known` are not opened, and are listed
+    /// `pixel-wm --list-cameras` runs. The cameras of `known` are not opened, and are listed
     /// with no modes; the caller has them. Lines on why a camera is not offered go to the
     /// standard error.
     pub fn list_here(known: &[String]) -> String {

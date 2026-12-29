@@ -77,19 +77,19 @@ use std::cell::{Cell, RefCell};
 
 use std::sync::mpsc::Sender;
 
-use dsa_host_core::compositor::caption::{
+use pixel_host_core::compositor::caption::{
     below_title_bar_sample, paint_title_bar, scaled, shown_band_fill, shown_tone, title_bar_hit,
     tone_reason, BackButton, BandSample, CaptionBand, CaptionButton, CaptionHit, CaptionLayout,
     CaptionPalette, CaptionState, CaptionTone, TitleBarContent, TitleBarHit, TitleBarMode,
     TITLE_TEXT_AT_100,
 };
-use dsa_host_core::compositor::caption_icon::{self, IconLook};
-use dsa_host_core::compositor::window_hosts::FromHost;
-use dsa_host_core::compositor::window_sizing::{maximize_command, MaximizeCommand};
-use dsa_host_core::input::InputEvent;
+use pixel_host_core::compositor::caption_icon::{self, IconLook};
+use pixel_host_core::compositor::window_hosts::FromHost;
+use pixel_host_core::compositor::window_sizing::{maximize_command, MaximizeCommand};
+use pixel_host_core::input::InputEvent;
 #[cfg(test)]
-use dsa_host_core::keys::KeyAction;
-use dsa_host_core::tasks::Bounds;
+use pixel_host_core::keys::KeyAction;
+use pixel_host_core::tasks::Bounds;
 use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows_sys::Win32::Graphics::Dwm::{
     DwmExtendFrameIntoClientArea, DwmSetWindowAttribute, DWMWA_USE_IMMERSIVE_DARK_MODE,
@@ -288,7 +288,7 @@ fn withdraw_from_proxies(states: &mut [u32; 6]) {
     }
 }
 
-pub use dsa_host_core::keys::back_keys;
+pub use pixel_host_core::keys::back_keys;
 
 /// How long after a Back the arrow sends no other, unless the task's state is told again
 /// first, in milliseconds. Android tells the new state once the screen has gone, which takes

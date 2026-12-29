@@ -7,14 +7,14 @@
 use std::io::Write;
 use std::path::Path;
 
-use dsa_host_core::update::store::Fetch;
+use pixel_host_core::update::store::Fetch;
 
 /// Fetches `https:` and `http:` URLs with curl, and `file:` URLs and paths directly.
 pub struct CurlFetch;
 
 impl Fetch for CurlFetch {
     fn fetch(&self, url: &str, out: &mut dyn Write) -> Result<u64, String> {
-        dsa_host_unix::fetch::fetch_with_curl(Path::new("/usr/bin/curl"), url, out)
+        pixel_host_unix::fetch::fetch_with_curl(Path::new("/usr/bin/curl"), url, out)
     }
 
     fn fetch_as(
@@ -23,6 +23,6 @@ impl Fetch for CurlFetch {
         user_agent: Option<&str>,
         out: &mut dyn Write,
     ) -> Result<u64, String> {
-        dsa_host_unix::fetch::fetch_with_curl_as(Path::new("/usr/bin/curl"), url, user_agent, out)
+        pixel_host_unix::fetch::fetch_with_curl_as(Path::new("/usr/bin/curl"), url, user_agent, out)
     }
 }

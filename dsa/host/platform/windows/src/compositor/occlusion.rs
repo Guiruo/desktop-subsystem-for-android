@@ -15,7 +15,7 @@
 use std::collections::BTreeSet;
 use std::ffi::c_void;
 
-use dsa_host_core::compositor::shown_windows::{wholly_covered, ScreenRect};
+use pixel_host_core::compositor::shown_windows::{wholly_covered, ScreenRect};
 use windows_sys::Win32::Foundation::{HWND, RECT};
 use windows_sys::Win32::Graphics::Dwm::{
     DwmGetWindowAttribute, DWMWA_CLOAKED, DWMWA_EXTENDED_FRAME_BOUNDS,

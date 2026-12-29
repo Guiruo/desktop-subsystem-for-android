@@ -4,10 +4,10 @@
 //! releases.
 #![cfg(windows)]
 
-use dsa_host_windows::app_window::apk_install::{install_request, INSTALL_APK_ARGUMENT};
+use pixel_host_windows::app_window::apk_install::{install_request, INSTALL_APK_ARGUMENT};
 
-const INSTALLER: &str = include_str!("../installer/dsa.wxs");
-const APK_INSTALLER: &str = include_str!("../settings/DsaApkInstaller/App.xaml.cs");
+const INSTALLER: &str = include_str!("../installer/pixel.wxs");
+const APK_INSTALLER: &str = include_str!("../settings/PixelApkInstaller/App.xaml.cs");
 
 #[test]
 fn fr11_opening_an_apk_opens_the_install_window_with_the_install_argument() {
@@ -17,12 +17,12 @@ fn fr11_opening_an_apk_opens_the_install_window_with_the_install_argument() {
     );
     let command = INSTALLER
         .lines()
-        .skip_while(|line| !line.contains(r"Dsa.ApkFile\shell\open\command"))
+        .skip_while(|line| !line.contains(r"Pixel.ApkFile\shell\open\command"))
         .nth(1)
         .expect("the command that opens an APK");
     assert!(
         command.contains(&format!(
-            "DsaApkInstaller.exe&quot; {INSTALL_APK_ARGUMENT} &quot;%1&quot;"
+            "PixelApkInstaller.exe&quot; {INSTALL_APK_ARGUMENT} &quot;%1&quot;"
         )),
         "{command}"
     );

@@ -1,8 +1,8 @@
 //! The HTTPS fetch the passkey check reads Digital Asset Links with: curl's arguments and how
 //! its answer is read.
 
-use dsa_host_core::passkeys::asset_links::HttpsGet;
-use dsa_host_unix::https_get::{curl_args, read_answer, CurlHttpsGet};
+use pixel_host_core::passkeys::asset_links::HttpsGet;
+use pixel_host_unix::https_get::{curl_args, read_answer, CurlHttpsGet};
 
 const URL: &str = "https://bank.example/.well-known/assetlinks.json";
 

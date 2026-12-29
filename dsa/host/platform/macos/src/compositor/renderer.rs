@@ -4,11 +4,11 @@
 //! The guest's graphics streams are served through it. Each task's frames reach the window
 //! manager one of two ways:
 //!
-//! - On the GPU (`dsa_gfx_set_display_iosurface_callbacks`): the renderer asks the window
+//! - On the GPU (`pixel_gfx_set_display_iosurface_callbacks`): the renderer asks the window
 //!   manager for an `IOSurface` to put a display's frame in, imports it into Vulkan
 //!   (`VK_EXT_metal_objects`), copies the frame into it, and says when it is there. Nothing
 //!   passes through memory.
-//! - Read back (`dsa_gfx_set_display_pixels_callback`): the frame is read to memory as RGBA
+//! - Read back (`pixel_gfx_set_display_pixels_callback`): the frame is read to memory as RGBA
 //!   and the window manager writes it into the surface. Used by a renderer built without the
 //!   GPU path, or where the GPU path cannot start.
 
@@ -249,16 +249,16 @@ impl Renderer {
                 ));
             }
             let api = Api {
-                init: symbol(library, "dsa_gfx_init")?,
-                teardown: symbol(library, "dsa_gfx_teardown")?,
-                serve_stream: symbol(library, "dsa_gfx_serve_stream")?,
-                process_pipe: symbol(library, "dsa_gfx_process_pipe")?,
-                set_pixels: symbol(library, "dsa_gfx_set_display_pixels_callback")?,
-                set_iosurface: optional(library, "dsa_gfx_set_display_iosurface_callbacks"),
-                forget_display: optional(library, "dsa_gfx_forget_display"),
-                device_generation: optional(library, "dsa_gfx_device_generation"),
-                device_losses: optional(library, "dsa_gfx_device_losses"),
-                simulate_device_loss: optional(library, "dsa_gfx_simulate_device_loss"),
+                init: symbol(library, "pixel_gfx_init")?,
+                teardown: symbol(library, "pixel_gfx_teardown")?,
+                serve_stream: symbol(library, "pixel_gfx_serve_stream")?,
+                process_pipe: symbol(library, "pixel_gfx_process_pipe")?,
+                set_pixels: symbol(library, "pixel_gfx_set_display_pixels_callback")?,
+                set_iosurface: optional(library, "pixel_gfx_set_display_iosurface_callbacks"),
+                forget_display: optional(library, "pixel_gfx_forget_display"),
+                device_generation: optional(library, "pixel_gfx_device_generation"),
+                device_losses: optional(library, "pixel_gfx_device_losses"),
+                simulate_device_loss: optional(library, "pixel_gfx_simulate_device_loss"),
             };
             if (api.init)(display.0, display.1) != 0 {
                 return Err(

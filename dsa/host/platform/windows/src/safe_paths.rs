@@ -23,7 +23,7 @@ pub fn same_path(a: &Path, b: &Path) -> bool {
 }
 
 /// Whether `inner` is `root` or a place inside it, by whole names: `C:\DSA2` is not inside
-/// `C:\DSA`, and a path with a `..` part is never inside anything.
+/// `C:\Pixel`, and a path with a `..` part is never inside anything.
 pub fn is_below(inner: &Path, root: &Path) -> bool {
     let (inner, root) = (normalised(inner), normalised(root));
     if inner.split('\\').any(|part| part == ".." || part == ".") {
@@ -39,24 +39,24 @@ mod tests {
     #[test]
     fn fr32_final_paths_compare_without_their_prefix_case_or_last_separator() {
         assert!(same_path(
-            Path::new(r"\\?\C:\Users\Me\AppData\Local\DSA"),
-            Path::new(r"c:\users\me\appdata\local\dsa\")
+            Path::new(r"\\?\C:\Users\Me\AppData\Local\Pixel"),
+            Path::new(r"c:\users\me\appdata\local\pixel\")
         ));
         assert!(same_path(
-            Path::new(r"\\?\UNC\server\share\DSA"),
-            Path::new(r"\\server\share\dsa")
+            Path::new(r"\\?\UNC\server\share\Pixel"),
+            Path::new(r"\\server\share\pixel")
         ));
         assert!(!same_path(
             Path::new(r"\\?\C:\Windows\System32"),
-            Path::new(r"C:\Users\me\AppData\Local\DSA")
+            Path::new(r"C:\Users\me\AppData\Local\Pixel")
         ));
     }
 
     #[test]
     fn fr32_a_place_is_inside_a_folder_only_by_whole_names() {
-        let root = Path::new(r"C:\Users\me\AppData\Local\DSA");
+        let root = Path::new(r"C:\Users\me\AppData\Local\Pixel");
         assert!(is_below(
-            Path::new(r"C:\Users\me\AppData\Local\DSA\keys"),
+            Path::new(r"C:\Users\me\AppData\Local\Pixel\keys"),
             root
         ));
         assert!(is_below(root, root));
@@ -65,7 +65,7 @@ mod tests {
             root
         ));
         assert!(!is_below(
-            Path::new(r"C:\Users\me\AppData\Local\DSA\..\..\Roaming"),
+            Path::new(r"C:\Users\me\AppData\Local\Pixel\..\..\Roaming"),
             root
         ));
     }

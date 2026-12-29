@@ -4,17 +4,17 @@
 
 use std::path::{Path, PathBuf};
 
-use dsa_exe_resources::{
+use pixel_exe_resources::{
     parse_ico, CAPTION_ICON_ID, LANG_EN_US, RT_GROUP_ICON, RT_ICON, RT_RCDATA, RT_VERSION,
     SPLASH_ICON_ID,
 };
-use dsa_host_core::tasks::AppInfo;
-use dsa_host_windows::app_exe::{
+use pixel_host_core::tasks::AppInfo;
+use pixel_host_windows::app_exe::{
     ensure, ensure_following, ensure_installed, ensure_installed_following, program_name,
     program_path, refresh_all, refresh_waiting, template_stamp, ProgramLauncher, Refresh,
     NOTE_NAME,
 };
-use dsa_host_windows::start_menu::MenuEntry;
+use pixel_host_windows::start_menu::MenuEntry;
 use windows_sys::Win32::Foundation::FreeLibrary;
 use windows_sys::Win32::Storage::FileSystem::{
     GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW,
@@ -24,7 +24,7 @@ use windows_sys::Win32::System::LibraryLoader::{
     LOAD_LIBRARY_AS_DATAFILE,
 };
 
-const TEMPLATE: &str = env!("CARGO_BIN_EXE_dsa-app-window");
+const TEMPLATE: &str = env!("CARGO_BIN_EXE_pixel-app-window");
 
 fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain(std::iter::once(0)).collect()
@@ -38,7 +38,7 @@ fn fresh_dir(name: &str) -> PathBuf {
     dir
 }
 
-/// The 256-pixel PNG of the DSA icon, standing in for an app's launcher icon.
+/// The 256-pixel PNG of the Pixel icon, standing in for an app's launcher icon.
 fn png() -> Vec<u8> {
     let icon = include_bytes!("../installer/setup-ui/assets/logo.ico");
     parse_ico(icon)
@@ -117,7 +117,7 @@ fn resource(path: &Path, kind: u16, id: u16, language: u16) -> Option<Vec<u8>> {
 
 #[test]
 fn fr3_the_installed_window_host_carries_its_own_name() {
-    assert_eq!(description(Path::new(TEMPLATE)), "DSA app window");
+    assert_eq!(description(Path::new(TEMPLATE)), "Pixel app window");
 }
 
 #[test]
@@ -264,7 +264,7 @@ fn fr7_a_renamed_app_gets_a_program_of_its_new_name_and_every_shortcut_follows_i
     );
     assert_eq!(program_path(&dir, "com.example.clock", "Store"), store);
     assert_eq!(
-        dsa_host_windows::app_exe::program_label(&store).as_deref(),
+        pixel_host_windows::app_exe::program_label(&store).as_deref(),
         Some("Store")
     );
 
@@ -509,7 +509,7 @@ fn fr7_a_running_program_takes_its_new_icon_once_its_windows_close() {
 
 #[test]
 fn fr7_a_program_that_ran_without_its_icon_takes_it_when_its_window_host_ends() {
-    use dsa_host_windows::compositor::hosts::HostLauncher;
+    use pixel_host_windows::compositor::hosts::HostLauncher;
     let dir = fresh_dir("ended");
     let template = Path::new(TEMPLATE);
     let bare = AppInfo {
@@ -536,7 +536,7 @@ fn note_of(dir: &Path, package: &str) -> serde_json::Value {
 }
 
 /// Makes the note of `package` in `dir` say its program was made from another window host,
-/// as the note of a program made before DSA was updated says.
+/// as the note of a program made before Pixel was updated says.
 fn made_from_an_older_window_host(dir: &Path, package: &str) {
     let mut note = note_of(dir, package);
     note["template"] = serde_json::Value::from("1-1");
@@ -576,7 +576,7 @@ fn fr7_a_program_of_an_older_window_host_is_made_again_at_start_with_its_name_an
     assert_ne!(before["caption_icon"], "");
     made_from_an_older_window_host(&dir, "com.example.clock");
 
-    // The window manager starts after DSA was updated, with Android stopped.
+    // The window manager starts after Pixel was updated, with Android stopped.
     let report = refresh_all(Path::new(TEMPLATE), &dir).unwrap();
     assert_eq!(report.remade, vec!["com.example.clock".to_string()]);
     assert!(report.running.is_empty(), "{report:?}");
@@ -612,7 +612,7 @@ fn fr7_a_program_of_an_older_window_host_is_made_again_at_start_with_its_name_an
 
 #[test]
 fn fr7_a_running_program_of_an_older_window_host_is_skipped_and_made_again_later() {
-    use dsa_host_windows::compositor::hosts::HostLauncher;
+    use pixel_host_windows::compositor::hosts::HostLauncher;
     let dir = fresh_dir("refresh-running");
     let template = Path::new(TEMPLATE);
     let (program, _) = ensure(template, &dir, "com.example.clock", Some(&clock())).unwrap();
@@ -799,13 +799,13 @@ fn windows_titled(pid: u32, title: &str) -> Vec<isize> {
 fn fr3_an_apps_window_program_shows_a_frame_made_in_another_process() {
     use std::time::{Duration, Instant};
 
-    use dsa_host_core::compositor::window_hosts::{accept_window_host, answer_attached};
-    use dsa_host_windows::compositor::present::Gpu;
-    use dsa_host_windows::compositor::surfaces::WindowSurfaces;
-    use dsa_host_windows::pipe::{current_user_only_sddl, NamedPipeListener};
-    use dsa_protocol::window_host::types::{envelope::Body, CloseWindow, Frame, ShowWindow};
-    use dsa_protocol::window_host::{decode, send};
-    use dsa_transport::local::LocalListener;
+    use pixel_host_core::compositor::window_hosts::{accept_window_host, answer_attached};
+    use pixel_host_windows::compositor::present::Gpu;
+    use pixel_host_windows::compositor::surfaces::WindowSurfaces;
+    use pixel_host_windows::pipe::{current_user_only_sddl, NamedPipeListener};
+    use pixel_protocol::window_host::types::{envelope::Body, CloseWindow, Frame, ShowWindow};
+    use pixel_protocol::window_host::{decode, send};
+    use pixel_transport::local::LocalListener;
     use windows_sys::Win32::Foundation::{CloseHandle, DuplicateHandle, DUPLICATE_SAME_ACCESS};
     use windows_sys::Win32::System::Threading::{
         GetCurrentProcess, OpenProcess, PROCESS_DUP_HANDLE,
@@ -820,7 +820,7 @@ fn fr3_an_apps_window_program_shows_a_frame_made_in_another_process() {
         Some(&clock()),
     )
     .unwrap();
-    let pipe = format!("dsa-test-wm-{}", std::process::id());
+    let pipe = format!("pixel-test-wm-{}", std::process::id());
     let mut listener = NamedPipeListener::bind(&pipe, &current_user_only_sddl().unwrap()).unwrap();
     let mut child = std::process::Command::new(&program)
         .args(["--started-by-window-manager", "--pipe", &pipe])
@@ -876,7 +876,7 @@ fn fr3_an_apps_window_program_shows_a_frame_made_in_another_process() {
             let mut surfaces = WindowSurfaces::new(1, std::sync::Arc::clone(&gpu), None).unwrap();
             // Reads until the window host answers frame `sequence`, doing the GPU work it asks
             // for meanwhile.
-            let mut until_presented = |connection: &mut Box<dyn dsa_transport::Connection>| loop {
+            let mut until_presented = |connection: &mut Box<dyn pixel_transport::Connection>| loop {
                 let frame = connection
                     .recv(Some(WAIT))
                     .expect("the window host answers");

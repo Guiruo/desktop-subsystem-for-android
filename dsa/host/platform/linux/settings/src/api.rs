@@ -1,12 +1,12 @@
-//! How the app reaches the DSA service: through the same client the `dsa` command is.
+//! How the app reaches the Pixel service: through the same client the `pixel` command is.
 //!
-//! A request is the `dsa` command line the other settings apps run, such as
+//! A request is the `pixel` command line the other settings apps run, such as
 //! `settings set render-gpu integrated --json`. [`LocalApi`] parses it with that client and
-//! runs it in this process, over the service's Unix socket (`/run/dsa/host.sock`, or
-//! `DSA_SOCKET`). What comes back is the JSON `dsa` prints, which [`crate::model`] reads.
+//! runs it in this process, over the service's Unix socket (`/run/pixel/host.sock`, or
+//! `PIXEL_SOCKET`). What comes back is the JSON `pixel` prints, which [`crate::model`] reads.
 //!
-//! Two kinds of request run the `dsa` program instead: the ones that go on until they are
-//! stopped (`dsa logcat`), which [`spawn_lines`] reads line by line, and the ones only an
+//! Two kinds of request run the `pixel` program instead: the ones that go on until they are
+//! stopped (`pixel logcat`), which [`spawn_lines`] reads line by line, and the ones only an
 //! administrator may make (machine settings), which [`Elevated`] runs through `pkexec`.
 
 use std::io::{BufRead, BufReader};
@@ -17,9 +17,9 @@ use std::sync::mpsc::Sender;
 /// what the client said, in English, for a bug report.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Problem {
-    /// The `dsa` program could not be started.
+    /// The `pixel` program could not be started.
     CliMissing,
-    /// The DSA service could not be reached.
+    /// The Pixel service could not be reached.
     ServiceUnreachable,
     /// The service refused or failed the request; the detail says why.
     Refused,
@@ -44,11 +44,11 @@ impl Failure {
         }
     }
 
-    /// Reads what the client said when it failed, as `dsa` prints it on its error output.
+    /// Reads what the client said when it failed, as `pixel` prints it on its error output.
     pub fn from_client(error: &str) -> Failure {
         let detail = error.trim();
-        let detail = detail.strip_prefix("dsa: ").unwrap_or(detail);
-        let problem = if detail.contains("cannot reach the DSA service") {
+        let detail = detail.strip_prefix("pixel: ").unwrap_or(detail);
+        let problem = if detail.contains("cannot reach the Pixel service") {
             Problem::ServiceUnreachable
         } else {
             Problem::Refused
@@ -63,40 +63,40 @@ impl std::fmt::Display for Failure {
     }
 }
 
-/// Runs one `dsa` request and gives what it printed.
-pub trait Dsa: Send + Sync {
+/// Runs one `pixel` request and gives what it printed.
+pub trait Pixel: Send + Sync {
     fn run(&self, args: &[String]) -> Result<String, Failure>;
 }
 
-/// The local API of the service, reached in this process through the `dsa` client.
+/// The local API of the service, reached in this process through the `pixel` client.
 pub struct LocalApi;
 
-impl Dsa for LocalApi {
+impl Pixel for LocalApi {
     fn run(&self, args: &[String]) -> Result<String, Failure> {
-        let invocation = dsa_cli::parse(args).map_err(|e| Failure::new(Problem::Refused, e))?;
-        dsa_cli::connector(invocation.endpoint.as_deref())
-            .and_then(|mut connector| dsa_cli::run(&invocation, &mut *connector))
+        let invocation = pixel_cli::parse(args).map_err(|e| Failure::new(Problem::Refused, e))?;
+        pixel_cli::connector(invocation.endpoint.as_deref())
+            .and_then(|mut connector| pixel_cli::run(&invocation, &mut *connector))
             .map_err(|e| Failure::from_client(&e))
     }
 }
 
-/// Where the `dsa` program is: `DSA_CLI` when it is set, then where the packages install
+/// Where the `pixel` program is: `PIXEL_CLI` when it is set, then where the packages install
 /// it, then the `PATH`.
-pub fn dsa_program() -> String {
-    if let Ok(path) = std::env::var("DSA_CLI") {
+pub fn pixel_program() -> String {
+    if let Ok(path) = std::env::var("PIXEL_CLI") {
         if !path.is_empty() {
             return path;
         }
     }
-    for candidate in ["/usr/lib/dsa/bin/dsa", "/usr/bin/dsa"] {
+    for candidate in ["/usr/lib/pixel/bin/pixel", "/usr/bin/pixel"] {
         if std::path::Path::new(candidate).exists() {
             return candidate.to_string();
         }
     }
-    "dsa".to_string()
+    "pixel".to_string()
 }
 
-/// Runs `dsa` requests as an administrator: `pkexec` asks the user for permission first.
+/// Runs `pixel` requests as an administrator: `pkexec` asks the user for permission first.
 /// The service lets only an administrator change what applies to every user of the
 /// computer, such as the update settings, the traces and the Android version.
 pub struct Elevated;
@@ -105,10 +105,10 @@ pub struct Elevated;
 const PKEXEC_DISMISSED: i32 = 126;
 const PKEXEC_NOT_AUTHORIZED: i32 = 127;
 
-impl Dsa for Elevated {
+impl Pixel for Elevated {
     fn run(&self, args: &[String]) -> Result<String, Failure> {
         let output = Command::new("pkexec")
-            .arg(dsa_program())
+            .arg(pixel_program())
             .args(args)
             .stdin(Stdio::null())
             .output()
@@ -143,20 +143,20 @@ pub fn is_administrator() -> bool {
     }
 }
 
-/// Runs `dsa` with `args` and sends each line it prints to `lines` as it comes, from a
+/// Runs `pixel` with `args` and sends each line it prints to `lines` as it comes, from a
 /// thread of its own, until the program ends or the returned child is killed. What it said
 /// on its error output, if anything, comes last as an `Err`.
 pub fn spawn_lines(
     args: &[String],
     lines: Sender<Result<String, Failure>>,
 ) -> Result<Child, Failure> {
-    let mut child = Command::new(dsa_program())
+    let mut child = Command::new(pixel_program())
         .args(args)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .map_err(|e| Failure::new(Problem::CliMissing, format!("{}: {e}", dsa_program())))?;
+        .map_err(|e| Failure::new(Problem::CliMissing, format!("{}: {e}", pixel_program())))?;
     let stdout = child.stdout.take();
     let stderr = child.stderr.take();
     std::thread::spawn(move || {

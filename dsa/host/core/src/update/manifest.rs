@@ -94,7 +94,7 @@ pub fn verify(
         serde_json::from_slice(bytes).map_err(|e| UpdateError::BadManifest(e.to_string()))?;
     if manifest.format != FORMAT {
         return Err(UpdateError::BadManifest(format!(
-            "format {} (this build reads format {FORMAT}); update DSA itself first",
+            "format {} (this build reads format {FORMAT}); update Pixel itself first",
             manifest.format
         )));
     }

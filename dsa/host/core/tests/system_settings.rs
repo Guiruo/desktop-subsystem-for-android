@@ -6,20 +6,20 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::app_windows::AppWindowSettings;
-use dsa_host_core::gamepads::{buttons, GamepadEvent, GamepadInfo, GamepadRumble, GamepadState};
-use dsa_host_core::host_api::{
+use pixel_host_core::app_windows::AppWindowSettings;
+use pixel_host_core::gamepads::{buttons, GamepadEvent, GamepadInfo, GamepadRumble, GamepadState};
+use pixel_host_core::host_api::{
     ClientError, HostApiClient, HostApiService, PerUser, ServiceFacts, UserAndroid,
 };
-use dsa_host_core::host_api_conformance::RunningService;
-use dsa_host_core::ime::ImeEvent;
-use dsa_host_core::input::PointerEvent;
-use dsa_host_core::keys::KeyEvent;
-use dsa_host_core::session::SessionState;
-use dsa_host_core::settings::MemorySettings;
-use dsa_host_core::system_settings::SystemSettings;
-use dsa_host_core::tasks::TaskRequestError;
-use dsa_transport::local::{self, MemoryLocalConnector};
+use pixel_host_core::host_api_conformance::RunningService;
+use pixel_host_core::ime::ImeEvent;
+use pixel_host_core::input::PointerEvent;
+use pixel_host_core::keys::KeyEvent;
+use pixel_host_core::session::SessionState;
+use pixel_host_core::settings::MemorySettings;
+use pixel_host_core::system_settings::SystemSettings;
+use pixel_host_core::tasks::TaskRequestError;
+use pixel_transport::local::{self, MemoryLocalConnector};
 
 const WAIT: Duration = Duration::from_secs(10);
 
@@ -212,7 +212,7 @@ fn fr30_window_settings_for_an_app_are_kept_and_reset_through_the_local_api() {
         fixed_size: true,
         start_size_dp: Some((400, 700)),
         // The DPI scaling choice crosses the local API and is stored with the rest.
-        dpi_scaling: dsa_host_core::app_windows::DpiScaling::System,
+        dpi_scaling: pixel_host_core::app_windows::DpiScaling::System,
         ..AppWindowSettings::default()
     };
     assert_eq!(
@@ -253,7 +253,7 @@ fn fr30_the_below_title_bar_switch_crosses_the_local_api() {
     );
     assert_eq!(client.app_window_settings().unwrap(), vec![player.clone()]);
     assert_eq!(
-        dsa_host_core::app_windows::below_title_bar_packages(
+        pixel_host_core::app_windows::below_title_bar_packages(
             &client.app_window_settings().unwrap()
         ),
         vec!["com.example.player".to_string()]
@@ -268,7 +268,7 @@ fn fr30_the_below_title_bar_switch_crosses_the_local_api() {
 
 #[test]
 fn fr30_an_apps_full_screen_choice_and_the_default_cross_the_local_api() {
-    use dsa_host_core::app_windows::{FullScreenDefaults, FullScreenPlace};
+    use pixel_host_core::app_windows::{FullScreenDefaults, FullScreenPlace};
     let android = Arc::new(Following::default());
     let (mut connector, _service) = service(Arc::clone(&android));
     let mut client = HostApiClient::connect(&mut connector, "test", WAIT).unwrap();
@@ -314,7 +314,7 @@ impl FakeHostSettings {
     }
 }
 
-impl dsa_host_core::system_settings::SystemSettingsSource for FakeHostSettings {
+impl pixel_host_core::system_settings::SystemSettingsSource for FakeHostSettings {
     fn read(&mut self) -> SystemSettings {
         self.now.lock().unwrap().clone()
     }
@@ -344,7 +344,7 @@ fn fr30_a_change_to_the_hosts_settings_reaches_android() {
         let (mut source, stop) = (host.clone(), Arc::clone(&stop));
         let mut connector = connector.clone();
         thread::spawn(move || {
-            dsa_host_core::system_settings::follow(
+            pixel_host_core::system_settings::follow(
                 &mut connector,
                 "test",
                 &mut source,
@@ -380,7 +380,7 @@ fn fr30_the_resend_of_unchanged_settings_writes_no_log_line() {
         let (mut source, stop, lines) = (host.clone(), Arc::clone(&stop), Arc::clone(&lines));
         let mut connector = connector.clone();
         thread::spawn(move || {
-            dsa_host_core::system_settings::follow_rereading_every(
+            pixel_host_core::system_settings::follow_rereading_every(
                 &mut connector,
                 "test",
                 &mut source,
@@ -430,7 +430,7 @@ struct FakePads {
     motors: Arc<Mutex<Vec<(u32, u16, u16)>>>,
 }
 
-impl dsa_host_core::gamepads::GamepadSource for FakePads {
+impl pixel_host_core::gamepads::GamepadSource for FakePads {
     fn read(&mut self) -> Vec<(GamepadInfo, GamepadState)> {
         self.now.lock().unwrap().clone()
     }
@@ -462,7 +462,7 @@ fn fr30_a_controllers_state_reaches_android_with_the_same_values_while_a_window_
         let mut connector = connector.clone();
         thread::spawn(move || {
             let active = move || front.load(std::sync::atomic::Ordering::SeqCst);
-            dsa_host_core::gamepads::follow(
+            pixel_host_core::gamepads::follow(
                 &mut connector,
                 "test",
                 &mut source,

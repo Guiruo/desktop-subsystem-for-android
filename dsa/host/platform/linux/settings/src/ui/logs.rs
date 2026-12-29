@@ -238,7 +238,7 @@ pub fn logs(ctx: &Shared) -> gtk::Widget {
         save.connect_clicked(move |button| {
             let dialog = gtk::FileDialog::builder()
                 .title(tr("Save diagnostics"))
-                .initial_name("dsa-diagnostics.zip")
+                .initial_name("pixel-diagnostics.zip")
                 .build();
             let (ctx, status, button) = (ctx.clone(), status.clone(), button.clone());
             dialog.save(

@@ -1,6 +1,6 @@
 //! The words of the administrator approval dialog that a host shows itself, when the system's
 //! own prompt is not the one asking (Windows with User Account Control off): who asks, what it
-//! runs and how long the person has, in each of DSA's interface languages.
+//! runs and how long the person has, in each of Pixel's interface languages.
 
 use std::time::Duration;
 
@@ -33,7 +33,7 @@ pub fn confirm_words(language: UiLanguage) -> ConfirmWords {
             "An Android app",
             "{label}: administrator approval",
             "{who}\n\nwants to run this as root in Android:\n\n{command}\n\nUser Account \
-             Control is off on this computer, so Desktop Subsystem for Android asks you \
+             Control is off on this computer, so 归若的Pixel For Windows asks you \
              itself. Allow it?",
             "If nobody answers within {time}, the request is refused.",
         ],
@@ -41,7 +41,7 @@ pub fn confirm_words(language: UiLanguage) -> ConfirmWords {
             "Android 앱",
             "{label}: 관리자 승인",
             "{who}\n\nAndroid에서 다음을 루트 권한으로 실행하려고 합니다.\n\n{command}\n\n\
-             이 컴퓨터는 사용자 계정 컨트롤이 꺼져 있어서 Desktop Subsystem for Android가 \
+             이 컴퓨터는 사용자 계정 컨트롤이 꺼져 있어서 归若的Pixel For Windows가 \
              직접 묻습니다. 허용할까요?",
             "{time} 안에 답하지 않으면 요청은 거부됩니다.",
         ],
@@ -50,29 +50,28 @@ pub fn confirm_words(language: UiLanguage) -> ConfirmWords {
             "{label}: 管理者の承認",
             "{who}\n\nが Android で次のコマンドを root として実行しようとしています:\n\n\
              {command}\n\nこのコンピューターではユーザー アカウント制御がオフになっているため、\
-             Desktop Subsystem for Android が直接確認しています。許可しますか?",
+             归若的Pixel For Windows が直接確認しています。許可しますか?",
             "{time}以内に応答がない場合、要求は拒否されます。",
         ],
         UiLanguage::ChineseSimplified => [
             "一个 Android 应用",
             "{label}: 管理员批准",
             "{who}\n\n想要在 Android 中以 root 身份运行以下内容:\n\n{command}\n\n此电脑的\
-             用户帐户控制已关闭，因此由 Desktop Subsystem for Android 直接询问你。是否允许?",
+             用户帐户控制已关闭，因此由 归若的Pixel For Windows 直接询问你。是否允许?",
             "如果在 {time}内无人应答，请求将被拒绝。",
         ],
         UiLanguage::ChineseTraditional => [
             "一個 Android 應用程式",
             "{label}: 系統管理員核准",
             "{who}\n\n想要在 Android 中以 root 身分執行以下內容:\n\n{command}\n\n這部電腦的\
-             使用者帳戶控制已關閉，因此由 Desktop Subsystem for Android 直接詢問您。要允許嗎?",
+             使用者帳戶控制已關閉，因此由 归若的Pixel For Windows 直接詢問您。要允許嗎?",
             "如果在 {time}內沒有人回應，要求將會遭到拒絕。",
         ],
         UiLanguage::Spanish => [
             "Una aplicación de Android",
             "{label}: aprobación del administrador",
             "{who}\n\nquiere ejecutar esto como root en Android:\n\n{command}\n\nEl Control de \
-             cuentas de usuario está desactivado en este equipo, así que Desktop Subsystem for \
-             Android se lo pregunta directamente. ¿Desea permitirlo?",
+             cuentas de usuario está desactivado en este equipo, así que 归若的Pixel For Windows se lo pregunta directamente. ¿Desea permitirlo?",
             "Si nadie responde en {time}, se rechazará la solicitud.",
         ],
         UiLanguage::French => [
@@ -80,7 +79,7 @@ pub fn confirm_words(language: UiLanguage) -> ConfirmWords {
             "{label}\u{a0}: approbation de l'administrateur",
             "{who}\n\nveut exécuter ceci en tant que root dans Android\u{a0}:\n\n{command}\n\n\
              Le Contrôle de compte d'utilisateur est désactivé sur cet ordinateur\u{a0}: \
-             Desktop Subsystem for Android vous le demande donc directement. Voulez-vous \
+             归若的Pixel For Windows vous le demande donc directement. Voulez-vous \
              l'autoriser\u{a0}?",
             "Si personne ne répond dans un délai de {time}, la demande sera refusée.",
         ],
@@ -88,47 +87,42 @@ pub fn confirm_words(language: UiLanguage) -> ConfirmWords {
             "Eine Android-App",
             "{label}: Administratorgenehmigung",
             "{who}\n\nmöchte Folgendes in Android als root ausführen:\n\n{command}\n\nDie \
-             Benutzerkontensteuerung ist auf diesem Computer deaktiviert, daher fragt Desktop \
-             Subsystem for Android Sie selbst. Möchten Sie es zulassen?",
+             Benutzerkontensteuerung ist auf diesem Computer deaktiviert, daher fragt 归若的Pixel For Windows Sie selbst. Möchten Sie es zulassen?",
             "Wenn innerhalb von {time} niemand antwortet, wird die Anfrage abgelehnt.",
         ],
         UiLanguage::PortugueseBrazil => [
             "Um app Android",
             "{label}: aprovação do administrador",
             "{who}\n\nquer executar isto como root no Android:\n\n{command}\n\nO Controle de \
-             Conta de Usuário está desativado neste computador, então o Desktop Subsystem for \
-             Android pergunta a você diretamente. Permitir?",
+             Conta de Usuário está desativado neste computador, então o 归若的Pixel For Windows pergunta a você diretamente. Permitir?",
             "Se ninguém responder em {time}, a solicitação será recusada.",
         ],
         UiLanguage::Russian => [
             "Приложение Android",
             "{label}: подтверждение администратора",
             "{who}\n\nхочет выполнить в Android от имени root:\n\n{command}\n\nНа этом \
-             компьютере отключен контроль учетных записей, поэтому Desktop Subsystem for \
-             Android спрашивает вас сам. Разрешить?",
+             компьютере отключен контроль учетных записей, поэтому 归若的Pixel For Windows спрашивает вас сам. Разрешить?",
             "Если никто не ответит в течение {time}, запрос будет отклонен.",
         ],
         UiLanguage::Italian => [
             "Un'app Android",
             "{label}: approvazione dell'amministratore",
             "{who}\n\nvuole eseguire questo comando come root in Android:\n\n{command}\n\nIl \
-             Controllo dell'account utente è disattivato su questo computer, quindi Desktop \
-             Subsystem for Android te lo chiede direttamente. Consentire?",
+             Controllo dell'account utente è disattivato su questo computer, quindi 归若的Pixel For Windows te lo chiede direttamente. Consentire?",
             "Se nessuno risponde entro {time}, la richiesta verrà rifiutata.",
         ],
         UiLanguage::Vietnamese => [
             "Một ứng dụng Android",
             "{label}: phê duyệt của quản trị viên",
             "{who}\n\nmuốn chạy lệnh sau với quyền root trong Android:\n\n{command}\n\nKiểm \
-             soát Tài khoản Người dùng đang tắt trên máy tính này, nên Desktop Subsystem for \
-             Android trực tiếp hỏi bạn. Cho phép?",
+             soát Tài khoản Người dùng đang tắt trên máy tính này, nên 归若的Pixel For Windows trực tiếp hỏi bạn. Cho phép?",
             "Nếu không ai trả lời trong vòng {time}, yêu cầu sẽ bị từ chối.",
         ],
         UiLanguage::Indonesian => [
             "Aplikasi Android",
             "{label}: persetujuan administrator",
             "{who}\n\ningin menjalankan ini sebagai root di Android:\n\n{command}\n\nKontrol \
-             Akun Pengguna nonaktif di komputer ini, jadi Desktop Subsystem for Android \
+             Akun Pengguna nonaktif di komputer ini, jadi 归若的Pixel For Windows \
              menanyakannya langsung kepada Anda. Izinkan?",
             "Jika tidak ada yang menjawab dalam {time}, permintaan akan ditolak.",
         ],
@@ -136,8 +130,7 @@ pub fn confirm_words(language: UiLanguage) -> ConfirmWords {
             "Bir Android uygulaması",
             "{label}: yönetici onayı",
             "{who}\n\nAndroid'de şunu root olarak çalıştırmak istiyor:\n\n{command}\n\nBu \
-             bilgisayarda Kullanıcı Hesabı Denetimi kapalı olduğundan Desktop Subsystem for \
-             Android size doğrudan soruyor. İzin verilsin mi?",
+             bilgisayarda Kullanıcı Hesabı Denetimi kapalı olduğundan 归若的Pixel For Windows size doğrudan soruyor. İzin verilsin mi?",
             "{time} içinde kimse yanıt vermezse istek reddedilir.",
         ],
     };

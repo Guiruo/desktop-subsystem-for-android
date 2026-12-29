@@ -19,11 +19,11 @@ the frames.
 | `renderer.sha256` | The schema hash of `renderer.proto`, written by the generator |
 | `schema/` | Rust: computes the schema hash (SHA-256 of the definition's tokens) |
 | `codegen/` | Rust: the generator for every language |
-| `rust/` | Rust: the generated types, the frame codecs and the handshakes of every protocol (`dsa-protocol`) |
+| `rust/` | Rust: the generated types, the frame codecs and the handshakes of every protocol (`pixel-protocol`) |
 | `java/` | Java: the generated protobuf-lite classes and the vector test |
 | `cpp/` | C++: the generated protobuf-lite sources and the vector test |
 | `vectors/control.vectors` | Named messages and their exact bytes, which every language must match |
-| `transport/` | Rust: framing, the connection traits, the local API's caller identity and the in-memory fakes (`dsa-transport`) |
+| `transport/` | Rust: framing, the connection traits, the local API's caller identity and the in-memory fakes (`pixel-transport`) |
 
 ## Rules
 
@@ -58,7 +58,7 @@ the frames.
 Needs `protoc` 3.21 (Debian and Ubuntu: `protobuf-compiler`). From `dsa/`:
 
 ```
-PROTOC=$(command -v protoc) cargo run -p dsa-protocol-codegen
+PROTOC=$(command -v protoc) cargo run -p pixel-protocol-codegen
 ```
 
 This rewrites everything under `rust/src/generated/`, `java/src/main/java/` and
@@ -77,14 +77,14 @@ After adding or changing a vector case in `rust/tests/vectors.rs` (and the same 
 the Java and C++ tests), rewrite the vector file from `dsa/`:
 
 ```
-DSA_WRITE_VECTORS=1 cargo test -p dsa-protocol --test vectors
+DSA_WRITE_VECTORS=1 cargo test -p pixel-protocol --test vectors
 ```
 
 ## Testing
 
 From `dsa/`:
 
-- Rust: `cargo test -p dsa-protocol -p dsa-protocol-schema`
+- Rust: `cargo test -p pixel-protocol -p pixel-protocol-schema`
 - Java: `protocol/java/test.sh` (needs a JDK and the protobuf runtime jar, Debian
   `libprotobuf-java`; `PROTOBUF_JAVA_JAR` points at another jar)
 - C++: `protocol/cpp/test.sh` (needs a C++17 compiler and protobuf-lite 3.21, Debian

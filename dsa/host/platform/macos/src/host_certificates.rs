@@ -15,7 +15,7 @@
 use std::ffi::{c_char, c_void};
 use std::time::{Duration, Instant};
 
-use dsa_host_core::host_certificates::{self, source, FoundCertificate, HostRootStore};
+use pixel_host_core::host_certificates::{self, source, FoundCertificate, HostRootStore};
 
 use crate::security::{CFTypeRef, Cf};
 

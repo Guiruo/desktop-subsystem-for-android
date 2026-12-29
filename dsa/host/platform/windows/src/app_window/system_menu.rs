@@ -13,13 +13,13 @@
 //! The window host takes the screenshot itself ([`super::screenshot`]), since it has the
 //! window's frames, and turns full screen on and off itself, as it does for F11. Every other item goes to the window manager as `FromHost::MenuChosen`.
 //!
-//! The items speak the user's display language when DSA has it, else English
+//! The items speak the user's display language when Pixel has it, else English
 //! ([`crate::ui_language`]).
 
-use dsa_host_core::compositor::window_hosts::MenuAction;
-use dsa_host_core::compositor::window_menu::{android_items, AndroidItem};
-use dsa_host_core::ui_language::UiLanguage;
-use dsa_host_core::ui_text::window_menu::dsa_menu_text;
+use pixel_host_core::compositor::window_hosts::MenuAction;
+use pixel_host_core::compositor::window_menu::{android_items, AndroidItem};
+use pixel_host_core::ui_language::UiLanguage;
+use pixel_host_core::ui_text::window_menu::pixel_menu_text;
 
 /// One entry of the Android part of the system menu.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -278,7 +278,7 @@ const KEYS: [[Key; 6]; 14] = [
 ];
 
 /// The menu's words in `language`: the words every host shares
-/// ([`dsa_host_core::ui_text::window_menu::dsa_menu_text`]), each with its access key marked.
+/// ([`pixel_host_core::ui_text::window_menu::pixel_menu_text`]), each with its access key marked.
 pub fn menu_text(language: UiLanguage) -> MenuText {
     use std::sync::OnceLock;
     static TEXTS: OnceLock<Vec<MenuText>> = OnceLock::new();
@@ -286,7 +286,7 @@ pub fn menu_text(language: UiLanguage) -> MenuText {
         UiLanguage::ALL
             .into_iter()
             .map(|language| {
-                let words = dsa_menu_text(language);
+                let words = pixel_menu_text(language);
                 let keys = KEYS[language.index()];
                 // A few labels for the whole run: leaked once so the words stay `'static`.
                 let marked = |word: &str, key: Key| -> &'static str {

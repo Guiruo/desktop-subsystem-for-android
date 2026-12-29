@@ -14,7 +14,7 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
-use dsa_transport::stream::StreamSocket;
+use pixel_transport::stream::StreamSocket;
 use windows_sys::Win32::Foundation::{
     LocalFree, ERROR_IO_PENDING, ERROR_PIPE_CONNECTED, HLOCAL, INVALID_HANDLE_VALUE, WAIT_OBJECT_0,
     WAIT_TIMEOUT,
@@ -35,7 +35,7 @@ use windows_sys::Win32::System::IO::{CancelIoEx, GetOverlappedResult, OVERLAPPED
 
 use crate::console_log::ConsoleLog;
 use crate::pipe::{millis, new_event, wide, OwnedHandle, PipeStream};
-use dsa_host_core::boot_signs::BootSigns;
+use pixel_host_core::boot_signs::BootSigns;
 
 /// Who may open the console pipe: SYSTEM and administrators, and the VM worker processes
 /// (every VM's own account is in `NT VIRTUAL MACHINE\Virtual Machines`, S-1-5-83-0), which
@@ -239,7 +239,7 @@ impl ConsoleCapture {
         let spawned = {
             let (log, stop, done) = (Arc::clone(&log), Arc::clone(&stop), Arc::clone(&done));
             thread::Builder::new()
-                .name("dsa-console".into())
+                .name("pixel-console".into())
                 .spawn(move || {
                     let _done = DoneOnDrop(done);
                     run(server, log, stop);

@@ -19,7 +19,7 @@ use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
-use dsa_host_core::sensors::{
+use pixel_host_core::sensors::{
     HostReading, HostSensorInfo, HostSensors, ReadingSink, RunningSensor, SensorKind,
     STANDARD_GRAVITY,
 };
@@ -300,7 +300,7 @@ impl HostSensors for LinuxSensors {
         let micros = Arc::new(AtomicU64::new(interval.as_micros() as u64));
         let (thread_stop, thread_micros) = (Arc::clone(&stop), Arc::clone(&micros));
         let thread = thread::Builder::new()
-            .name(format!("dsa-sensor-{}", channel(kind)))
+            .name(format!("pixel-sensor-{}", channel(kind)))
             .spawn(move || {
                 // The proxy hands out readings only to a client that claimed the sensor,
                 // for as long as its connection lasts.
@@ -370,7 +370,7 @@ mod tests {
 
     fn fake_device(files: &[(&str, &str)]) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "dsa-iio-{}-{}",
+            "pixel-iio-{}-{}",
             std::process::id(),
             files.len() * 31 + files[0].0.len()
         ));

@@ -1,8 +1,8 @@
-//! Removing the downloaded images when DSA is uninstalled.
+//! Removing the downloaded images when Pixel is uninstalled.
 
 use std::path::PathBuf;
 
-use dsa_host_windows::uninstall::{installer_folder, remove_downloaded_images};
+use pixel_host_windows::uninstall::{installer_folder, remove_downloaded_images};
 
 fn fresh(name: &str) -> PathBuf {
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
@@ -47,12 +47,12 @@ fn fr1_a_folder_that_is_not_the_image_store_is_left_alone() {
 fn fr1_the_folder_from_the_uninstaller_is_read_whole() {
     // Windows Installer's [IMAGESFOLDER] ends in a backslash; quoted, it arrives with a quote.
     assert_eq!(
-        installer_folder(r#"C:\ProgramData\DSA\images""#),
-        PathBuf::from(r"C:\ProgramData\DSA\images")
+        installer_folder(r#"C:\ProgramData\Pixel\images""#),
+        PathBuf::from(r"C:\ProgramData\Pixel\images")
     );
     assert_eq!(
-        installer_folder(r"C:\ProgramData\DSA\images\"),
-        PathBuf::from(r"C:\ProgramData\DSA\images")
+        installer_folder(r"C:\ProgramData\Pixel\images\"),
+        PathBuf::from(r"C:\ProgramData\Pixel\images")
     );
     let store = fresh("quoted");
     std::fs::create_dir_all(store.join("images")).unwrap();
@@ -63,7 +63,7 @@ fn fr1_the_folder_from_the_uninstaller_is_read_whole() {
 
 #[test]
 fn fr15_uninstalling_removes_the_downloaded_setup_files() {
-    use dsa_host_windows::uninstall::remove_downloaded_updates;
+    use pixel_host_windows::uninstall::remove_downloaded_updates;
     let base = fresh("updates").parent().unwrap().to_path_buf();
     let updates = base.join("updates");
     std::fs::create_dir_all(updates.join("0.1.1")).unwrap();
@@ -78,7 +78,7 @@ fn fr15_uninstalling_removes_the_downloaded_setup_files() {
 
 #[test]
 fn fr15_a_folder_that_is_not_the_update_folder_is_left_alone() {
-    use dsa_host_windows::uninstall::remove_downloaded_updates;
+    use pixel_host_windows::uninstall::remove_downloaded_updates;
     let base = fresh("not-updates").parent().unwrap().to_path_buf();
     let updates = base.join("updates");
     std::fs::create_dir_all(updates.join("photos")).unwrap();
@@ -93,8 +93,8 @@ fn fr15_a_folder_that_is_not_the_update_folder_is_left_alone() {
 }
 
 #[test]
-fn fr7_uninstalling_removes_only_the_start_menu_shortcuts_dsa_made() {
-    use dsa_host_windows::uninstall::remove_start_menu_shortcuts;
+fn fr7_uninstalling_removes_only_the_start_menu_shortcuts_pixel_made() {
+    use pixel_host_windows::uninstall::remove_start_menu_shortcuts;
     let root = fresh("start-menu");
     let programs = root.parent().unwrap().join("Programs");
     let note = root.parent().unwrap().join("start-menu.json");
@@ -111,7 +111,7 @@ fn fr7_uninstalling_removes_only_the_start_menu_shortcuts_dsa_made() {
     .unwrap();
 
     assert_eq!(remove_start_menu_shortcuts(&note, &programs).unwrap(), 2);
-    assert!(programs.join("Paint.lnk").exists(), "not DSA's");
+    assert!(programs.join("Paint.lnk").exists(), "not Pixel's");
     assert!(programs.join("Tools").exists(), "not a shortcut");
     assert!(!programs.join("Clock.lnk").exists());
     assert!(!note.exists());

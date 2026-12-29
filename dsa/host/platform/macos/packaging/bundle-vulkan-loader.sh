@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Puts the Vulkan loader into DSA.app's Frameworks folder for the graphics renderer.
+# Puts the Vulkan loader into Pixel.app's Frameworks folder for the graphics renderer.
 #
 # Usage: bundle-vulkan-loader.sh <loader dylib> <Frameworks folder>
 #

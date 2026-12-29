@@ -20,13 +20,13 @@ use std::sync::mpsc::Receiver;
 use std::sync::Arc;
 use std::thread;
 
-use dsa_host_core::clipboard::{self, Clip, HostClipboard};
-use dsa_transport::Connector;
+use pixel_host_core::clipboard::{self, Clip, HostClipboard};
+use pixel_transport::Connector;
 
 use super::log::{note, CompositorLogger};
 
 /// The build the window manager names itself by on the local API.
-const BUILD: &str = "dsa-wm clipboard";
+const BUILD: &str = "pixel-wm clipboard";
 
 /// Keeps the user's clipboard and their Android's in step until `stop` is set; see
 /// [`clipboard::sync`].
@@ -66,7 +66,7 @@ impl ClipboardWindow {
         let hwnd = Arc::new(std::sync::atomic::AtomicIsize::new(0));
         let slot = Arc::clone(&hwnd);
         let thread = thread::Builder::new()
-            .name("dsa-wm-clipboard-window".into())
+            .name("pixel-wm-clipboard-window".into())
             .spawn(move || window::run(slot, changes_tx, ready_tx))
             .map_err(|e| format!("could not start the clipboard's thread: {e}"))?;
         match ready.recv() {
@@ -132,7 +132,7 @@ mod window {
     use std::sync::Arc;
     use std::time::Duration;
 
-    use dsa_host_core::clipboard::{self, Clip};
+    use pixel_host_core::clipboard::{self, Clip};
     use windows_sys::Win32::Foundation::{GlobalFree, HWND, LPARAM, LRESULT, WPARAM};
     use windows_sys::Win32::System::DataExchange::{
         AddClipboardFormatListener, CloseClipboard, EmptyClipboard, GetClipboardData,
@@ -215,7 +215,7 @@ mod window {
         ready: Sender<Result<(), String>>,
     ) {
         CHANGES.with(|slot| *slot.borrow_mut() = Some(changes));
-        let class_name = wide(&format!("DsaWmClipboard_{}", std::process::id()));
+        let class_name = wide(&format!("PixelWmClipboard_{}", std::process::id()));
         // SAFETY: the module handle of this process.
         let instance = unsafe { GetModuleHandleW(null()) };
         let class = WNDCLASSEXW {

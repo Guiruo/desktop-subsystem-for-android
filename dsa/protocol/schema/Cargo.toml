@@ -1,5 +1,5 @@
 [package]
-name = "dsa-protocol-schema"
+name = "pixel-protocol-schema"
 version = "0.1.0"
 description = "The schema hash of the control protocol definition"
 edition.workspace = true

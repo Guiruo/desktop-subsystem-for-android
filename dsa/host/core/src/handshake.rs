@@ -2,10 +2,10 @@
 
 use std::time::Duration;
 
-use dsa_protocol::auth::BootSecret;
-use dsa_protocol::control::{Hello, RejectReason, Role};
-use dsa_protocol::handshake::{host_accept, local_hello, HandshakeError};
-use dsa_transport::Connection;
+use pixel_protocol::auth::BootSecret;
+use pixel_protocol::control::{Hello, RejectReason, Role};
+use pixel_protocol::handshake::{host_accept, local_hello, HandshakeError};
+use pixel_transport::Connection;
 
 use crate::session::{Handshake, Refusal};
 

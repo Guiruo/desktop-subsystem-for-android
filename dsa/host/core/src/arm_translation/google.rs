@@ -1,10 +1,10 @@
 //! Google's ARM translator, which the user may fetch from Google's SDK repository.
 //!
-//! DSA never ships or redistributes it. When the user asks for it, their own computer reads
+//! Pixel never ships or redistributes it. When the user asks for it, their own computer reads
 //! Google's list of emulator system images, downloads the Google APIs x86_64 image for the
 //! Android version their Android runs, checks it against the SHA-1 and size the list gives,
 //! and takes out only the translator's files. Those become an ordinary translation package,
-//! the same folder `dsa arm-translation install` takes, so the rest of the path (the checks,
+//! the same folder `pixel arm-translation install` takes, so the rest of the path (the checks,
 //! the copy to the user's Android, the boot flag) is the one every package goes through. The
 //! downloaded image is deleted once the package is made, whether or not that worked.
 //!
@@ -255,7 +255,7 @@ fn choose_for_abi(
     require_arm64_translation: bool,
 ) -> Result<SdkImage, String> {
     let Some(api) = api_level(android_major) else {
-        return Err(format!("Android {android_major} is not known to DSA"));
+        return Err(format!("Android {android_major} is not known to Pixel"));
     };
     let translates = |l: &Listed| {
         let abis = l.translated.as_deref().unwrap_or(ARM64);
@@ -327,7 +327,7 @@ fn find_image_matching(
         }
         let listed = parse(&repository, &String::from_utf8_lossy(&body));
         if listed.is_empty() {
-            problem = format!("{list} lists no system image DSA can read");
+            problem = format!("{list} lists no system image Pixel can read");
             continue;
         }
         return choose_for_abi(&listed, android_major, abi, require_arm64_translation);
@@ -1033,7 +1033,7 @@ mod tests {
     }
 
     fn folders(name: &str) -> (PathBuf, PathBuf) {
-        let base = std::env::temp_dir().join(format!("dsa-google-{name}-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("pixel-google-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         fs::create_dir_all(&base).unwrap();
         (base.join("work"), base.join("package"))
@@ -1235,7 +1235,7 @@ mod tests {
 
     #[test]
     fn fr25_a_repository_in_a_folder_is_read_as_googles() {
-        let base = std::env::temp_dir().join(format!("dsa-google-repo-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("pixel-google-repo-{}", std::process::id()));
         let zip = image_archive(true);
         write_repository(&base, &zip, None, &["36"]).unwrap();
         let fetch = crate::update::store::FileFetch;

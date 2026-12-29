@@ -2,8 +2,8 @@
 
 [English](../install-apks.md) · **한국어** · [日本語](../ja/install-apks.md) · [简体中文](../zh-CN/install-apks.md) · [繁體中文](../zh-TW/install-apks.md) · [Español](../es/install-apks.md) · [Français](../fr/install-apks.md) · [Deutsch](../de/install-apks.md) · [Português (Brasil)](../pt-BR/install-apks.md) · [Русский](../ru/install-apks.md) · [Italiano](../it/install-apks.md) · [Tiếng Việt](../vi/install-apks.md) · [Bahasa Indonesia](../id/install-apks.md) · [Türkçe](../tr/install-apks.md)
 
-Desktop Subsystem for Android™(DSA)는 앱 스토어를 제공하지 않습니다. 앱은 APK 파일로 설치하며,
-APK 설치 관리자나 `dsa` 명령을 씁니다. 이 페이지는 Windows용 DSA를 설명합니다.
+Pixel for Windows(Pixel)는 앱 스토어를 제공하지 않습니다. 앱은 APK 파일로 설치하며,
+APK 설치 관리자나 `pixel` 명령을 씁니다. 이 페이지는 Windows용 Pixel를 설명합니다.
 
 ## APK 설치 관리자로 설치하기
 
@@ -24,18 +24,18 @@ APK 설치 관리자나 `dsa` 명령을 씁니다. 이 페이지는 Windows용 D
 Android가 실행 중이면, 창은 새로 설치하는지, 업데이트인지, 같은 버전을 다시 설치하는지, 아니면
 Android가 거부할 경우(더 오래된 버전이거나, 같은 앱이 다른 키로 서명된 경우)인지도 알려 줍니다.
 
-APK 파일을 APK 설치 관리자, DSA 설정, 앱 창에 끌어다 놓아도 됩니다. APK마다 설치 관리자 창이
+APK 파일을 APK 설치 관리자, Pixel 설정, 앱 창에 끌어다 놓아도 됩니다. APK마다 설치 관리자 창이
 따로 열립니다.
 
 ## 명령줄로 설치하기
 
 ```
-dsa apk-info app.apk            # APK 정보를 봅니다. Android를 시작하지 않고 파일을 읽습니다
-dsa install app.apk             # 설치합니다. Android가 실행 중이 아니면 먼저 시작합니다
-dsa install app.apk --progress  # 단계마다 진행 상황도 출력합니다
+pixel apk-info app.apk            # APK 정보를 봅니다. Android를 시작하지 않고 파일을 읽습니다
+pixel install app.apk             # 설치합니다. Android가 실행 중이 아니면 먼저 시작합니다
+pixel install app.apk --progress  # 단계마다 진행 상황도 출력합니다
 ```
 
-Android가 APK를 거부하면 `dsa install`은 종료 코드 1로 끝나고, 메시지는
+Android가 APK를 거부하면 `pixel install`은 종료 코드 1로 끝나고, 메시지는
 `not installed (<reason>):`로 시작합니다.
 
 ## 설치가 거부되는 이유
@@ -58,12 +58,12 @@ APK는 2 GiB까지 설치할 수 있습니다. 설치는 한 번에 하나씩 �
 다음 중 하나를 씁니다.
 
 - Windows **설정** > **앱** > **설치된 앱**
-- DSA 설정 **앱** 페이지에서 앱 옆의 **제거**
-- `dsa apps uninstall <package>`
+- Pixel 설정 **앱** 페이지에서 앱 옆의 **제거**
+- `pixel apps uninstall <package>`
 
 Android에 기본으로 들어 있는 앱은 제거할 수 없습니다.
 
 ---
 
-Android는 Google LLC의 상표입니다. Windows는 Microsoft 그룹의 상표입니다. DSA는 Google,
+Android는 Google LLC의 상표입니다. Windows는 Microsoft 그룹의 상표입니다. Pixel는 Google,
 Microsoft와 제휴하거나 그들의 보증 또는 후원을 받지 않습니다.

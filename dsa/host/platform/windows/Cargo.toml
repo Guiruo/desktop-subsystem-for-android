@@ -1,5 +1,5 @@
 [package]
-name = "dsa-host-windows"
+name = "pixel-host-windows"
 version = "0.1.0"
 description = "The Windows host: the Android VM and the hvsocket transport"
 edition.workspace = true
@@ -8,10 +8,10 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
-dsa-exe-resources = { path = "resources" }
-dsa-transport.workspace = true
-dsa-host-core.workspace = true
-dsa-protocol.workspace = true
+pixel-exe-resources = { path = "resources" }
+pixel-transport.workspace = true
+pixel-host-core.workspace = true
+pixel-protocol.workspace = true
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ed25519-dalek = "2"
@@ -171,8 +171,8 @@ windows = { version = "0.62", features = [
 ] }
 
 [build-dependencies]
-dsa-exe-resources = { path = "resources" }
+pixel-exe-resources = { path = "resources" }
 
 [dev-dependencies]
-dsa-transport = { workspace = true, features = ["conformance"] }
-dsa-host-core = { workspace = true, features = ["conformance"] }
+pixel-transport = { workspace = true, features = ["conformance"] }
+pixel-host-core = { workspace = true, features = ["conformance"] }

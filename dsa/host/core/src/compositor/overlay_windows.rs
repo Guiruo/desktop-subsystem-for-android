@@ -14,7 +14,7 @@
 //!
 //! **Who moves it.** Only its app. The app moves an overlay by giving it a new place on the
 //! guest's display (most overlays are dragged by a finger or the mouse inside the overlay
-//! itself); the window then moves by the same distance at its scale. DSA adds no handle and no
+//! itself); the window then moves by the same distance at its scale. Pixel adds no handle and no
 //! drag of its own: every press inside the overlay is the app's, and the overlay moves the way
 //! its app lets the user move it.
 //!
@@ -531,7 +531,7 @@ mod tests {
     #[test]
     fn fr41_the_place_an_app_drag_left_is_remembered_per_app() {
         let dir = std::env::temp_dir().join(format!(
-            "dsa-overlay-places-{}-{:?}",
+            "pixel-overlay-places-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));

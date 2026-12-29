@@ -73,7 +73,7 @@ pub struct State {
     /// the same to a build from before it was kept.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub failed_reasons: BTreeMap<String, String>,
-    /// The DSA build that saw them fail. A failure can be the host's fault rather than the
+    /// The Pixel build that saw them fail. A failure can be the host's fault rather than the
     /// image's, so a new build of the host tries those images again.
     #[serde(default)]
     pub failed_build: Option<String>,
@@ -223,7 +223,7 @@ pub fn image_is_usable(dir: &Path) -> bool {
 
 pub struct ImageStore {
     root: PathBuf,
-    /// The DSA build using the store, recorded with each failure.
+    /// The Pixel build using the store, recorded with each failure.
     build: Option<String>,
 }
 
@@ -238,7 +238,7 @@ impl ImageStore {
         Self::open_with(root, installed, None)
     }
 
-    /// [`open`](Self::open) for the DSA build `build`. Images that failed under another
+    /// [`open`](Self::open) for the Pixel build `build`. Images that failed under another
     /// build, or under one that did not record itself, may be tried again.
     pub fn open_as(
         root: &Path,
@@ -452,7 +452,7 @@ impl ImageStore {
         state.preset_major = Some(major);
         let notice = if !supported.contains(&major) {
             Some(format!(
-                "this installer is for Android {major}, which this version of DSA does not \
+                "this installer is for Android {major}, which this version of Pixel does not \
                  support, so the Android version is left as it was"
             ))
         } else if major < state.current.android_major {
@@ -514,7 +514,7 @@ impl ImageStore {
                 "Android {target} is older than the installed Android {}, and Android cannot \
                  read data a newer version wrote. Moving to it erases the Android data of every \
                  user of this computer: the apps they installed, their accounts and every \
-                 app's data. Agree to that to move (dsa android use {target} --erase-data)",
+                 app's data. Agree to that to move (pixel android use {target} --erase-data)",
                 state.current.android_major
             )));
         }

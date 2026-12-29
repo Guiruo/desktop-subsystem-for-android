@@ -10,15 +10,15 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_guest_channeld::dns_redirect::{self, CHAIN, IP6TABLES, IPTABLES};
-use dsa_guest_channeld::dns_stub::{self, serve_tcp, serve_udp, servfail, Tunnel, STUB_PORT};
-use dsa_host_core::dns::wire::{self, Name, Rcode, Rdata, Record, TYPE_A};
-use dsa_host_core::dns::{serve_connection, DnsService, HostResolver, Resolution};
-use dsa_protocol::auth::BootSecret;
-use dsa_protocol::control::Role;
-use dsa_protocol::handshake::{guest_connect, host_accept, local_hello};
-use dsa_transport::memory::{self, MemoryConnector};
-use dsa_transport::{Connector, Listener};
+use pixel_guest_channeld::dns_redirect::{self, CHAIN, IP6TABLES, IPTABLES};
+use pixel_guest_channeld::dns_stub::{self, serve_tcp, serve_udp, servfail, Tunnel, STUB_PORT};
+use pixel_host_core::dns::wire::{self, Name, Rcode, Rdata, Record, TYPE_A};
+use pixel_host_core::dns::{serve_connection, DnsService, HostResolver, Resolution};
+use pixel_protocol::auth::BootSecret;
+use pixel_protocol::control::Role;
+use pixel_protocol::handshake::{guest_connect, host_accept, local_hello};
+use pixel_transport::memory::{self, MemoryConnector};
+use pixel_transport::{Connector, Listener};
 
 const WAIT: Duration = Duration::from_secs(10);
 
@@ -59,7 +59,7 @@ fn host(mut listener: memory::MemoryListener, stop: Arc<AtomicBool>) -> thread::
             };
             host_accept(
                 connection.as_mut(),
-                &local_hello(Role::Host, "dsa-hostd dns test"),
+                &local_hello(Role::Host, "pixel-hostd dns test"),
                 &secret(),
                 WAIT,
             )
@@ -231,7 +231,7 @@ fn fr28_a_host_that_does_not_answer_in_time_gets_the_program_servfail() {
         let mut connection = listener.accept(WAIT).unwrap();
         host_accept(
             connection.as_mut(),
-            &local_hello(Role::Host, "dsa-hostd silent"),
+            &local_hello(Role::Host, "pixel-hostd silent"),
             &secret(),
             WAIT,
         )
@@ -289,7 +289,7 @@ fn fr28_the_stubs_servfail_keeps_the_querys_id_and_question() {
 
 #[test]
 fn fr28_the_guest_and_the_host_agree_on_the_dns_port() {
-    assert_eq!(dns_stub::PORT, dsa_host_core::dns::DNS_PORT);
+    assert_eq!(dns_stub::PORT, pixel_host_core::dns::DNS_PORT);
     assert_ne!(STUB_PORT, 53);
     assert_ne!(STUB_PORT, 5353);
 }

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Dsa.Setup
+namespace Pixel.Setup
 {
     /// <summary>What setup read of the computer's virtualization before installing, without
     /// administrator rights. A value it could not read is null.</summary>
@@ -34,12 +34,12 @@ namespace Dsa.Setup
     }
 
     /// <summary>Whether setup offers to turn virtualization on, and what it passes to the package
-    /// (<c>DSA_ENABLE_VIRTUALIZATION</c>). The package's action, run as the system, reads the
+    /// (<c>PIXEL_ENABLE_VIRTUALIZATION</c>). The package's action, run as the system, reads the
     /// computer again and turns on only the causes named that read as off then.</summary>
     internal static class VirtualizationOffer
     {
         /// <summary>The bundle variable and the package property.</summary>
-        public const string Variable = "DSA_ENABLE_VIRTUALIZATION";
+        public const string Variable = "PIXEL_ENABLE_VIRTUALIZATION";
 
         /// <summary>Its value when nothing is to be changed.</summary>
         public const string No = "0";
@@ -76,7 +76,7 @@ namespace Dsa.Setup
         public static bool IsYes(string? value) => !string.IsNullOrWhiteSpace(value) && value!.Trim() != No;
 
         /// <summary>The value passed to the package. A value given on the command line wins
-        /// (<c>DSA_ENABLE_VIRTUALIZATION=1</c>). Otherwise only a user who saw the question and
+        /// (<c>PIXEL_ENABLE_VIRTUALIZATION=1</c>). Otherwise only a user who saw the question and
         /// said yes turns anything on, and then only the causes offered; a quiet or passive
         /// installation, which asks nothing, changes nothing.</summary>
         public static string PropertyValue(bool interactive, string? commandLine, IReadOnlyList<string> offered, bool agreed)

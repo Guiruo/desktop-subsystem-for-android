@@ -12,6 +12,6 @@ TARGET_NO_BOOTLOADER := true
 # boot image step looks for dex2oat and stops the whole analysis without it.
 WITH_DEXPREOPT := false
 
-# Vendor modules (DSA's KeyMint) install under vendor/, as on Cuttlefish's board, which has a
+# Vendor modules (Pixel's KeyMint) install under vendor/, as on Cuttlefish's board, which has a
 # vendor partition; a board without one puts them under system/vendor/.
 TARGET_COPY_OUT_VENDOR := vendor

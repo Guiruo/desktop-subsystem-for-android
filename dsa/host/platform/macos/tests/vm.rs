@@ -4,14 +4,14 @@
 
 use std::path::{Path, PathBuf};
 
-use dsa_host_macos::cmdline::{boot_devices, for_virtualization_framework, CONSOLE};
-use dsa_host_macos::vm_config::{
+use pixel_host_macos::cmdline::{boot_devices, for_virtualization_framework, CONSOLE};
+use pixel_host_macos::vm_config::{
     image_files, is_mac_address, kernel_fits, mac_address_for, Disk, GuestArch, MacVmConfig,
 };
 
 const HYPER_V_CMDLINE: &str = "console=ttyS0 printk.devkmsg=on panic=-1 8250.nr_uarts=1 \
     init=/init blkdevparts=6b1e:1@2(super) androidboot.boot_devices=vmbus \
-    androidboot.fstab_suffix=dsa androidboot.hardware=cutf_cvm";
+    androidboot.fstab_suffix=pixel androidboot.hardware=cutf_cvm";
 
 #[test]
 fn fr2_the_console_is_the_virtio_console() {
@@ -49,8 +49,8 @@ fn nfr1_the_guest_kernel_sets_aside_as_little_at_boot_as_on_every_host() {
     let cmdline = for_virtualization_framework(HYPER_V_CMDLINE, "", false);
     let words: Vec<&str> = cmdline.split_whitespace().collect();
     // The framework runs guests of the Mac's own architecture.
-    let boot = dsa_host_core::memory::guest_boot_memory_cmdline(
-        dsa_host_core::image_files::GuestArch::HOST,
+    let boot = pixel_host_core::memory::guest_boot_memory_cmdline(
+        pixel_host_core::image_files::GuestArch::HOST,
     );
     for word in boot.split_whitespace() {
         assert_eq!(

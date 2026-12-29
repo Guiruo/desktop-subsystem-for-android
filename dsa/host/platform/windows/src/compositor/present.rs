@@ -39,7 +39,7 @@
 //!
 //! Each presenter measures how long its window waited for a frame of its new size
 //! (`ResizeLatency`), and logs when its window presented its first frame and when that frame was
-//! shown, and says both on the window (`window_marks`), where `dsa launch --wait-first-frame`
+//! shown, and says both on the window (`window_marks`), where `pixel launch --wait-first-frame`
 //! reads them. While the input trace is on, it logs `app.shown` for each present the frame
 //! statistics show to be on the screen (see `PresentWatch`).
 
@@ -48,31 +48,31 @@ use std::ffi::c_void;
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-use dsa_host_core::compositor::caption::BandSample;
-use dsa_host_core::compositor::frame_buffers::{
+use pixel_host_core::compositor::caption::BandSample;
+use pixel_host_core::compositor::frame_buffers::{
     buffers_after_frame, frame_keeps_pace, frame_scale, swapchain_buffers,
     wanted_swapchain_buffers, HiddenBuffers, HiddenFrame,
 };
-use dsa_host_core::compositor::frame_follow::{Arrival, FrameFollow};
-use dsa_host_core::compositor::grown_window::{
+use pixel_host_core::compositor::frame_follow::{Arrival, FrameFollow};
+use pixel_host_core::compositor::grown_window::{
     in_place_fill, Area, InPlaceFrame, Reshape, ScreenRect,
 };
-use dsa_host_core::compositor::present_watch::{FrameStatistics, PresentWatch};
-use dsa_host_core::compositor::resize_latency::ResizeLatency;
-use dsa_host_core::compositor::splash;
-use dsa_host_core::compositor::surface_calls::{
+use pixel_host_core::compositor::present_watch::{FrameStatistics, PresentWatch};
+use pixel_host_core::compositor::resize_latency::ResizeLatency;
+use pixel_host_core::compositor::splash;
+use pixel_host_core::compositor::surface_calls::{
     assemble_read, band_from_answer, PendingCalls, SURFACE_OP_CAPTION, SURFACE_OP_FILL,
     SURFACE_OP_PRESENT_FRAME, SURFACE_OP_PRESENT_KEPT, SURFACE_OP_READ_FRAME,
     SURFACE_OP_RELEASE_ALL, SURFACE_OP_RELEASE_FRAME, SURFACE_OP_RELEASE_SPLASH, SURFACE_OP_SPLASH,
     SURFACE_OP_TICK,
 };
-use dsa_host_core::compositor::window_sizing::{
+use pixel_host_core::compositor::window_sizing::{
     placement_ratios, shown_frame_placement, to_task_length, uncovered_fill, window_size_of,
     FramePlacement, Scale,
 };
-use dsa_protocol::window_host::encode_body;
-use dsa_protocol::window_host::types::{envelope::Body, SurfaceAnswer, SurfaceCall};
-use dsa_transport::FrameSender;
+use pixel_protocol::window_host::encode_body;
+use pixel_protocol::window_host::types::{envelope::Body, SurfaceAnswer, SurfaceCall};
+use pixel_transport::FrameSender;
 use windows::core::IUnknown;
 use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND};
 use windows::Win32::Graphics::Direct2D::Common::D2D_RECT_F;
@@ -90,7 +90,7 @@ use super::log::{
 };
 use super::surfaces::STALE_FRAME;
 use super::window_marks;
-use dsa_host_core::resize_trace::millis;
+use pixel_host_core::resize_trace::millis;
 
 fn failed(what: &str, error: windows::core::Error) -> String {
     format!("{what}: {error}")
@@ -2074,7 +2074,7 @@ fn clip_in_frame(area: Area, (x, y, dx, dy): (f32, f32, f32, f32)) -> D2D_RECT_F
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_host_core::compositor::window_sizing::{frame_placement, vectors};
+    use pixel_host_core::compositor::window_sizing::{frame_placement, vectors};
 
     #[test]
     fn fr4_a_shrunk_windows_clip_cuts_its_frame_to_the_window_unscaled() {

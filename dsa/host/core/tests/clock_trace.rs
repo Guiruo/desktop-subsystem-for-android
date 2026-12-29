@@ -6,14 +6,14 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::clock_trace::{ClockTrace, HostClock};
-use dsa_host_core::handshake::ControlHandshake;
-use dsa_host_core::session::{GuestLauncher, Session, SessionConfig, SessionState};
-use dsa_protocol::auth::BootSecret;
-use dsa_protocol::control::{self, envelope::Body, Envelope, Role};
-use dsa_protocol::handshake::{guest_connect, local_hello};
-use dsa_transport::memory;
-use dsa_transport::{Connection, Connector, TransportError};
+use pixel_host_core::clock_trace::{ClockTrace, HostClock};
+use pixel_host_core::handshake::ControlHandshake;
+use pixel_host_core::session::{GuestLauncher, Session, SessionConfig, SessionState};
+use pixel_protocol::auth::BootSecret;
+use pixel_protocol::control::{self, envelope::Body, Envelope, Role};
+use pixel_protocol::handshake::{guest_connect, local_hello};
+use pixel_transport::memory;
+use pixel_transport::{Connection, Connector, TransportError};
 
 const WAIT: Duration = Duration::from_secs(10);
 
@@ -52,7 +52,7 @@ fn setup(trace_on: bool) -> Setup {
     let session = Session::new(
         launcher.clone(),
         Box::new(listener),
-        ControlHandshake::new("dsa-host test", WAIT),
+        ControlHandshake::new("pixel-host test", WAIT),
         SessionConfig {
             connect_timeout: WAIT,
             stop_timeout: WAIT,
@@ -86,7 +86,7 @@ fn setup(trace_on: bool) -> Setup {
     )
     .expect("the host accepts the daemon");
     guest
-        .send(&dsa_protocol::encode(&Envelope {
+        .send(&pixel_protocol::encode(&Envelope {
             body: Some(Body::GuestBoot(control::GuestBoot {
                 boot_completed: true,
                 agent_connected: true,
@@ -107,7 +107,7 @@ fn next_probe(guest: &mut Box<dyn Connection>, within: Duration) -> Option<contr
     while Instant::now() < deadline {
         match guest.recv(Some(Duration::from_millis(20))) {
             Ok(frame) => {
-                if let Some(Body::ClockProbe(probe)) = dsa_protocol::decode(&frame).unwrap().body {
+                if let Some(Body::ClockProbe(probe)) = pixel_protocol::decode(&frame).unwrap().body {
                     return Some(probe);
                 }
             }
@@ -125,7 +125,7 @@ fn fr5_while_the_trace_is_on_the_session_probes_the_guests_clock_and_logs_each_a
     assert!(probe.host_sent_ns >= 1_000_000_000);
     setup
         .guest
-        .send(&dsa_protocol::encode(&Envelope {
+        .send(&pixel_protocol::encode(&Envelope {
             body: Some(Body::ClockAnswer(control::ClockAnswer {
                 host_sent_ns: probe.host_sent_ns,
                 guest_mono_ns: 500_000_000,

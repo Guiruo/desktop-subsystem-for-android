@@ -1,12 +1,12 @@
 //! The launcher against the real crosvm under KVM.
 //!
 //! Two runs, each when CI gives it what it needs:
-//! - `DSA_CROSVM` names the crosvm to run, `DSA_CROSVM_TEST_KERNEL` a kernel to boot and
-//!   `DSA_CROSVM_TEST_INITRD` an initrd whose init brings up the virtio balloon and virtio-mem
+//! - `PIXEL_CROSVM` names the crosvm to run, `PIXEL_CROSVM_TEST_KERNEL` a kernel to boot and
+//!   `PIXEL_CROSVM_TEST_INITRD` an initrd whose init brings up the virtio balloon and virtio-mem
 //!   drivers and idles: the command line it builds is one crosvm takes, and the VM can be
 //!   resized through its virtio-mem device, suspended, resumed and stopped through the control
 //!   socket. The kernel need not reach Android.
-//! - `DSA_CROSVM_TEST_IMAGE` names a published Android image folder as well: the real image
+//! - `PIXEL_CROSVM_TEST_IMAGE` names a published Android image folder as well: the real image
 //!   boots under crosvm until the guest's control daemon connects on its vsock port.
 //!
 //! Both need `/dev/kvm` and `/dev/vhost-vsock`.
@@ -15,13 +15,13 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use dsa_host_core::session::GuestLauncher;
-use dsa_host_linux::crosvm::guest_cid;
-use dsa_host_linux::image::{image_files, make_disk, raw_disk, ImageFiles};
-use dsa_host_linux::launcher::{BootPlan, LauncherSetup, LinuxVmLauncher};
-use dsa_host_linux::users::Account;
-use dsa_host_linux::vsock::{VsockHub, VMADDR_CID_ANY};
-use dsa_protocol::auth::BootSecret;
+use pixel_host_core::session::GuestLauncher;
+use pixel_host_linux::crosvm::guest_cid;
+use pixel_host_linux::image::{image_files, make_disk, raw_disk, ImageFiles};
+use pixel_host_linux::launcher::{BootPlan, LauncherSetup, LinuxVmLauncher};
+use pixel_host_linux::users::Account;
+use pixel_host_linux::vsock::{VsockHub, VMADDR_CID_ANY};
+use pixel_protocol::auth::BootSecret;
 
 /// The guest's control daemon connects to the host on this port.
 const CONTROL_PORT: u32 = 5000;
@@ -45,7 +45,7 @@ fn launcher(
     LinuxVmLauncher::new(
         LauncherSetup {
             account,
-            name: "dsa-test".into(),
+            name: "pixel-test".into(),
             guest_cid: cid,
             crosvm,
             sandbox: true,
@@ -71,7 +71,7 @@ fn launcher(
 }
 
 fn crosvm() -> Option<PathBuf> {
-    std::env::var_os("DSA_CROSVM").map(PathBuf::from)
+    std::env::var_os("PIXEL_CROSVM").map(PathBuf::from)
 }
 
 /// An address clear of the ones the service gives users' VMs, different for each test.
@@ -83,11 +83,11 @@ fn test_cid(offset: u32) -> u32 {
 fn fr2_crosvm_starts_resizes_freezes_and_stops_the_vm() {
     let (Some(crosvm), Some(kernel), Some(test_initrd)) = (
         crosvm(),
-        std::env::var_os("DSA_CROSVM_TEST_KERNEL").map(PathBuf::from),
-        std::env::var_os("DSA_CROSVM_TEST_INITRD").map(PathBuf::from),
+        std::env::var_os("PIXEL_CROSVM_TEST_KERNEL").map(PathBuf::from),
+        std::env::var_os("PIXEL_CROSVM_TEST_INITRD").map(PathBuf::from),
     ) else {
         eprintln!(
-            "skipped: DSA_CROSVM, DSA_CROSVM_TEST_KERNEL and DSA_CROSVM_TEST_INITRD name no \
+            "skipped: PIXEL_CROSVM, PIXEL_CROSVM_TEST_KERNEL and PIXEL_CROSVM_TEST_INITRD name no \
              crosvm, kernel and initrd"
         );
         return;
@@ -138,7 +138,7 @@ fn fr2_crosvm_starts_resizes_freezes_and_stops_the_vm() {
     assert!(left.is_empty(), "{left:?}");
     let console = std::fs::read_to_string(dir.join("console.log")).unwrap();
     assert!(
-        console.starts_with("==== DSA ") && console.contains(" boot at "),
+        console.starts_with("==== Pixel ") && console.contains(" boot at "),
         "{console}"
     );
     let _ = std::fs::remove_dir_all(&dir);
@@ -148,9 +148,9 @@ fn fr2_crosvm_starts_resizes_freezes_and_stops_the_vm() {
 fn fr2_the_published_image_boots_under_crosvm_until_its_daemon_connects() {
     let (Some(crosvm), Some(image)) = (
         crosvm(),
-        std::env::var_os("DSA_CROSVM_TEST_IMAGE").map(PathBuf::from),
+        std::env::var_os("PIXEL_CROSVM_TEST_IMAGE").map(PathBuf::from),
     ) else {
-        eprintln!("skipped: DSA_CROSVM and DSA_CROSVM_TEST_IMAGE name no crosvm and image");
+        eprintln!("skipped: PIXEL_CROSVM and PIXEL_CROSVM_TEST_IMAGE name no crosvm and image");
         return;
     };
     let dir = scratch("image");

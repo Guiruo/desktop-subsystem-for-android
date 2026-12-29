@@ -1,13 +1,13 @@
 //! The disks of the host's direct-mapped mode on Windows: the uncompressed system disk the
 //! service makes, and the add-on disk, attached as Hyper-V virtual persistent memory (see
-//! `dsa_host_core::direct_mapped`).
+//! `pixel_host_core::direct_mapped`).
 //!
 //! Virtual persistent memory maps its file into the VM as it is, so it takes a flat image: a
 //! fixed VHD (HCS's `Vhd1`), the disk's bytes followed by a 512-byte footer. The add-on disk is
-//! one already. The system disk is the copy `dsa_host_core::direct_mapped_disk` makes from the
+//! one already. The system disk is the copy `pixel_host_core::direct_mapped_disk` makes from the
 //! image's `system.vhdx` in the background, after the image's download was checked, with its
 //! read-only partitions uncompressed, and checks against the hash the image's signed
-//! `image.json` gives. It is kept in the machine's DSA folder, in `direct-mapped`
+//! `image.json` gives. It is kept in the machine's Pixel folder, in `direct-mapped`
 //! ([`crate::paths::MachineRoot::direct_mapped`]), where only SYSTEM writes
 //! ([`DIRECT_MAPPED_SDDL`]); administrators may read and delete, and the VMs read.
 //!
@@ -19,7 +19,7 @@ use std::io::{self, Read, Seek, SeekFrom};
 use std::path::Path;
 use std::sync::Arc;
 
-use dsa_host_core::direct_mapped_disk::{
+use pixel_host_core::direct_mapped_disk::{
     worker::{image_version, CurrentImage},
     DirectMappedImages, Store,
 };
@@ -60,11 +60,11 @@ pub fn fixed_vhd_disk_bytes(path: &Path) -> io::Result<u64> {
 /// The image the next boot starts from, for the disk maker: the update store's current one,
 /// else the one the configuration names.
 pub fn current_image(
-    store: Option<Arc<dsa_host_core::update::store::ImageStore>>,
+    store: Option<Arc<pixel_host_core::update::store::ImageStore>>,
     configured: Option<std::path::PathBuf>,
 ) -> CurrentImage {
     Box::new(move || {
-        let current = dsa_host_core::update::current::current_image(
+        let current = pixel_host_core::update::current::current_image(
             store.as_deref(),
             configured.as_deref().and_then(std::path::Path::parent),
         )
@@ -94,7 +94,7 @@ pub fn lower_this_thread() -> Result<(), String> {
 pub fn start(
     folder: &Path,
     current: CurrentImage,
-    log: dsa_host_core::direct_mapped_disk::worker::Log,
+    log: pixel_host_core::direct_mapped_disk::worker::Log,
 ) -> Arc<DirectMappedImages> {
     if let Err(why) = fs::create_dir_all(folder) {
         log(&format!(
@@ -125,7 +125,7 @@ mod tests {
     use super::*;
 
     fn scratch(name: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("dsa-pmem-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-pmem-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir

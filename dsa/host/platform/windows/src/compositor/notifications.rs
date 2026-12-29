@@ -8,10 +8,10 @@
 //! of a notification replaces its toast, and a notification removed in Android removes its
 //! toast.
 //!
-//! A click on a toast opens the notification in Android. DSA is an unpackaged desktop
+//! A click on a toast opens the notification in Android. Pixel is an unpackaged desktop
 //! program, and Windows tells such a program of a click on its toast in one of two ways: a COM
 //! server it registers and names in the shortcut (`ToastActivatorCLSID`), or a protocol the
-//! toast launches. The protocol is used ([`PROTOCOL`]): Windows starts `dsa-wm.exe
+//! toast launches. The protocol is used ([`PROTOCOL`]): Windows starts `pixel-wm.exe
 //! --notification <uri>` ([`activate`]), which passes the click to the service and ends. It
 //! needs no COM server running, so a click reaches Android even when the window manager has
 //! restarted since the toast was shown, and it works for an app with no Start menu shortcut.
@@ -27,7 +27,7 @@
 //! a protocol launch carries no text:
 //!
 //! - A button that takes no reply launches the protocol, as a click does ([`button_uri`]):
-//!   Windows starts `dsa-wm.exe --notification <uri>`, which asks the service to run the
+//!   Windows starts `pixel-wm.exe --notification <uri>`, which asks the service to run the
 //!   action. It works for as long as the toast is in the notification centre, whatever
 //!   happened to the window manager since.
 //! - A button that takes a reply sits beside a text field (`<input type="text">`), or beside
@@ -47,8 +47,8 @@
 //!   service sends a notification again whenever the app changes it, which replaces the
 //!   toast with one the running window manager keeps, so that is the rare case.
 //!
-//! The same watch carries DSA's own news about updates: that an update of Android or of DSA
-//! is ready, was applied, or failed. Those toasts are DSA's ([`DSA_APP_ID`], under the
+//! The same watch carries Pixel's own news about updates: that an update of Android or of Pixel
+//! is ready, was applied, or failed. Those toasts are Pixel's ([`PIXEL_APP_ID`], under the
 //! settings app's logo), one per kind of update, so the news that an update was applied
 //! replaces the news that it was ready. A click on one opens the settings app's Updates page
 //! ([`open_update_settings`]); nothing about it goes to Android. The question whether Android
@@ -63,26 +63,26 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use dsa_host_core::compositor::frame_stall::is_recovery_key;
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_core::native_abi::in_user_language;
-use dsa_host_core::notifications::{Notification, NotificationAction, NotificationEvent};
-use dsa_host_core::ui_language::UiLanguage;
-use dsa_host_core::update::alerts::{buttons_of, is_update_key, thread_of, RESTART_NOW};
-use dsa_transport::Connector;
+use pixel_host_core::compositor::frame_stall::is_recovery_key;
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_core::native_abi::in_user_language;
+use pixel_host_core::notifications::{Notification, NotificationAction, NotificationEvent};
+use pixel_host_core::ui_language::UiLanguage;
+use pixel_host_core::update::alerts::{buttons_of, is_update_key, thread_of, RESTART_NOW};
+use pixel_transport::Connector;
 use sha2::{Digest, Sha256};
 
 use crate::compositor::log::{note, CompositorLogger};
-pub use crate::start_menu::{app_user_model_id, DSA_APP_ID};
+pub use crate::start_menu::{app_user_model_id, PIXEL_APP_ID};
 
-/// The settings app's logo, which DSA's own toasts show.
-const DSA_LOGO_PNG: &[u8] = include_bytes!("../../settings/DsaSettings/Assets/logo.png");
+/// The settings app's logo, which Pixel's own toasts show.
+const PIXEL_LOGO_PNG: &[u8] = include_bytes!("../../settings/PixelSettings/Assets/logo.png");
 
-/// The arguments that open DSA's settings on the Updates page.
+/// The arguments that open Pixel's settings on the Updates page.
 pub const UPDATE_PAGE_ARGUMENTS: [&str; 2] = ["--page", "updates"];
 
 /// What the window manager calls itself to the service.
-const BUILD: &str = "dsa-wm notifications";
+const BUILD: &str = "pixel-wm notifications";
 
 /// How long a request to the service is waited for.
 const ANSWER: Duration = Duration::from_secs(5);
@@ -94,15 +94,17 @@ const RETRY: Duration = Duration::from_secs(1);
 const POLL: Duration = Duration::from_millis(100);
 
 /// The protocol a toast launches when it is clicked. A scheme only this program registers
-/// starts with a reversed domain its maker owns (`thisisthepy.github.io`), so no other
+/// starts with a reversed domain its maker owns (`guiruo.github.io`), so no other
 /// program's scheme takes the same name; it is lowercase and at most 39 characters, the
 /// limits a packaged app's protocol has too.
-pub const PROTOCOL: &str = "io.github.thisisthepy.dsa-notification";
+pub const PROTOCOL: &str = "io.github.guiruo.pixel-notification";
 
 /// The protocol earlier versions registered. Its key is removed on upgrade and uninstall.
 pub const OLD_PROTOCOL: &str = "dsa-notification";
+/// Every earlier notification protocol, oldest first, before the Pixel rename.
+pub const OLD_PROTOCOLS: [&str; 2] = [OLD_PROTOCOL, "io.github.thisisthepy.dsa-notification"];
 
-/// The argument that hands `dsa-wm` the URI of a clicked toast.
+/// The argument that hands `pixel-wm` the URI of a clicked toast.
 pub const ARGUMENT: &str = "--notification";
 
 /// The group every toast of Android is in; its tag tells it apart.
@@ -151,7 +153,7 @@ pub fn activation_uri(key: &str) -> String {
     format!("{PROTOCOL}:open?key={}", percent_encode(key))
 }
 
-/// The URI the [Restart now] button on DSA's question about a downloaded Android image
+/// The URI the [Restart now] button on Pixel's question about a downloaded Android image
 /// launches.
 pub fn restart_uri(key: &str) -> String {
     format!("{PROTOCOL}:restart?key={}", percent_encode(key))
@@ -202,16 +204,16 @@ fn launched(uri: &str) -> Option<Launched> {
         query
             .split('&')
             .find_map(|pair| pair.strip_prefix(name)?.strip_prefix('='))
-            .map(dsa_host_core::percent::decode_text)
+            .map(pixel_host_core::percent::decode_text)
     };
     let key = value("key")??;
-    if !dsa_host_core::notifications::valid_key(&key) {
+    if !pixel_host_core::notifications::valid_key(&key) {
         return None;
     }
     let button = match (value("button"), value("title")) {
         (Some(button), Some(title)) => {
             let button: u32 = button?.parse().ok()?;
-            if button as usize >= dsa_host_core::notifications::MAX_BUTTONS {
+            if button as usize >= pixel_host_core::notifications::MAX_BUTTONS {
                 return None;
             }
             Some((button, title?))
@@ -269,17 +271,17 @@ pub fn reply_activation(
         key: launched.key,
         button,
         title,
-        reply: dsa_host_core::notifications::cut_reply(reply),
+        reply: pixel_host_core::notifications::cut_reply(reply),
     })
 }
 
-/// Whether a launched URI is the [Restart now] button of DSA's question about a downloaded
+/// Whether a launched URI is the [Restart now] button of Pixel's question about a downloaded
 /// Android image.
 pub fn is_restart(uri: &str) -> bool {
     verb_and_key(uri).is_some_and(|(verb, key)| verb == "restart" && is_update_key(&key))
 }
 
-/// The interface language the user reads Windows in, as DSA shows its own words.
+/// The interface language the user reads Windows in, as Pixel shows its own words.
 pub fn user_language() -> UiLanguage {
     crate::ui_language::user_language()
 }
@@ -308,7 +310,7 @@ pub fn toast_xml(notification: &Notification, icon: Option<&Path>) -> String {
     } else {
         ""
     };
-    // DSA's question whether Android restarts into a downloaded image: [Restart now] launches
+    // Pixel's question whether Android restarts into a downloaded image: [Restart now] launches
     // this program to ask the service, and [Later] only closes the toast.
     let mut actions = String::new();
     for button in buttons_of(&notification.key, user_language()) {
@@ -350,7 +352,7 @@ fn button_xml(notification: &Notification) -> (String, String) {
         .buttons
         .iter()
         .enumerate()
-        .take(dsa_host_core::notifications::MAX_BUTTONS)
+        .take(pixel_host_core::notifications::MAX_BUTTONS)
     {
         if button.title.trim().is_empty() {
             continue;
@@ -424,19 +426,19 @@ fn file_uri(path: &Path) -> String {
     format!("file:///{}", encoded.trim_start_matches('/'))
 }
 
-/// Where the toasts' icons go: `%LOCALAPPDATA%\DSA\notifications`.
+/// Where the toasts' icons go: `%LOCALAPPDATA%\Pixel\notifications`.
 pub fn default_icon_dir() -> Option<PathBuf> {
     crate::paths::UserRoot::current().map(|root| root.notifications())
 }
 
-/// DSA's own news that the window manager raises itself, such as the notice that Android is
+/// Pixel's own news that the window manager raises itself, such as the notice that Android is
 /// restarted because its graphics did not recover from a GPU reset. The notifications' thread
-/// shows each as it shows the news about updates: under DSA's own name and logo.
-pub type DsaNews = Arc<Mutex<VecDeque<Notification>>>;
+/// shows each as it shows the news about updates: under Pixel's own name and logo.
+pub type PixelNews = Arc<Mutex<VecDeque<Notification>>>;
 
-/// The place DSA's own news with `key` is shown in, or `None` for an app's notification: one
+/// The place Pixel's own news with `key` is shown in, or `None` for an app's notification: one
 /// per kind of update, so the newer replaces the older, and one per notice about a recovery.
-pub fn dsa_thread(key: &str) -> Option<String> {
+pub fn pixel_thread(key: &str) -> Option<String> {
     thread_of(key).or_else(|| is_recovery_key(key).then(|| key.to_string()))
 }
 
@@ -481,7 +483,7 @@ pub fn sync(
     mut connector: Box<dyn Connector>,
     toasts: &mut dyn Toasts,
     icon_dir: Option<PathBuf>,
-    news: DsaNews,
+    news: PixelNews,
     stop: Arc<AtomicBool>,
     logger: Option<Arc<CompositorLogger>>,
 ) {
@@ -492,7 +494,7 @@ pub fn sync(
         // Icons of an earlier run's toasts; those toasts no longer act on anything.
         let _ = std::fs::remove_dir_all(dir);
     }
-    // DSA's own news needs no connection to the service, so it shows while there is none.
+    // Pixel's own news needs no connection to the service, so it shows while there is none.
     let show_news = |toasts: &mut dyn Toasts, shown: &mut HashMap<String, Shown>| {
         let waiting: Vec<Notification> = news
             .lock()
@@ -562,7 +564,7 @@ fn user_actions(
     logger: Option<&CompositorLogger>,
 ) {
     while let Ok(action) = acted.try_recv() {
-        // DSA's own news is not Android's to act on.
+        // Pixel's own news is not Android's to act on.
         if is_update_key(action.key()) || is_recovery_key(action.key()) {
             continue;
         }
@@ -590,9 +592,9 @@ fn apply(
     match event {
         NotificationEvent::Posted(notification) => {
             let notification = in_user_language(notification, user_language());
-            let ours = dsa_thread(&notification.key);
+            let ours = pixel_thread(&notification.key);
             let (app_id, tag, icon_png) = match &ours {
-                Some(thread) => (DSA_APP_ID.to_string(), tag_of(thread), DSA_LOGO_PNG),
+                Some(thread) => (PIXEL_APP_ID.to_string(), tag_of(thread), PIXEL_LOGO_PNG),
                 None => (
                     app_user_model_id(&notification.package_name),
                     tag_of(&notification.key),
@@ -614,10 +616,10 @@ fn apply(
                 quiet: quiet(&notification),
                 key: notification.key.clone(),
             };
-            // DSA's notice about an app (one that cannot run here): Windows updates a toast
+            // Pixel's notice about an app (one that cannot run here): Windows updates a toast
             // of a tag it still holds in the notification centre without popping it up, so a
             // notice left there by an earlier run is removed first and shows as new.
-            let is_notice = dsa_host_core::native_abi::Notice::parse(&notification.key).is_some();
+            let is_notice = pixel_host_core::native_abi::Notice::parse(&notification.key).is_some();
             if is_notice {
                 if let Err(why) = toasts.remove(&app_id, &tag) {
                     note(
@@ -680,13 +682,13 @@ fn write_icon(dir: &Path, tag: &str, png: &[u8]) -> Option<PathBuf> {
     Some(path)
 }
 
-/// Handles `dsa-wm --notification <uri>`, which Windows runs when a toast, or one of its
+/// Handles `pixel-wm --notification <uri>`, which Windows runs when a toast, or one of its
 /// buttons that takes no reply, is clicked: passes the click to the service through
 /// `connector`. Returns what went wrong, if anything.
 pub fn activate(uri: &str, connector: &mut dyn Connector) -> Result<(), String> {
-    // [Restart now] on DSA's question: the service restarts Android into the new image.
+    // [Restart now] on Pixel's question: the service restarts Android into the new image.
     if is_restart(uri) {
-        let mut client = HostApiClient::connect(connector, "dsa-wm restart for update", ANSWER)
+        let mut client = HostApiClient::connect(connector, "pixel-wm restart for update", ANSWER)
             .map_err(|e| e.to_string())?;
         return client
             .restart_for_update()
@@ -694,7 +696,7 @@ pub fn activate(uri: &str, connector: &mut dyn Connector) -> Result<(), String> 
             .map_err(|e| e.to_string());
     }
     let action =
-        parse_activation(uri).ok_or_else(|| format!("{uri:?} is not a DSA notification"))?;
+        parse_activation(uri).ok_or_else(|| format!("{uri:?} is not a Pixel notification"))?;
     // The app's window comes from the window manager, which may bring it to the front: the
     // click gave this process that right, which it passes on.
     #[cfg(windows)]
@@ -704,25 +706,25 @@ pub fn activate(uri: &str, connector: &mut dyn Connector) -> Result<(), String> 
             windows_sys::Win32::UI::WindowsAndMessaging::ASFW_ANY,
         );
     }
-    // DSA's own news about an update opens the settings where the updates are.
+    // Pixel's own news about an update opens the settings where the updates are.
     if is_update_key(action.key()) {
         return match action {
             NotificationAction::Open { .. } => open_update_settings(),
             NotificationAction::Dismiss { .. } | NotificationAction::Button { .. } => Ok(()),
         };
     }
-    // A notice about a recovery says what DSA did; a click only closes it.
+    // A notice about a recovery says what Pixel did; a click only closes it.
     if is_recovery_key(action.key()) {
         return Ok(());
     }
-    let mut client = HostApiClient::connect(connector, "dsa-wm notification click", ANSWER)
+    let mut client = HostApiClient::connect(connector, "pixel-wm notification click", ANSWER)
         .map_err(|e| e.to_string())?;
     client
         .act_on_notification(&action)
         .map_err(|e| e.to_string())
 }
 
-/// Opens DSA's settings (the settings app installed beside this program) on the Updates page.
+/// Opens Pixel's settings (the settings app installed beside this program) on the Updates page.
 /// The settings app runs on its own; nothing waits for it.
 pub fn open_update_settings() -> Result<(), String> {
     let program =
@@ -735,11 +737,11 @@ pub fn open_update_settings() -> Result<(), String> {
 }
 
 /// Registers the protocol a click on a toast launches, for the current user, to run
-/// `program` (this `dsa-wm.exe`). Done each time the window manager starts, so it follows the
-/// program when DSA moves.
+/// `program` (this `pixel-wm.exe`). Done each time the window manager starts, so it follows the
+/// program when Pixel moves.
 pub fn register_protocol(program: &Path) -> Result<(), String> {
     let base = format!("Software\\Classes\\{PROTOCOL}");
-    registry::set(&base, "", "URL:Desktop Subsystem for Android notification")?;
+    registry::set(&base, "", "URL:归若的Pixel For Windows notification")?;
     registry::set(&base, "URL Protocol", "")?;
     registry::set(
         &format!("{base}\\shell\\open\\command"),
@@ -937,7 +939,7 @@ impl Toasts for WindowsToasts {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_host_core::native_abi::Notice;
+    use pixel_host_core::native_abi::Notice;
 
     fn chat(key: &str) -> Notification {
         Notification {
@@ -958,7 +960,7 @@ mod tests {
     const KEY: &str = "0|com.example.chat|1|null|10100";
 
     fn chat_with_buttons() -> Notification {
-        use dsa_host_core::notifications::NotificationButton;
+        use pixel_host_core::notifications::NotificationButton;
         Notification {
             buttons: vec![
                 NotificationButton {
@@ -1075,13 +1077,13 @@ mod tests {
     #[test]
     fn nfr5_a_button_uri_that_is_damaged_is_refused() {
         for uri in [
-            "io.github.thisisthepy.dsa-notification:button?key=a",
-            "io.github.thisisthepy.dsa-notification:button?key=a&button=1",
-            "io.github.thisisthepy.dsa-notification:button?key=a&button=x&title=t",
-            "io.github.thisisthepy.dsa-notification:button?key=a&button=-1&title=t",
-            "io.github.thisisthepy.dsa-notification:button?key=a&button=5&title=t",
-            "io.github.thisisthepy.dsa-notification:button?key=a&button=1&title=%zz",
-            "io.github.thisisthepy.dsa-notification:button?button=1&title=t",
+            "io.github.guiruo.pixel-notification:button?key=a",
+            "io.github.guiruo.pixel-notification:button?key=a&button=1",
+            "io.github.guiruo.pixel-notification:button?key=a&button=x&title=t",
+            "io.github.guiruo.pixel-notification:button?key=a&button=-1&title=t",
+            "io.github.guiruo.pixel-notification:button?key=a&button=5&title=t",
+            "io.github.guiruo.pixel-notification:button?key=a&button=1&title=%zz",
+            "io.github.guiruo.pixel-notification:button?button=1&title=t",
         ] {
             assert_eq!(parse_activation(uri), None, "{uri}");
         }
@@ -1150,7 +1152,7 @@ mod tests {
     #[test]
     fn fr8_a_click_uri_names_the_notification_it_opens() {
         let uri = activation_uri(KEY);
-        assert!(uri.starts_with("io.github.thisisthepy.dsa-notification:open?key="));
+        assert!(uri.starts_with("io.github.guiruo.pixel-notification:open?key="));
         assert!(!uri.contains('|'));
         assert_eq!(
             parse_activation(&uri),
@@ -1173,12 +1175,12 @@ mod tests {
         for uri in [
             "",
             "https://example.com/?key=a",
-            "io.github.thisisthepy.dsa-notification:open",
-            "io.github.thisisthepy.dsa-notification:open?key=",
-            "io.github.thisisthepy.dsa-notification:open?key=%zz",
-            "io.github.thisisthepy.dsa-notification:open?key=%e",
-            "io.github.thisisthepy.dsa-notification:delete?key=a",
-            "io.github.thisisthepy.dsa-notification:open?key=%FF%FE",
+            "io.github.guiruo.pixel-notification:open",
+            "io.github.guiruo.pixel-notification:open?key=",
+            "io.github.guiruo.pixel-notification:open?key=%zz",
+            "io.github.guiruo.pixel-notification:open?key=%e",
+            "io.github.guiruo.pixel-notification:delete?key=a",
+            "io.github.guiruo.pixel-notification:open?key=%FF%FE",
         ] {
             assert_eq!(parse_activation(uri), None, "{uri}");
         }
@@ -1218,7 +1220,7 @@ mod tests {
         let mut shown = HashMap::new();
         let (tx, _rx) = mpsc::channel();
         let mut notice = chat(&Notice::Needs64Bit.key("com.example.chat"));
-        notice.title = "Chat cannot run in DSA".into();
+        notice.title = "Chat cannot run in Pixel".into();
         apply(
             NotificationEvent::Posted(notice),
             &mut toasts,
@@ -1245,7 +1247,7 @@ mod tests {
 
     #[test]
     fn fr8_posting_updating_and_removing_show_replace_and_remove_the_toast() {
-        let dir = std::env::temp_dir().join(format!("dsa-toasts-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-toasts-{}", std::process::id()));
         let mut toasts = Recorded::default();
         let mut shown = HashMap::new();
         let (tx, _rx) = mpsc::channel();
@@ -1295,8 +1297,8 @@ mod tests {
 
     #[test]
     fn fr15_update_news_is_dsas_own_toast_and_the_newer_replaces_the_older() {
-        use dsa_host_core::update::alerts::{AlertKind, Subject, UpdateAlert};
-        let dir = std::env::temp_dir().join(format!("dsa-update-toasts-{}", std::process::id()));
+        use pixel_host_core::update::alerts::{AlertKind, Subject, UpdateAlert};
+        let dir = std::env::temp_dir().join(format!("pixel-update-toasts-{}", std::process::id()));
         let mut toasts = Recorded::default();
         let mut shown = HashMap::new();
         let (tx, _rx) = mpsc::channel();
@@ -1312,25 +1314,25 @@ mod tests {
                 None,
             );
         }
-        let tag = tag_of("dsa:update:program");
+        let tag = tag_of("pixel:update:program");
         assert_eq!(
             toasts.shown,
-            vec![(DSA_APP_ID.to_string(), tag.clone(), false); 2],
-            "both under DSA's own ID, the second in place of the first"
+            vec![(PIXEL_APP_ID.to_string(), tag.clone(), false); 2],
+            "both under Pixel's own ID, the second in place of the first"
         );
         assert!(dir.join(format!("{tag}.png")).exists(), "the logo is shown");
         // A click opens the settings, so the click URI names the alert.
         let uri = activation_uri(&applied.key());
         let action = parse_activation(&uri).unwrap();
-        assert!(dsa_host_core::update::alerts::is_update_key(action.key()));
+        assert!(pixel_host_core::update::alerts::is_update_key(action.key()));
         assert_eq!(UPDATE_PAGE_ARGUMENTS, ["--page", "updates"]);
         let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]
     fn nfr5_the_notice_that_android_restarts_for_its_graphics_is_dsas_own_toast() {
-        use dsa_host_core::compositor::frame_stall::Notice;
-        let dir = std::env::temp_dir().join(format!("dsa-recovery-toasts-{}", std::process::id()));
+        use pixel_host_core::compositor::frame_stall::Notice;
+        let dir = std::env::temp_dir().join(format!("pixel-recovery-toasts-{}", std::process::id()));
         let mut toasts = Recorded::default();
         let mut shown = HashMap::new();
         let (tx, _rx) = mpsc::channel();
@@ -1345,8 +1347,8 @@ mod tests {
         );
         assert_eq!(
             toasts.shown,
-            vec![(DSA_APP_ID.to_string(), tag_of(&notice.key), false)],
-            "under DSA's own ID, never an app's"
+            vec![(PIXEL_APP_ID.to_string(), tag_of(&notice.key), false)],
+            "under Pixel's own ID, never an app's"
         );
         assert!(dir.join(format!("{}.png", tag_of(&notice.key))).exists());
         // A click goes nowhere: Android has nothing to open.
@@ -1357,7 +1359,7 @@ mod tests {
 
     #[test]
     fn fr14_the_question_to_restart_has_restart_now_and_later_buttons() {
-        use dsa_host_core::update::alerts::{AlertKind, Subject, UpdateAlert};
+        use pixel_host_core::update::alerts::{AlertKind, Subject, UpdateAlert};
         let asked = in_user_language(
             UpdateAlert::new(Subject::Android, AlertKind::Restart, "16.0.3").notification(),
             UiLanguage::English,
@@ -1382,7 +1384,7 @@ mod tests {
 
     #[test]
     fn nfr5_an_icon_that_is_not_a_png_is_not_written() {
-        let dir = std::env::temp_dir().join(format!("dsa-toast-icons-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-toast-icons-{}", std::process::id()));
         assert_eq!(write_icon(&dir, "t", b"GIF89a"), None);
         assert_eq!(write_icon(&dir, "t", b""), None);
         let _ = std::fs::remove_dir_all(dir);

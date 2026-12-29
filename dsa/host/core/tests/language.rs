@@ -8,23 +8,23 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::host_api::{PerUser, UserAndroid};
-use dsa_host_core::host_api_conformance::RunningService;
-use dsa_host_core::ime::ImeEvent;
-use dsa_host_core::input::PointerEvent;
-use dsa_host_core::keys::KeyEvent;
-use dsa_host_core::language::relay::{Relay, Served};
-use dsa_host_core::language::server::{self, Backends, Log};
-use dsa_host_core::language::{
+use pixel_host_core::host_api::{PerUser, UserAndroid};
+use pixel_host_core::host_api_conformance::RunningService;
+use pixel_host_core::ime::ImeEvent;
+use pixel_host_core::input::PointerEvent;
+use pixel_host_core::keys::KeyEvent;
+use pixel_host_core::language::relay::{Relay, Served};
+use pixel_host_core::language::server::{self, Backends, Log};
+use pixel_host_core::language::{
     Heard, HeardSink, Listen, Listening, Mistake, Pcm, RecognitionFailure, SpeakError, Speech,
     SpeechRecognizer, SpeechSynthesizer, SpellChecker, Voice, Voices,
 };
-use dsa_host_core::session::SessionState;
-use dsa_host_core::tasks::TaskRequestError;
-use dsa_protocol::control::{
+use pixel_host_core::session::SessionState;
+use pixel_host_core::tasks::TaskRequestError;
+use pixel_protocol::control::{
     self, envelope::Body, RecognitionError, RecognitionEventKind, SpeechOutcome,
 };
-use dsa_transport::local;
+use pixel_transport::local;
 
 const WAIT: Duration = Duration::from_secs(10);
 

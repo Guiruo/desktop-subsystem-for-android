@@ -6,7 +6,7 @@
 //! guest the host's own address and routes by DHCP, forwards DNS to the host's resolvers,
 //! carries IPv6 when the host has it, and follows the host's routes, so a VPN on the host
 //! carries the guest's traffic too. crosvm has no user-mode network of its own on Linux, and
-//! the passt of older distributions has no vhost-user, so DSA ships a passt of its own beside
+//! the passt of older distributions has no vhost-user, so Pixel ships a passt of its own beside
 //! crosvm and uses it first.
 //!
 //! Advanced networking puts the VM on the host's LAN as a device of its own, through a macvtap
@@ -21,7 +21,7 @@
 use std::net::Ipv4Addr;
 use std::path::{Path, PathBuf};
 
-use dsa_host_core::host_api::NetworkStatus;
+use pixel_host_core::host_api::NetworkStatus;
 
 /// The host's default route: its interface and gateway, from `/proc/net/route`.
 pub fn default_route(route_table: &str) -> Option<(String, Ipv4Addr)> {
@@ -31,7 +31,7 @@ pub fn default_route(route_table: &str) -> Option<(String, Ipv4Addr)> {
             return None;
         }
         let gateway = u32::from_str_radix(fields[2], 16).ok()?;
-        // The table is in the host's byte order, which is little endian on every host DSA runs on.
+        // The table is in the host's byte order, which is little endian on every host Pixel runs on.
         Some((fields[0].to_string(), Ipv4Addr::from(gateway.swap_bytes())))
     })
 }
@@ -68,10 +68,10 @@ pub fn macvtap_name(uid: u32) -> String {
     format!("dsatap{uid:x}")
 }
 
-/// Where DSA's package puts the VM programs (crosvm and passt) and its own host programs.
-pub const PACKAGE_PROGRAMS: &str = "/usr/lib/dsa/bin";
+/// Where Pixel's package puts the VM programs (crosvm and passt) and its own host programs.
+pub const PACKAGE_PROGRAMS: &str = "/usr/lib/pixel/bin";
 
-/// Finds `program` beside this program, in DSA's package folder, on the `PATH`, or in the
+/// Finds `program` beside this program, in Pixel's package folder, on the `PATH`, or in the
 /// system's program folders.
 pub fn find_program(program: &str) -> Option<PathBuf> {
     let path = std::env::var_os("PATH").unwrap_or_default();
@@ -84,10 +84,10 @@ pub fn find_program(program: &str) -> Option<PathBuf> {
         .find(|candidate| is_executable(candidate))
 }
 
-/// The folders `find_program` looks in, in order. DSA's package folder comes before the `PATH`
+/// The folders `find_program` looks in, in order. Pixel's package folder comes before the `PATH`
 /// and the system's folders: the passt of a distribution's own packages has no vhost-user on
 /// older releases, and a service that does not run from the package folder would otherwise
-/// start that passt instead of DSA's own.
+/// start that passt instead of Pixel's own.
 pub fn program_folders(beside: Option<PathBuf>, path: Vec<PathBuf>) -> Vec<PathBuf> {
     beside
         .into_iter()
@@ -240,7 +240,7 @@ mod running {
                 }
                 None => {
                     problem = Some(
-                        "passt, which gives Android its network, is missing: reinstall DSA \
+                        "passt, which gives Android its network, is missing: reinstall Pixel \
                          (the desktop-subsystem-for-android package)"
                             .to_string(),
                     );

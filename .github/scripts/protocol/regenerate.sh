@@ -65,11 +65,11 @@ fi
 # The merged tree before the generator runs.
 before="$(git write-tree)"
 
-if [[ -n "${DSA_PROTOCOL_CODEGEN:-}" ]]; then
+if [[ -n "${PIXEL_PROTOCOL_CODEGEN:-}" ]]; then
   # A stand-in generator, for the script's own test.
-  (cd dsa && bash -c "$DSA_PROTOCOL_CODEGEN")
+  (cd pixel && bash -c "$PIXEL_PROTOCOL_CODEGEN")
 else
-  (cd dsa && PROTOC="$(command -v protoc)" cargo run -q -p dsa-protocol-codegen)
+  (cd pixel && PROTOC="$(command -v protoc)" cargo run -q -p pixel-protocol-codegen)
 fi
 git add -A -- dsa/protocol
 

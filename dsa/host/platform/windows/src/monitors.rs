@@ -25,11 +25,11 @@
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-use dsa_host_core::guest_display::{
+use pixel_host_core::guest_display::{
     boot_density, density_record_text, display_for, parse_density_record, parse_record,
     record_text, Monitor,
 };
-use dsa_host_core::guest_refresh;
+use pixel_host_core::guest_refresh;
 
 /// More than any real record.
 const MAX_RECORD_BYTES: u64 = 4096;
@@ -72,7 +72,7 @@ pub fn recorded_monitors(local_app_data: &Path) -> Option<Vec<Monitor>> {
 
 /// Writes the record whole, so the service never reads half of one.
 pub fn write_record(local_app_data: &Path, monitors: &[Monitor]) -> std::io::Result<()> {
-    dsa_host_core::file_write::replace_in_new_folder(
+    pixel_host_core::file_write::replace_in_new_folder(
         &record_path(local_app_data),
         record_text(monitors).as_bytes(),
         "txt.new",
@@ -193,7 +193,7 @@ mod session {
     /// 130 at a scale of 100%, 196 at 150%. Android starts at it, and a split-APK bundle's
     /// density split is chosen for it.
     pub fn system_density() -> u32 {
-        dsa_host_core::guest_display::boot_density(Some(main_monitor_dpi()))
+        pixel_host_core::guest_display::boot_density(Some(main_monitor_dpi()))
     }
 
     unsafe extern "system" fn add_monitor(
@@ -282,7 +282,7 @@ mod session {
                 &mut rates as *mut Vec<u32> as LPARAM,
             );
         }
-        dsa_host_core::guest_refresh::fastest(rates)
+        pixel_host_core::guest_refresh::fastest(rates)
     }
 
     fn local_app_data() -> Option<PathBuf> {

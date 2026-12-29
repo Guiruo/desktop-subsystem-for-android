@@ -3,7 +3,7 @@
 //!
 //! The service runs as the machine in session 0, and the languages, the regional format and
 //! the theme belong to the user, so the window manager, which runs in the user's session,
-//! reads them and gives them to the service ([`dsa_host_core::system_settings::follow`]).
+//! reads them and gives them to the service ([`pixel_host_core::system_settings::follow`]).
 //! A hidden top-level window hears Windows announce a change (`WM_SETTINGCHANGE` for the
 //! languages, the regional format and the theme, `WM_TIMECHANGE` for the time zone,
 //! `WM_DWMCOLORIZATIONCOLORCHANGED` for the accent color), and the settings are read again
@@ -20,17 +20,17 @@ use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use std::time::Duration;
 
-use dsa_host_core::system_settings::{self, SystemSettings, SystemSettingsSource};
-use dsa_transport::Connector;
+use pixel_host_core::system_settings::{self, SystemSettings, SystemSettingsSource};
+use pixel_transport::Connector;
 use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 
 use super::log::{note, CompositorLogger};
 
 /// The build the window manager names itself by when it gives the settings.
-const BUILD: &str = "dsa-wm system settings";
+const BUILD: &str = "pixel-wm system settings";
 
 /// The window class of the hidden window that hears of changes.
-const CLASS: &str = "DsaSystemSettings";
+const CLASS: &str = "PixelSystemSettings";
 
 /// `WM_DWMCOLORIZATIONCOLORCHANGED`: the accent color changed.
 const WM_DWMCOLORIZATIONCOLORCHANGED: u32 = 0x0320;
@@ -73,7 +73,7 @@ pub fn first_day_from_windows(value: &str) -> u32 {
     }
 }
 
-pub use dsa_host_core::system_settings::is_24_hour_pattern as is_24_hour;
+pub use pixel_host_core::system_settings::is_24_hour_pattern as is_24_hour;
 
 /// The strings in a list of null-terminated UTF-16 strings that ends with an empty one, as
 /// `GetUserPreferredUILanguages` returns them.
@@ -513,6 +513,6 @@ mod tests {
     #[test]
     fn fr30_the_settings_of_this_session_read_without_failing() {
         let settings = read().checked();
-        assert!(settings.locales.len() <= dsa_host_core::system_settings::MAX_LOCALES);
+        assert!(settings.locales.len() <= pixel_host_core::system_settings::MAX_LOCALES);
     }
 }

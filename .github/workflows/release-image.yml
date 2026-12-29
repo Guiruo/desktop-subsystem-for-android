@@ -4,11 +4,11 @@
 # pre-release image), and publishes the signed release lists the service reads as the
 # release "images": images.json and images.json.sig for x86_64 hosts, and
 # images-arm64.json and images-arm64.json.sig for ARM64 hosts, whose image is 64-bit only.
-# Those name stable images only, as every installed DSA reads them; images-prerelease.json
+# Those name stable images only, as every installed Pixel reads them; images-prerelease.json
 # and images-prerelease-arm64.json name the stable and the pre-release images, and only
 # computers on the pre-release channel read them. With an installer version it
 # also publishes the installer as the release v<version>, and the signed program list the
-# service updates DSA itself from, in "images" too, and the ARM64 installer beside it with
+# service updates Pixel itself from, in "images" too, and the ARM64 installer beside it with
 # its own program list.
 #
 # What a run may publish depends on the branch it runs on
@@ -30,20 +30,20 @@
 # (.github/scripts/release/publish-program-list.sh).
 #
 # The version says the channel, and the channel job refuses one that does not follow the
-# rules (.github/scripts/release/check-release-version.sh). DSA: a stable release moves only
+# rules (.github/scripts/release/check-release-version.sh). Pixel: a stable release moves only
 # major.minor and has patch 0 (1.0.0, then 1.1.0 or 2.0.0); a pre-release moves only the
 # patch (1.0.1, 1.0.2, ... until 1.1.0); a development build is X.Y.Z-dev.<run number>. An
-# image's last part is DSA's revision: stable -<n>, pre-release -<n>.<m>, development
+# image's last part is Pixel's revision: stable -<n>, pre-release -<n>.<m>, development
 # -<n>.<m>-dev.<run number>, ordered -15 < -15.1-dev.k < -15.1 < -15.2 < -16
 # (dsa/guest/image/make-image.py --next-revision --channel). Images released alone go on the
 # channel input's channel.
 #
 # It runs only by hand. It needs these repository secrets:
-#   DSA_ANDROID_KEYS_1, _2    the Android key set from dsa/guest/image/make-keys.sh, split
+#   PIXEL_ANDROID_KEYS_1, _2    the Android key set from dsa/guest/image/make-keys.sh, split
 #                             by dsa/guest/image/pack-keys.sh (a secret holds at most 48 KB)
-#   DSA_RELEASE_SIGNING_KEY   the lists' Ed25519 key from dsa-release keygen
+#   PIXEL_RELEASE_SIGNING_KEY   the lists' Ed25519 key from pixel-release keygen
 # The service trusts both lists through the public half of the second one, which
-# dsa-release public-key prints. The channel job names any of them that is missing
+# pixel-release public-key prints. The channel job names any of them that is missing
 # (.github/scripts/release/check-signing-secrets.sh) before anything is built.
 #
 # With rebuild_images off it builds no kernel and no image: the installer takes the kernel
@@ -158,10 +158,10 @@ permissions:
   contents: read
 
 env:
-  # The one repository that publishes DSA (.github/scripts/release/official-repository.sh).
-  # Every installed DSA reads its images and updates from there, so a Development build in a
+  # The one repository that publishes Pixel (.github/scripts/release/official-repository.sh).
+  # Every installed Pixel reads its images and updates from there, so a Development build in a
   # fork reads the published lists from there too, and a release runs nowhere else.
-  OFFICIAL_REPOSITORY: thisisthepy/desktop-subsystem-for-android
+  OFFICIAL_REPOSITORY: Guiruo/desktop-subsystem-for-android
 
 jobs:
   # What this run may publish, decided from the branch it runs on before anything is built:
@@ -212,7 +212,7 @@ jobs:
             echo "image_channel=development" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # A release publishes under DSA's name, so it runs in the official repository only.
+          # A release publishes under Pixel's name, so it runs in the official repository only.
           .github/scripts/release/official-repository.sh --require
           if [[ -z "$VERSION" ]]; then
             branch="$(.github/scripts/release/release-branch-channel.sh "$REF")"
@@ -233,7 +233,7 @@ jobs:
           replace=()
           [[ "$REPLACE" == true ]] && replace=(--replace)
           .github/scripts/release/check-release-version.sh check "$VERSION" "$channel" "${replace[@]}" < "$RUNNER_TEMP/tags.txt"
-          echo "DSA $VERSION is released from ${REF#refs/heads/} on the $channel channel"
+          echo "Pixel $VERSION is released from ${REF#refs/heads/} on the $channel channel"
           echo "channel=$channel" >> "$GITHUB_OUTPUT"
           echo "image_channel=$channel" >> "$GITHUB_OUTPUT"
 
@@ -241,9 +241,9 @@ jobs:
       # missing ones before an hour of building, instead of a build step failing on them.
       - name: Check the signing secrets
         env:
-          DSA_ANDROID_KEYS_1: ${{ secrets.DSA_ANDROID_KEYS_1 }}
-          DSA_ANDROID_KEYS_2: ${{ secrets.DSA_ANDROID_KEYS_2 }}
-          DSA_RELEASE_SIGNING_KEY: ${{ secrets.DSA_RELEASE_SIGNING_KEY }}
+          PIXEL_ANDROID_KEYS_1: ${{ secrets.PIXEL_ANDROID_KEYS_1 }}
+          PIXEL_ANDROID_KEYS_2: ${{ secrets.PIXEL_ANDROID_KEYS_2 }}
+          PIXEL_RELEASE_SIGNING_KEY: ${{ secrets.PIXEL_RELEASE_SIGNING_KEY }}
         run: >
           .github/scripts/release/check-signing-secrets.sh
           "${{ inputs.rebuild_images }}" "${{ inputs.installer_version != '' }}"
@@ -266,7 +266,7 @@ jobs:
             echo "programs_exclude=[{\"arch\":\"$other\"}]" >> "$GITHUB_OUTPUT"
             echo "images_exclude=$(jq -c --arg other "$other" '(.supported_majors | max) as $newest
               | [.supported_majors[] | select(. != $newest) | {android: .}] + [{arch: $other}]' \
-              dsa/android-versions.json)" >> "$GITHUB_OUTPUT"
+              pixel/android-versions.json)" >> "$GITHUB_OUTPUT"
           else
             echo 'programs_exclude=[]' >> "$GITHUB_OUTPUT"
             echo 'images_exclude=[]' >> "$GITHUB_OUTPUT"
@@ -295,7 +295,7 @@ jobs:
       # Deletes the compiler cache a new one replaces.
       actions: write
     env:
-      DSA_GUEST_ARCH: ${{ matrix.arch }}
+      PIXEL_GUEST_ARCH: ${{ matrix.arch }}
       # What readelf calls the guest's machine.
       GUEST_MACHINE: ${{ matrix.arch == 'arm64' && 'AArch64' || 'Advanced Micro Devices X86-64' }}
       # CMake (and the graphics build's Meson) compile through ccache, whose cache is kept
@@ -337,7 +337,7 @@ jobs:
       - name: Keep the Rust build between runs
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: dsa -> target
+          workspaces: pixel -> target
           key: guest-programs-${{ matrix.arch }}
           save-if: ${{ github.ref == 'refs/heads/develop' }}
 
@@ -641,16 +641,16 @@ jobs:
       - name: Keep the agent
         run: |
           mkdir -p .scratch/agent
-          cp dsa/guest/agent/build/outputs/apk/release/dsa-agent-release-unsigned.apk .scratch/agent/DsaAgent.apk
+          cp dsa/guest/agent/build/outputs/apk/release/dsa-agent-release-unsigned.apk .scratch/agent/PixelAgent.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: guest-agent
-          path: .scratch/agent/DsaAgent.apk
+          path: .scratch/agent/PixelAgent.apk
           if-no-files-found: error
 
   # The default apps (dsa/apps), as the agent is built above: each LineageOS app fetched at its
-  # pinned commit, patched with DSA's design and package name, and built with its own Gradle
+  # pinned commit, patched with Pixel's design and package name, and built with its own Gradle
   # build into an unsigned release APK that make-image.py signs. DocumentsUI builds only in an
   # Android tree, so the image job takes it from the Framework build instead.
   default-apps:
@@ -745,7 +745,7 @@ jobs:
             # while that run's other jobs are still building or after they failed. The name
             # is that of framework.yml's framework job, the one that keeps the artifact once
             # services.jar has joined the native files.
-            android="android$(jq '.supported_majors | max' dsa/android-versions.json)"
+            android="android$(jq '.supported_majors | max' pixel/android-versions.json)"
             name="framework-$android-$DEV_ARCH-$(python3 dsa/guest/framework/framework_lock.py version "$android")"
             job="Pack the framework files (ubuntu-24.04, $android, $DEV_ARCH)"
             # A run whose services build failed still packs the native files under the same
@@ -872,12 +872,12 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           df -h /
 
-      # dsa-release, which describes and signs the images, from the last develop run's target
+      # pixel-release, which describes and signs the images, from the last develop run's target
       # folder. Every Linux job here builds the same tool, so they share one cache entry.
       - name: Keep the Rust build between runs
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: dsa -> target
+          workspaces: pixel -> target
           shared-key: release-tool
           save-if: ${{ github.ref == 'refs/heads/develop' }}
 
@@ -888,9 +888,9 @@ jobs:
 
       - name: Restore the Android keys
         env:
-          DSA_ANDROID_KEYS_1: ${{ secrets.DSA_ANDROID_KEYS_1 }}
-          DSA_ANDROID_KEYS_2: ${{ secrets.DSA_ANDROID_KEYS_2 }}
-          DSA_ANDROID_KEYS_3: ${{ secrets.DSA_ANDROID_KEYS_3 }}
+          PIXEL_ANDROID_KEYS_1: ${{ secrets.PIXEL_ANDROID_KEYS_1 }}
+          PIXEL_ANDROID_KEYS_2: ${{ secrets.PIXEL_ANDROID_KEYS_2 }}
+          PIXEL_ANDROID_KEYS_3: ${{ secrets.PIXEL_ANDROID_KEYS_3 }}
         run: dsa/guest/image/unpack-keys.sh .scratch/image-keys
 
       - uses: actions/download-artifact@v4
@@ -1074,7 +1074,7 @@ jobs:
           IMAGE_CHANNEL: ${{ needs.channel.outputs.image_channel }}
         run: |
           # The published releases: a Development build in a fork must be newer than them too,
-          # or the installed DSA would not take its image.
+          # or the installed Pixel would not take its image.
           gh api --paginate "repos/$OFFICIAL_REPOSITORY/releases?per_page=100" --jq '.[].tag_name' > "$RUNNER_TEMP/tags.txt"
           revision="$(uv run dsa/guest/image/make-image.py --major ${{ matrix.android }} --arch ${{ matrix.arch }} --next-revision --channel "$IMAGE_CHANNEL" < "$RUNNER_TEMP/tags.txt")"
           echo "the image is revision $revision"
@@ -1101,7 +1101,7 @@ jobs:
           --camera .scratch/camera/dsa-camera
           --power-hal .scratch/power-hal
           --gnss-hal .scratch/gnss-hal/dsa-gnss
-          --agent .scratch/agent/DsaAgent.apk
+          --agent .scratch/agent/PixelAgent.apk
           --default-apps .scratch/default-apps
           --aapt2 .scratch/build-tools/aapt2
           ${{ steps.translator.outputs.args }}
@@ -1117,21 +1117,21 @@ jobs:
       # every host on SCSI, so that stops the build. Only an image with no direct_mapped entry
       # at all is meant to go without the mode.
       - name: Record the hashes of the system disk the host makes
-        working-directory: dsa
+        working-directory: pixel
         run: |
-          cargo build -q --release -p dsa-host-core --bin dsa-release
+          cargo build -q --release -p pixel-host-core --bin pixel-release
           dir="$(echo target/image/*/)"
           if ! jq -e 'has("direct_mapped")' "$dir/image.json" > /dev/null; then
             echo "::notice::the image declares no direct-mapped mode, so it has no system disk for it"
             exit 0
           fi
-          if ! target/release/dsa-release direct-mapped "$dir"; then
+          if ! target/release/pixel-release direct-mapped "$dir"; then
             echo "::error::the image declares the direct-mapped mode, but its system disk could not be described, so it would boot without the mode"
             exit 1
           fi
           jq '{direct_mapped, system_disk_raw}' "$dir/image.json"
           if ! jq -e '.direct_mapped.system_disk and .system_disk_raw' "$dir/image.json" > /dev/null; then
-            echo "::error::image.json lacks direct_mapped.system_disk or system_disk_raw after dsa-release direct-mapped"
+            echo "::error::image.json lacks direct_mapped.system_disk or system_disk_raw after pixel-release direct-mapped"
             exit 1
           fi
 
@@ -1142,7 +1142,7 @@ jobs:
       # release anywhere else, and this keeps it so if that check ever moves.
       - name: Publish the image
         id: publish
-        if: ${{ !inputs.dev_build && github.repository == 'thisisthepy/desktop-subsystem-for-android' }}
+        if: ${{ !inputs.dev_build && github.repository == 'Guiruo/desktop-subsystem-for-android' }}
         env:
           IMAGE_CHANNEL: ${{ needs.channel.outputs.image_channel }}
         run: |
@@ -1179,7 +1179,7 @@ jobs:
           [[ "$IMAGE_CHANNEL" == prerelease ]] && flags+=(--prerelease)
           gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" "${flags[@]}" \
             --title "Android image $version" \
-            --notes "Android image $version for Desktop Subsystem for Android. The service downloads it through the signed list in the release \"images\"."
+            --notes "Android image $version for Pixel for Windows. The service downloads it through the signed list in the release \"images\"."
           echo "dir=$dir" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
@@ -1217,19 +1217,19 @@ jobs:
           compression-level: 0
 
       - name: Describe the image for the list
-        working-directory: dsa
+        working-directory: pixel
         env:
           TAG: ${{ steps.publish.outputs.tag }}
           DIR: ${{ steps.publish.outputs.dir || steps.keep.outputs.dir }}
           DEV_BASE: ${{ steps.keep.outputs.base }}
         run: |
-          cargo build -q --release -p dsa-host-core --bin dsa-release
+          cargo build -q --release -p pixel-host-core --bin pixel-release
           if [[ -n "$TAG" ]]; then
             base="https://github.com/${{ github.repository }}/releases/download/$TAG"
           else
             base="$DEV_BASE"
           fi
-          target/release/dsa-release image-entry "$base" "../$DIR" > ../entry-${{ matrix.android }}-${{ matrix.arch }}.json
+          target/release/pixel-release image-entry "$base" "../$DIR" > ../entry-${{ matrix.android }}-${{ matrix.arch }}.json
           cat ../entry-${{ matrix.android }}-${{ matrix.arch }}.json
 
       - uses: actions/upload-artifact@v4
@@ -1259,12 +1259,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # dsa-release, which describes and signs the images, from the last develop run's target
+      # pixel-release, which describes and signs the images, from the last develop run's target
       # folder. Every Linux job here builds the same tool, so they share one cache entry.
       - name: Keep the Rust build between runs
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: dsa -> target
+          workspaces: pixel -> target
           shared-key: release-tool
           save-if: ${{ github.ref == 'refs/heads/develop' }}
 
@@ -1277,7 +1277,7 @@ jobs:
       # One list per host architecture, so a host never picks an image it cannot boot, and
       # per release channel, so a computer on the stable channel never gets a pre-release
       # image:
-      #   images.json, images-arm64.json          stable images only: every installed DSA
+      #   images.json, images-arm64.json          stable images only: every installed Pixel
       #                                           reads these, the stable computers alone
       #   images-prerelease.json,                 the stable images and the pre-release ones,
       #   images-prerelease-arm64.json            which computers on the pre-release channel
@@ -1330,9 +1330,9 @@ jobs:
                 ;;
             esac
             for list in "${lists[@]}"; do
-              # The supported versions are written once, in dsa/android-versions.json; an image
+              # The supported versions are written once, in pixel/android-versions.json; an image
               # of another version is a mistake in the inputs, not a version to offer.
-              jq -n --slurpfile versions dsa/android-versions.json \
+              jq -n --slurpfile versions pixel/android-versions.json \
                 --slurpfile images ".scratch/images-$arch.json" \
                 '{format: 1, supported_majors: ($versions[0].supported_majors | unique), images: $images[0]}' \
                 > "$list"
@@ -1370,26 +1370,26 @@ jobs:
 
       - name: Sign and check the lists
         id: sign
-        working-directory: dsa
+        working-directory: pixel
         env:
-          SIGNING_KEY: ${{ secrets.DSA_RELEASE_SIGNING_KEY }}
+          SIGNING_KEY: ${{ secrets.PIXEL_RELEASE_SIGNING_KEY }}
         run: |
           if [[ -z "$SIGNING_KEY" ]]; then
-            echo "::error::The DSA_RELEASE_SIGNING_KEY secret is not set; see the top of this workflow." >&2
+            echo "::error::The PIXEL_RELEASE_SIGNING_KEY secret is not set; see the top of this workflow." >&2
             exit 1
           fi
-          cargo build -q --release -p dsa-host-core --bin dsa-release
+          cargo build -q --release -p pixel-host-core --bin pixel-release
           umask 077
           key="$RUNNER_TEMP/release.key"
           printf '%s\n' "$SIGNING_KEY" > "$key"
-          public="$(target/release/dsa-release public-key "$key")"
+          public="$(target/release/pixel-release public-key "$key")"
           # The published stable lists a pre-release list takes its stable images from were
           # signed with this key, or their images are not taken into a list it signs.
           for published in ../.scratch/published-lists/images*.json; do
             [[ -f "$published" ]] || continue
-            if ! target/release/dsa-release verify "$public" "$published"; then
+            if ! target/release/pixel-release verify "$public" "$published"; then
               rm -f "$key"
-              echo "::error::the published $(basename "$published") is not signed with DSA_RELEASE_SIGNING_KEY, so its images are not taken into the pre-release list" >&2
+              echo "::error::the published $(basename "$published") is not signed with PIXEL_RELEASE_SIGNING_KEY, so its images are not taken into the pre-release list" >&2
               exit 1
             fi
           done
@@ -1397,11 +1397,11 @@ jobs:
           # images-prerelease.json and images-prerelease-arm64.json.
           lists=(../images*.json)
           for list in "${lists[@]}"; do
-            target/release/dsa-release sign "$key" "$list"
+            target/release/pixel-release sign "$key" "$list"
           done
           rm -f "$key"
           for list in "${lists[@]}"; do
-            target/release/dsa-release verify "$public" "$list"
+            target/release/pixel-release verify "$public" "$list"
           done
           echo "The service trusts these lists with the public key $public"
           echo "public_key=$public" >> "$GITHUB_OUTPUT"
@@ -1422,7 +1422,7 @@ jobs:
       # A stable release publishes all four lists; a pre-release the pre-release lists only, so
       # the stable lists that installed stable computers read never name a pre-release image.
       - name: Publish the lists
-        if: ${{ !inputs.dev_build && github.repository == 'thisisthepy/desktop-subsystem-for-android' }}
+        if: ${{ !inputs.dev_build && github.repository == 'Guiruo/desktop-subsystem-for-android' }}
         env:
           IMAGE_CHANNEL: ${{ needs.channel.outputs.image_channel }}
         run: |
@@ -1449,7 +1449,7 @@ jobs:
           else
             gh release create images "${uploads[@]}" --target "$GITHUB_SHA" --latest=false \
               --title "Android image list" \
-              --notes "The signed list of Android images the Desktop Subsystem for Android service reads."
+              --notes "The signed list of Android images the Pixel for Windows service reads."
           fi
 
   # Instead of kernel, image and list: what the installer needs, from the published release.
@@ -1472,26 +1472,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # dsa-release, which describes and signs the images, from the last develop run's target
+      # pixel-release, which describes and signs the images, from the last develop run's target
       # folder. Every Linux job here builds the same tool, so they share one cache entry.
       - name: Keep the Rust build between runs
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: dsa -> target
+          workspaces: pixel -> target
           shared-key: release-tool
           save-if: ${{ github.ref == 'refs/heads/develop' }}
 
       - name: Check the published list
         id: list
-        working-directory: dsa
+        working-directory: pixel
         env:
-          SIGNING_KEY: ${{ secrets.DSA_RELEASE_SIGNING_KEY }}
+          SIGNING_KEY: ${{ secrets.PIXEL_RELEASE_SIGNING_KEY }}
         run: |
           if [[ -z "$SIGNING_KEY" ]]; then
-            echo "::error::The DSA_RELEASE_SIGNING_KEY secret is not set; see the top of this workflow." >&2
+            echo "::error::The PIXEL_RELEASE_SIGNING_KEY secret is not set; see the top of this workflow." >&2
             exit 1
           fi
-          # The official repository's list, which every installed DSA reads, also when this
+          # The official repository's list, which every installed Pixel reads, also when this
           # is a Development build in a fork. A pre-release takes its kernel from the
           # pre-release list, which names the newest images, once one is published.
           gh release download images --repo "$OFFICIAL_REPOSITORY" --pattern 'images.json*' --dir ..
@@ -1499,18 +1499,18 @@ jobs:
             gh release download images --repo "$OFFICIAL_REPOSITORY" --pattern 'images-prerelease.json*' --dir .. \
               || echo "no pre-release image list is published yet; the kernel comes from images.json"
           fi
-          cargo build -q --release -p dsa-host-core --bin dsa-release
+          cargo build -q --release -p pixel-host-core --bin pixel-release
           umask 077
           key="$RUNNER_TEMP/release.key"
           printf '%s\n' "$SIGNING_KEY" > "$key"
-          public="$(target/release/dsa-release public-key "$key")"
+          public="$(target/release/pixel-release public-key "$key")"
           rm -f "$key"
-          if ! target/release/dsa-release verify "$public" ../images.json; then
-            echo "::error::The image list $OFFICIAL_REPOSITORY published is not signed by the DSA_RELEASE_SIGNING_KEY secret of ${GITHUB_REPOSITORY}. The installer trusts that key and reads that list, so it would take no image and no update; a fork needs the official repository's DSA_RELEASE_SIGNING_KEY." >&2
+          if ! target/release/pixel-release verify "$public" ../images.json; then
+            echo "::error::The image list $OFFICIAL_REPOSITORY published is not signed by the PIXEL_RELEASE_SIGNING_KEY secret of ${GITHUB_REPOSITORY}. The installer trusts that key and reads that list, so it would take no image and no update; a fork needs the official repository's PIXEL_RELEASE_SIGNING_KEY." >&2
             exit 1
           fi
-          if [[ -f ../images-prerelease.json ]] && ! target/release/dsa-release verify "$public" ../images-prerelease.json; then
-            echo "::error::The pre-release image list $OFFICIAL_REPOSITORY published is not signed by the DSA_RELEASE_SIGNING_KEY secret of ${GITHUB_REPOSITORY}." >&2
+          if [[ -f ../images-prerelease.json ]] && ! target/release/pixel-release verify "$public" ../images-prerelease.json; then
+            echo "::error::The pre-release image list $OFFICIAL_REPOSITORY published is not signed by the PIXEL_RELEASE_SIGNING_KEY secret of ${GITHUB_REPOSITORY}." >&2
             exit 1
           fi
           echo "public_key=$public" >> "$GITHUB_OUTPUT"
@@ -1556,7 +1556,7 @@ jobs:
     name: Build and publish the installer (windows-latest)
     # After the list, or after published when the images are not rebuilt.
     if: >-
-      ${{ !cancelled() && !inputs.dev_build && github.repository == 'thisisthepy/desktop-subsystem-for-android' &&
+      ${{ !cancelled() && !inputs.dev_build && github.repository == 'Guiruo/desktop-subsystem-for-android' &&
           inputs.installer_version != '' && needs.channel.result == 'success' &&
           (needs.list.result == 'success' || needs.published.result == 'success') }}
     needs: [kernel, list, published, channel]
@@ -1598,18 +1598,18 @@ jobs:
         run: |
           $version = '${{ inputs.installer_version }}'
           # The asset says what it is, its version, and what it runs on. "win" names the
-          # system without the Microsoft mark, which no DSA file name carries.
-          $asset = "DSA-v$version-win-x64-setup.exe"
+          # system without the Microsoft mark, which no Pixel file name carries.
+          $asset = "Pixel-v$version-win-x64-setup.exe"
           $out = New-Item -ItemType Directory -Force dsa\target\release-assets
           Copy-Item "dsa/target/installer/setup-$version.exe" (Join-Path $out $asset)
           $hash = (Get-FileHash (Join-Path $out $asset) -Algorithm SHA256).Hash.ToLowerInvariant()
           $sums = "$hash  $asset`n"
           # One preset installer per supported major (a17, a16): the same build, fixed to that
-          # Android major. Named DSA-v<version>-a<major>-win-x64-setup.exe.
+          # Android major. Named Pixel-v<version>-a<major>-win-x64-setup.exe.
           $assets = @((Join-Path $out $asset))
           $presetRows = ""
           foreach ($major in ($env:PRESET_MAJORS -split ' ' | Where-Object { $_ })) {
-            $presetAsset = "DSA-v$version-a$major-win-x64-setup.exe"
+            $presetAsset = "Pixel-v$version-a$major-win-x64-setup.exe"
             Copy-Item "dsa/target/installer/setup-a$major-$version.exe" (Join-Path $out $presetAsset)
             $presetHash = (Get-FileHash (Join-Path $out $presetAsset) -Algorithm SHA256).Hash.ToLowerInvariant()
             $sums += "$presetHash  $presetAsset`n"
@@ -1617,20 +1617,20 @@ jobs:
             $presetRows += "| ``a$major`` | **$presetAsset** | Android $major fixed: stays on Android $major and takes its security and image updates, never a newer Android on its own |`n"
           }
           Set-Content -NoNewline -Encoding ascii (Join-Path $out SHA256SUMS.txt) $sums
-          # Only setup.exe: it carries the package (dsa-<version>.msi) inside, and
+          # Only setup.exe: it carries the package (pixel-<version>.msi) inside, and
           # wix burn extract takes it out for msiexec-based deployments.
           $notes = @"
           ## Install
 
-          Download **$asset** and run it. Setup installs the DSA service and the ``dsa`` command, and the service then downloads the newest supported Android image (Android ${{ needs.list.outputs.newest_major || needs.published.outputs.newest_major }}) in the background.
+          Download **$asset** and run it. Setup installs the Pixel service and the ``pixel`` command, and the service then downloads the newest supported Android image (Android ${{ needs.list.outputs.newest_major || needs.published.outputs.newest_major }}) in the background.
 
           - Needs 64-bit Windows 10 1803 or later, or Windows 11, with Virtual Machine Platform turned on.
-          - ``dsa status`` shows the download; ``dsa start --wait`` starts Android once it is in.
+          - ``pixel status`` shows the download; ``pixel start --wait`` starts Android once it is in.
           - SHA-256: ``$hash`` (also in SHA256SUMS.txt)
 
           ### Installers per Android version
 
-          The default installer follows the newest Android. To run this DSA with an older Android, take the installer that names it. The settings app can change the version later.
+          The default installer follows the newest Android. To run this Pixel with an older Android, take the installer that names it. The settings app can change the version later.
 
           | Name | File | Android |
           | --- | --- | --- |
@@ -1656,7 +1656,7 @@ jobs:
           $channelFlags = @()
           if ($env:CHANNEL -eq 'prerelease') { $channelFlags += '--prerelease' }
           gh release create "v$version" @assets (Join-Path $out SHA256SUMS.txt) $kernelSource --target $env:GITHUB_SHA `
-            --title "DSA v$version" --notes $notes --generate-notes @channelFlags
+            --title "Pixel v$version" --notes $notes --generate-notes @channelFlags
           if ($LASTEXITCODE -ne 0) { throw "publishing the installer failed" }
 
       # The installed services read this list to update themselves to this version. It
@@ -1664,16 +1664,16 @@ jobs:
       # image list's key.
       - name: Write, sign and check the program list
         env:
-          SIGNING_KEY: ${{ secrets.DSA_RELEASE_SIGNING_KEY }}
+          SIGNING_KEY: ${{ secrets.PIXEL_RELEASE_SIGNING_KEY }}
         run: |
-          if (-not $env:SIGNING_KEY) { throw "The DSA_RELEASE_SIGNING_KEY secret is not set; see the top of this workflow." }
+          if (-not $env:SIGNING_KEY) { throw "The PIXEL_RELEASE_SIGNING_KEY secret is not set; see the top of this workflow." }
           $version = '${{ inputs.installer_version }}'
           # The asset the step above published, under its release name.
-          $asset = "DSA-v$version-win-x64-setup.exe"
+          $asset = "Pixel-v$version-win-x64-setup.exe"
           $url = "https://github.com/${{ github.repository }}/releases/download/v$version/$asset"
-          Push-Location dsa
-          cargo build -q --release -p dsa-host-core --bin dsa-release
-          if ($LASTEXITCODE -ne 0) { throw "building dsa-release failed" }
+          Push-Location pixel
+          cargo build -q --release -p pixel-host-core --bin pixel-release
+          if ($LASTEXITCODE -ne 0) { throw "building pixel-release failed" }
           Pop-Location
           $tool = "dsa\target\release\dsa-release.exe"
           $list = & $tool program $version $url "dsa\target\release-assets\$asset"
@@ -1701,7 +1701,7 @@ jobs:
 
   # A development build's installer: built by the same action as the release's, beside the
   # image rather than after it (the trust key comes from the published job), and kept as an
-  # artifact. It reads the published lists like any installed DSA, so the computer it is
+  # artifact. It reads the published lists like any installed Pixel, so the computer it is
   # installed on takes the release it leads up to, which is newer, as an update.
   dev-installer:
     name: Build the installer for the Development build (windows-latest)
@@ -1740,7 +1740,7 @@ jobs:
       - name: Keep the installer for the Development build
         run: |
           $version = '${{ inputs.installer_version }}'
-          $asset = "DSA-v$version-win-x64-setup.exe"
+          $asset = "Pixel-v$version-win-x64-setup.exe"
           $out = (New-Item -ItemType Directory -Force .scratch\development-installer).FullName
           Copy-Item "dsa/target/installer/setup-$version.exe" (Join-Path $out $asset)
           $hash = (Get-FileHash (Join-Path $out $asset) -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -1755,18 +1755,18 @@ jobs:
       # against it with the installed service's trusted keys before it runs it.
       - name: Write, sign and check the program list for the Development build
         env:
-          SIGNING_KEY: ${{ secrets.DSA_RELEASE_SIGNING_KEY }}
+          SIGNING_KEY: ${{ secrets.PIXEL_RELEASE_SIGNING_KEY }}
         run: |
-          if (-not $env:SIGNING_KEY) { throw "The DSA_RELEASE_SIGNING_KEY secret is not set; see the top of this workflow." }
+          if (-not $env:SIGNING_KEY) { throw "The PIXEL_RELEASE_SIGNING_KEY secret is not set; see the top of this workflow." }
           $version = '${{ inputs.installer_version }}'
-          $asset = "DSA-v$version-win-x64-setup.exe"
+          $asset = "Pixel-v$version-win-x64-setup.exe"
           $out = (Resolve-Path .scratch\development-installer).Path
           # Where the setup file is: this run's artifact. The install script reads it from the
           # downloaded artifact by name.
           $url = "https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}/$asset"
-          Push-Location dsa
-          cargo build -q --release -p dsa-host-core --bin dsa-release
-          if ($LASTEXITCODE -ne 0) { throw "building dsa-release failed" }
+          Push-Location pixel
+          cargo build -q --release -p pixel-host-core --bin pixel-release
+          if ($LASTEXITCODE -ne 0) { throw "building pixel-release failed" }
           Pop-Location
           $tool = "dsa\target\release\dsa-release.exe"
           $list = & $tool program $version $url (Join-Path $out $asset)
@@ -1802,7 +1802,7 @@ jobs:
   # when the images were rebuilt, otherwise from the newest published arm64 image.
   installer-arm64:
     name: Build and publish the ARM64 installer (windows-11-arm)
-    if: ${{ !cancelled() && github.repository == 'thisisthepy/desktop-subsystem-for-android' && needs.installer.result == 'success' }}
+    if: ${{ !cancelled() && github.repository == 'Guiruo/desktop-subsystem-for-android' && needs.installer.result == 'success' }}
     needs: [kernel, list, published, channel, installer]
     runs-on: windows-11-arm
     timeout-minutes: 45
@@ -1828,7 +1828,7 @@ jobs:
       - name: Keep the Rust build between runs
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: dsa -> target
+          workspaces: pixel -> target
           key: release-installer-arm64
           save-if: ${{ github.ref == 'refs/heads/develop' }}
 
@@ -1847,9 +1847,9 @@ jobs:
 
       - name: Build the release tool
         run: |
-          Push-Location dsa
-          cargo build -q --release -p dsa-host-core --bin dsa-release
-          if ($LASTEXITCODE -ne 0) { throw "building dsa-release failed" }
+          Push-Location pixel
+          cargo build -q --release -p pixel-host-core --bin pixel-release
+          if ($LASTEXITCODE -ne 0) { throw "building pixel-release failed" }
           Pop-Location
 
       - name: Take the arm64 kernel
@@ -1914,7 +1914,7 @@ jobs:
           PRESET_MAJORS: ${{ needs.list.outputs.preset_majors || needs.published.outputs.preset_majors }}
         run: |
           $version = '${{ inputs.installer_version }}'
-          $asset = "DSA-v$version-win-arm64-setup.exe"
+          $asset = "Pixel-v$version-win-arm64-setup.exe"
           $out = (New-Item -ItemType Directory -Force dsa\target\release-assets).FullName
           Copy-Item "dsa/target/installer/setup-$version.exe" (Join-Path $out $asset)
           $hash = (Get-FileHash (Join-Path $out $asset) -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -1922,9 +1922,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "the release v$version has no SHA256SUMS.txt" }
           Add-Content -NoNewline -Encoding ascii (Join-Path $out SHA256SUMS.txt) "$hash  $asset`n"
           $assets = @((Join-Path $out $asset))
-          # The ARM64 preset installers, named DSA-v<version>-a<major>-win-arm64-setup.exe.
+          # The ARM64 preset installers, named Pixel-v<version>-a<major>-win-arm64-setup.exe.
           foreach ($major in ($env:PRESET_MAJORS -split ' ' | Where-Object { $_ })) {
-            $presetAsset = "DSA-v$version-a$major-win-arm64-setup.exe"
+            $presetAsset = "Pixel-v$version-a$major-win-arm64-setup.exe"
             Copy-Item "dsa/target/installer/setup-a$major-$version.exe" (Join-Path $out $presetAsset)
             $presetHash = (Get-FileHash (Join-Path $out $presetAsset) -Algorithm SHA256).Hash.ToLowerInvariant()
             Add-Content -NoNewline -Encoding ascii (Join-Path $out SHA256SUMS.txt) "$presetHash  $presetAsset`n"
@@ -1945,11 +1945,11 @@ jobs:
       # The ARM64 services update from this list, which names the ARM64 setup file.
       - name: Write, sign, check and publish the ARM64 program list
         env:
-          SIGNING_KEY: ${{ secrets.DSA_RELEASE_SIGNING_KEY }}
+          SIGNING_KEY: ${{ secrets.PIXEL_RELEASE_SIGNING_KEY }}
         run: |
-          if (-not $env:SIGNING_KEY) { throw "The DSA_RELEASE_SIGNING_KEY secret is not set; see the top of this workflow." }
+          if (-not $env:SIGNING_KEY) { throw "The PIXEL_RELEASE_SIGNING_KEY secret is not set; see the top of this workflow." }
           $version = '${{ inputs.installer_version }}'
-          $asset = "DSA-v$version-win-arm64-setup.exe"
+          $asset = "Pixel-v$version-win-arm64-setup.exe"
           $url = "https://github.com/${{ github.repository }}/releases/download/v$version/$asset"
           $tool = "dsa\target\release\dsa-release.exe"
           $list = & $tool program $version $url "dsa\target\release-assets\$asset"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The image CI builds DSA's camera HAL, checks it starts on the image, and installs it.
+# The image CI builds Pixel's camera HAL, checks it starts on the image, and installs it.
 set -euo pipefail
 
 workflow="$(cd "$(dirname "$0")/../.." && pwd)/.github/workflows/test-image.yml"

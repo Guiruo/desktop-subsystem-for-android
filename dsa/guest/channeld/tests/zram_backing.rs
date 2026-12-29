@@ -3,7 +3,7 @@
 
 use std::time::Duration;
 
-use dsa_guest_channeld::zram_backing::{
+use pixel_guest_channeld::zram_backing::{
     crypt_params, crypt_sectors, disk_reads, dm, gone, is_kept, no_partition, partition_of, runs,
     swap_entry, swap_type, swappable_ranges, DiskReads, KeptProcess, Partition, RunReport, Step,
     EAGAIN, EIO, ENOSPC, KEY_BYTES, MAPPING_NAME, PARTITION_NAME,

@@ -26,8 +26,8 @@ rust-version = "1.85"
 publish = false
 
 [workspace.dependencies]
-dsa-transport = { path = "protocol/transport" }
-dsa-protocol-schema = { path = "protocol/schema" }
-dsa-protocol = { path = "protocol/rust" }
-dsa-host-core = { path = "host/core" }
+pixel-transport = { path = "protocol/transport" }
+pixel-protocol-schema = { path = "protocol/schema" }
+pixel-protocol = { path = "protocol/rust" }
+pixel-host-core = { path = "host/core" }
 prost = "0.14"

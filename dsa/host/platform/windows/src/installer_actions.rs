@@ -1,9 +1,9 @@
-//! What installing and upgrading need from dsa-hostd besides copying files.
+//! What installing and upgrading need from pixel-hostd besides copying files.
 //!
-//! Before the package replaces its files, every DSA program still running from them has to
-//! go, in every user's session: the window manager (`dsa-wm.exe`), the graphics renderer it
-//! starts (`dsa-gfx.exe`, which holds `gfxstream_backend.dll` open), the app window host and the
-//! copies of it made for each Android app (in each user's `%LOCALAPPDATA%\DSA\apps`), and the
+//! Before the package replaces its files, every Pixel program still running from them has to
+//! go, in every user's session: the window manager (`pixel-wm.exe`), the graphics renderer it
+//! starts (`pixel-gfx.exe`, which holds `gfxstream_backend.dll` open), the app window host and the
+//! copies of it made for each Android app (in each user's `%LOCALAPPDATA%\Pixel\apps`), and the
 //! settings app. A program left running keeps its file in use, so Windows Installer cannot
 //! replace it, and an old window manager then holds its single-instance lock against the new
 //! one and speaks an older local API to the new service.
@@ -14,21 +14,46 @@
 use std::path::{Path, PathBuf};
 
 /// The programs in the program folder that run in a user's session and are ended. The
-/// service is stopped by Windows Installer itself, and `dsa.exe` is left alone: it may be
-/// the very command (`dsa update`) that is waiting for this installation to finish.
+/// service is stopped by Windows Installer itself, and `pixel.exe` is left alone: it may be
+/// the very command (`pixel update`) that is waiting for this installation to finish.
 const SESSION_PROGRAMS: [&str; 5] = [
-    "dsa-wm.exe",
-    "dsa-gfx.exe",
-    "dsa-compositor.exe",
-    "dsa-app-window.exe",
-    "dsasettings.exe",
+    "pixel-wm.exe",
+    "pixel-gfx.exe",
+    "pixel-app-window.exe",
+    "pixelsettings.exe",
+    "pixelapkinstaller.exe",
 ];
 
-/// Whether the program at `image` is one of DSA's that runs in a user's session: the window
+/// The old DSA programs of the same kind, ended by the migration from DSA before its data
+/// is copied, so no old window manager holds the old disk or the single-instance lock.
+const LEGACY_SESSION_PROGRAMS: [&str; 5] = [
+    "dsa-wm.exe",
+    "dsa-gfx.exe",
+    "dsa-app-window.exe",
+    "dsasettings.exe",
+    "dsaapkinstaller.exe",
+];
+
+/// Whether the program at `image` is one of Pixel's that runs in a user's session: the window
 /// manager, the app window host or the settings app in the program folder (or below it), or
 /// any program in one of the users' app window folders. Paths are compared without regard to
 /// case and to the separator, as Windows compares them.
-pub fn is_dsa_program(image: &Path, program_folder: &Path, app_folders: &[PathBuf]) -> bool {
+pub fn is_pixel_program(image: &Path, program_folder: &Path, app_folders: &[PathBuf]) -> bool {
+    is_program(image, program_folder, app_folders, &SESSION_PROGRAMS)
+}
+
+/// Whether the program at `image` is one of the old DSA session programs, in the old
+/// program folder or in a user's old app window folder.
+pub fn is_legacy_program(image: &Path, program_folder: &Path, app_folders: &[PathBuf]) -> bool {
+    is_program(image, program_folder, app_folders, &LEGACY_SESSION_PROGRAMS)
+}
+
+fn is_program(
+    image: &Path,
+    program_folder: &Path,
+    app_folders: &[PathBuf],
+    names: &[&str],
+) -> bool {
     let image = normalised(image);
     let below = |folder: &str| {
         !folder.is_empty()
@@ -37,7 +62,7 @@ pub fn is_dsa_program(image: &Path, program_folder: &Path, app_folders: &[PathBu
             && image[folder.len()..].starts_with('\\')
     };
     let name = image.rsplit('\\').next().unwrap_or_default();
-    let in_program = below(&normalised(program_folder)) && SESSION_PROGRAMS.contains(&name);
+    let in_program = below(&normalised(program_folder)) && names.contains(&name);
     in_program || app_folders.iter().any(|folder| below(&normalised(folder)))
 }
 
@@ -63,11 +88,44 @@ pub fn app_folders_of_every_user() -> Vec<PathBuf> {
     folders
 }
 
-/// Ends every DSA program running from `program_folder` or from a user's app window folder,
+/// The old DSA app window folders of every user with a profile
+/// (`%LOCALAPPDATA%\DSA\apps`).
+#[cfg(windows)]
+pub fn legacy_app_folders_of_every_user() -> Vec<PathBuf> {
+    use crate::paths::{default_local_app_data, legacy_user_root, UserRoot};
+    let mut folders = Vec::new();
+    for (sid, profile) in crate::profile::profiles() {
+        let default_local = default_local_app_data(&profile);
+        let local = crate::profile::local_app_data(&sid).unwrap_or_else(|_| default_local.clone());
+        for local in [local, default_local] {
+            if let Some(legacy) = legacy_user_root(&UserRoot::in_local_app_data(&local)) {
+                let apps = legacy.apps();
+                if !folders.contains(&apps) {
+                    folders.push(apps);
+                }
+            }
+        }
+    }
+    folders
+}
+
+/// Ends every Pixel program running from `program_folder` or from a user's app window folder,
 /// in every session, and waits for each to be gone. Returns what could not be ended, to
 /// report; the installer goes on either way, and asks for a restart if a file stays in use.
 #[cfg(windows)]
-pub fn stop_dsa_programs(program_folder: &Path) -> Vec<String> {
+pub fn stop_pixel_programs(program_folder: &Path) -> Vec<String> {
+    stop_programs(program_folder, &app_folders_of_every_user(), false)
+}
+
+/// Ends every old DSA program running from the old `program_folder` or from a user's old
+/// app window folder, as [`stop_pixel_programs`] does for Pixel's.
+#[cfg(windows)]
+pub fn stop_legacy_programs(program_folder: &Path) -> Vec<String> {
+    stop_programs(program_folder, &legacy_app_folders_of_every_user(), true)
+}
+
+#[cfg(windows)]
+fn stop_programs(program_folder: &Path, apps: &[PathBuf], legacy: bool) -> Vec<String> {
     use windows_sys::Win32::Foundation::{CloseHandle, INVALID_HANDLE_VALUE, WAIT_OBJECT_0};
     use windows_sys::Win32::System::Diagnostics::ToolHelp::{
         CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W,
@@ -78,7 +136,6 @@ pub fn stop_dsa_programs(program_folder: &Path) -> Vec<String> {
         PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE,
     };
 
-    let apps = app_folders_of_every_user();
     let own = std::process::id();
     let mut problems = Vec::new();
     // SAFETY: a snapshot of every process, closed below.
@@ -114,7 +171,12 @@ pub fn stop_dsa_programs(program_folder: &Path) -> Vec<String> {
                 };
                 if named != 0 {
                     let image = PathBuf::from(String::from_utf16_lossy(&name[..length as usize]));
-                    if is_dsa_program(&image, program_folder, &apps) {
+                    let ours = if legacy {
+                        is_legacy_program(&image, program_folder, apps)
+                    } else {
+                        is_pixel_program(&image, program_folder, apps)
+                    };
+                    if ours {
                         // SAFETY: a process handle opened with the right to end it.
                         let ended = unsafe { TerminateProcess(process, 1) } != 0;
                         // SAFETY: the same handle, opened with the right to wait on it.

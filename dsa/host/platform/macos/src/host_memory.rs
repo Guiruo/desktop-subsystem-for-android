@@ -4,12 +4,12 @@
 //! `com.apple.Virtualization.VirtualMachine`, which launchd starts and Activity Monitor
 //! shows. Its parent is launchd, not the agent, so the agent tells its VM's process apart by
 //! which one appeared when it started the VM ([`vm_processes`] before and after). The user's
-//! window manager (`dsa-wm`) and the graphics renderer it starts (`dsa-gfx`) are found by
+//! window manager (`pixel-wm`) and the graphics renderer it starts (`pixel-gfx`) are found by
 //! name among the user's processes.
 
 use std::sync::{Arc, Mutex};
 
-use dsa_host_core::memory::{HostMemory, HostProcessMemory, HostRole};
+use pixel_host_core::memory::{HostMemory, HostProcessMemory, HostRole};
 
 /// The name of the framework's VM process.
 pub const VM_PROCESS: &str = "com.apple.Virtualization.VirtualMachine";
@@ -48,8 +48,8 @@ pub fn vm_processes() -> Vec<i32> {
 /// manager, or the graphics renderer it starts.
 pub fn role_of(name: &str) -> Option<HostRole> {
     match name {
-        "dsa-wm" => Some(HostRole::WindowManager),
-        "dsa-gfx" => Some(HostRole::Renderer),
+        "pixel-wm" => Some(HostRole::WindowManager),
+        "pixel-gfx" => Some(HostRole::Renderer),
         _ => None,
     }
 }
@@ -151,8 +151,8 @@ mod tests {
 
     #[test]
     fn nfr5_the_renderers_memory_shows_under_its_own_process() {
-        assert_eq!(role_of("dsa-gfx"), Some(HostRole::Renderer));
-        assert_eq!(role_of("dsa-wm"), Some(HostRole::WindowManager));
+        assert_eq!(role_of("pixel-gfx"), Some(HostRole::Renderer));
+        assert_eq!(role_of("pixel-wm"), Some(HostRole::WindowManager));
         assert_eq!(role_of("Finder"), None);
     }
 }

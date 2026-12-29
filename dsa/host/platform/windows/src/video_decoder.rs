@@ -3,18 +3,18 @@
 //! Each decoder is a Media Foundation transform (the H.264, HEVC, VP9 or AV1 video decoder
 //! Windows has) given a Direct3D 11 device, which makes it decode on the GPU's video engine
 //! (DXVA) rather than on the processor. Each picture comes out as an NV12 texture, which is
-//! read back and handed to the core ([`dsa_host_core::video`]) to send to the guest.
+//! read back and handed to the core ([`pixel_host_core::video`]) to send to the guest.
 //!
 //! A format is offered to the guest only when its decoder takes the Direct3D device: one
 //! that would decode on the processor is left to the guest's own software decoder, which
 //! costs the same and keeps the host's processor free.
 //!
 //! Where each picture lies in the decoder's surface (the chroma plane's row, the visible size)
-//! is decided by [`dsa_host_core::video_layout`], which every host shares and which is tested
+//! is decided by [`pixel_host_core::video_layout`], which every host shares and which is tested
 //! on every platform; the rest is Windows only.
 
-use dsa_host_core::video::Picture;
-use dsa_host_core::video_layout::{picture_from_surface, SurfaceFormat};
+use pixel_host_core::video::Picture;
+use pixel_host_core::video_layout::{picture_from_surface, SurfaceFormat};
 
 /// Copies the visible `width` by `height` of an NV12 picture whose rows are `pitch` bytes
 /// apart and whose chroma plane starts `plane_rows` rows after the luma plane (the decoder
@@ -38,7 +38,7 @@ pub fn picture_from_planes(
     )
 }
 
-use dsa_host_core::video::Codec;
+use pixel_host_core::video::Codec;
 
 /// The argument that makes the window manager find the formats this computer decodes on its
 /// GPU and print them, one line each (see [`probe_line`]), then end. The window manager runs
@@ -77,15 +77,15 @@ mod system {
     use std::sync::{Arc, Mutex, OnceLock, Weak};
     use std::time::Instant;
 
-    use dsa_host_core::video::{
+    use pixel_host_core::video::{
         Codec, CodecSupport, DecoderReport, Packet, Picture, VideoDecoder, VideoDecoders,
     };
-    use dsa_host_core::video_layout::{
+    use pixel_host_core::video_layout::{
         chroma_start_row, mapped_chroma_row, picture_from_surface_area, picture_into,
         picture_stride, rows_from_length, staging_rows, stream_frame_size, visible_area, Area,
         Size, StreamSizes, SurfaceFormat,
     };
-    use dsa_host_core::video_slots::{PictureSlots, StreamSlots};
+    use pixel_host_core::video_slots::{PictureSlots, StreamSlots};
     use windows::core::{Interface, GUID};
     use windows::Win32::Foundation::{HMODULE, VARIANT_TRUE};
     use windows::Win32::Graphics::Direct3D::{
@@ -1189,7 +1189,7 @@ mod system {
     fn unload_decoder_libraries(log: Arc<dyn Fn(&str) + Send + Sync>) {
         use windows::Win32::System::Com::{CoFreeUnusedLibrariesEx, CoUninitialize};
         let _ = std::thread::Builder::new()
-            .name("dsa-wm-video-unload".into())
+            .name("pixel-wm-video-unload".into())
             .spawn(move || {
                 let before = crate::renderer::process::loaded_modules();
                 // SAFETY: joins the process's multithreaded apartment, where the decoders'
@@ -1205,7 +1205,7 @@ mod system {
                     unsafe { CoUninitialize() };
                 }
                 let after = crate::renderer::process::loaded_modules();
-                if let Some(line) = dsa_host_core::loaded_modules::unloaded_line(
+                if let Some(line) = pixel_host_core::loaded_modules::unloaded_line(
                     "the last video decoder closed",
                     before,
                     after,
@@ -1219,7 +1219,7 @@ mod system {
     const PROBE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
 
     /// Opens a decoder of each format in this process and prints a line for each. What
-    /// `dsa-wm --probe-video` runs.
+    /// `pixel-wm --probe-video` runs.
     pub fn probe_here() -> String {
         let mut out = String::new();
         let shared = Mutex::new(Weak::new());

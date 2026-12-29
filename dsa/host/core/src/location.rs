@@ -5,7 +5,7 @@
 //! watcher. The watcher runs in the user's session, where the user's privacy settings apply,
 //! and drives the host's location service through a [`LocationProvider`]: started only while
 //! a location is wanted, stopped as soon as it is not. Each position comes back as a
-//! [`LocationEvent::Fix`] and goes to the guest as a `LocationFix`; whether the host lets DSA
+//! [`LocationEvent::Fix`] and goes to the guest as a `LocationFix`; whether the host lets Pixel
 //! read its location goes as a `LocationStatus`. A denied or missing location service is a
 //! status, never a crash: the guest's apps see no fix, as on a phone with location off.
 //!
@@ -17,9 +17,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender, TryRecvError};
 use std::time::{Duration, Instant};
 
-use dsa_protocol::control;
-use dsa_protocol::host_api::types;
-use dsa_transport::Connector;
+use pixel_protocol::control;
+use pixel_protocol::host_api::types;
+use pixel_transport::Connector;
 
 use crate::host_api::HostApiClient;
 
@@ -88,11 +88,11 @@ impl Wanted {
     }
 }
 
-/// Whether the host lets DSA read its location.
+/// Whether the host lets Pixel read its location.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Access {
     Allowed,
-    /// Turned off for DSA, or for the whole computer, in the host's privacy settings.
+    /// Turned off for Pixel, or for the whole computer, in the host's privacy settings.
     Denied,
     /// No location device, or the location service failed.
     Unavailable,
@@ -236,7 +236,7 @@ impl Fix {
 #[derive(Debug, Clone, PartialEq)]
 pub enum LocationEvent {
     Fix(Fix),
-    /// Whether DSA may read the location, and why, in words for the logs.
+    /// Whether Pixel may read the location, and why, in words for the logs.
     Status {
         access: Access,
         detail: String,
@@ -282,7 +282,7 @@ impl LocationEvent {
 /// The host's location service, as the platform runs it.
 pub trait LocationProvider {
     /// Starts giving a position about every `interval` to `events`, and a status each time
-    /// access changes. An error says the service cannot run: DSA may not read the location,
+    /// access changes. An error says the service cannot run: Pixel may not read the location,
     /// or there is none to read.
     fn start(
         &mut self,

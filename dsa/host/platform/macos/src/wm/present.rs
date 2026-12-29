@@ -11,7 +11,7 @@
 //! the surface it fills. A task whose route is withdrawn (its window closed or minimized)
 //! lets go of its surfaces at once, and the renderer of what it held for that display.
 //!
-//! The renderer runs in a process of its own (`dsa-gfx`, see `crate::gfx`): its requests for
+//! The renderer runs in a process of its own (`pixel-gfx`, see `crate::gfx`): its requests for
 //! a frame's surface, and its word that a frame is in it, reach [`Presenter::target_for`] and
 //! [`FrameSink::copied`] over its connection.
 
@@ -21,10 +21,10 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use dsa_host_core::compositor::resize_queue::DrawnFrames;
-use dsa_host_core::compositor::window_hosts::HostId;
-use dsa_protocol::window_host::types::envelope::Body;
-use dsa_protocol::window_host::types::{Frame, FrameTexture};
+use pixel_host_core::compositor::resize_queue::DrawnFrames;
+use pixel_host_core::compositor::window_hosts::HostId;
+use pixel_protocol::window_host::types::envelope::Body;
+use pixel_protocol::window_host::types::{Frame, FrameTexture};
 
 use super::frame_slots::{Announce, FrameSlots, SLOTS};
 use super::hosts::{HostLink, Links};
@@ -398,7 +398,7 @@ impl FrameSink for Presenter {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_host_core::compositor::window_hosts::HostId;
+    use pixel_host_core::compositor::window_hosts::HostId;
 
     #[test]
     fn pr3_a_surface_made_again_in_the_place_of_an_old_one_is_a_new_texture() {

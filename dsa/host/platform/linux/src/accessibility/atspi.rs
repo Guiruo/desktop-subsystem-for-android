@@ -5,7 +5,7 @@
 //! the accessibility bus reads them by. They are plain values, so they are tested on every
 //! host.
 
-use dsa_host_core::accessibility::{Node, NodeAction, Role};
+use pixel_host_core::accessibility::{Node, NodeAction, Role};
 
 /// AT-SPI role numbers (`AtspiRole`).
 pub mod role {
@@ -235,7 +235,7 @@ pub fn states_of(node: &Node, focused: bool, showing: bool) -> StateSet {
 /// The attributes a screen reader reads of a node besides its role: a heading's level (2
 /// when the app says none), a link's address, and how a live region's changes are said.
 pub fn node_attributes(node: &Node) -> Vec<(String, String)> {
-    use dsa_host_core::accessibility::LiveRegion;
+    use pixel_host_core::accessibility::LiveRegion;
     let mut attributes = Vec::new();
     if node.states.heading {
         let level = if node.heading_level == 0 {
@@ -273,7 +273,7 @@ mod tests {
 
     #[test]
     fn fr18_dialogs_headings_links_and_expandable_nodes_say_what_they_are() {
-        use dsa_host_core::accessibility::{LiveRegion, NodeWindow};
+        use pixel_host_core::accessibility::{LiveRegion, NodeWindow};
         let dialog = Node {
             class_name: "android.widget.FrameLayout".into(),
             window: Some(NodeWindow {

@@ -2,7 +2,7 @@
 //! where it sits on an ANSI keyboard, whatever the layout) as the guest's key code, and its
 //! modifier flags as the guest's locks.
 
-use dsa_host_core::keys::{keycode, meta};
+use pixel_host_core::keys::{keycode, meta};
 
 /// Android's `KEYCODE_CLEAR`, which the keypad's Clear key is.
 pub const ANDROID_CLEAR: u32 = 28;

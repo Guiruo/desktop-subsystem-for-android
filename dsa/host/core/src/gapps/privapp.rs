@@ -5,7 +5,7 @@
 //! list of the app's own partition names it. While `ro.control_privapp_permissions` is
 //! `enforce`, a permission an app asks for that no list names stops `system_server` once the
 //! system is ready, at every boot: Android never finishes starting. LiteGapps' lists are made
-//! for a phone's Android and can lag behind the Android DSA runs (Google Play services asking
+//! for a phone's Android and can lag behind the Android Pixel runs (Google Play services asking
 //! for `ACCESS_COMPANION_INFO` on Android 17 did exactly that).
 //!
 //! So the image carries a list of its own in each partition, [`FILE_NAME`]: every permission
@@ -21,7 +21,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 /// The list the image carries in each partition's `etc/permissions`.
-pub const FILE_NAME: &str = "dsa-gapps-privapp-permissions.xml";
+pub const FILE_NAME: &str = "pixel-gapps-privapp-permissions.xml";
 
 /// What the lists of one partition decide for one package.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -87,7 +87,7 @@ pub fn missing(
 pub fn write_list(grants: &BTreeMap<String, BTreeSet<String>>) -> String {
     let mut out = String::from(
         "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n\
-         <!-- Made by DSA when it made this Google apps image: the permissions the privileged\n     \
+         <!-- Made by Pixel when it made this Google apps image: the permissions the privileged\n     \
          apps here ask for that the package's own lists do not decide. -->\n\
          <permissions>\n",
     );

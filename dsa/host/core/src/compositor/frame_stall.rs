@@ -31,7 +31,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use dsa_transport::Connector;
+use pixel_transport::Connector;
 
 use crate::host_api::HostApiClient;
 use crate::notifications::Notification;
@@ -50,7 +50,7 @@ pub const RESTART_WINDOW: Duration = Duration::from_secs(60 * 60);
 
 /// What the keys of the host's own notices about recoveries start with. It is under the
 /// host's own prefix, which no guest notification can have.
-pub const NOTICE_PREFIX: &str = "dsa:recovery:";
+pub const NOTICE_PREFIX: &str = "pixel:recovery:";
 
 /// Whether `key` is one of the notices about recoveries: the host's alone, so a click on one
 /// goes nowhere, and Android has nothing to open or dismiss.
@@ -188,7 +188,7 @@ impl FrameStall {
 }
 
 /// What the user is told of a stalled guest compositor, as one of the host's own
-/// notifications: under DSA's own name, in the user's language.
+/// notifications: under Pixel's own name, in the user's language.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Notice {
     /// Android is restarted, and the apps that had windows open again.
@@ -259,8 +259,8 @@ fn stall_words(lang: UiLanguage) -> (NoticeWords, NoticeWords) {
             ),
             (
                 "Android's graphics did not recover",
-                "After a GPU reset, app windows show nothing. DSA restarted Android for this \
-                 more than once in the last hour; restart it from DSA Settings to see the apps \
+                "After a GPU reset, app windows show nothing. Pixel restarted Android for this \
+                 more than once in the last hour; restart it from Pixel Settings to see the apps \
                  again.",
             ),
         ),
@@ -273,8 +273,8 @@ fn stall_words(lang: UiLanguage) -> (NoticeWords, NoticeWords) {
             ),
             (
                 "Android의 그래픽이 돌아오지 않았습니다",
-                "GPU가 재설정된 뒤 앱 창에 아무것도 나오지 않습니다. 지난 한 시간 동안 DSA가 \
-                 이 때문에 Android를 여러 번 다시 시작했습니다. 앱을 다시 보려면 DSA 설정에서 \
+                "GPU가 재설정된 뒤 앱 창에 아무것도 나오지 않습니다. 지난 한 시간 동안 Pixel가 \
+                 이 때문에 Android를 여러 번 다시 시작했습니다. 앱을 다시 보려면 Pixel 설정에서 \
                  Android를 다시 시작하십시오.",
             ),
         ),
@@ -287,8 +287,8 @@ fn stall_words(lang: UiLanguage) -> (NoticeWords, NoticeWords) {
             ),
             (
                 "Android のグラフィックスが回復しませんでした",
-                "GPU のリセット後、アプリ ウィンドウに何も表示されません。この 1 時間に DSA は\
-                 このために Android を複数回再起動しました。アプリをもう一度表示するには、DSA \
+                "GPU のリセット後、アプリ ウィンドウに何も表示されません。この 1 時間に Pixel は\
+                 このために Android を複数回再起動しました。アプリをもう一度表示するには、Pixel \
                  の設定から Android を再起動してください。",
             ),
         ),
@@ -300,8 +300,8 @@ fn stall_words(lang: UiLanguage) -> (NoticeWords, NoticeWords) {
             ),
             (
                 "Android 的图形未能恢复",
-                "GPU 重置后，应用窗口不显示任何内容。在过去一小时内，DSA 已为此多次重启 \
-                 Android；请在 DSA 设置中重启 Android 以重新显示应用。",
+                "GPU 重置后，应用窗口不显示任何内容。在过去一小时内，Pixel 已为此多次重启 \
+                 Android；请在 Pixel 设置中重启 Android 以重新显示应用。",
             ),
         ),
         UiLanguage::ChineseTraditional => (
@@ -312,8 +312,8 @@ fn stall_words(lang: UiLanguage) -> (NoticeWords, NoticeWords) {
             ),
             (
                 "Android 的圖形未能復原",
-                "GPU 重設後，應用程式視窗沒有顯示任何內容。過去一小時內，DSA 已因此多次重新\
-                 啟動 Android；請從 DSA 設定重新啟動 Android，以再次顯示應用程式。",
+                "GPU 重設後，應用程式視窗沒有顯示任何內容。過去一小時內，Pixel 已因此多次重新\
+                 啟動 Android；請從 Pixel 設定重新啟動 Android，以再次顯示應用程式。",
             ),
         ),
         UiLanguage::Spanish => (
@@ -326,9 +326,9 @@ fn stall_words(lang: UiLanguage) -> (NoticeWords, NoticeWords) {
             ),
             (
                 "Los gráficos de Android no se recuperaron",
-                "Tras restablecerse la GPU, las ventanas de aplicaciones no muestran nada. DSA \
+                "Tras restablecerse la GPU, las ventanas de aplicaciones no muestran nada. Pixel \
                  reinició Android por este motivo más de una vez en la última hora; reinícielo \
-                 desde Configuración de DSA para volver a ver las aplicaciones.",
+                 desde Configuración de Pixel para volver a ver las aplicaciones.",
             ),
         ),
         UiLanguage::French => (
@@ -342,8 +342,8 @@ fn stall_words(lang: UiLanguage) -> (NoticeWords, NoticeWords) {
             (
                 "Les graphismes d'Android ne se sont pas rétablis",
                 "Après une réinitialisation du GPU, les fenêtres d'applications n'affichent \
-                 rien. DSA a redémarré Android pour cette raison plus d'une fois au cours de la \
-                 dernière heure ; redémarrez-le depuis Paramètres DSA pour revoir les \
+                 rien. Pixel a redémarré Android pour cette raison plus d'une fois au cours de la \
+                 dernière heure ; redémarrez-le depuis Paramètres Pixel pour revoir les \
                  applications.",
             ),
         ),
@@ -356,9 +356,9 @@ fn stall_words(lang: UiLanguage) -> (NoticeWords, NoticeWords) {
             ),
             (
                 "Die Grafik von Android hat sich nicht erholt",
-                "Nach einem Zurücksetzen der GPU zeigen App-Fenster nichts an. DSA hat Android \
+                "Nach einem Zurücksetzen der GPU zeigen App-Fenster nichts an. Pixel hat Android \
                  deshalb in der letzten Stunde mehr als einmal neu gestartet; starten Sie \
-                 Android in den DSA-Einstellungen neu, um die Apps wieder zu sehen.",
+                 Android in den Pixel-Einstellungen neu, um die Apps wieder zu sehen.",
             ),
         ),
         UiLanguage::PortugueseBrazil => (
@@ -370,9 +370,9 @@ fn stall_words(lang: UiLanguage) -> (NoticeWords, NoticeWords) {
             ),
             (
                 "Os gráficos do Android não se recuperaram",
-                "Após uma redefinição da GPU, as janelas de apps não mostram nada. O DSA \
+                "Após uma redefinição da GPU, as janelas de apps não mostram nada. O Pixel \
                  reiniciou o Android por esse motivo mais de uma vez na última hora; reinicie-o \
-                 nas Configurações do DSA para ver os apps novamente.",
+                 nas Configurações do Pixel para ver os apps novamente.",
             ),
         ),
         UiLanguage::Russian => (
@@ -384,9 +384,9 @@ fn stall_words(lang: UiLanguage) -> (NoticeWords, NoticeWords) {
             ),
             (
                 "Графика Android не восстановилась",
-                "После сброса GPU окна приложений ничего не показывают. За последний час DSA уже \
+                "После сброса GPU окна приложений ничего не показывают. За последний час Pixel уже \
                  несколько раз перезапускал Android по этой причине; перезапустите его в \
-                 параметрах DSA, чтобы снова увидеть приложения.",
+                 параметрах Pixel, чтобы снова увидеть приложения.",
             ),
         ),
         UiLanguage::Italian => (
@@ -399,8 +399,8 @@ fn stall_words(lang: UiLanguage) -> (NoticeWords, NoticeWords) {
             (
                 "La grafica di Android non si è ripresa",
                 "Dopo un ripristino della GPU, le finestre delle app non mostrano nulla. \
-                 Nell'ultima ora DSA ha riavviato Android per questo motivo più di una volta; \
-                 riavvialo da Impostazioni DSA per rivedere le app.",
+                 Nell'ultima ora Pixel ha riavviato Android per questo motivo più di una volta; \
+                 riavvialo da Impostazioni Pixel per rivedere le app.",
             ),
         ),
         UiLanguage::Vietnamese => (
@@ -413,8 +413,8 @@ fn stall_words(lang: UiLanguage) -> (NoticeWords, NoticeWords) {
             (
                 "Đồ họa của Android không phục hồi",
                 "Sau khi GPU được đặt lại, cửa sổ ứng dụng không hiển thị gì. Trong một giờ qua, \
-                 DSA đã khởi động lại Android vì lý do này nhiều lần; hãy khởi động lại Android \
-                 từ Cài đặt DSA để xem lại ứng dụng.",
+                 Pixel đã khởi động lại Android vì lý do này nhiều lần; hãy khởi động lại Android \
+                 từ Cài đặt Pixel để xem lại ứng dụng.",
             ),
         ),
         UiLanguage::Indonesian => (
@@ -426,9 +426,9 @@ fn stall_words(lang: UiLanguage) -> (NoticeWords, NoticeWords) {
             ),
             (
                 "Grafis Android tidak pulih",
-                "Setelah GPU diatur ulang, jendela aplikasi tidak menampilkan apa pun. DSA sudah \
+                "Setelah GPU diatur ulang, jendela aplikasi tidak menampilkan apa pun. Pixel sudah \
                  memulai ulang Android karena hal ini lebih dari sekali dalam satu jam terakhir; \
-                 mulai ulang Android dari Pengaturan DSA untuk melihat aplikasi lagi.",
+                 mulai ulang Android dari Pengaturan Pixel untuk melihat aplikasi lagi.",
             ),
         ),
         UiLanguage::Turkish => (
@@ -440,9 +440,9 @@ fn stall_words(lang: UiLanguage) -> (NoticeWords, NoticeWords) {
             ),
             (
                 "Android'in grafikleri düzelmedi",
-                "GPU sıfırlandıktan sonra uygulama pencereleri hiçbir şey göstermiyor. DSA son \
+                "GPU sıfırlandıktan sonra uygulama pencereleri hiçbir şey göstermiyor. Pixel son \
                  bir saat içinde bu nedenle Android'i birden çok kez yeniden başlattı; \
-                 uygulamaları yeniden görmek için Android'i DSA Ayarları'ndan yeniden başlatın.",
+                 uygulamaları yeniden görmek için Android'i Pixel Ayarları'ndan yeniden başlatın.",
             ),
         ),
     }
@@ -578,7 +578,7 @@ impl Connector for SharedConnector {
     fn connect(
         &mut self,
         timeout: Duration,
-    ) -> Result<Box<dyn dsa_transport::Connection>, dsa_transport::TransportError> {
+    ) -> Result<Box<dyn pixel_transport::Connection>, pixel_transport::TransportError> {
         self.0
             .lock()
             .unwrap_or_else(|e| e.into_inner())
@@ -596,7 +596,7 @@ pub fn restart_in_background(
     log: Arc<dyn Fn(&str) + Send + Sync>,
 ) -> std::io::Result<thread::JoinHandle<()>> {
     thread::Builder::new()
-        .name("dsa-restart-android".into())
+        .name("pixel-restart-android".into())
         .spawn(move || {
             let mut client =
                 match HostApiClient::connect(&mut *connector, &build, Duration::from_secs(5)) {
@@ -773,7 +773,7 @@ mod tests {
                 .key
                 .starts_with(crate::notifications::HOST_KEY_PREFIX));
             assert_eq!(english.key, korean.key);
-            assert_eq!(english.app_label, "DSA");
+            assert_eq!(english.app_label, "Pixel");
             assert_ne!(english.title, korean.title);
             // The long dash the house style forbids, named by its code point.
             let dash = char::from_u32(0x2014).unwrap();
@@ -784,7 +784,7 @@ mod tests {
             .text
             .contains("30 seconds"));
         assert!(!is_recovery_key("0|com.example.chat|1|null|10100"));
-        assert!(!is_recovery_key("dsa:update:android"));
+        assert!(!is_recovery_key("pixel:update:android"));
     }
 
     /// Both notices read in every interface language: a title and a text, none empty and none

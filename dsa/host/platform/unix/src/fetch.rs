@@ -9,7 +9,7 @@ use std::io::{Read, Write};
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-use dsa_host_core::update::store::FileFetch;
+use pixel_host_core::update::store::FileFetch;
 
 /// Whether `url` is one `curl` fetches (`http:` or `https:`); anything else is a file path or a
 /// `file:` URL, a mirror on a local or network drive.
@@ -55,7 +55,7 @@ pub fn fetch_with_curl_as(
     user_agent: Option<&str>,
     out: &mut dyn Write,
 ) -> Result<u64, String> {
-    use dsa_host_core::update::store::Fetch;
+    use pixel_host_core::update::store::Fetch;
     if !is_web_url(url) {
         return FileFetch.fetch(url, out);
     }

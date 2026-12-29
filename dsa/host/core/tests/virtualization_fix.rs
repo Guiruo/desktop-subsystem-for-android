@@ -1,12 +1,12 @@
 //! [Fix and restart]: which causes of virtualization being off it changes, the helper's
 //! arguments and outcomes, and its words in every language.
 
-use dsa_host_core::host_virtualization::{
+use pixel_host_core::host_virtualization::{
     with_reading, HostVirtualization, HypervisorLaunch, Reading, VirtualizationCause,
 };
-use dsa_host_core::start_failure::host_problem;
-use dsa_host_core::ui_language::UiLanguage;
-use dsa_host_core::virtualization_fix::{
+use pixel_host_core::start_failure::host_problem;
+use pixel_host_core::ui_language::UiLanguage;
+use pixel_host_core::virtualization_fix::{
     all_texts, button_text, change_text, confirm_text, decide, fix_arguments, fixable_causes,
     fixes_in_reason, log_line, outcome, outcome_text, parse_requested, plan, ChangeResult,
     Decision, FixOutcome, FIX_COMMAND,
@@ -18,7 +18,7 @@ const FIRMWARE: VirtualizationCause = VirtualizationCause::FirmwareOff;
 
 /// The refusal HCS gave in #1065 when no hypervisor ran.
 const REFUSED: &str = "HcsCreateComputeSystem failed (HRESULT 0x80370102): Cannot create system \
-     'dsa-android' since Hyper-V is not installed on the host.";
+     'pixel-android' since Hyper-V is not installed on the host.";
 
 fn reading(
     firmware: Reading<bool>,
@@ -239,7 +239,7 @@ fn fr1_the_outcome_says_whether_to_ask_for_a_restart() {
             each
         );
     }
-    // The codes dsa ends with on its own, and anything unknown, are failures.
+    // The codes pixel ends with on its own, and anything unknown, are failures.
     for code in [1, 2, 3, -1, 3010] {
         assert_eq!(FixOutcome::from_exit_code(code), FixOutcome::Failed);
     }

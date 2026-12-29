@@ -682,7 +682,7 @@ fn libraries_of(entries: &[Entry]) -> NativeLibraries {
 /// A file name in `tmp` that no other process and no other unpacked APK uses.
 fn temp_path(tmp: &Path) -> PathBuf {
     tmp.join(format!(
-        "dsa-bundle-{}-{}.apk",
+        "pixel-bundle-{}-{}.apk",
         std::process::id(),
         NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
     ))
@@ -1273,7 +1273,7 @@ mod tests {
 
     /// Writes `data` as `name` in a folder of the test's own.
     fn file(test: &str, name: &str, data: &[u8]) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("dsa-bundle-{}-{test}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-bundle-{}-{test}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join(name);
         std::fs::write(&path, data).unwrap();

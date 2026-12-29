@@ -1,8 +1,8 @@
 //! What the Windows cameras are offered as: the privacy settings that block them, where the
 //! enclosure places them, and their rates.
 
-use dsa_host_core::camera::{facing_of, Facing, Panel};
-use dsa_host_windows::camera_capture::{
+use pixel_host_core::camera::{facing_of, Facing, Panel};
+use pixel_host_windows::camera_capture::{
     consent_blocks, device_key, frame_rate, known_links, panel_from_windows, LIST_ARGUMENT,
 };
 
@@ -62,7 +62,7 @@ fn nfr1_the_window_manager_lists_cameras_in_a_child_and_names_the_ones_it_knows(
     // The child is the window manager run with this argument, never the window manager
     // itself, so Media Foundation stays out of the long-running process.
     assert_eq!(LIST_ARGUMENT, "--list-cameras");
-    let args: Vec<String> = ["dsa-wm.exe", LIST_ARGUMENT, r"\\?\usb#a#{x}", "usb#b"]
+    let args: Vec<String> = ["pixel-wm.exe", LIST_ARGUMENT, r"\\?\usb#a#{x}", "usb#b"]
         .iter()
         .map(|s| s.to_string())
         .collect();
@@ -70,6 +70,6 @@ fn nfr1_the_window_manager_lists_cameras_in_a_child_and_names_the_ones_it_knows(
         known_links(&args),
         vec![r"\\?\usb#a#{x}".to_string(), "usb#b".into()]
     );
-    let plain: Vec<String> = vec!["dsa-wm.exe".into()];
+    let plain: Vec<String> = vec!["pixel-wm.exe".into()];
     assert!(known_links(&plain).is_empty());
 }

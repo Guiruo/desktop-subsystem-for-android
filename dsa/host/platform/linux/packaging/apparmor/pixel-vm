@@ -1,0 +1,15 @@
+# crosvm puts each of the Android VM's devices in a sandbox of its own, and passt isolates
+# itself, both in user namespaces. Ubuntu lets a program make one only when its AppArmor
+# profile allows it, so these profiles allow that and confine nothing else.
+abi <abi/4.0>,
+include <tunables/global>
+
+profile pixel-crosvm /usr/lib/pixel/bin/crosvm flags=(unconfined) {
+  userns,
+  include if exists <local/pixel-crosvm>
+}
+
+profile pixel-passt /usr/lib/pixel/bin/passt flags=(unconfined) {
+  userns,
+  include if exists <local/pixel-passt>
+}

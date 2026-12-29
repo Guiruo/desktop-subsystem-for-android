@@ -1,53 +1,75 @@
-namespace Dsa.Setup
+namespace Pixel.Setup
 {
     using System;
-    using System.ComponentModel;
     using System.IO;
     using System.Linq;
-    using System.Windows;
-    using System.Windows.Automation;
-    using System.Windows.Automation.Peers;
-    using System.Windows.Controls;
-    using System.Windows.Documents;
-    using System.Windows.Interop;
-    using System.Windows.Media;
-    using System.Windows.Media.Imaging;
-    using Shape = System.Windows.Shapes.Shape;
+    using System.Threading;
+    using System.Threading.Tasks;
+    using Microsoft.UI;
+    using Microsoft.UI.Dispatching;
+    using Microsoft.UI.Windowing;
+    using Microsoft.UI.Xaml;
+    using Microsoft.UI.Xaml.Automation;
+    using Microsoft.UI.Xaml.Automation.Peers;
+    using Microsoft.UI.Xaml.Automation.Provider;
+    using Microsoft.UI.Xaml.Controls;
+    using Microsoft.UI.Xaml.Documents;
+    using Microsoft.UI.Xaml.Input;
+    using Microsoft.UI.Xaml.Media;
+    using Microsoft.UI.Xaml.Media.Animation;
+    using Microsoft.UI.Xaml.Media.Imaging;
+    using Windows.Graphics;
+    using Windows.UI;
+    using Windows.UI.ViewManagement;
     using WixToolset.BootstrapperApplicationApi;
+    using Result = WixToolset.BootstrapperApplicationApi.Result;
 
     /// <summary>
-    /// The one setup window. Every screen shares the caption, the hero and the footer; a
-    /// screen is the panel under the hero and the buttons in the footer.
+    /// The one setup window. Every screen shares the title bar, the hero and the footer; a
+    /// screen is the panel under the hero and the buttons in the footer. It is a native
+    /// WinUI 3 window: light Mica, a custom title bar whose caption buttons stay
+    /// transparent over it, and the system's own minimize and close.
     /// </summary>
     public partial class MainWindow : Window
     {
-        private const int WmSettingChange = 0x001A;
         private const string InstallFolder = "InstallFolder";
         private const string DataFolder = "DataFolder";
 
+        /// <summary>The window's size in logical pixels: large, fixed, centred.</summary>
+        private const int WindowWidth = 800;
+        private const int WindowHeight = 600;
+
         private readonly SetupApplication app;
-        private bool dark;
+        private readonly SemaphoreSlim dialogGate = new SemaphoreSlim(1, 1);
         private Screen screen;
+        private Button defaultButton;
+        private Button escapeButton;
+        private bool placed;
 
         internal MainWindow(SetupApplication app)
         {
             this.app = app;
             this.InitializeComponent();
-            // The window's language picks the font WPF falls back to for the characters Segoe UI
-            // lacks: Yu Gothic for Japanese, Microsoft YaHei or JhengHei for Chinese, Malgun
-            // Gothic for Korean, so each draws in its own forms.
-            this.Language = System.Windows.Markup.XmlLanguage.GetLanguage(Text.Language.Tag);
-            this.dark = Palette.IsDark();
-            Palette.Apply(this, this.dark);
-            if (!Palette.HasMica)
-            {
-                // Without Mica a full glass frame would show black; keep a 1 px edge so the
-                // window manager still draws the shadow.
-                this.Chrome.GlassFrameThickness = new Thickness(0, 0, 0, 1);
-            }
 
-            this.Icon = BitmapFrame.Create(new Uri("pack://application:,,,/assets/logo.ico"));
-            this.CaptionIcon.Source = IconFrame(16);
+            // The window's language picks the font WinUI falls back to for the characters
+            // Segoe UI lacks: Yu Gothic for Japanese, Microsoft YaHei or JhengHei for
+            // Chinese, Malgun Gothic for Korean, so each draws in its own forms.
+            this.RootGrid.Language = Text.Language.Tag;
+            this.Title = Text.WindowCaption;
+
+            this.ExtendsContentIntoTitleBar = true;
+            this.SetTitleBar(this.TitleBarArea);
+            this.ConfigureWindow();
+
+            var logo = new BitmapImage(new Uri(Path.Combine(AppContext.BaseDirectory, "assets", "logo.png")));
+            this.CaptionIcon.Source = logo;
+            this.HeroLogo.Source = logo;
+
+            this.RootGrid.KeyDown += this.OnKeyDown;
+            this.RootGrid.Loaded += (sender, e) => this.PlaceWindow();
+            this.Activated += this.OnActivated;
+            this.AppWindow.Closing += this.OnClosing;
+
             this.Fill();
             this.Show(Screen.Detecting);
         }
@@ -55,6 +77,7 @@ namespace Dsa.Setup
         private enum Screen
         {
             Detecting,
+            Migration,
             Install,
             Options,
             Maintenance,
@@ -63,7 +86,62 @@ namespace Dsa.Setup
             Help,
         }
 
-        internal IntPtr Handle => new WindowInteropHelper(this).Handle;
+        /// <summary>The buttons a question can offer, as the engine's error hints name them.</summary>
+        internal enum DialogButtons
+        {
+            Ok,
+            OkCancel,
+            YesNo,
+            YesNoCancel,
+        }
+
+        internal IntPtr Handle => WinRT.Interop.WindowNative.GetWindowHandle(this);
+
+        /// <summary>Fixed size, minimizable, not maximizable or resizable, as setup was;
+        /// the caption buttons transparent over the Mica, in the brand-neutral colours
+        /// Windows uses on a light title bar.</summary>
+        private void ConfigureWindow()
+        {
+            if (this.AppWindow.Presenter is OverlappedPresenter presenter)
+            {
+                presenter.IsResizable = false;
+                presenter.IsMaximizable = false;
+                presenter.IsMinimizable = true;
+            }
+
+            var titleBar = this.AppWindow.TitleBar;
+            titleBar.ButtonBackgroundColor = Colors.Transparent;
+            titleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
+            titleBar.ButtonForegroundColor = Color.FromArgb(0xFF, 0x1B, 0x1B, 0x1B);
+            titleBar.ButtonInactiveForegroundColor = Color.FromArgb(0xFF, 0x5D, 0x5D, 0x5D);
+            titleBar.ButtonHoverBackgroundColor = Color.FromArgb(0x14, 0x00, 0x00, 0x00);
+            titleBar.ButtonHoverForegroundColor = Color.FromArgb(0xFF, 0x1B, 0x1B, 0x1B);
+            titleBar.ButtonPressedBackgroundColor = Color.FromArgb(0x0F, 0x00, 0x00, 0x00);
+            titleBar.ButtonPressedForegroundColor = Color.FromArgb(0xFF, 0x1B, 0x1B, 0x1B);
+
+            // The original author's icon, unchanged, for the taskbar and Alt-Tab.
+            this.AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "assets", "logo.ico"));
+        }
+
+        /// <summary>Opens large and centred on the display it starts on, inside its work
+        /// area however small that is.</summary>
+        private void PlaceWindow()
+        {
+            if (this.placed)
+            {
+                return;
+            }
+
+            this.placed = true;
+            double scale = this.RootGrid.XamlRoot?.RasterizationScale ?? 1.0;
+            var area = DisplayArea.GetFromWindowId(this.AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+            int width = Math.Min((int)Math.Round(WindowWidth * scale), area.Width);
+            int height = Math.Min((int)Math.Round(WindowHeight * scale), area.Height);
+            this.AppWindow.Resize(new SizeInt32(width, height));
+            this.AppWindow.Move(new PointInt32(
+                area.X + ((area.Width - width) / 2),
+                area.Y + ((area.Height - height) / 2)));
+        }
 
         // ---- Screens ----
 
@@ -71,6 +149,11 @@ namespace Dsa.Setup
         {
             this.FillLocation();
             this.Show(Screen.Install);
+        }
+
+        internal void ShowMigration()
+        {
+            this.Show(Screen.Migration);
         }
 
         internal void ShowMaintenance()
@@ -164,20 +247,20 @@ namespace Dsa.Setup
             string announcement;
             if (cancelled)
             {
-                text.Add(new Run(Text.FailureCancelled));
+                text.Add(new Run { Text = Text.FailureCancelled });
                 announcement = ScreenReader.Announcement(title, Text.FailureCancelled, restart ? Text.RestartText : null);
             }
             else
             {
                 if (!string.IsNullOrWhiteSpace(message))
                 {
-                    text.Add(new Run(message.Trim()));
-                    text.Add(new Run(" "));
+                    text.Add(new Run { Text = message.Trim() });
+                    text.Add(new Run { Text = " " });
                 }
 
-                text.Add(new Run(Text.FailureLogBefore));
+                text.Add(new Run { Text = Text.FailureLogBefore });
                 text.Add(this.Link(Text.FailureLogLink, this.app.OpenLog));
-                text.Add(new Run(Text.FailureLogAfter));
+                text.Add(new Run { Text = Text.FailureLogAfter });
                 announcement = ScreenReader.Announcement(title, message,
                     Text.FailureLogBefore + Text.FailureLogLink + Text.FailureLogAfter, restart ? Text.RestartText : null);
             }
@@ -187,51 +270,34 @@ namespace Dsa.Setup
         }
 
         /// <summary>
-        /// Tells a screen reader how setup went, once the result screen is laid out. A UI
-        /// Automation notification where the .NET Framework has one (4.8 and later); on 4.7.2 the
-        /// result title is a live region, which is told that it changed.
+        /// Tells a screen reader how setup went, once the result screen is laid out: a UI
+        /// Automation notification, with the result title's live region as the fallback.
         /// </summary>
         private void Announce(string words)
         {
-            this.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ContextIdle, new Action(() =>
+            this.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
             {
-                var peer = UIElementAutomationPeer.FromElement(this.ResultTitle)
-                    ?? UIElementAutomationPeer.CreatePeerForElement(this.ResultTitle);
-                if (peer == null || RaiseNotification(peer, words))
+                var peer = FrameworkElementAutomationPeer.FromElement(this.ResultTitle)
+                    ?? FrameworkElementAutomationPeer.CreatePeerForElement(this.ResultTitle);
+                if (peer == null)
                 {
                     return;
                 }
 
-                AutomationProperties.SetName(this.ResultTitle, words);
-                peer.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
-            }));
-        }
-
-        /// <summary>
-        /// Raises a UI Automation notification with the words. The method came in .NET Framework
-        /// 4.8, after the 4.7.2 this window is built for, so it is looked up on the framework it
-        /// runs on. False when that framework has none.
-        /// </summary>
-        private static bool RaiseNotification(AutomationPeer peer, string words)
-        {
-            var method = typeof(AutomationPeer).GetMethod("RaiseNotificationEvent");
-            var parameters = method?.GetParameters();
-            if (parameters == null || parameters.Length != 4 || !parameters[0].ParameterType.IsEnum || !parameters[1].ParameterType.IsEnum)
-            {
-                return false;
-            }
-
-            try
-            {
-                var kind = Enum.Parse(parameters[0].ParameterType, "ActionCompleted");
-                var processing = Enum.Parse(parameters[1].ParameterType, "ImportantMostRecent");
-                method.Invoke(peer, new object[] { kind, processing, words, "DsaSetupResult" });
-                return true;
-            }
-            catch (Exception e) when (e is ArgumentException || e is System.Reflection.TargetInvocationException)
-            {
-                return false;
-            }
+                try
+                {
+                    peer.RaiseNotificationEvent(
+                        AutomationNotificationKind.ActionCompleted,
+                        AutomationNotificationProcessing.ImportantMostRecent,
+                        words,
+                        "PixelSetupResult");
+                }
+                catch (Exception)
+                {
+                    AutomationProperties.SetName(this.ResultTitle, words);
+                    peer.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+                }
+            });
         }
 
         /// <summary>
@@ -244,48 +310,52 @@ namespace Dsa.Setup
             var first = ScreenReader.FirstControl<UIElement>(
                 fields,
                 this.Footer.Children.OfType<Button>(),
-                c => c.Visibility == Visibility.Visible && c.IsEnabled,
-                c => c is Button button && button.IsDefault);
+                c => c.Visibility == Visibility.Visible && c.IsEnabled(),
+                c => c is Button button && button == this.defaultButton);
             if (first != null)
             {
-                // The focus scope keeps it too, so the window gives it back when it is activated.
-                System.Windows.Input.FocusManager.SetFocusedElement(this, first);
-                first.Focus();
+                first.Focus(FocusState.Programmatic);
             }
         }
 
         private void Show(Screen screen, bool done = false, bool close = false, bool restart = false)
         {
             this.Hero.Visibility = screen == Screen.Options || screen == Screen.Help ? Visibility.Collapsed : Visibility.Visible;
-            this.InstallPanel.Visibility = Visible(screen == Screen.Install || screen == Screen.Detecting);
-            this.OptionsPanel.Visibility = Visible(screen == Screen.Options);
-            this.MaintenancePanel.Visibility = Visible(screen == Screen.Maintenance);
-            this.ProgressPanel.Visibility = Visible(screen == Screen.Progress);
-            this.ResultPanel.Visibility = Visible(screen == Screen.Result);
-            this.HelpPanel.Visibility = Visible(screen == Screen.Help);
+            this.InstallPanel.Visibility = Vis(screen == Screen.Install || screen == Screen.Detecting);
+            this.OptionsPanel.Visibility = Vis(screen == Screen.Options);
+            this.MigrationPanel.Visibility = Vis(screen == Screen.Migration);
+            this.MaintenancePanel.Visibility = Vis(screen == Screen.Maintenance);
+            this.ProgressPanel.Visibility = Vis(screen == Screen.Progress);
+            this.ResultPanel.Visibility = Vis(screen == Screen.Result);
+            this.HelpPanel.Visibility = Vis(screen == Screen.Help);
 
             bool passive = this.app.Display != Display.Full;
-            this.CancelButton.Visibility = Visible(screen == Screen.Detecting || screen == Screen.Install || screen == Screen.Options || screen == Screen.Progress);
+            this.CancelButton.Visibility = Vis(screen == Screen.Detecting || screen == Screen.Migration || screen == Screen.Install || screen == Screen.Options || screen == Screen.Progress);
+            this.SkipMigrationButton.Visibility = Vis(screen == Screen.Migration);
+            this.MigrateButton.Visibility = Vis(screen == Screen.Migration);
             // The folders page is a step before installation, so its way out goes back.
             this.CancelButton.Content = screen == Screen.Options ? Text.BackButton : Text.CancelButton;
-            this.CloseButton.Visibility = Visible(screen == Screen.Maintenance || close);
-            this.UninstallButton.Visibility = Visible(screen == Screen.Maintenance);
-            this.RepairButton.Visibility = Visible(screen == Screen.Maintenance);
-            this.OkButton.Visibility = Visible(screen == Screen.Options);
-            this.RestartButton.Visibility = Visible(restart);
-            this.InstallButton.Visibility = Visible(screen == Screen.Detecting || screen == Screen.Install);
+            this.CloseButton.Visibility = Vis(screen == Screen.Maintenance || close);
+            this.UninstallButton.Visibility = Vis(screen == Screen.Maintenance);
+            this.RepairButton.Visibility = Vis(screen == Screen.Maintenance);
+            this.OkButton.Visibility = Vis(screen == Screen.Options);
+            this.RestartButton.Visibility = Vis(restart);
+            this.InstallButton.Visibility = Vis(screen == Screen.Detecting || screen == Screen.Install);
             this.InstallButton.IsEnabled = screen == Screen.Install;
             this.ChangeButton.IsEnabled = screen == Screen.Install;
-            this.DoneButton.Visibility = Visible(done);
+            this.DoneButton.Visibility = Vis(done);
 
-            // Enter presses the screen's main button; Escape its way out.
-            this.InstallButton.IsDefault = screen == Screen.Install;
-            this.OkButton.IsDefault = screen == Screen.Options;
-            this.RepairButton.IsDefault = screen == Screen.Maintenance;
-            this.DoneButton.IsDefault = done;
-            this.RestartButton.IsDefault = restart;
-            this.CancelButton.IsCancel = this.CancelButton.Visibility == Visibility.Visible;
-            this.CloseButton.IsCancel = !this.CancelButton.IsCancel;
+            // Enter presses the screen's main button; Escape its way out. WinUI buttons
+            // have no IsDefault/IsCancel, so the window remembers both and answers the keys.
+            this.defaultButton =
+                screen == Screen.Migration ? this.MigrateButton
+                : screen == Screen.Install ? this.InstallButton
+                : screen == Screen.Options ? this.OkButton
+                : screen == Screen.Maintenance ? this.RepairButton
+                : done ? this.DoneButton
+                : restart ? this.RestartButton
+                : null;
+            this.escapeButton = this.CancelButton.Visibility == Visibility.Visible ? this.CancelButton : this.CloseButton;
 
             if (passive)
             {
@@ -294,10 +364,50 @@ namespace Dsa.Setup
                 {
                     button.Visibility = Visibility.Collapsed;
                 }
+
+                this.defaultButton = null;
+                this.escapeButton = this.CancelButton;
             }
 
             this.screen = screen;
+            this.AnimateScreen();
             this.FocusFirstControl(screen);
+        }
+
+        /// <summary>The new screen rises and fades in, as a Settings page does, unless
+        /// Windows is set not to animate.</summary>
+        private void AnimateScreen()
+        {
+            if (!new UISettings().AnimationsEnabled)
+            {
+                this.ScreenHost.Opacity = 1;
+                this.ScreenShift.Y = 0;
+                return;
+            }
+
+            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+            var fade = new DoubleAnimation
+            {
+                From = 0,
+                To = 1,
+                Duration = new Duration(TimeSpan.FromMilliseconds(260)),
+                EasingFunction = ease,
+            };
+            Storyboard.SetTarget(fade, this.ScreenHost);
+            Storyboard.SetTargetProperty(fade, "Opacity");
+            var rise = new DoubleAnimation
+            {
+                From = 14,
+                To = 0,
+                Duration = new Duration(TimeSpan.FromMilliseconds(320)),
+                EasingFunction = ease,
+            };
+            Storyboard.SetTarget(rise, this.ScreenShift);
+            Storyboard.SetTargetProperty(rise, "Y");
+            var storyboard = new Storyboard();
+            storyboard.Children.Add(fade);
+            storyboard.Children.Add(rise);
+            storyboard.Begin();
         }
 
         private enum Badge
@@ -309,11 +419,13 @@ namespace Dsa.Setup
 
         private void SetResult(Badge badge, string title, string text, bool restart)
         {
-            this.ResultBadge.SetResourceReference(Shape.FillProperty,
-                badge == Badge.Success ? "Accent" : badge == Badge.Error ? "Critical" : "Neutral");
-            this.ResultGlyph.SetResourceReference(Shape.StrokeProperty,
-                badge == Badge.Success ? "AccentText" : badge == Badge.Error ? "CriticalText" : "NeutralText");
-            this.ResultGlyph.Data = Geometry.Parse(
+            this.ResultBadge.Fill = new SolidColorBrush(
+                badge == Badge.Success ? Color.FromArgb(0xFF, 0x0F, 0x7B, 0x4A)
+                : badge == Badge.Error ? Color.FromArgb(0xFF, 0xC4, 0x2B, 0x1C)
+                : Color.FromArgb(0xFF, 0x5D, 0x5D, 0x5D));
+            this.ResultGlyph.Stroke = new SolidColorBrush(Colors.White);
+            this.ResultGlyph.Data = (Geometry)Microsoft.UI.Xaml.Markup.XamlBindingHelper.ConvertValue(
+                typeof(Geometry),
                 badge == Badge.Success ? "M3.5,8.5 L6.5,11.5 L12.5,4.5"
                 : badge == Badge.Error ? "M5.5,5.5 L10.5,10.5 M10.5,5.5 L5.5,10.5"
                 : "M8,7.5 L8,11.5 M8,4.6 L8,4.7");
@@ -324,16 +436,113 @@ namespace Dsa.Setup
                 this.AddWithCode(this.ResultText.Inlines, text);
             }
 
-            this.ResultRestart.Visibility = Visible(restart);
+            this.ResultRestart.Visibility = Vis(restart);
+        }
+
+        // ---- Questions ----
+
+        /// <summary>Asks a yes-or-no question; true when the user says yes.</summary>
+        internal async Task<bool> AskYesNoAsync(string message)
+        {
+            return await this.ShowDialogAsync(message, DialogButtons.YesNo) == Result.Yes;
+        }
+
+        /// <summary>Shows a message with the named buttons and answers with the one chosen.
+        /// One dialog at a time: a question asked while another is up waits its turn.</summary>
+        internal async Task<Result> ShowDialogAsync(string message, DialogButtons buttons)
+        {
+            await this.dialogGate.WaitAsync();
+            try
+            {
+                var dialog = new ContentDialog
+                {
+                    Title = Text.WindowCaption,
+                    Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
+                    XamlRoot = this.RootGrid.XamlRoot,
+                    DefaultButton = ContentDialogButton.Primary,
+                };
+                switch (buttons)
+                {
+                    case DialogButtons.OkCancel:
+                        dialog.PrimaryButtonText = Text.OkButton;
+                        dialog.CloseButtonText = Text.CancelButton;
+                        break;
+                    case DialogButtons.YesNo:
+                        dialog.PrimaryButtonText = Text.YesButton;
+                        dialog.CloseButtonText = Text.NoButton;
+                        break;
+                    case DialogButtons.YesNoCancel:
+                        dialog.PrimaryButtonText = Text.YesButton;
+                        dialog.SecondaryButtonText = Text.NoButton;
+                        dialog.CloseButtonText = Text.CancelButton;
+                        break;
+                    default:
+                        dialog.PrimaryButtonText = Text.OkButton;
+                        break;
+                }
+
+                var answer = await dialog.ShowAsync();
+                switch (buttons)
+                {
+                    case DialogButtons.OkCancel:
+                        return answer == ContentDialogResult.Primary ? Result.Ok : Result.Cancel;
+                    case DialogButtons.YesNo:
+                        return answer == ContentDialogResult.Primary ? Result.Yes : Result.No;
+                    case DialogButtons.YesNoCancel:
+                        return answer == ContentDialogResult.Primary ? Result.Yes
+                            : answer == ContentDialogResult.Secondary ? Result.No
+                            : Result.Cancel;
+                    default:
+                        return Result.Ok;
+                }
+            }
+            finally
+            {
+                this.dialogGate.Release();
+            }
+        }
+
+        /// <summary>
+        /// The engine asks a question on its own thread and needs the answer before it goes
+        /// on, as the WPF screens' modal MessageBox gave it: the dialog is shown on the
+        /// window's thread and this thread waits for the answer.
+        /// </summary>
+        internal Result ShowDialogSync(string message, DialogButtons buttons)
+        {
+            if (this.DispatcherQueue.HasThreadAccess)
+            {
+                return Result.None;
+            }
+
+            using (var answered = new ManualResetEventSlim())
+            {
+                var result = Result.None;
+                this.DispatcherQueue.TryEnqueue(async () =>
+                {
+                    try
+                    {
+                        result = await this.ShowDialogAsync(message, buttons);
+                    }
+                    catch (Exception)
+                    {
+                        result = Result.None;
+                    }
+                    finally
+                    {
+                        answered.Set();
+                    }
+                });
+                answered.Wait();
+                return result;
+            }
         }
 
         // ---- Filling in ----
 
         private void Fill()
         {
-            this.Title = Text.Caption;
-            this.CaptionTitle.Text = Text.Caption;
-            this.HeroTitle.Text = Text.Title;
+            this.CaptionTitle.Text = Text.WindowCaption;
+            this.HeroTitle.Text = Text.DisplayName;
             this.HeroPublisher.Text = Text.Publisher;
             this.VersionChip.Text = string.Format(Text.VersionChip, this.app.Version);
             this.ArchitectureChip.Text = Text.Architecture;
@@ -349,11 +558,13 @@ namespace Dsa.Setup
 
             this.FillLocation();
             this.InstallText.Text = this.app.BundledImage ? Text.InstallTextBundledImage : Text.InstallText;
-            this.LegalText.Inlines.Add(new Run(Text.LegalBefore));
+            this.LegalText.Inlines.Add(new Run { Text = Text.LegalBefore });
             this.LegalText.Inlines.Add(this.Link(Text.LegalLink, () => SetupApplication.Open(Text.LicenseUrl)));
-            this.LegalText.Inlines.Add(new Run(Text.LegalAfter));
+            this.LegalText.Inlines.Add(new Run { Text = Text.LegalAfter });
             this.OptionsNote.Text = Text.OptionsDataNote;
             this.MaintenanceText.Text = Text.ModifyText;
+            this.MigrationHeader.Text = Text.MigrationHeader;
+            this.MigrationText.Text = Text.MigrationText;
             this.HelpText.Text = Text.HelpText;
             this.ResultRestart.Text = Text.RestartText;
             this.LocationHeader.Text = Text.LocationHeader;
@@ -372,11 +583,12 @@ namespace Dsa.Setup
             this.RepairButton.Content = Text.RepairButton;
             this.OkButton.Content = Text.OkButton;
             this.RestartButton.Content = Text.RestartButton;
+            this.SkipMigrationButton.Content = Text.SkipMigrationButton;
+            this.MigrateButton.Content = Text.MigrateButton;
             this.InstallButton.Content = Text.InstallButton;
             this.DoneButton.Content = Text.DoneButton;
-            AutomationProperties.SetName(this.CaptionMinimize, Text.Minimize);
-            AutomationProperties.SetName(this.CaptionClose, Text.CloseButton);
-            // The logo is an image to a screen reader; it says whose it is.
+            // The logo is an image to a screen reader; it says whose it is. The caption's
+            // minimize and close are the system's own buttons, named by Windows.
             AutomationProperties.SetName(this.CaptionIcon, Text.Logo);
             AutomationProperties.SetName(this.HeroLogo, Text.Logo);
             // The two Browse buttons and Change keep the words they show, which voice control
@@ -396,155 +608,97 @@ namespace Dsa.Setup
 
         private Hyperlink Link(string text, Action open)
         {
-            var link = new Hyperlink(new Run(text)) { Style = (Style)this.FindResource("LinkStyle") };
+            var link = new Hyperlink();
+            link.Inlines.Add(new Run { Text = text });
             link.Click += (sender, e) => open();
             return link;
         }
 
-        /// <summary>Adds the text, showing "dsa status" as code in a chip.</summary>
+        /// <summary>Adds the text, showing "pixel status" as code in a chip.</summary>
         private void AddWithCode(InlineCollection inlines, string text)
         {
             int at = text.IndexOf(Text.CodeInText, StringComparison.Ordinal);
             if (at < 0)
             {
-                inlines.Add(new Run(text));
+                inlines.Add(new Run { Text = text });
                 return;
             }
 
-            inlines.Add(new Run(text.Substring(0, at)));
+            inlines.Add(new Run { Text = text.Substring(0, at) });
             var code = new TextBlock
             {
                 Text = Text.CodeInText,
-                FontFamily = (FontFamily)this.FindResource("CodeFont"),
+                FontFamily = new FontFamily("Cascadia Mono, Consolas"),
                 FontSize = 12,
-                LineHeight = 16,
-                LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
             };
-            code.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
-            var chip = new Border { CornerRadius = new CornerRadius(4), Padding = new Thickness(4, 1, 4, 1), Child = code };
-            chip.SetResourceReference(Border.BackgroundProperty, "ChipFill");
-            inlines.Add(new InlineUIContainer(chip) { BaselineAlignment = BaselineAlignment.Center });
-            inlines.Add(new Run(text.Substring(at + Text.CodeInText.Length)));
+            var chip = new Border
+            {
+                CornerRadius = new CornerRadius(4),
+                Padding = new Thickness(4, 1, 4, 1),
+                Background = new SolidColorBrush(Color.FromArgb(0x0F, 0x00, 0x00, 0x00)),
+                Child = code,
+            };
+            inlines.Add(new InlineUIContainer { Child = chip });
+            inlines.Add(new Run { Text = text.Substring(at + Text.CodeInText.Length) });
         }
 
-        private ImageSource IconFrame(int size)
-        {
-            var decoder = BitmapDecoder.Create(new Uri("pack://application:,,,/assets/logo.ico"),
-                BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-            double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
-            int wanted = (int)Math.Ceiling(size * scale);
-            return decoder.Frames.Where(f => f.PixelWidth >= wanted).OrderBy(f => f.PixelWidth).FirstOrDefault()
-                ?? decoder.Frames.OrderByDescending(f => f.PixelWidth).First();
-        }
-
-        private static Visibility Visible(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
+        private static Visibility Vis(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
 
         // ---- Window events ----
 
-        protected override void OnSourceInitialized(EventArgs e)
+        private void OnActivated(object sender, WindowActivatedEventArgs e)
         {
-            base.OnSourceInitialized(e);
-            var source = (HwndSource)PresentationSource.FromVisual(this);
-            if (Palette.HasMica)
-            {
-                // The Mica material shows only through a transparent surface.
-                source.CompositionTarget.BackgroundColor = Colors.Transparent;
-                HideNativeCaptionButtons(source.Handle);
-            }
-
-            Palette.ApplyBackdrop(source.Handle, this.dark);
-            source.AddHook(this.WndProc);
+            // An inactive window's title is dimmed, as Windows does.
+            this.TitleBarArea.Opacity = e.WindowActivationState == WindowActivationState.Deactivated ? 0.6 : 1;
         }
 
-        /// <summary>
-        /// The window manager draws its own caption buttons on a frame that covers the whole
-        /// window, and they show through the transparent Mica surface beside this window's
-        /// own. Without the system menu style it draws none.
-        /// </summary>
-        private static void HideNativeCaptionButtons(IntPtr handle)
+        private void OnClosing(AppWindow sender, AppWindowClosingEventArgs e)
         {
-            const int GwlStyle = -16;
-            const int WsSysMenu = 0x00080000;
-            int style = GetWindowLong(handle, GwlStyle);
-            if ((style & WsSysMenu) != 0)
-            {
-                SetWindowLong(handle, GwlStyle, style & ~WsSysMenu);
-            }
-        }
-
-        [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
-        private static extern int GetWindowLong(IntPtr hwnd, int index);
-
-        [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SetWindowLongW")]
-        private static extern int SetWindowLong(IntPtr hwnd, int index, int value);
-
-        protected override void OnStateChanged(EventArgs e)
-        {
-            base.OnStateChanged(e);
-            if (Palette.HasMica)
-            {
-                HideNativeCaptionButtons(this.Handle);
-            }
-        }
-
-        protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
-        {
-            base.OnDpiChanged(oldDpi, newDpi);
-            this.CaptionIcon.Source = IconFrame(16);
-        }
-
-        private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
-        {
-            // Windows says "ImmersiveColorSet" when the app theme changes.
-            if (msg == WmSettingChange && lParam != IntPtr.Zero &&
-                System.Runtime.InteropServices.Marshal.PtrToStringUni(lParam) == "ImmersiveColorSet")
-            {
-                bool nowDark = Palette.IsDark();
-                if (nowDark != this.dark)
-                {
-                    this.dark = nowDark;
-                    Palette.Apply(this, this.dark);
-                }
-            }
-
-            return IntPtr.Zero;
-        }
-
-        protected override void OnActivated(EventArgs e)
-        {
-            base.OnActivated(e);
-            this.CaptionBar.Opacity = 1;
-        }
-
-        protected override void OnDeactivated(EventArgs e)
-        {
-            base.OnDeactivated(e);
-            // An inactive window's caption is dimmed, as Windows does.
-            this.CaptionBar.Opacity = 0.6;
-        }
-
-        protected override void OnClosing(CancelEventArgs e)
-        {
-            base.OnClosing(e);
             if (!this.app.CanClose())
             {
                 e.Cancel = true;
             }
         }
 
-        private void OnCaptionMinimize(object sender, RoutedEventArgs e)
+        private void OnKeyDown(object sender, KeyRoutedEventArgs e)
         {
-            this.WindowState = WindowState.Minimized;
+            var button = e.Key == Windows.System.VirtualKey.Enter ? this.defaultButton
+                : e.Key == Windows.System.VirtualKey.Escape ? this.escapeButton
+                : null;
+            if (button != null && button.Visibility == Visibility.Visible && button.IsEnabled)
+            {
+                e.Handled = true;
+                Press(button);
+            }
         }
 
-        private void OnCaptionClose(object sender, RoutedEventArgs e)
+        /// <summary>Presses a button as Enter or Escape would: through its automation peer,
+        /// so the same Click handler runs as for a pointer press.</summary>
+        private static void Press(Button button)
         {
-            this.Close();
+            var peer = FrameworkElementAutomationPeer.FromElement(button)
+                ?? FrameworkElementAutomationPeer.CreatePeerForElement(button);
+            if (peer is IInvokeProvider invoke)
+            {
+                invoke.Invoke();
+            }
         }
 
         private void OnInstall(object sender, RoutedEventArgs e)
         {
             this.app.Start(LaunchAction.Install);
+        }
+
+        private void OnMigrate(object sender, RoutedEventArgs e)
+        {
+            this.app.DecideMigration(true);
+            this.ShowInstall();
+        }
+
+        private void OnSkipMigration(object sender, RoutedEventArgs e)
+        {
+            this.app.DecideMigration(false);
+            this.ShowInstall();
         }
 
         private void OnRepair(object sender, RoutedEventArgs e)
@@ -565,7 +719,7 @@ namespace Dsa.Setup
                     this.ShowInstall();
                     break;
                 case Screen.Progress:
-                    this.app.RequestCancel();
+                    _ = this.app.RequestCancelAsync();
                     break;
                 default:
                     this.Close();
@@ -595,15 +749,15 @@ namespace Dsa.Setup
 
         private void OnBrowseProgram(object sender, RoutedEventArgs e)
         {
-            this.Browse(this.ProgramFolderBox, Text.BrowseProgramTitle);
+            _ = this.BrowseAsync(this.ProgramFolderBox, Text.BrowseProgramTitle);
         }
 
         private void OnBrowseData(object sender, RoutedEventArgs e)
         {
-            this.Browse(this.DataFolderBox, Text.BrowseDataTitle);
+            _ = this.BrowseAsync(this.DataFolderBox, Text.BrowseDataTitle);
         }
 
-        private void Browse(TextBox box, string title)
+        private async Task BrowseAsync(TextBox box, string title)
         {
             try
             {
@@ -615,18 +769,18 @@ namespace Dsa.Setup
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, ex.Message, Text.Caption, MessageBoxButton.OK, MessageBoxImage.Error);
+                await this.ShowDialogAsync(ex.Message, DialogButtons.Ok);
             }
         }
 
-        private void OnOptionsOk(object sender, RoutedEventArgs e)
+        private async void OnOptionsOk(object sender, RoutedEventArgs e)
         {
             var program = Clean(this.ProgramFolderBox.Text);
             var data = Clean(this.DataFolderBox.Text);
             if (program == null || data == null)
             {
-                MessageBox.Show(this, Text.OptionsInvalid, Text.Caption, MessageBoxButton.OK, MessageBoxImage.Warning);
-                (program == null ? this.ProgramFolderBox : this.DataFolderBox).Focus();
+                await this.ShowDialogAsync(Text.OptionsInvalid, DialogButtons.Ok);
+                (program == null ? this.ProgramFolderBox : this.DataFolderBox).Focus(FocusState.Programmatic);
                 return;
             }
 
@@ -654,5 +808,13 @@ namespace Dsa.Setup
                 return null;
             }
         }
+    }
+
+    internal static class ControlEnabled
+    {
+        /// <summary>Whether a control can be reached: a Button or TextBox that is enabled.
+        /// (UIElement itself has no IsEnabled in WinUI; Control does.)</summary>
+        internal static bool IsEnabled(this UIElement element) =>
+            !(element is Control control) || control.IsEnabled;
     }
 }

@@ -13,7 +13,7 @@
 //!   has to follow within a second.
 //! - The sleep comes from IOKit's root power domain (`IORegisterForSystemPower`). Before the
 //!   Mac sleeps every Android is told and puts its data on disk, and the agent holds the sleep
-//!   until they answer or [`dsa_host_core::power::SLEEP_WAIT`] passes, then lets it go on
+//!   until they answer or [`pixel_host_core::power::SLEEP_WAIT`] passes, then lets it go on
 //!   (`IOAllowPowerChange`). When the Mac wakes every Android has its clock set.
 //!
 //! - The memory comes from the kernel's memory pressure level
@@ -21,12 +21,12 @@
 //!   memory is under pressure ([`memory_low_at`]), every Android is told the Mac is short of
 //!   memory and gives back what it can spare, cached app processes first.
 //!
-//! Each reading goes to the agent's [`dsa_host_core::power::PowerHub`], which passes on only
+//! Each reading goes to the agent's [`pixel_host_core::power::PowerHub`], which passes on only
 //! what changed, the same as on the other hosts.
 
 use std::time::Duration;
 
-use dsa_host_core::power::{PowerState, SleepEvent};
+use pixel_host_core::power::{PowerState, SleepEvent};
 
 /// How often [`watch`] reads Low Power Mode: often enough that the guest's display follows
 /// within a second. Reading it is a property of the process's info.
@@ -159,7 +159,7 @@ mod mac {
     use objc2::msg_send;
     use objc2::runtime::AnyObject;
 
-    use dsa_host_core::power::{PowerHub, PowerState};
+    use pixel_host_core::power::{PowerHub, PowerState};
 
     use super::{
         from_power_sources, memory_low_at, needs_answer, sleep_event, PowerSource, POLL, SAVER_POLL,
@@ -441,7 +441,7 @@ mod mac {
         stop: Arc<AtomicBool>,
     ) -> Result<thread::JoinHandle<()>, String> {
         thread::Builder::new()
-            .name("dsa-power".into())
+            .name("pixel-power".into())
             .spawn(move || run(hub, stop))
             .map_err(|e| format!("cannot start following the Mac's power: {e}"))
     }

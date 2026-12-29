@@ -16,8 +16,8 @@
 //! specification has no field for a reply, so there is nothing better to fall back to; only
 //! the first reply button is the inline reply, since the service shows one field.
 //!
-//! The same watch carries DSA's own news about updates: that an Android image is ready, was
-//! applied, or failed. Those show under DSA's settings app (its launcher entry,
+//! The same watch carries Pixel's own news about updates: that an Android image is ready, was
+//! applied, or failed. Those show under Pixel's settings app (its launcher entry,
 //! [`SETTINGS_ENTRY`]), one per kind of update, so the news that an update was applied
 //! replaces the news that it was ready. A click on one opens the settings app's Updates
 //! page; nothing about it goes to the guest. The question whether Android restarts into a
@@ -26,9 +26,9 @@
 
 use std::collections::BTreeMap;
 
-use dsa_host_core::notifications::{Notification, NotificationAction, NotificationButton};
-use dsa_host_core::ui_language::UiLanguage;
-use dsa_host_core::update::alerts::{buttons_of, is_update_key, thread_of, RESTART_NOW};
+use pixel_host_core::notifications::{Notification, NotificationAction, NotificationButton};
+use pixel_host_core::ui_language::UiLanguage;
+use pixel_host_core::update::alerts::{buttons_of, is_update_key, thread_of, RESTART_NOW};
 
 use super::desktop_entry::app_id;
 
@@ -70,13 +70,13 @@ pub fn open_label(language: UiLanguage) -> &'static str {
     }
 }
 
-/// The launcher entry of DSA's settings app, which DSA's own notifications show under.
-pub const SETTINGS_ENTRY: &str = "io.github.thisisthepy.DSA.Settings";
+/// The launcher entry of Pixel's settings app, which Pixel's own notifications show under.
+pub const SETTINGS_ENTRY: &str = "io.github.guiruo.Pixel.Settings";
 
-/// The arguments that open DSA's settings on the Updates page.
+/// The arguments that open Pixel's settings on the Updates page.
 pub const UPDATE_PAGE_ARGUMENTS: [&str; 2] = ["--page", "updates"];
 
-/// Where a notification with `key` is shown: its own place, except that DSA's news about one
+/// Where a notification with `key` is shown: its own place, except that Pixel's news about one
 /// kind of update shares one, so a newer replaces the older.
 fn slot(key: &str) -> String {
     thread_of(key).unwrap_or_else(|| key.to_string())
@@ -124,10 +124,10 @@ pub struct Notify {
     pub reply_placeholder: String,
 }
 
-/// The `Notify` call for one of DSA's own notices that the compositor raises itself, such as
-/// the one that Android restarts because its graphics did not recover: under DSA's settings
+/// The `Notify` call for one of Pixel's own notices that the compositor raises itself, such as
+/// the one that Android restarts because its graphics did not recover: under Pixel's settings
 /// app, as the news about updates, with nothing to click.
-pub fn dsa_notice(notification: &Notification) -> Notify {
+pub fn pixel_notice(notification: &Notification) -> Notify {
     Notify {
         app_name: notification.app_label.clone(),
         replaces_id: 0,
@@ -171,7 +171,7 @@ impl Shown {
     }
 
     /// The `Notify` call that shows `notification`, replacing the one with its key, with its
-    /// click's action named in `language`. DSA's question whether Android restarts into a
+    /// click's action named in `language`. Pixel's question whether Android restarts into a
     /// downloaded image gets [Restart now] and [Later], labelled in `language`.
     pub fn notify_in(&self, notification: &Notification, language: UiLanguage) -> Notify {
         let mut notify = self.notify(notification);
@@ -204,7 +204,7 @@ impl Shown {
             .buttons
             .iter()
             .enumerate()
-            .take(dsa_host_core::notifications::MAX_BUTTONS)
+            .take(pixel_host_core::notifications::MAX_BUTTONS)
         {
             if button.title.trim().is_empty() {
                 continue;
@@ -264,7 +264,7 @@ impl Shown {
             key: key.clone(),
             button: place as u32,
             title: buttons[place].title.clone(),
-            reply: dsa_host_core::notifications::cut_reply(text.to_string()),
+            reply: pixel_host_core::notifications::cut_reply(text.to_string()),
         })
     }
 
@@ -303,7 +303,7 @@ impl Shown {
         })
     }
 
-    /// Whether `ActionInvoked` is [Restart now] on DSA's question whether Android restarts
+    /// Whether `ActionInvoked` is [Restart now] on Pixel's question whether Android restarts
     /// into a downloaded image: the host then asks the service to restart.
     pub fn restart_asked(&self, id: u32, action: &str) -> bool {
         action == RESTART_NOW && self.by_id.get(&id).is_some_and(|key| is_update_key(key))
@@ -319,7 +319,7 @@ impl Shown {
     }
 
     /// Every number the guest's notifications are shown under, to close them all when the
-    /// guest stops. DSA's own news about updates stays: it is not the guest's.
+    /// guest stops. Pixel's own news about updates stays: it is not the guest's.
     pub fn clear(&mut self) -> Vec<u32> {
         let guest: Vec<u32> = self
             .by_id
@@ -362,7 +362,7 @@ mod tests {
         assert_eq!(notify.summary, "Ann");
         assert_eq!(notify.body, "see &lt;you&gt; &amp; me");
         assert_eq!(notify.replaces_id, 0);
-        assert_eq!(notify.desktop_entry, "dsa-com.example.chat");
+        assert_eq!(notify.desktop_entry, "pixel-com.example.chat");
         assert_eq!(notify.urgency, 1);
         assert!(!notify.resident);
     }
@@ -400,11 +400,11 @@ mod tests {
 
     #[test]
     fn fr14_update_news_shows_under_the_settings_app_and_the_newer_replaces_the_older() {
-        use dsa_host_core::update::alerts::{AlertKind, Subject, UpdateAlert};
+        use pixel_host_core::update::alerts::{AlertKind, Subject, UpdateAlert};
         let mut shown = Shown::new();
         let ready = UpdateAlert::new(Subject::Android, AlertKind::Ready, "16.0.3").notification();
         let notify = shown.notify(&ready);
-        assert_eq!(notify.app_name, "DSA");
+        assert_eq!(notify.app_name, "Pixel");
         assert_eq!(notify.desktop_entry, SETTINGS_ENTRY);
         assert_eq!(notify.replaces_id, 0);
         shown.shown(&ready.key, 12);
@@ -424,11 +424,11 @@ mod tests {
 
     #[test]
     fn nfr5_the_notice_that_android_restarts_for_its_graphics_shows_under_dsa() {
-        use dsa_host_core::compositor::frame_stall::Notice;
+        use pixel_host_core::compositor::frame_stall::Notice;
         let notice =
-            Notice::Restarting.notification(dsa_host_core::ui_language::UiLanguage::Korean);
-        let notify = dsa_notice(&notice);
-        assert_eq!(notify.app_name, "DSA");
+            Notice::Restarting.notification(pixel_host_core::ui_language::UiLanguage::Korean);
+        let notify = pixel_notice(&notice);
+        assert_eq!(notify.app_name, "Pixel");
         assert_eq!(notify.desktop_entry, SETTINGS_ENTRY);
         assert_eq!(notify.summary, notice.title);
         assert!(notify.actions.is_empty(), "nothing to click");
@@ -437,7 +437,7 @@ mod tests {
 
     #[test]
     fn fr14_the_question_to_restart_has_restart_now_and_later_actions() {
-        use dsa_host_core::update::alerts::{AlertKind, Subject, UpdateAlert, LATER};
+        use pixel_host_core::update::alerts::{AlertKind, Subject, UpdateAlert, LATER};
         let mut shown = Shown::new();
         let asked = UpdateAlert::new(Subject::Android, AlertKind::Restart, "16.0.3").notification();
         let notify = shown.notify_in(&asked, UiLanguage::English);
@@ -472,7 +472,7 @@ mod tests {
 
     #[test]
     fn fr17_a_notifications_actions_are_named_in_every_interface_language() {
-        use dsa_host_core::update::alerts::{AlertKind, Subject, UpdateAlert};
+        use pixel_host_core::update::alerts::{AlertKind, Subject, UpdateAlert};
         let shown = Shown::new();
         let asked = UpdateAlert::new(Subject::Android, AlertKind::Restart, "16.0.3").notification();
         for language in UiLanguage::ALL {

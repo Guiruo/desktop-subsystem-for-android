@@ -20,8 +20,8 @@ use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, SystemTime};
 
-use dsa_host_core::system_settings::{self, SystemSettings, SystemSettingsSource};
-use dsa_transport::Connector;
+use pixel_host_core::system_settings::{self, SystemSettings, SystemSettingsSource};
+use pixel_transport::Connector;
 use zbus::blocking::Connection;
 use zbus::zvariant::{OwnedValue, Value};
 
@@ -29,7 +29,7 @@ use super::dbus::proxy;
 use super::Log;
 
 /// The build the follower names itself by.
-const BUILD: &str = "dsa-devices settings";
+const BUILD: &str = "pixel-devices settings";
 
 const PORTAL: &str = "org.freedesktop.portal.Desktop";
 const PORTAL_PATH: &str = "/org/freedesktop/portal/desktop";
@@ -108,7 +108,7 @@ fn watch_portal(session: &Connection) -> Option<Receiver<()>> {
     let signals = portal.receive_signal("SettingChanged").ok()?;
     let (tx, rx) = mpsc::channel();
     thread::Builder::new()
-        .name("dsa-settings-watch".into())
+        .name("pixel-settings-watch".into())
         .spawn(move || {
             for _ in signals {
                 if tx.send(()).is_err() {

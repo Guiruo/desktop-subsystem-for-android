@@ -22,7 +22,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
 use std::sync::Mutex;
 
-use dsa_protocol::control;
+use pixel_protocol::control;
 use serde::{Deserialize, Serialize};
 
 use crate::compositor::window_sizing::DENSITY_AT_BASE_DPI;
@@ -127,7 +127,7 @@ impl PreviewSource {
         }
     }
 
-    /// The source's name as `dsa widgets previews` prints it.
+    /// The source's name as `pixel widgets previews` prints it.
     pub fn name(self) -> &'static str {
         match self {
             PreviewSource::None => "none",
@@ -1214,7 +1214,7 @@ mod tests {
     }
 
     fn scratch(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("dsa-widgets-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-widgets-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         dir
     }

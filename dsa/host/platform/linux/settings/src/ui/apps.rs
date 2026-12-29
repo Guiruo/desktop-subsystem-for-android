@@ -152,7 +152,7 @@ pub fn apps(ctx: &Shared) -> gtk::Widget {
     }
 
     // Where the choice for every app takes a clear full screen request and the bars hidden
-    // alone now; DSA's own defaults until the service says.
+    // alone now; Pixel's own defaults until the service says.
     let defaults: Rc<Cell<(FullScreenPlace, FullScreenPlace)>> = Rc::new(Cell::new((
         FullScreenPlace::Screen,
         FullScreenPlace::Window,
@@ -195,9 +195,9 @@ pub fn apps(ctx: &Shared) -> gtk::Widget {
     let windows: Rc<RefCell<HashMap<String, AppWindow>>> = Rc::default();
     // Whether Android scales an app the System (forced) way yet.
     let forced: Rc<Cell<bool>> = Rc::default();
-    // The apps DSA scales the System way unless the user chose otherwise.
+    // The apps Pixel scales the System way unless the user chose otherwise.
     let scaled: Rc<RefCell<Vec<String>>> = Rc::default();
-    // The apps DSA starts below the title bar unless the user chose otherwise.
+    // The apps Pixel starts below the title bar unless the user chose otherwise.
     let below: Rc<RefCell<Vec<String>>> = Rc::default();
     // The apps whose rows the user opened. The list is made again after every change and on
     // every search, so without this a row closed under the user each time it was read again.
@@ -501,7 +501,7 @@ fn app_row(
     resizable.set(!fixed);
     row.add_row(&resizable.row);
     // For an app whose top bar is squeezed or hidden under the title bar. It is sent on its
-    // own, so an app the user chose nothing for keeps following DSA's built-in list. The row
+    // own, so an app the user chose nothing for keeps following Pixel's built-in list. The row
     // shows the first line of its explanation, and the whole of it as its tool tip.
     let below_tip = tr("For apps whose top bar is squeezed or hidden under the title bar.\nThe app starts below the title bar instead of drawing behind it.\nApplies the next time the app's window opens.");
     let below_title_bar = {
@@ -568,7 +568,7 @@ fn app_row(
     size.set(&labels, index as u32);
     row.add_row(&size.row);
     // Auto and System never restart the app; System (forced) is marked while Android cannot do it,
-    // and Auto says what it does for the app: System on DSA's built-in list, App otherwise.
+    // and Auto says what it does for the app: System on Pixel's built-in list, App otherwise.
     let dpi_choices =
         view::dpi_scaling_choices_for(system_scaled_by_default, system_forced_available);
     // The first line of the explanation under the name, the whole of it as the tool tip.
@@ -1034,7 +1034,7 @@ const WIDGETS_RETRY: Duration = Duration::from_secs(5);
 
 /// The widgets on the desktop and the ones the apps offer. While the page is shown it watches
 /// the placed widgets, so one placed, moved, resized or removed elsewhere (its own menu on the
-/// desktop, `dsa`) shows here at once.
+/// desktop, `pixel`) shows here at once.
 pub fn widgets(ctx: &Shared) -> gtk::Widget {
     let page = Rc::new(Page::new());
     let placed = group(

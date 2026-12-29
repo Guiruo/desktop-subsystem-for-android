@@ -456,8 +456,8 @@ pub fn virtualization_text(lang: UiLanguage, reason: &str) -> String {
 }
 
 /// The key of the host's notice that virtualization is off. It is under the prefix of the
-/// host's notices about recoveries, so every platform shows it as DSA's own.
-pub const VIRTUALIZATION_NOTICE_KEY: &str = "dsa:recovery:virtualization-off";
+/// host's notices about recoveries, so every platform shows it as Pixel's own.
+pub const VIRTUALIZATION_NOTICE_KEY: &str = "pixel:recovery:virtualization-off";
 
 /// The host's notice, in `lang`, that the computer cannot run Android because virtualization
 /// is off, with what to turn on: only the causes the host found for `reason` (a status's last

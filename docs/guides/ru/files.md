@@ -2,21 +2,21 @@
 
 [English](../files.md) · [한국어](../ko/files.md) · [日本語](../ja/files.md) · [简体中文](../zh-CN/files.md) · [繁體中文](../zh-TW/files.md) · [Español](../es/files.md) · [Français](../fr/files.md) · [Deutsch](../de/files.md) · [Português (Brasil)](../pt-BR/files.md) · **Русский** · [Italiano](../it/files.md) · [Tiếng Việt](../vi/files.md) · [Bahasa Indonesia](../id/files.md) · [Türkçe](../tr/files.md)
 
-Desktop Subsystem for Android™ (DSA) позволяет открывать файлы Android в проводнике, открывать
+Pixel for Windows (Pixel) позволяет открывать файлы Android в проводнике, открывать
 доступ к вашим папкам Windows для приложений Android и отправлять файл в приложение Android. На
-этой странице описан DSA в Windows.
+этой странице описан Pixel в Windows.
 
 ## Открытие файлов Android в проводнике
 
 Воспользуйтесь любым из способов. Каждый из них запускает Android, если он не запущен.
 
 - **Android** в области навигации проводника, сразу под **Linux** от WSL.
-- **Android files** на странице **Advanced** (дополнительно) в DSA Settings.
-- `dsa files open`. `dsa files` сообщает, где находится хранилище, не открывая его.
+- **Android files** на странице **Advanced** (дополнительно) в Pixel Settings.
+- `pixel files open`. `pixel files` сообщает, где находится хранилище, не открывая его.
 
 Вы видите общее хранилище Android: файлы, сохранённые приложениями Android, например фотографии
 и загрузки. Копировать файлы туда и оттуда можно, как в любой папке. Проводник обращается к
-хранилищу через клиент WebDAV Windows. Если хранилище не отвечает, DSA показывает ошибку с
+хранилищу через клиент WebDAV Windows. Если хранилище не отвечает, Pixel показывает ошибку с
 причиной.
 
 ## Доступ к папкам Windows для приложений Android
@@ -26,7 +26,7 @@ Desktop Subsystem for Android™ (DSA) позволяет открывать ф�
 могут открывать и сохранять там файлы. Сначала приложению нужно разрешение Android на доступ к
 хранилищу, а Windows позволяет ему только то, что может ваша собственная учётная запись.
 
-Общий доступ включён по умолчанию. Чтобы изменить это, откройте страницу **Advanced** в DSA
+Общий доступ включён по умолчанию. Чтобы изменить это, откройте страницу **Advanced** в Pixel
 Settings:
 
 - Выключите **Share Windows folders with Android**, чтобы не открывать доступ ни к одной папке.
@@ -36,8 +36,8 @@ Settings:
 Из командной строки:
 
 ```
-dsa settings set shared-folders Documents,Pictures   # только эти; также all или none
-dsa settings set file-sharing off                     # не открывать ни одной папки
+pixel settings set shared-folders Documents,Pictures   # только эти; также all или none
+pixel settings set file-sharing off                     # не открывать ни одной папки
 ```
 
 Ранние версии использовали папку `Windows` вместо `Host`. Android удаляет старую папку, когда
@@ -50,7 +50,7 @@ dsa settings set file-sharing off                     # не открывать 
 - **Контекстное меню.** Щёлкните файл правой кнопкой мыши и выберите **Open in an Android app**
   или **Share with an Android app**. В Windows 11 эти пункты находятся в разделе **Показать
   дополнительные параметры**. Затем Android спрашивает, какое приложение примет файл.
-- **Командная строка.** `dsa open <file>` и `dsa share <file>`.
+- **Командная строка.** `pixel open <file>` и `pixel share <file>`.
 
 Так отправляются файлы размером до 64 МиБ. Файл большего размера отклоняется до начала отправки.
 Чтобы передать приложению файл большего размера, поместите его в общую папку.
@@ -63,4 +63,4 @@ dsa settings set file-sharing off                     # не открывать 
 ---
 
 Android является товарным знаком Google LLC. Windows является товарным знаком группы компаний
-Microsoft. DSA не связан с Google или Microsoft, не одобрен и не спонсируется ими.
+Microsoft. Pixel не связан с Google или Microsoft, не одобрен и не спонсируется ими.

@@ -1,0 +1,130 @@
+<Application
+    x:Class="Pixel.ApkInstaller.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:sys="using:System"
+    xmlns:local="using:Pixel.ApkInstaller"
+    RequestedTheme="Light">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- The product's brand green (from its logo), as the settings app's accent. -->
+            <Color x:Key="SystemAccentColor">#1C8A5C</Color>
+            <Color x:Key="SystemAccentColorLight1">#2E9E6E</Color>
+            <Color x:Key="SystemAccentColorLight2">#4CB586</Color>
+            <Color x:Key="SystemAccentColorLight3">#8FD0B2</Color>
+            <Color x:Key="SystemAccentColorDark1">#176F4B</Color>
+            <Color x:Key="SystemAccentColorDark2">#0F5A3D</Color>
+            <Color x:Key="SystemAccentColorDark3">#0D4935</Color>
+
+            <FontFamily x:Key="TextFont">Segoe UI Variable Text, Segoe UI, Malgun Gothic</FontFamily>
+            <FontFamily x:Key="DisplayFont">Segoe UI Variable Display, Segoe UI, Malgun Gothic</FontFamily>
+            <FontFamily x:Key="StrongTextFont">Segoe UI Variable Text Semibold, Segoe UI Semibold, Malgun Gothic</FontFamily>
+            <FontFamily x:Key="StrongDisplayFont">Segoe UI Variable Display Semibold, Segoe UI Semibold, Malgun Gothic</FontFamily>
+
+            <Thickness x:Key="ContentMargin">32,12,32,0</Thickness>
+            <Thickness x:Key="FooterPadding">32,20,32,24</Thickness>
+            <sys:Double x:Key="AppIconTileSize">106</sys:Double>
+            <sys:Double x:Key="AppIconSize">84</sys:Double>
+            <sys:Double x:Key="PrimaryButtonMinWidth">120</sys:Double>
+
+            <local:VisibleConverter x:Key="Visible" />
+
+            <!-- The icon tile's colours while the window has the focus and while it does not;
+                 the window swaps them on activation. Light Mica only. -->
+            <SolidColorBrush x:Key="AppIconTileActiveBackground" Color="#FCFCFC" />
+            <SolidColorBrush x:Key="AppIconTileActiveBorder" Color="#14000000" />
+            <SolidColorBrush x:Key="AppIconTileInactiveBackground" Color="#E6E6E6" />
+            <SolidColorBrush x:Key="AppIconTileInactiveBorder" Color="Transparent" />
+            <Style x:Key="AppIconTile" TargetType="Border">
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Background" Value="{ThemeResource AppIconTileActiveBackground}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource AppIconTileActiveBorder}" />
+            </Style>
+
+            <Style x:Key="AppNameText" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{ThemeResource StrongDisplayFont}" />
+                <Setter Property="FontWeight" Value="Normal" />
+                <Setter Property="FontSize" Value="28" />
+                <Setter Property="LineHeight" Value="36" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+            </Style>
+            <!-- A line under the app's name: exactly one 20 px line, as App Installer's rows sit. -->
+            <Style x:Key="DetailLine" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{ThemeResource TextFont}" />
+                <Setter Property="FontWeight" Value="Normal" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="LineHeight" Value="20" />
+                <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+                <Setter Property="Margin" Value="0" />
+                <Setter Property="TextWrapping" Value="NoWrap" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+            </Style>
+            <Style x:Key="DetailLabel" TargetType="TextBlock" BasedOn="{StaticResource DetailLine}">
+                <Setter Property="Margin" Value="0,0,8,0" />
+                <Setter Property="TextTrimming" Value="None" />
+            </Style>
+            <Style x:Key="SectionHeader" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{ThemeResource StrongTextFont}" />
+                <Setter Property="FontWeight" Value="Normal" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="LineHeight" Value="20" />
+                <Setter Property="Margin" Value="0,20,0,8" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+            </Style>
+            <Style x:Key="NoticeTitle" TargetType="TextBlock" BasedOn="{StaticResource SectionHeader}">
+                <Setter Property="Margin" Value="0" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <Style x:Key="NoticeBox" TargetType="Border">
+                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="Padding" Value="12" />
+                <Setter Property="Margin" Value="0,12,0,0" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            </Style>
+            <!-- The More link: words in the accent colour, a button to keyboard and automation. -->
+            <Style x:Key="LinkButton" TargetType="Button">
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="FontFamily" Value="{ThemeResource TextFont}" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Padding" Value="0,2" />
+                <Setter Property="Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+            </Style>
+            <Style x:Key="BodyText" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{ThemeResource TextFont}" />
+                <Setter Property="FontWeight" Value="Normal" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="LineHeight" Value="20" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+            </Style>
+            <Style x:Key="CaptionText" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{ThemeResource TextFont}" />
+                <Setter Property="FontWeight" Value="Normal" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="LineHeight" Value="16" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Style>
+            <Style TargetType="ToolTip" BasedOn="{StaticResource DefaultToolTipStyle}">
+                <Setter Property="FontFamily" Value="{ThemeResource TextFont}" />
+            </Style>
+            <Style TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="FontFamily" Value="{ThemeResource TextFont}" />
+                <Setter Property="FontSize" Value="14" />
+            </Style>
+            <Style TargetType="CheckBox" BasedOn="{StaticResource DefaultCheckBoxStyle}">
+                <Setter Property="FontFamily" Value="{ThemeResource TextFont}" />
+                <Setter Property="FontSize" Value="14" />
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

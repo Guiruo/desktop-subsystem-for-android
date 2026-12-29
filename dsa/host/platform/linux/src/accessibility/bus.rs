@@ -18,7 +18,7 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use dsa_host_core::accessibility::NodeAction;
+use pixel_host_core::accessibility::NodeAction;
 use serde::Serialize;
 use zbus::blocking::{Connection, MessageIterator, Proxy};
 use zbus::message::{Header, Type as MessageType};
@@ -81,7 +81,7 @@ pub fn start(shared: Arc<Shared>) {
         let shared = Arc::clone(&shared);
         let enabled = Arc::clone(&enabled);
         thread::Builder::new()
-            .name("dsa-compositor-a11y-status".into())
+            .name("pixel-compositor-a11y-status".into())
             .spawn(move || follow_status(&shared, &enabled))
     };
     if let Err(why) = spawned {
@@ -91,7 +91,7 @@ pub fn start(shared: Arc<Shared>) {
     let spawned = {
         let shared = Arc::clone(&shared);
         thread::Builder::new()
-            .name("dsa-compositor-a11y-bus".into())
+            .name("pixel-compositor-a11y-bus".into())
             .spawn(move || serve_while_enabled(&shared, &enabled))
     };
     if let Err(why) = spawned {
@@ -244,7 +244,7 @@ pub fn serve_on(connection: Connection, shared: Arc<Shared>) -> Result<(), Strin
         let bus = Arc::clone(&bus);
         let shared = Arc::clone(&shared);
         thread::Builder::new()
-            .name("dsa-compositor-a11y-embed".into())
+            .name("pixel-compositor-a11y-embed".into())
             .spawn(move || match bus.register() {
                 Ok(listening) => {
                     shared.set_listeners(listening);
@@ -1003,7 +1003,7 @@ impl Bus {
                 };
                 Value::from(parent)
             }
-            (interface::APPLICATION, "ToolkitName") => Value::from("DSA".to_string()),
+            (interface::APPLICATION, "ToolkitName") => Value::from("Pixel".to_string()),
             (interface::APPLICATION, "Version") => Value::from(crate::VERSION.to_string()),
             (interface::APPLICATION, "AtspiVersion") => Value::from("2.1".to_string()),
             (interface::APPLICATION, "Id") => Value::from(

@@ -1,8 +1,8 @@
 //! The status page says a start the host refused is a problem with this computer.
 
-use dsa_host_core::start_failure::host_problem;
-use dsa_host_core::ui_language::UiLanguage;
-use dsa_settings_linux::view::last_reason_text;
+use pixel_host_core::start_failure::host_problem;
+use pixel_host_core::ui_language::UiLanguage;
+use pixel_settings_linux::view::last_reason_text;
 
 #[test]
 fn fr14_a_start_the_host_refused_reads_as_a_host_problem_in_the_users_language() {

@@ -1,27 +1,27 @@
 //! The window manager keeps its graphics renderer process running: it starts it, checks its
 //! handshake, hands it its start, answers its frames' requests, and starts it again when it
 //! ends, saying why in the log. The renderer here is a thread on the in-memory transport,
-//! standing in for `dsa-gfx`.
+//! standing in for `pixel-gfx`.
 
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::android_presence::SharedPresence;
-use dsa_host_core::renderer::vm_after_asking;
-use dsa_host_core::renderer::{
+use pixel_host_core::android_presence::SharedPresence;
+use pixel_host_core::renderer::vm_after_asking;
+use pixel_host_core::renderer::{
     adopted_line, adopted_started, adoption_refusal, adoption_wait, describe_exit_code,
     describe_signal, open_renderer, restart_line, spawn_supervisor, spawn_supervisor_for, Given,
     HeldTargets, Launched, Pending, RendererChild, RendererHandler, RendererLauncher, RendererLink,
     ServedVm, TextureBook, WindowManagerLeft, WindowManagerLink, ADOPTION_WAIT,
 };
-use dsa_host_core::session::SessionState;
-use dsa_protocol::renderer::types::{
+use pixel_host_core::session::SessionState;
+use pixel_protocol::renderer::types::{
     envelope::Body, FrameDone, Start, Started, Target, TargetRequest,
 };
-use dsa_protocol::renderer::{decode_body, send};
-use dsa_transport::{memory, Connector, Listener, TransportError};
+use pixel_protocol::renderer::{decode_body, send};
+use pixel_transport::{memory, Connector, Listener, TransportError};
 
 const WAIT: Duration = Duration::from_secs(10);
 
@@ -81,7 +81,7 @@ fn fake_renderer(connector: &mut dyn Connector, life: Arc<Life>, pid: u32) {
         life.exited.store(true, Ordering::SeqCst);
         return;
     };
-    let start = open_renderer(&mut *connection, "fake dsa-gfx").expect("the start");
+    let start = open_renderer(&mut *connection, "fake pixel-gfx").expect("the start");
     assert_eq!(start.display_width, 1280);
     let link = WindowManagerLink::new(connection.try_clone_sender().expect("a sender"));
     send(
@@ -213,7 +213,7 @@ fn nfr5_a_renderer_that_ends_is_started_again_and_frames_resume() {
     let supervisor = spawn_supervisor(
         Box::new(launcher),
         Arc::clone(&window) as Arc<dyn RendererHandler>,
-        "dsa-wm test".into(),
+        "pixel-wm test".into(),
         Arc::clone(&stop),
     )
     .unwrap();
@@ -239,7 +239,7 @@ fn nfr5_a_renderer_that_ends_is_started_again_and_frames_resume() {
     assert_eq!(second.targets.lock().unwrap()[0].handle, 0x55);
     let log = window.log.lock().unwrap().join("\n");
     assert!(
-        log.contains("the graphics renderer (dsa-gfx, pid 100) ended: it was killed (SIGKILL)"),
+        log.contains("the graphics renderer (pixel-gfx, pid 100) ended: it was killed (SIGKILL)"),
         "{log}"
     );
     assert!(log.contains("restart 1"), "{log}");
@@ -262,7 +262,7 @@ fn nfr1_the_renderer_runs_only_while_android_runs() {
     let supervisor = spawn_supervisor_for(
         Box::new(launcher),
         Arc::clone(&window) as Arc<dyn RendererHandler>,
-        "dsa-wm test".into(),
+        "pixel-wm test".into(),
         Arc::clone(&stop),
         Arc::clone(&presence),
     )
@@ -318,7 +318,7 @@ struct Broken(Arc<AtomicUsize>);
 impl RendererLauncher for Broken {
     fn launch(&mut self) -> Result<Launched, String> {
         self.0.fetch_add(1, Ordering::SeqCst);
-        Err("dsa-gfx.exe is not installed beside dsa-wm.exe".into())
+        Err("pixel-gfx.exe is not installed beside pixel-wm.exe".into())
     }
 }
 
@@ -330,7 +330,7 @@ fn nfr5_a_renderer_that_cannot_start_is_tried_again_later_and_says_why() {
     let supervisor = spawn_supervisor(
         Box::new(Broken(Arc::clone(&tries))),
         Arc::clone(&window) as Arc<dyn RendererHandler>,
-        "dsa-wm test".into(),
+        "pixel-wm test".into(),
         Arc::clone(&stop),
     )
     .unwrap();
@@ -339,7 +339,7 @@ fn nfr5_a_renderer_that_cannot_start_is_tried_again_later_and_says_why() {
     supervisor.join().unwrap();
     let log = window.log.lock().unwrap().join("\n");
     assert!(
-        log.contains("could not be started: dsa-gfx.exe is not installed"),
+        log.contains("could not be started: pixel-gfx.exe is not installed"),
         "{log}"
     );
     // Not a busy loop: two tries take at least the shortest wait.
@@ -464,7 +464,7 @@ fn nfr5_the_log_says_why_the_renderer_ended_and_when_it_starts_again() {
     assert_eq!(describe_signal(42), "it was ended by signal 42");
     assert_eq!(
         restart_line(77, "it aborted (SIGABRT)", Duration::from_millis(500), 3),
-        "the graphics renderer (dsa-gfx, pid 77) ended: it aborted (SIGABRT); the windows stay \
+        "the graphics renderer (pixel-gfx, pid 77) ended: it aborted (SIGABRT); the windows stay \
          and keep their last frame; starting it again in 0.5 s (restart 3)"
     );
     assert!(restart_line(77, "x", Duration::ZERO, 1).contains("starting it again now"));
@@ -492,7 +492,7 @@ fn nfr2_a_renderer_ends_once_the_vm_it_served_is_gone() {
 /// Plays a window manager on `connection`: answers every frame request for display 3 with a
 /// texture `handle` under `texture_id`, until `done`.
 fn answer_targets(
-    mut connection: Box<dyn dsa_transport::Connection>,
+    mut connection: Box<dyn pixel_transport::Connection>,
     texture_id: u64,
     handle: u64,
     done: Arc<AtomicBool>,
@@ -529,7 +529,7 @@ fn answer_targets(
 /// Reads what the window manager sends the renderer on `connection` and hands it to `link`,
 /// as the renderer's main loop does, until the connection breaks or `done`.
 fn renderer_reads(
-    mut connection: Box<dyn dsa_transport::Connection>,
+    mut connection: Box<dyn pixel_transport::Connection>,
     link: Arc<WindowManagerLink>,
     done: Arc<AtomicBool>,
 ) -> thread::JoinHandle<()> {
@@ -745,7 +745,7 @@ fn nfr5_the_window_manager_says_it_took_over_a_renderer_that_kept_running() {
     let supervisor = spawn_supervisor(
         Box::new(launcher),
         Arc::clone(&window) as Arc<dyn RendererHandler>,
-        "dsa-wm test".into(),
+        "pixel-wm test".into(),
         Arc::clone(&stop),
     )
     .unwrap();

@@ -1,7 +1,7 @@
 //! The administrator prompt on Linux: polkit.
 //!
 //! When an Android app asks for root and the host's policy wants the administrator's word, the
-//! service asks polkit to authorize DSA's action (`io.github.thisisthepy.DSA.root-elevation`,
+//! service asks polkit to authorize Pixel's action (`io.github.guiruo.Pixel.root-elevation`,
 //! installed in `/usr/share/polkit-1/actions` by the packages) for the requesting user's
 //! desktop session, with user interaction allowed. The polkit agent of that session then asks
 //! for an administrator's password, as it does for any other program; the action's default is
@@ -11,7 +11,7 @@
 //! polkit agents take an icon by theme name only (`polkit.icon_name`, which polkit honours
 //! for a caller running as root, as the service does). The user's compositor keeps each
 //! app's icon in the user's icon theme under the app's entry ID, so the prompt names that
-//! icon, and DSA's own only for an app whose icon is not there.
+//! icon, and Pixel's own only for an app whose icon is not there.
 //!
 //! A prompt that times out is cancelled (`CancelCheckAuthorization`), which takes the agent's
 //! dialog down. A dismissed dialog is a refusal.
@@ -24,22 +24,22 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use dsa_host_core::root_approval::{ApprovalPrompt, ApprovalRequest, PromptAnswer, Purpose};
-use dsa_host_core::root_requester::Requester;
+use pixel_host_core::root_approval::{ApprovalPrompt, ApprovalRequest, PromptAnswer, Purpose};
+use pixel_host_core::root_requester::Requester;
 
 use crate::shell::desktop_entry;
 
-/// DSA's polkit action, as the policy file defines it.
-pub const ACTION_ID: &str = "io.github.thisisthepy.DSA.root-elevation";
+/// Pixel's polkit action, as the policy file defines it.
+pub const ACTION_ID: &str = "io.github.guiruo.Pixel.root-elevation";
 
 /// The policy file's name, in the packaging folder and once installed.
-pub const POLICY_FILE: &str = "io.github.thisisthepy.DSA.policy";
+pub const POLICY_FILE: &str = "io.github.guiruo.Pixel.policy";
 
 /// Where the packages install the policy file, the folder polkit reads actions from.
 pub const POLICY_DIR: &str = "/usr/share/polkit-1/actions";
 
-/// The icon the prompt shows: DSA's, from the hicolor theme the packages install it in.
-pub const ICON_NAME: &str = "io.github.thisisthepy.DSA";
+/// The icon the prompt shows: Pixel's, from the hicolor theme the packages install it in.
+pub const ICON_NAME: &str = "io.github.guiruo.Pixel";
 
 /// `CheckAuthorization`'s flag that lets polkit ask the person.
 pub const ALLOW_USER_INTERACTION: u32 = 1;
@@ -73,7 +73,7 @@ pub fn details(request: &ApprovalRequest, icon_name: &str) -> Vec<(String, Strin
 
 /// The icon theme name the prompt shows for who asks: the app's own icon (the first app's that
 /// has one, for apps sharing a user ID), a terminal for the developer shell, the system
-/// settings icon for Android's own services, and DSA's when none of those is there. The
+/// settings icon for Android's own services, and Pixel's when none of those is there. The
 /// generic names are the freedesktop icon naming specification's, which every icon theme has.
 pub fn prompt_icon_name(request: &ApprovalRequest, theme: Option<&Path>) -> String {
     match request.requester() {
@@ -97,7 +97,7 @@ pub const SYSTEM_ICON_NAME: &str = "preferences-system";
 
 /// The icon theme name the prompt shows for `package`: the app's own, when the user's
 /// compositor has put it in the user's icon theme folder `theme`
-/// (`~/.local/share/icons/hicolor`), else DSA's.
+/// (`~/.local/share/icons/hicolor`), else Pixel's.
 pub fn icon_name_for(package: &str, theme: Option<&Path>) -> String {
     let installed = theme.is_some_and(|theme| {
         desktop_entry::THEME_SIZES
@@ -113,7 +113,7 @@ pub fn icon_name_for(package: &str, theme: Option<&Path>) -> String {
 
 /// The ID the check is cancelled by, unique to the request.
 pub fn cancellation_id(uid: u32, request: &ApprovalRequest) -> String {
-    format!("dsa-root-{uid}-{}", request.request_id)
+    format!("pixel-root-{uid}-{}", request.request_id)
 }
 
 /// One login session, as logind lists it.
@@ -193,7 +193,7 @@ pub fn answer_of(result: Result<CheckResult, CheckError>) -> PromptAnswer {
 pub trait Authority: Send + Sync {
     /// Every login session.
     fn sessions(&self) -> Result<Vec<LoginSession>, String>;
-    /// Checks DSA's action for the session, letting polkit ask the person, and waits for the
+    /// Checks Pixel's action for the session, letting polkit ask the person, and waits for the
     /// answer.
     fn check(
         &self,
@@ -388,7 +388,7 @@ mod system_bus {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_host_core::ui_language::UiLanguage;
+    use pixel_host_core::ui_language::UiLanguage;
     use std::sync::Mutex;
 
     /// One check: the session, the details and the cancellation ID.
@@ -454,7 +454,7 @@ mod tests {
     fn request() -> ApprovalRequest {
         ApprovalRequest {
             request_id: 42,
-            app: dsa_host_core::tasks::AppInfo {
+            app: pixel_host_core::tasks::AppInfo {
                 package_name: "com.example.backup".into(),
                 label: "Backup".into(),
                 ..Default::default()
@@ -499,7 +499,7 @@ mod tests {
             detail(details, "polkit.message"),
             "adb 셸에서 다음 명령을 루트 권한으로 실행하려고 합니다: `id`"
         );
-        // A terminal, not DSA's icon and not a package's.
+        // A terminal, not Pixel's icon and not a package's.
         assert_eq!(detail(details, "polkit.icon_name"), SHELL_ICON_NAME);
         drop(checks);
 
@@ -514,7 +514,7 @@ mod tests {
         details(request, ICON_NAME)
     }
 
-    const WAIT: Duration = dsa_host_core::root_approval::PROMPT_TIMEOUT;
+    const WAIT: Duration = pixel_host_core::root_approval::PROMPT_TIMEOUT;
 
     fn detail(details: &[(String, String)], key: &str) -> String {
         details
@@ -558,7 +558,7 @@ mod tests {
         let checks = prompt.authority.checks.lock().unwrap();
         let (session, details, cancel) = &checks[0];
         assert_eq!(session, "2");
-        assert_eq!(cancel, "dsa-root-1000-42");
+        assert_eq!(cancel, "pixel-root-1000-42");
         let detail = |key: &str| detail(details, key);
         assert_eq!(
             detail("polkit.message"),
@@ -582,7 +582,7 @@ mod tests {
 
     #[test]
     fn fr35_the_polkit_dialog_shows_the_apps_own_icon_from_the_users_icon_theme() {
-        let home = std::env::temp_dir().join(format!("dsa-polkit-icon-{}", std::process::id()));
+        let home = std::env::temp_dir().join(format!("pixel-polkit-icon-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&home);
         let theme = home.join(".local/share/icons/hicolor");
         let icon = desktop_entry::theme_icon_path(&theme, "com.example.backup", 192);
@@ -599,9 +599,9 @@ mod tests {
         // The app's own icon, by the name its launcher entry and its windows use.
         assert_eq!(
             detail(&checks[0].1, "polkit.icon_name"),
-            "dsa-com.example.backup"
+            "pixel-com.example.backup"
         );
-        // An app with no icon in the theme falls back to DSA's.
+        // An app with no icon in the theme falls back to Pixel's.
         assert_eq!(detail(&checks[1].1, "polkit.icon_name"), ICON_NAME);
         drop(checks);
         let _ = std::fs::remove_dir_all(&home);
@@ -653,7 +653,7 @@ mod tests {
         prompt.withdraw(&request());
         assert_eq!(
             *prompt.authority.cancelled.lock().unwrap(),
-            vec!["dsa-root-1000-42".to_string()]
+            vec!["pixel-root-1000-42".to_string()]
         );
     }
 
@@ -678,7 +678,7 @@ mod tests {
     /// administrator every time.
     #[test]
     fn fr35_the_polkit_policy_defines_the_action_for_administrators() {
-        let policy = include_str!("../packaging/polkit/io.github.thisisthepy.DSA.policy");
+        let policy = include_str!("../packaging/polkit/io.github.guiruo.Pixel.policy");
         assert!(policy.contains(&format!("<action id=\"{ACTION_ID}\">")));
         for default in ["allow_any", "allow_inactive", "allow_active"] {
             assert!(
@@ -694,7 +694,7 @@ mod tests {
     /// looks up.
     #[test]
     fn fr17_the_polkit_policy_speaks_every_interface_language() {
-        let policy = include_str!("../packaging/polkit/io.github.thisisthepy.DSA.policy");
+        let policy = include_str!("../packaging/polkit/io.github.guiruo.Pixel.policy");
         assert!(!policy.contains(char::from_u32(0x2014).unwrap()));
         for language in UiLanguage::ALL {
             for key in crate::interface_language::locale_keys(language) {

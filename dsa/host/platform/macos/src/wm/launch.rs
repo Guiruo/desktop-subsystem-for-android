@@ -1,16 +1,16 @@
-//! Starting an app's window host: the copy of `dsa-app-window` inside the app's own bundle in
-//! `~/Applications/DSA Apps`, so the Dock shows the app with its own name and icon.
+//! Starting an app's window host: the copy of `pixel-app-window` inside the app's own bundle in
+//! `~/Applications/Pixel Apps`, so the Dock shows the app with its own name and icon.
 //!
 //! The bundle is opened through Launch Services (`open -a`), as Launchpad opens it, with
 //! `--shown-by-window-manager` so the window host does not ask Android to start the app again.
 //! An app without a bundle yet gets one first, from its name and icon. Where no bundle can be
-//! made, the window host's helper bundle in DSA.app is run for the app instead, under the
-//! helper's own bundle identity, so it never passes for DSA.app (whose program is the settings
-//! app) and opening DSA.app always opens the settings.
+//! made, the window host's helper bundle in Pixel.app is run for the app instead, under the
+//! helper's own bundle identity, so it never passes for Pixel.app (whose program is the settings
+//! app) and opening Pixel.app always opens the settings.
 
 use std::path::{Path, PathBuf};
 
-use dsa_host_core::tasks::{jump_list_shortcuts, AppInfo, PinShortcutRequest};
+use pixel_host_core::tasks::{jump_list_shortcuts, AppInfo, PinShortcutRequest};
 
 use crate::shell::app_stubs::{self, AppEntry, StubShortcut, EXECUTABLE};
 
@@ -57,7 +57,7 @@ pub fn open_arguments(bundle: &Path) -> Vec<String> {
     ]
 }
 
-/// How the window host in DSA.app is run for `package` when the app has no bundle.
+/// How the window host in Pixel.app is run for `package` when the app has no bundle.
 pub fn direct_arguments(package: &str) -> Vec<String> {
     vec![
         "--package".into(),
@@ -66,12 +66,12 @@ pub fn direct_arguments(package: &str) -> Vec<String> {
     ]
 }
 
-/// The helper bundle in DSA.app's `Contents/Helpers` that holds the window host, with a
+/// The helper bundle in Pixel.app's `Contents/Helpers` that holds the window host, with a
 /// bundle identifier of its own.
-pub const HELPER_APP: &str = "DSA App Window.app";
+pub const HELPER_APP: &str = "Pixel App Window.app";
 
 /// The window host program of an installation, which each app's bundle copies: the one in the
-/// helper bundle (DSA.app's `Contents/Helpers/DSA App Window.app`, found from the window
+/// helper bundle (Pixel.app's `Contents/Helpers/Pixel App Window.app`, found from the window
 /// manager's own helper bundle), else one right beside the window manager, as in a
 /// development build.
 pub fn installed_window_host(window_manager: &Path) -> Option<PathBuf> {
@@ -80,7 +80,7 @@ pub fn installed_window_host(window_manager: &Path) -> Option<PathBuf> {
 
 /// Starts app window hosts.
 pub struct AppLauncher {
-    /// `~/Applications/DSA Apps`.
+    /// `~/Applications/Pixel Apps`.
     pub folder: PathBuf,
     /// The window host program each bundle copies.
     pub window_host: Option<PathBuf>,
@@ -97,7 +97,7 @@ impl AppLauncher {
         let window_host = self
             .window_host
             .as_ref()
-            .ok_or("dsa-app-window is not installed beside dsa-wm")?;
+            .ok_or("pixel-app-window is not installed beside pixel-wm")?;
         let entry = match app {
             Some(app) => app_entry(app),
             None => app_entry(&AppInfo {
@@ -132,7 +132,7 @@ impl AppLauncher {
                     .window_host
                     .clone()
                     .ok_or_else(|| format!("{why}; nothing can show {package}'s windows"))?;
-                super::log(&format!("{why}; {package} opens under DSA's own icon"));
+                super::log(&format!("{why}; {package} opens under Pixel's own icon"));
                 (window_host, direct_arguments(package))
             }
         };
@@ -153,7 +153,7 @@ impl AppLauncher {
         let window_host = self
             .window_host
             .as_ref()
-            .ok_or("dsa-app-window is not installed beside dsa-wm")?;
+            .ok_or("pixel-app-window is not installed beside pixel-wm")?;
         let desktop = self
             .desktop
             .as_ref()
@@ -186,7 +186,7 @@ impl AppLauncher {
     /// Makes the bundles match the apps installed in the guest.
     pub fn sync(&self, apps: &[AppInfo]) -> Result<(), String> {
         let Some(window_host) = &self.window_host else {
-            return Err("dsa-app-window is not installed beside dsa-wm".into());
+            return Err("pixel-app-window is not installed beside pixel-wm".into());
         };
         let entries: Vec<AppEntry> = apps.iter().map(app_entry).collect();
         let report = app_stubs::sync(&self.folder, &entries, window_host)
@@ -210,7 +210,7 @@ mod tests {
 
     fn folder(name: &str) -> PathBuf {
         let process = std::process::id();
-        let folder = std::env::temp_dir().join(format!("dsa-wm-launch-{name}-{process}"));
+        let folder = std::env::temp_dir().join(format!("pixel-wm-launch-{name}-{process}"));
         let _ = std::fs::remove_dir_all(&folder);
         folder
     }
@@ -226,7 +226,7 @@ mod tests {
     #[test]
     fn fr7_a_window_host_opens_from_its_apps_own_bundle() {
         let folder = folder("bundle");
-        let host = folder.join("dsa-app-window");
+        let host = folder.join("pixel-app-window");
         std::fs::create_dir_all(&folder).unwrap();
         std::fs::write(&host, b"window host").unwrap();
         let entry = app_entry(&notes());
@@ -253,8 +253,8 @@ mod tests {
     }
 
     #[test]
-    fn fr17_the_window_host_runs_from_its_helper_bundle_not_dsa_app() {
-        let contents = folder("helper").join("DSA.app/Contents");
+    fn fr17_the_window_host_runs_from_its_helper_bundle_not_pixel_app() {
+        let contents = folder("helper").join("Pixel.app/Contents");
         let macos = contents.join("MacOS");
         let helper = contents
             .join("Helpers")
@@ -262,17 +262,17 @@ mod tests {
             .join("Contents/MacOS");
         std::fs::create_dir_all(&macos).unwrap();
         std::fs::create_dir_all(&helper).unwrap();
-        std::fs::write(macos.join("dsa-wm"), b"wm").unwrap();
+        std::fs::write(macos.join("pixel-wm"), b"wm").unwrap();
         // A development build keeps the window host beside the window manager.
         std::fs::write(macos.join(EXECUTABLE), b"beside").unwrap();
         assert_eq!(
-            installed_window_host(&macos.join("dsa-wm")),
+            installed_window_host(&macos.join("pixel-wm")),
             Some(macos.join(EXECUTABLE))
         );
-        // An installed DSA.app has it in the helper bundle, which wins.
+        // An installed Pixel.app has it in the helper bundle, which wins.
         std::fs::write(helper.join(EXECUTABLE), b"helper").unwrap();
         assert_eq!(
-            installed_window_host(&macos.join("dsa-wm")),
+            installed_window_host(&macos.join("pixel-wm")),
             Some(helper.join(EXECUTABLE))
         );
         // The window manager runs from a helper bundle of its own and still finds it.
@@ -281,9 +281,9 @@ mod tests {
             .join(crate::app_layout::WINDOW_MANAGER_HELPER)
             .join("Contents/MacOS");
         std::fs::create_dir_all(&wm).unwrap();
-        std::fs::write(wm.join("dsa-wm"), b"wm").unwrap();
+        std::fs::write(wm.join("pixel-wm"), b"wm").unwrap();
         assert_eq!(
-            installed_window_host(&wm.join("dsa-wm")),
+            installed_window_host(&wm.join("pixel-wm")),
             Some(helper.join(EXECUTABLE))
         );
         let _ = std::fs::remove_dir_all(contents.parent().unwrap().parent().unwrap());

@@ -178,7 +178,7 @@ mod tests {
 
     #[test]
     fn fr29_a_dropped_apk_is_installed_and_other_files_are_shared() {
-        let dir = std::env::temp_dir().join(format!("dsa-dropped-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-dropped-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let (apk, photo, folder) = (dir.join("game.APK"), dir.join("photo.jpg"), dir.join("sub"));
         std::fs::write(&apk, b"PK").unwrap();
@@ -205,7 +205,7 @@ mod tests {
 
     #[test]
     fn fr9_a_file_is_read_with_its_name() {
-        let dir = std::env::temp_dir().join(format!("dsa-files-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-files-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("note.txt");
         std::fs::write(&path, b"hello").unwrap();

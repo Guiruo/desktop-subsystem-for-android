@@ -23,7 +23,7 @@ needs() { printf '%s\n' "${@:2}" | bash "$plan" needs "$1"; }
 [[ "$(needs image dsa/kernel/android.config)" == true ]] || fail "a kernel change does not make the image"
 [[ "$(needs installer dsa/host/core/src/session.rs)" == true ]] || fail "a host change does not make the installer"
 [[ "$(needs image dsa/host/core/src/session.rs)" == false ]] || fail "a host change makes the image"
-[[ "$(needs installer dsa/host/platform/windows/settings/DsaSettings/App.xaml.cs)" == true ]] \
+[[ "$(needs installer dsa/host/platform/windows/settings/PixelSettings/App.xaml.cs)" == true ]] \
     || fail "a settings app change does not make the installer"
 for part in image installer; do
     [[ "$(needs "$part" dsa/protocol/control.proto)" == true ]] || fail "a protocol change does not make the $part"
@@ -119,7 +119,7 @@ for step in 'name: Publish the image' 'name: Publish the lists'; do
     [[ -n "$cond" ]] || fail "$step has no condition, so it runs for a development build"
     [[ "$cond" != *'||'* ]] || fail "$step has a condition with ||, which can let it publish: $cond"
     [[ "$cond" =~ \!inputs\.dev_build ]] || fail "$step runs for a development build"
-    [[ "$cond" =~ github\.repository[[:space:]]*==[[:space:]]*\'thisisthepy/desktop-subsystem-for-android\' ]] \
+    [[ "$cond" =~ github\.repository[[:space:]]*==[[:space:]]*\'Guiruo/desktop-subsystem-for-android\' ]] \
         || fail "$step publishes from a repository other than the official one"
 done
 # The release installer job, which publishes, is held to the same: its condition (which may
@@ -128,7 +128,7 @@ cond="$(sed -n '/^  installer:$/,/^    needs:/p' "$release" | sed -n '/^    if:/
 [[ -n "$cond" ]] || fail "the release installer has no condition"
 [[ "$cond" != *'!cancelled() ||'* && "$cond" =~ \!inputs\.dev_build[[:space:]]*\&\& ]] \
     || fail "the release installer, which publishes, runs for a development build: $cond"
-[[ "$cond" =~ github\.repository[[:space:]]*==[[:space:]]*\'thisisthepy/desktop-subsystem-for-android\'[[:space:]]*\&\& ]] \
+[[ "$cond" =~ github\.repository[[:space:]]*==[[:space:]]*\'Guiruo/desktop-subsystem-for-android\'[[:space:]]*\&\& ]] \
     || fail "the release installer publishes from a repository other than the official one: $cond"
 [[ "$cond" =~ inputs\.installer_version[[:space:]]*!=[[:space:]]*\'\' ]] \
     || fail "the release installer runs without an installer version: $cond"

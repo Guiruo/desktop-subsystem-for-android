@@ -9,12 +9,12 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-use dsa_guest_channeld::{connect, Credentials, RetryPolicy};
-use dsa_guest_transport::vsock::{VsockConnector, VsockListener, VMADDR_CID_ANY, VMADDR_CID_LOCAL};
-use dsa_protocol::auth::BootSecret;
-use dsa_protocol::control::Role;
-use dsa_protocol::handshake::{host_accept, local_hello};
-use dsa_transport::Listener;
+use pixel_guest_channeld::{connect, Credentials, RetryPolicy};
+use pixel_guest_transport::vsock::{VsockConnector, VsockListener, VMADDR_CID_ANY, VMADDR_CID_LOCAL};
+use pixel_protocol::auth::BootSecret;
+use pixel_protocol::control::Role;
+use pixel_protocol::handshake::{host_accept, local_hello};
+use pixel_transport::Listener;
 
 #[test]
 fn pr1_the_guest_daemon_connects_and_is_accepted_over_vsock() {
@@ -24,7 +24,7 @@ fn pr1_the_guest_daemon_connects_and_is_accepted_over_vsock() {
         let mut connection = listener.accept(Duration::from_secs(10)).ok()?;
         let guest = host_accept(
             connection.as_mut(),
-            &local_hello(Role::Host, "dsa-hostd vsock"),
+            &local_hello(Role::Host, "pixel-hostd vsock"),
             &BootSecret::from_bytes([0x22; 32]),
             Duration::from_secs(10),
         )
@@ -54,6 +54,6 @@ fn pr1_the_guest_daemon_connects_and_is_accepted_over_vsock() {
         &stop,
     )
     .expect("connected over vsock within 15 s; is vsock_loopback loaded?");
-    assert_eq!(host_hello.build, "dsa-hostd vsock");
+    assert_eq!(host_hello.build, "pixel-hostd vsock");
     assert_eq!(host.join().unwrap().as_deref(), Some("dsa-channeld vsock"));
 }

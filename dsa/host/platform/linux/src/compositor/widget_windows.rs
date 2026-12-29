@@ -1,6 +1,6 @@
 //! What a widget window is on a Linux desktop, with no Wayland or X11 in it: which kind of
 //! surface it can be, and how the desktop's units, buttons and keys come to the widget desk's
-//! (`dsa_host_core::widget_windows::desk`).
+//! (`pixel_host_core::widget_windows::desk`).
 //!
 //! A widget belongs to the desktop, below every other window. A Wayland toplevel can neither
 //! place itself nor stay below the others, so a widget window is, in order:
@@ -18,9 +18,9 @@
 //! Sizes follow the monitor's scale as everywhere else: the desk measures in pixels at 96 x the
 //! output's scale, so a widget of 180 dp is 108 logical pixels wide at any scale.
 
-use dsa_host_core::widget_windows::desk::{key_of, Button, Key};
-use dsa_host_core::widget_windows::paint::{Image, Look};
-use dsa_host_core::widget_windows::Hit;
+use pixel_host_core::widget_windows::desk::{key_of, Button, Key};
+use pixel_host_core::widget_windows::paint::{Image, Look};
+use pixel_host_core::widget_windows::Hit;
 
 /// The kind of surface the widget windows are on this desktop.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -150,7 +150,7 @@ pub fn x11_button(detail: u8) -> Option<Button> {
 /// Enter, Space, the menu key and Shift+F10 open its menu, and Enter finishes a keyboard move
 /// or resize; the arrows move or resize it after the menu's Move or Size, by a pixel with Ctrl.
 pub fn key(code: u32, shift: bool, ctrl: bool) -> Option<Key> {
-    use dsa_host_core::widget_windows::keyboard::Key as Pressed;
+    use pixel_host_core::widget_windows::keyboard::Key as Pressed;
     const ESC: u32 = 1;
     const ENTER: u32 = 28;
     const SPACE: u32 = 57;
@@ -225,8 +225,8 @@ mod tests {
         // Android draws its desktop at 131 dpi times the scale, rounded to an even density: at
         // a scale of 2 that is 262, so 180 x 110 dp is 295 x 180 pixels, 148 x 90 logical
         // pixels.
-        let px = dsa_host_core::widget_windows::window_size(
-            &dsa_host_core::widgets::Placement {
+        let px = pixel_host_core::widget_windows::window_size(
+            &pixel_host_core::widgets::Placement {
                 x: 0,
                 y: 0,
                 width_dp: 180,
@@ -235,7 +235,7 @@ mod tests {
             },
             dpi_of_scale(2),
         );
-        assert_eq!(dsa_host_core::widget_windows::android_density(192), 262);
+        assert_eq!(pixel_host_core::widget_windows::android_density(192), 262);
         assert_eq!(px, (295, 180));
         assert_eq!((logical_size(px.0, 2), logical_size(px.1, 2)), (148, 90));
         assert_eq!(logical_size(215, 2), 108);
@@ -287,7 +287,7 @@ mod tests {
 
     #[test]
     fn fr18_shift_f10_and_menu_key_open_the_widget_menu() {
-        use dsa_host_core::widget_windows::desk::Arrow;
+        use pixel_host_core::widget_windows::desk::Arrow;
         // The menu key (evdev's Compose) and Shift+F10 open the menu; F10 alone does not.
         assert_eq!(key(127, false, false), Some(Key::Menu));
         assert_eq!(key(68, true, false), Some(Key::Menu));

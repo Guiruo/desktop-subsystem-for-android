@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use dsa_host_core::image_files::{read_image, GuestArch, ImageRules};
+use pixel_host_core::image_files::{read_image, GuestArch, ImageRules};
 
 /// The rules the Windows host passes.
 fn windows<'a>(fallback: &'a Path, extra: &'a str) -> ImageRules<'a> {
@@ -84,7 +84,7 @@ fn d9_one_disk_image_uses_disk_template() {
     let dir = folder(
         "one",
         Some(
-            r#"{"version": "17.0.0-16373615", "kernel_cmdline": "androidboot.boot_part_uuid=6b1ad5ad androidboot.fstab_suffix=dsa"}"#,
+            r#"{"version": "17.0.0-16373615", "kernel_cmdline": "androidboot.boot_part_uuid=6b1ad5ad androidboot.fstab_suffix=pixel"}"#,
         ),
         &[],
     );
@@ -94,12 +94,12 @@ fn d9_one_disk_image_uses_disk_template() {
     assert_eq!(files.initrd, Some(dir.join("initrd.img")));
     assert_eq!(
         files.kernel_cmdline,
-        "androidboot.boot_part_uuid=6b1ad5ad androidboot.fstab_suffix=dsa"
+        "androidboot.boot_part_uuid=6b1ad5ad androidboot.fstab_suffix=pixel"
     );
     // Linux: a one disk image with a fallback kernel.
     let dir = folder("one-linux", None, &["disk.vhdx"]);
-    let files = read_image(&dir, &linux(Some(Path::new("/opt/dsa/bzImage")), "")).unwrap();
-    assert_eq!(files.kernel, PathBuf::from("/opt/dsa/bzImage"));
+    let files = read_image(&dir, &linux(Some(Path::new("/opt/pixel/bzImage")), "")).unwrap();
+    assert_eq!(files.kernel, PathBuf::from("/opt/pixel/bzImage"));
     assert_eq!(files.system_disk, None);
     assert_eq!(files.disk_template, Some(dir.join("disk.vhdx")));
 }
@@ -109,7 +109,7 @@ fn d9_windows_two_disk_image_lists_system_and_data() {
     let dir = folder(
         "win-two",
         Some(
-            r#"{"version": "17.0.0-1", "kernel_cmdline": "androidboot.boot_devices=vmbus androidboot.fstab_suffix=dsa", "files": {"system.vhdx": {}, "data.vhdx": {}}}"#,
+            r#"{"version": "17.0.0-1", "kernel_cmdline": "androidboot.boot_devices=vmbus androidboot.fstab_suffix=pixel", "files": {"system.vhdx": {}, "data.vhdx": {}}}"#,
         ),
         &[],
     );

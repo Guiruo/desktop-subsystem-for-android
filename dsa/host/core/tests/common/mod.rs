@@ -2,8 +2,8 @@
 
 use std::time::{Duration, Instant};
 
-use dsa_protocol::control::envelope::Body;
-use dsa_transport::{Connection, FrameSender, TransportError};
+use pixel_protocol::control::envelope::Body;
+use pixel_transport::{Connection, FrameSender, TransportError};
 
 /// The guest's side of the control channel, past the settings the session sends each time the
 /// guest connects: the host's root certificates and whether backup is on. Their own tests read
@@ -21,7 +21,7 @@ impl Connection for PastConnectSettings {
             let left = deadline.map(|deadline| deadline.saturating_duration_since(Instant::now()));
             let frame = self.0.recv(left)?;
             let setting = matches!(
-                dsa_protocol::decode(&frame).map(|envelope| envelope.body),
+                pixel_protocol::decode(&frame).map(|envelope| envelope.body),
                 Ok(Some(Body::HostCertificates(_) | Body::BackupSetting(_)))
             );
             if !setting {

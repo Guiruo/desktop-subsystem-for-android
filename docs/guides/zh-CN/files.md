@@ -2,24 +2,24 @@
 
 [English](../files.md) · [한국어](../ko/files.md) · [日本語](../ja/files.md) · **简体中文** · [繁體中文](../zh-TW/files.md) · [Español](../es/files.md) · [Français](../fr/files.md) · [Deutsch](../de/files.md) · [Português (Brasil)](../pt-BR/files.md) · [Русский](../ru/files.md) · [Italiano](../it/files.md) · [Tiếng Việt](../vi/files.md) · [Bahasa Indonesia](../id/files.md) · [Türkçe](../tr/files.md)
 
-使用 Desktop Subsystem for Android™（DSA），
+使用 归若的Pixel For Windows（归若的Pixel For Windows），
 您可以在文件资源管理器中打开 Android 的文件，
 与 Android 应用共享您的 Windows 文件夹，
 并把文件发送给 Android 应用。
-本页介绍 Windows 上的 DSA。
+本页介绍 Windows 上的 归若的Pixel For Windows。
 
 ## 在文件资源管理器中打开 Android 的文件
 
 可以使用以下任一方式。如果 Android 未运行，每种方式都会启动它。
 
 - 文件资源管理器导航窗格中的 **Android**，位于 WSL 的 **Linux** 正下方。
-- DSA Settings 的 **Advanced**（高级）页面上的 **Android files**（Android 文件）。
-- `dsa files open`。`dsa files` 会说明存储的位置，但不会打开它。
+- 归若的Pixel For Windows 设置 的 **Advanced**（高级）页面上的 **Android files**（Android 文件）。
+- `pixel files open`。`pixel files` 会说明存储的位置，但不会打开它。
 
 您看到的是 Android 的共享存储：Android 应用保存的文件，例如照片和下载内容。
 您可以像在任何文件夹中一样复制文件进出。
 文件资源管理器通过 Windows 的 WebDAV 客户端访问该存储。
-如果存储没有响应，DSA 会显示错误及其原因。
+如果存储没有响应，归若的Pixel For Windows 会显示错误及其原因。
 
 ## 与 Android 应用共享您的 Windows 文件夹
 
@@ -29,7 +29,7 @@ Android 应用可以在那里打开和保存文件。
 应用需要先获得 Android 的存储权限，
 并且 Windows 只允许它做您自己的账户能做的事。
 
-共享默认开启。如需更改，请打开 DSA Settings 的 **Advanced** 页面：
+共享默认开启。如需更改，请打开 归若的Pixel For Windows 设置 的 **Advanced** 页面：
 
 - 关闭 **Share Windows folders with Android**（与 Android 共享 Windows 文件夹），
   即不共享任何文件夹。
@@ -39,8 +39,8 @@ Android 应用可以在那里打开和保存文件。
 在命令行中：
 
 ```
-dsa settings set shared-folders Documents,Pictures   # 只共享这些；也可以是 all 或 none
-dsa settings set file-sharing off                     # 不共享任何文件夹
+pixel settings set shared-folders Documents,Pictures   # 只共享这些；也可以是 all 或 none
+pixel settings set file-sharing off                     # 不共享任何文件夹
 ```
 
 早期版本使用名为 `Windows` 的文件夹，而不是 `Host`。
@@ -56,7 +56,7 @@ dsa settings set file-sharing off                     # 不共享任何文件夹
   或 **Share with an Android app**（分享给 Android 应用）。
   在 Windows 11 上，它们位于“显示更多选项”下。
   然后 Android 会询问由哪个应用接收该文件。
-- **命令行。** `dsa open <file>` 和 `dsa share <file>`。
+- **命令行。** `pixel open <file>` 和 `pixel share <file>`。
 
 这些方式可以发送最大 64 MiB 的文件。
 更大的文件会在发送任何内容之前被拒绝。
@@ -72,4 +72,4 @@ dsa settings set file-sharing off                     # 不共享任何文件夹
 
 Android 是 Google LLC 的商标。
 Windows 是 Microsoft 集团公司的商标。
-DSA 与 Google 或 Microsoft 没有关联，也未获得二者的认可或赞助。
+归若的Pixel For Windows 与 Google 或 Microsoft 没有关联，也未获得二者的认可或赞助。

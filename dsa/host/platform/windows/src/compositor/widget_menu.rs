@@ -13,17 +13,17 @@
 //! the service says the widget is gone, so the settings app and every other watcher learn of
 //! it the same way.
 //!
-//! The menu speaks the user's display language when DSA has it, else English
+//! The menu speaks the user's display language when Pixel has it, else English
 //! ([`crate::ui_language`]).
 //!
 //! What it offers is the platform-neutral menu every host shares
-//! (`dsa_host_core::widget_windows::menu`); what is here is its Windows 11 look.
+//! (`pixel_host_core::widget_windows::menu`); what is here is its Windows 11 look.
 
-pub use dsa_host_core::widget_windows::menu::{
+pub use pixel_host_core::widget_windows::menu::{
     choice_of, is_current, keyboard_items, menu_name, menu_text, size_choices, size_label,
     MenuChoice, MenuText, SizeChoice, SizeName, FIRST_SIZE, MOVE, REMOVE, RESIZE, SETTINGS, SIZE,
 };
-use dsa_host_core::widgets::{Placement, WidgetProvider};
+use pixel_host_core::widgets::{Placement, WidgetProvider};
 
 use super::fluent::glyph;
 use super::fluent_menu::{MenuEntry, MenuItem};
@@ -118,7 +118,7 @@ pub fn show(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_host_core::ui_language::UiLanguage;
+    use pixel_host_core::ui_language::UiLanguage;
 
     fn clock() -> WidgetProvider {
         WidgetProvider {

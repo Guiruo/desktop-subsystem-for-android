@@ -7,7 +7,7 @@
 //! `public.png`, or as `public.tiff` made into PNG; an image from the guest is written as both,
 //! since some programs read only TIFF.
 
-use dsa_host_core::clipboard::{choose, Clip, HostClipboard};
+use pixel_host_core::clipboard::{choose, Clip, HostClipboard};
 use objc2::msg_send;
 use objc2::rc::Retained;
 use objc2::runtime::AnyObject;

@@ -12,10 +12,10 @@ use std::ffi::CString;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use dsa_host_macos::compositor::renderer::preload_vulkan_loader;
+use pixel_host_macos::compositor::renderer::preload_vulkan_loader;
 
 fn scratch(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("dsa-vkloader-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("pixel-vkloader-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir

@@ -15,7 +15,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use dsa_protocol::control;
+use pixel_protocol::control;
 
 /// The largest document the host takes, in bytes. A printed PDF of a few hundred pages with
 /// photos stays well under it; the whole document is held in memory until it prints.
@@ -469,7 +469,7 @@ mod tests {
     }
 
     fn spool_folder(name: &str) -> std::path::PathBuf {
-        std::env::temp_dir().join(format!("dsa-spool-{name}-{}", std::process::id()))
+        std::env::temp_dir().join(format!("pixel-spool-{name}-{}", std::process::id()))
     }
 
     #[test]

@@ -1,8 +1,8 @@
-//! The DNS row of the network page in DSA Settings for Linux, without a display: who answers
+//! The DNS row of the network page in Pixel Settings for Linux, without a display: who answers
 //! Android's names, as the service reports it.
 
-use dsa_settings_linux::model::{DnsResolver, Settings};
-use dsa_settings_linux::view;
+use pixel_settings_linux::model::{DnsResolver, Settings};
+use pixel_settings_linux::view;
 use serde_json::json;
 
 fn settings_with(network: serde_json::Value) -> Settings {

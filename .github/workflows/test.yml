@@ -3,7 +3,7 @@
 #
 # The repository checks (the planning documents are present on develop, no em dashes,
 # README files do not link documents that main does not have, the release sync script
-# behaves) and the Rust workspace under dsa/. Build and test jobs for each further part
+# behaves) and the Rust workspace under pixel/. Build and test jobs for each further part
 # join this workflow as that part lands.
 
 name: Test
@@ -136,12 +136,12 @@ jobs:
               echo "$2=false" >> "$GITHUB_OUTPUT"
             fi
           }
-          part 'dsa/(Cargo\.(toml|lock)|deny\.toml|protocol/|host/|guest/(transport|channeld)/)' rust
-          part 'dsa/(Cargo\.(toml|lock)|protocol/|host/(core|platform/unix|platform/linux|cli)/)' unix
-          part 'dsa/(Cargo\.(toml|lock)|protocol/|host/(core|platform/(unix|macos)|cli)/|kernel/)' macos
-          part 'dsa/(Cargo\.(toml|lock)|protocol/|host/(core|platform/unix|platform/linux)/)' linux
-          part 'dsa/(guest/agent|protocol)/' agent
-          part 'dsa/(Cargo\.(toml|lock)|host/(core|cli)/)|\.github/scripts/apk/' apk
+          part 'pixel/(Cargo\.(toml|lock)|deny\.toml|protocol/|host/|guest/(transport|channeld)/)' rust
+          part 'pixel/(Cargo\.(toml|lock)|protocol/|host/(core|platform/unix|platform/linux|cli)/)' unix
+          part 'pixel/(Cargo\.(toml|lock)|protocol/|host/(core|platform/(unix|macos)|cli)/|kernel/)' macos
+          part 'pixel/(Cargo\.(toml|lock)|protocol/|host/(core|platform/unix|platform/linux)/)' linux
+          part 'pixel/(guest/agent|protocol)/' agent
+          part 'pixel/(Cargo\.(toml|lock)|host/(core|cli)/)|\.github/scripts/apk/' apk
           part 'dsa/protocol/' protocol
           # The generated protocol code is checked on every push to develop whatever the
           # comparison found: it takes a minute, and stale code breaks every host build.
@@ -149,12 +149,12 @@ jobs:
             echo "protocol=true" >> "$GITHUB_OUTPUT"
           fi
           part 'dsa/host/platform/windows/settings/' settings
-          part 'dsa/(guest/hwcomposer|protocol)/' hwcomposer
-          part 'dsa/(guest/codec2|protocol)/' codec2
-          part 'dsa/(guest/power|protocol)/' power
-          part 'dsa/(guest/gnss|protocol)/' gnss
-          part 'dsa/(guest/sensors|protocol)/' sensors
-          part 'dsa/(guest/camera|protocol)/' camera
+          part 'pixel/(guest/hwcomposer|protocol)/' hwcomposer
+          part 'pixel/(guest/codec2|protocol)/' codec2
+          part 'pixel/(guest/power|protocol)/' power
+          part 'pixel/(guest/gnss|protocol)/' gnss
+          part 'pixel/(guest/sensors|protocol)/' sensors
+          part 'pixel/(guest/camera|protocol)/' camera
 
   # The repository rules, and the icons, from the master SVGs in dsa/brand/: they render,
   # every shipped icon file is there, and each holds every size it must, both as committed
@@ -211,7 +211,7 @@ jobs:
     timeout-minutes: 40
     defaults:
       run:
-        working-directory: dsa
+        working-directory: pixel
     steps:
       - uses: actions/checkout@v4
 
@@ -231,7 +231,7 @@ jobs:
       - name: Keep the Rust build between runs
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: dsa -> target
+          workspaces: pixel -> target
           key: rust-${{ matrix.os }}
           save-if: ${{ github.ref == 'refs/heads/develop' }}
 
@@ -259,23 +259,23 @@ jobs:
       # On Windows this includes the transport suite over real Hyper-V sockets (host to
       # host through the loopback partition).
       #
-      # The Windows, macOS and Linux hosts each have programs of the same names (dsa-hostd,
-      # dsa-wm, dsa-gfx, dsa-app-window, dsa-devices), and the hosts not for this runner's
+      # The Windows, macOS and Linux hosts each have programs of the same names (pixel-hostd,
+      # pixel-wm, pixel-gfx, pixel-app-window, pixel-devices), and the hosts not for this runner's
       # system build them as stand-ins that only say where they run. In one target folder
       # they would write the same files, and whichever links last wins: on the ARM64 runner
-      # the Windows tests ran the macOS stand-in of dsa-app-window, which has no name or
+      # the Windows tests ran the macOS stand-in of pixel-app-window, which has no name or
       # icon and opens no window. So this runner's own host is tested with the rest of the
       # workspace, and each other host in a target folder of its own.
       - name: Run the tests
         shell: bash
         run: |
           case "$RUNNER_OS" in
-            Windows) native=dsa-host-windows ;;
-            Linux) native=dsa-host-linux ;;
-            macOS) native=dsa-host-macos ;;
+            Windows) native=pixel-host-windows ;;
+            Linux) native=pixel-host-linux ;;
+            macOS) native=pixel-host-macos ;;
           esac
           others=()
-          for host in dsa-host-windows dsa-host-macos dsa-host-linux; do
+          for host in pixel-host-windows pixel-host-macos pixel-host-linux; do
             if [ "$host" != "$native" ]; then others+=("$host"); fi
           done
           excluded=()
@@ -290,8 +290,8 @@ jobs:
       - name: Draw the title bar pictures
         if: runner.os == 'Windows'
         env:
-          DSA_CAPTION_PICTURES: ${{ github.workspace }}/.scratch/caption-pictures
-        run: cargo test -p dsa-host-core --lib fr22_pictures_of_a_light_and_a_dark_app_window
+          PIXEL_CAPTION_PICTURES: ${{ github.workspace }}/.scratch/caption-pictures
+        run: cargo test -p pixel-host-core --lib fr22_pictures_of_a_light_and_a_dark_app_window
 
       - name: Keep the title bar pictures
         if: runner.os == 'Windows'
@@ -305,8 +305,8 @@ jobs:
       - name: Draw the widget menu pictures
         if: runner.os == 'Windows'
         env:
-          DSA_WIDGET_MENU_PICTURES: ${{ github.workspace }}/.scratch/widget-menu-pictures
-        run: cargo test -p dsa-host-windows --lib fr12_pictures_of_the_widget_menu
+          PIXEL_WIDGET_MENU_PICTURES: ${{ github.workspace }}/.scratch/widget-menu-pictures
+        run: cargo test -p pixel-host-windows --lib fr12_pictures_of_the_widget_menu
 
       - name: Keep the widget menu pictures
         if: runner.os == 'Windows'
@@ -315,13 +315,13 @@ jobs:
           name: widget-menu-pictures-${{ matrix.os }}
           path: .scratch/widget-menu-pictures
 
-      # Registers dsa-hostd as a real Windows service, reaches it through its named pipe and
+      # Registers pixel-hostd as a real Windows service, reaches it through its named pipe and
       # stops it. The runner's account is an administrator, which this needs.
       - name: Run the service test as an installed Windows service
         if: runner.os == 'Windows'
         env:
-          DSA_SERVICE_TESTS: "1"
-        run: cargo test -p dsa-host-windows --test service --test user_disk_update -- --nocapture
+          PIXEL_SERVICE_TESTS: "1"
+        run: cargo test -p pixel-host-windows --test service --test user_disk_update -- --nocapture
 
       # The guest transport's suite over real vsock needs the loopback transport, which
       # the runner's kernel ships as a module.
@@ -329,10 +329,10 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo modprobe vsock_loopback
-          cargo test -p dsa-guest-transport -p dsa-guest-channeld --features vsock-loopback-tests
+          cargo test -p pixel-guest-transport -p pixel-guest-channeld --features vsock-loopback-tests
 
   # The Linux host's compositor in a real Wayland session: a headless compositor stands in
-  # for the desktop. With no DSA service to reach, the compositor connects to the display,
+  # for the desktop. With no Pixel service to reach, the compositor connects to the display,
   # takes the seat, says it is waiting for the service and keeps running, as it must on a
   # desktop where the service starts later.
   linux-host:
@@ -343,7 +343,7 @@ jobs:
     timeout-minutes: 30
     defaults:
       run:
-        working-directory: dsa
+        working-directory: pixel
     steps:
       - uses: actions/checkout@v4
 
@@ -351,7 +351,7 @@ jobs:
       - name: Keep the Rust build between runs
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: dsa -> target
+          workspaces: pixel -> target
           key: linux-host
           save-if: ${{ github.ref == 'refs/heads/develop' }}
 
@@ -368,15 +368,15 @@ jobs:
           done
 
       - name: Run the Linux host's tests
-        run: cargo test --no-fail-fast -p dsa-host-linux
+        run: cargo test --no-fail-fast -p pixel-host-linux
 
       # A screen reader's view of a task window: a client on a private session bus reads the
       # window's AT-SPI tree and activates its nodes and title bar buttons.
       - name: Run the AT-SPI provider over D-Bus
-        run: dbus-run-session -- cargo test -p dsa-host-linux --features atspi-bus-tests --test atspi_bus -- --nocapture
+        run: dbus-run-session -- cargo test -p pixel-host-linux --features atspi-bus-tests --test atspi_bus -- --nocapture
 
       - name: Build the compositor
-        run: cargo build -p dsa-host-linux --bin dsa-compositor
+        run: cargo build -p pixel-host-linux --bin pixel-compositor
 
       # The lock file this build resolved, so a change of dependencies can be committed from it.
       - name: Keep the resolved Cargo.lock
@@ -389,16 +389,16 @@ jobs:
         run: |
           export XDG_RUNTIME_DIR="$RUNNER_TEMP/runtime"
           mkdir -p -m 0700 "$XDG_RUNTIME_DIR"
-          weston --backend=headless --socket=wayland-dsa --idle-time=0 &
+          weston --backend=headless --socket=wayland-pixel --idle-time=0 &
           for _ in $(seq 50); do
-            [[ -S "$XDG_RUNTIME_DIR/wayland-dsa" ]] && break
+            [[ -S "$XDG_RUNTIME_DIR/wayland-pixel" ]] && break
             sleep 0.2
           done
-          export WAYLAND_DISPLAY=wayland-dsa
-          export DSA_SOCKET="$RUNNER_TEMP/no-service.sock"
+          export WAYLAND_DISPLAY=wayland-pixel
+          export PIXEL_SOCKET="$RUNNER_TEMP/no-service.sock"
           export XDG_DATA_HOME="$RUNNER_TEMP/data"
           set +e
-          timeout 5 target/debug/dsa-compositor 2> "$RUNNER_TEMP/compositor.log"
+          timeout 5 target/debug/pixel-compositor 2> "$RUNNER_TEMP/compositor.log"
           code=$?
           set -e
           cat "$RUNNER_TEMP/compositor.log"
@@ -412,15 +412,15 @@ jobs:
         run: |
           export XDG_RUNTIME_DIR="$RUNNER_TEMP/runtime2"
           mkdir -p -m 0700 "$XDG_RUNTIME_DIR"
-          exec 9> "$XDG_RUNTIME_DIR/dsa-compositor.lock"
+          exec 9> "$XDG_RUNTIME_DIR/pixel-compositor.lock"
           flock -n 9
-          timeout 5 target/debug/dsa-compositor
+          timeout 5 target/debug/pixel-compositor
 
   # The macOS host on Apple silicon: its tests, the vsock transport over socket pairs, and
-  # dsa-hostd signed with the virtualization entitlement and checked by the framework itself.
+  # pixel-hostd signed with the virtualization entitlement and checked by the framework itself.
   # GitHub's macOS runners are VMs without nested virtualization, so no Android boots here.
-  # DSA Settings for Linux: its view models and translations without a display, its desktop
-  # files, and the app itself in a headless Wayland session with no DSA service to reach,
+  # Pixel Settings for Linux: its view models and translations without a display, its desktop
+  # files, and the app itself in a headless Wayland session with no Pixel service to reach,
   # where it must open its window, say the service is not running and keep running.
   linux-settings:
     name: Test the Linux settings app (ubuntu-latest)
@@ -430,7 +430,7 @@ jobs:
     timeout-minutes: 30
     defaults:
       run:
-        working-directory: dsa
+        working-directory: pixel
     steps:
       - uses: actions/checkout@v4
 
@@ -438,7 +438,7 @@ jobs:
       - name: Keep the Rust build between runs
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: dsa -> target
+          workspaces: pixel -> target
           key: linux-settings
           save-if: ${{ github.ref == 'refs/heads/develop' }}
 
@@ -456,13 +456,13 @@ jobs:
           done
 
       - name: Run the settings app's tests
-        run: cargo test --no-fail-fast -p dsa-settings-linux
+        run: cargo test --no-fail-fast -p pixel-settings-linux
 
       - name: Lint the settings app
-        run: cargo clippy -p dsa-settings-linux --all-targets -- -D warnings
+        run: cargo clippy -p pixel-settings-linux --all-targets -- -D warnings
 
       - name: Build the settings app
-        run: cargo build -p dsa-settings-linux --bin dsa-settings
+        run: cargo build -p pixel-settings-linux --bin pixel-settings
 
       - name: Check the translations, the desktop entry and the AppStream entry
         working-directory: dsa/host/platform/linux/settings
@@ -470,28 +470,28 @@ jobs:
           for po in po/*.po; do
             msgfmt --check --statistics -o /dev/null "$po"
           done
-          desktop-file-validate data/io.github.thisisthepy.DSA.Settings.desktop
+          desktop-file-validate data/io.github.guiruo.Pixel.Settings.desktop
           # The packages fill in the version and the date (build-packages.sh); the check reads
           # the file as a package ships it.
-          sed -e "s|@VERSION@|0.0.0|g" -e "s|@DATE@|$(date -u +%Y-%m-%d)|g"             data/io.github.thisisthepy.DSA.Settings.metainfo.xml > "$RUNNER_TEMP/io.github.thisisthepy.DSA.Settings.metainfo.xml"
-          appstreamcli validate --no-net --explain "$RUNNER_TEMP/io.github.thisisthepy.DSA.Settings.metainfo.xml"
+          sed -e "s|@VERSION@|0.0.0|g" -e "s|@DATE@|$(date -u +%Y-%m-%d)|g"             data/io.github.guiruo.Pixel.Settings.metainfo.xml > "$RUNNER_TEMP/io.github.guiruo.Pixel.Settings.metainfo.xml"
+          appstreamcli validate --no-net --explain "$RUNNER_TEMP/io.github.guiruo.Pixel.Settings.metainfo.xml"
 
       - name: Run the settings app against the headless session
         run: |
           export XDG_RUNTIME_DIR="$RUNNER_TEMP/runtime"
           mkdir -p -m 0700 "$XDG_RUNTIME_DIR"
-          weston --backend=headless --socket=wayland-dsa --idle-time=0 &
+          weston --backend=headless --socket=wayland-pixel --idle-time=0 &
           for _ in $(seq 50); do
-            [[ -S "$XDG_RUNTIME_DIR/wayland-dsa" ]] && break
+            [[ -S "$XDG_RUNTIME_DIR/wayland-pixel" ]] && break
             sleep 0.2
           done
-          export WAYLAND_DISPLAY=wayland-dsa GDK_BACKEND=wayland
-          export DSA_SOCKET="$RUNNER_TEMP/no-service.sock"
+          export WAYLAND_DISPLAY=wayland-pixel GDK_BACKEND=wayland
+          export PIXEL_SOCKET="$RUNNER_TEMP/no-service.sock"
           export XDG_DATA_HOME="$RUNNER_TEMP/data"
           export LANGUAGE=ko
           for page in general memory apps logs about; do
             set +e
-            timeout 5 dbus-run-session -- target/debug/dsa-settings --page "$page" \
+            timeout 5 dbus-run-session -- target/debug/pixel-settings --page "$page" \
               2> "$RUNNER_TEMP/settings-$page.log"
             code=$?
             set -e
@@ -506,7 +506,7 @@ jobs:
             fi
           done
 
-  # Also the local API and dsa over Unix sockets as macOS reads a peer's user (Linux runs
+  # Also the local API and pixel over Unix sockets as macOS reads a peer's user (Linux runs
   # them in "Test the Rust code"). macOS runners are the scarcest, so both share one, each in
   # steps that run when their part changed.
   macos-host:
@@ -519,7 +519,7 @@ jobs:
     timeout-minutes: 45
     defaults:
       run:
-        working-directory: dsa
+        working-directory: pixel
     steps:
       - uses: actions/checkout@v4
 
@@ -530,28 +530,28 @@ jobs:
       - name: Keep the Rust build between runs
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: dsa -> target
+          workspaces: pixel -> target
           key: macos-host
           save-if: ${{ github.ref == 'refs/heads/develop' }}
 
-      - name: Run the local API and dsa tests over Unix sockets
+      - name: Run the local API and pixel tests over Unix sockets
         if: needs.changes.outputs.unix == 'true'
-        run: cargo test --no-fail-fast -p dsa-transport -p dsa-host-unix -p dsa-cli -p dsa-host-linux
+        run: cargo test --no-fail-fast -p pixel-transport -p pixel-host-unix -p pixel-cli -p pixel-host-linux
 
       # "Test the Rust code" fails on formatting already; here it must not hide what the
       # build and the tests say.
       - name: Check formatting
         if: ${{ !cancelled() && needs.changes.outputs.macos == 'true' }}
         continue-on-error: true
-        run: cargo fmt -p dsa-host-macos -p dsa-cli --check
+        run: cargo fmt -p pixel-host-macos -p pixel-cli --check
 
       - name: Lint
         if: ${{ !cancelled() && needs.changes.outputs.macos == 'true' }}
-        run: cargo clippy -p dsa-host-macos -p dsa-cli --all-targets -- -D warnings
+        run: cargo clippy -p pixel-host-macos -p pixel-cli --all-targets -- -D warnings
 
       - name: Run the tests
         if: ${{ !cancelled() && needs.changes.outputs.macos == 'true' }}
-        run: cargo test --no-fail-fast -p dsa-host-macos -p dsa-cli
+        run: cargo test --no-fail-fast -p pixel-host-macos -p pixel-cli
 
       # The lock file as cargo resolved it here, for a change that adds dependencies on
       # a machine that cannot build the macOS host.
@@ -562,15 +562,15 @@ jobs:
           name: cargo-lock-macos
           path: dsa/Cargo.lock
 
-      - name: Build and sign dsa-hostd
+      - name: Build and sign pixel-hostd
         if: ${{ !cancelled() && needs.changes.outputs.macos == 'true' }}
         run: |
-          cargo build --release -p dsa-host-macos --bin dsa-hostd
+          cargo build --release -p pixel-host-macos --bin pixel-hostd
           codesign --force --sign - --options runtime \
-            --entitlements host/platform/macos/dsa-hostd.entitlements target/release/dsa-hostd
-          codesign --display --entitlements - target/release/dsa-hostd | tee "$RUNNER_TEMP/entitlements"
+            --entitlements host/platform/macos/pixel-hostd.entitlements target/release/pixel-hostd
+          codesign --display --entitlements - target/release/pixel-hostd | tee "$RUNNER_TEMP/entitlements"
           grep -q com.apple.security.virtualization "$RUNNER_TEMP/entitlements"
-          target/release/dsa-hostd version
+          target/release/pixel-hostd version
 
       # A stand-in image: an arm64 Image header, an initrd and raw disks. The framework
       # validates the VM made from it, which needs the entitlement and the device set the
@@ -586,34 +586,34 @@ jobs:
           mkfile -n 64m "$image/system.img"
           mkfile -n 64m "$image/data.img"
           echo '{"version": "0-ci", "arch": "arm64", "kernel_cmdline": "init=/init androidboot.boot_devices=vmbus console=ttyAMA0", "files": {"system.img": {}, "data.img": {}}}' > "$image/image.json"
-          echo "{\"image_dir\": \"$image\", \"data_dir\": \"$RUNNER_TEMP/user\"}" > "$RUNNER_TEMP/dsa-hostd.json"
-          target/release/dsa-hostd check "$RUNNER_TEMP/dsa-hostd.json"
+          echo "{\"image_dir\": \"$image\", \"data_dir\": \"$RUNNER_TEMP/user\"}" > "$RUNNER_TEMP/pixel-hostd.json"
+          target/release/pixel-hostd check "$RUNNER_TEMP/pixel-hostd.json"
 
-      # The settings app (SwiftUI): its view models' tests against a fake dsa, then the app
+      # The settings app (SwiftUI): its view models' tests against a fake pixel, then the app
       # as the package builds it, and the committed icon as iconutil reads it.
       - name: Test the settings app
         if: ${{ !cancelled() && needs.changes.outputs.macos == 'true' }}
-        run: swift test --package-path host/platform/macos/settings --scratch-path target/dsa-settings
+        run: swift test --package-path host/platform/macos/settings --scratch-path target/pixel-settings
 
       - name: Build the settings app
         if: ${{ !cancelled() && needs.changes.outputs.macos == 'true' }}
         run: |
-          swift build -c release --package-path host/platform/macos/settings --scratch-path target/dsa-settings
-          bin="$(swift build -c release --package-path host/platform/macos/settings --scratch-path target/dsa-settings --show-bin-path)"
-          test -x "$bin/dsa-settings"
-          iconutil -c iconset -o "$RUNNER_TEMP/DSA.iconset" host/platform/macos/packaging/icon/DSA.icns
+          swift build -c release --package-path host/platform/macos/settings --scratch-path target/pixel-settings
+          bin="$(swift build -c release --package-path host/platform/macos/settings --scratch-path target/pixel-settings --show-bin-path)"
+          test -x "$bin/pixel-settings"
+          iconutil -c iconset -o "$RUNNER_TEMP/Pixel.iconset" host/platform/macos/packaging/icon/Pixel.icns
           # Every size from 16 to 1024 px, by name: the icon also holds a 64 px image (icp6),
           # so a count of the files proves nothing either way.
-          ls "$RUNNER_TEMP/DSA.iconset"
+          ls "$RUNNER_TEMP/Pixel.iconset"
           for size in 16x16 16x16@2x 32x32 32x32@2x 128x128 128x128@2x 256x256 256x256@2x 512x512 512x512@2x; do
-            test -s "$RUNNER_TEMP/DSA.iconset/icon_$size.png"
+            test -s "$RUNNER_TEMP/Pixel.iconset/icon_$size.png"
           done
           xcrun xcstringstool compile host/platform/macos/settings/Resources/Localizable.xcstrings \
             --output-directory "$RUNNER_TEMP/strings"
           plutil -lint "$RUNNER_TEMP/strings/en.lproj/Localizable.strings" "$RUNNER_TEMP/strings/ko.lproj/Localizable.strings"
 
   # The Linux host's VM and its ports: the vsock suite over vsock loopback standing in for a
-  # guest, and the launcher against the crosvm DSA ships, under KVM: the runner's own kernel
+  # guest, and the launcher against the crosvm Pixel ships, under KVM: the runner's own kernel
   # for the control socket's commands, and the published Android image until its control
   # daemon connects.
   linux-vm:
@@ -624,7 +624,7 @@ jobs:
     timeout-minutes: 120
     defaults:
       run:
-        working-directory: dsa
+        working-directory: pixel
     steps:
       - uses: actions/checkout@v4
 
@@ -635,7 +635,7 @@ jobs:
       - name: Keep the Rust build between runs
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: dsa -> target
+          workspaces: pixel -> target
           key: linux-vm
           save-if: ${{ github.ref == 'refs/heads/develop' }}
 
@@ -654,12 +654,12 @@ jobs:
       - name: Install the VM programs as the package does
         working-directory: .
         run: |
-          sudo install -d /usr/lib/dsa/bin
-          sudo install -m 0755 .scratch/vm-programs/crosvm .scratch/vm-programs/passt .scratch/vm-programs/libgfxstream_backend.so /usr/lib/dsa/bin/
-          sudo install -m 0644 dsa/host/platform/linux/packaging/apparmor/dsa-vm /etc/apparmor.d/dsa-vm
-          sudo apparmor_parser -r -W /etc/apparmor.d/dsa-vm
-          /usr/lib/dsa/bin/crosvm version
-          echo "DSA_CROSVM=/usr/lib/dsa/bin/crosvm" >> "$GITHUB_ENV"
+          sudo install -d /usr/lib/pixel/bin
+          sudo install -m 0755 .scratch/vm-programs/crosvm .scratch/vm-programs/passt .scratch/vm-programs/libgfxstream_backend.so /usr/lib/pixel/bin/
+          sudo install -m 0644 dsa/host/platform/linux/packaging/apparmor/dsa-vm /etc/apparmor.d/pixel-vm
+          sudo apparmor_parser -r -W /etc/apparmor.d/pixel-vm
+          /usr/lib/pixel/bin/crosvm version
+          echo "PIXEL_CROSVM=/usr/lib/pixel/bin/crosvm" >> "$GITHUB_ENV"
 
       # The runner's user gets KVM and vhost-vsock, as a desktop user has them.
       - name: Load KVM, vhost-vsock and vsock loopback
@@ -678,14 +678,14 @@ jobs:
           sudo cp "/boot/vmlinuz-$(uname -r)" "$kernel"
           sudo chmod 644 "$kernel"
           bash .github/scripts/linux-vm-test/make-test-initrd.sh "$(uname -r)" "$RUNNER_TEMP/test-initrd.img"
-          echo "DSA_CROSVM_TEST_KERNEL=$kernel" >> "$GITHUB_ENV"
-          echo "DSA_CROSVM_TEST_INITRD=$RUNNER_TEMP/test-initrd.img" >> "$GITHUB_ENV"
+          echo "PIXEL_CROSVM_TEST_KERNEL=$kernel" >> "$GITHUB_ENV"
+          echo "PIXEL_CROSVM_TEST_INITRD=$RUNNER_TEMP/test-initrd.img" >> "$GITHUB_ENV"
 
       # Images are published by the official repository only, so a fork tests with them too.
       - name: Download the newest published Android image
         env:
           GH_TOKEN: ${{ github.token }}
-          OFFICIAL_REPOSITORY: thisisthepy/desktop-subsystem-for-android
+          OFFICIAL_REPOSITORY: Guiruo/desktop-subsystem-for-android
         run: |
           tag="$(gh release list -R "$OFFICIAL_REPOSITORY" -L 50 --json tagName -q '[.[] | select(.tagName | startswith("android-17") and (endswith("-arm64") | not))][0].tagName')"
           test -n "$tag" || { echo "no published x86_64 Android 17 image release"; exit 1; }
@@ -696,13 +696,13 @@ jobs:
             gh release download "$tag" -R "$OFFICIAL_REPOSITORY" -p "$file" -D "$image"
           done
           ls -l "$image"
-          echo "DSA_CROSVM_TEST_IMAGE=$image" >> "$GITHUB_ENV"
+          echo "PIXEL_CROSVM_TEST_IMAGE=$image" >> "$GITHUB_ENV"
 
-      - name: Build the service and dsa
-        run: cargo build -p dsa-host-linux -p dsa-cli
+      - name: Build the service and pixel
+        run: cargo build -p pixel-host-linux -p pixel-cli
 
       - name: Run the tests
-        run: cargo test -p dsa-host-linux --features vsock-loopback-tests -- --nocapture
+        run: cargo test -p pixel-host-linux --features vsock-loopback-tests -- --nocapture
 
       - name: Keep the Android VM's console
         if: always()
@@ -759,14 +759,14 @@ jobs:
       - name: Keep the Rust build between runs
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: dsa -> target
+          workspaces: pixel -> target
           key: protocol
           save-if: ${{ github.ref == 'refs/heads/develop' }}
 
       - name: Regenerate and compare with what is checked in
-        working-directory: dsa
+        working-directory: pixel
         run: |
-          PROTOC="$(command -v protoc)" cargo run -p dsa-protocol-codegen
+          PROTOC="$(command -v protoc)" cargo run -p pixel-protocol-codegen
           if [[ -n "$(git status --porcelain -- protocol)" ]]; then
             git status --short -- protocol
             git diff -- protocol | head -200
@@ -774,7 +774,7 @@ jobs:
             # sources are too long to read from the log.
             git add -N -- protocol
             git diff --binary -- protocol > "$RUNNER_TEMP/generated-protocol.patch"
-            echo "::error::the generated protocol code does not match control.proto, host_api.proto, window_host.proto or renderer.proto; run dsa-protocol-codegen and commit the result"
+            echo "::error::the generated protocol code does not match control.proto, host_api.proto, window_host.proto or renderer.proto; run pixel-protocol-codegen and commit the result"
             exit 1
           fi
 
@@ -816,17 +816,17 @@ jobs:
         with:
           dotnet-version: "8.0.x"
 
-      # The view models and the reading of dsa's JSON, against a fake dsa.
+      # The view models and the reading of pixel's JSON, against a fake pixel.
       - name: Run the view model tests
-        run: dotnet test DsaSettings.Core.Tests/DsaSettings.Core.Tests.csproj -c Release
+        run: dotnet test PixelSettings.Core.Tests/PixelSettings.Core.Tests.csproj -c Release
 
       # The WPF app itself, as the installer publishes it.
       - name: Build the app
-        run: dotnet publish DsaSettings/DsaSettings.csproj -c Release -r ${{ matrix.rid }} -o ../../../../target/settings-app
+        run: dotnet publish PixelSettings/PixelSettings.csproj -c Release -r ${{ matrix.rid }} -o ../../../../target/settings-app
 
       # The APK Installer, into the same folder, as the installer publishes it.
       - name: Build the APK Installer
-        run: dotnet publish DsaApkInstaller/DsaApkInstaller.csproj -c Release -r ${{ matrix.rid }} -o ../../../../target/settings-app
+        run: dotnet publish PixelApkInstaller/PixelApkInstaller.csproj -c Release -r ${{ matrix.rid }} -o ../../../../target/settings-app
 
   # The guest HALs' rules on the build machine, each against the generated protobuf-lite
   # codec built with the 3.21 runtime Ubuntu 24.04 ships, and the host's APK reader against
@@ -876,12 +876,12 @@ jobs:
         if: ${{ !cancelled() && needs.changes.outputs.camera == 'true' }}
         run: dsa/guest/camera/test.sh
 
-      # The dependencies of dsa come from this job's target folder of the last develop run.
+      # The dependencies of pixel come from this job's target folder of the last develop run.
       - name: Keep the Rust build between runs
         if: ${{ !cancelled() && needs.changes.outputs.apk == 'true' }}
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: dsa -> target
+          workspaces: pixel -> target
           key: guest-rules
           save-if: ${{ github.ref == 'refs/heads/develop' }}
 
@@ -890,17 +890,17 @@ jobs:
         if: ${{ !cancelled() && needs.changes.outputs.apk == 'true' }}
         run: .github/scripts/apk/make-test-apks.sh .scratch/test-apks
 
-      - name: Build dsa
-        id: dsa
+      - name: Build pixel
+        id: pixel
         if: ${{ !cancelled() && needs.changes.outputs.apk == 'true' }}
-        working-directory: dsa
-        run: cargo build -q -p dsa-cli
+        working-directory: pixel
+        run: cargo build -q -p pixel-cli
 
-      - name: Read the APKs with dsa apk-info
-        if: ${{ !cancelled() && steps.apks.outcome == 'success' && steps.dsa.outcome == 'success' }}
+      - name: Read the APKs with pixel apk-info
+        if: ${{ !cancelled() && steps.apks.outcome == 'success' && steps.pixel.outcome == 'success' }}
         run: .github/scripts/apk/check-apk-info.sh dsa/target/debug/dsa .scratch/test-apks
 
-      - name: Keep the APKs and what dsa said of them
+      - name: Keep the APKs and what pixel said of them
         if: always() && needs.changes.outputs.apk == 'true'
         uses: actions/upload-artifact@v4
         with:

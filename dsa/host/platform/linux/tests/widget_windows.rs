@@ -9,17 +9,17 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_core::host_api_conformance::{FakeAndroid, FakeAndroids, RunningService};
-use dsa_host_core::widget_windows::desk::{Button, Desk, Effect, Key};
-use dsa_host_core::widget_windows::paint::Image;
-use dsa_host_core::widget_windows::{
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_core::host_api_conformance::{FakeAndroid, FakeAndroids, RunningService};
+use pixel_host_core::widget_windows::desk::{Button, Desk, Effect, Key};
+use pixel_host_core::widget_windows::paint::Image;
+use pixel_host_core::widget_windows::{
     android_density, edit_margin, WidgetWindows, WindowCommand, WindowReport,
 };
-use dsa_host_core::widgets::WidgetProvider;
-use dsa_host_linux::compositor::widget_menu::{rows, Row};
-use dsa_host_linux::compositor::widget_windows::{dpi_of_scale, logical_size, look};
-use dsa_protocol::control::PointerAction;
+use pixel_host_core::widgets::WidgetProvider;
+use pixel_host_linux::compositor::widget_menu::{rows, Row};
+use pixel_host_linux::compositor::widget_windows::{dpi_of_scale, logical_size, look};
+use pixel_protocol::control::PointerAction;
 
 const WAIT: Duration = Duration::from_secs(10);
 
@@ -34,14 +34,14 @@ struct DeskWindows {
 impl DeskWindows {
     fn new(scale: u32) -> DeskWindows {
         let decode = Box::new(|png: &[u8]| {
-            dsa_host_linux::shell::png::decode(png)
+            pixel_host_linux::shell::png::decode(png)
                 .map(|image| Image::from_rgba(image.width, image.height, &image.pixels))
         });
         DeskWindows {
             desk: Arc::new(Mutex::new(Desk::new(
                 look(false, 0),
                 dpi_of_scale(scale),
-                dsa_host_core::ui_language::UiLanguage::English,
+                pixel_host_core::ui_language::UiLanguage::English,
                 decode,
             ))),
             effects: Arc::default(),
@@ -100,9 +100,9 @@ fn placed() -> (
     RunningService,
     Arc<FakeAndroid>,
     i32,
-    impl Fn() -> Box<dyn dsa_transport::Connector>,
+    impl Fn() -> Box<dyn pixel_transport::Connector>,
 ) {
-    let (listener, connector) = dsa_transport::local::pair();
+    let (listener, connector) = pixel_transport::local::pair();
     let androids = Arc::new(FakeAndroids::default());
     let service = RunningService::start(Box::new(listener), androids.clone());
     let mut client =
@@ -120,7 +120,7 @@ fn placed() -> (
     let widget = client
         .add_widget(&weather().provider, WAIT)
         .expect("placing the widget");
-    let connect = move || Box::new(connector.clone()) as Box<dyn dsa_transport::Connector>;
+    let connect = move || Box::new(connector.clone()) as Box<dyn pixel_transport::Connector>;
     (service, android, widget.widget_id, connect)
 }
 
@@ -134,7 +134,7 @@ fn fr12_long_pressing_a_widget_edits_it_like_a_home_screen() {
         let stop = Arc::clone(&stop);
         let connector = connect();
         thread::spawn(move || {
-            dsa_host_core::widget_windows::sync(
+            pixel_host_core::widget_windows::sync(
                 connector,
                 &mut windows,
                 stop,
@@ -271,7 +271,7 @@ fn fr12_right_clicking_a_widget_resizes_or_removes_it() {
         let stop = Arc::clone(&stop);
         let connector = connect();
         thread::spawn(move || {
-            dsa_host_core::widget_windows::sync(
+            pixel_host_core::widget_windows::sync(
                 connector,
                 &mut windows,
                 stop,
@@ -339,7 +339,7 @@ fn fr12_right_clicking_a_widget_resizes_or_removes_it() {
     windows.with(|desk| {
         desk.menu_closed(
             widget_id,
-            Some(dsa_host_core::widget_windows::menu::REMOVE),
+            Some(pixel_host_core::widget_windows::menu::REMOVE),
             false,
         )
     });

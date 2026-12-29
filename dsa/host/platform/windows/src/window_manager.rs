@@ -7,13 +7,13 @@
 //! the session's desktop. That the window manager runs is read from its pipe, whose name says
 //! which session it serves.
 //!
-//! `dsa-hostd serve`, run by hand, has no such right. It can start a window manager for its own
+//! `pixel-hostd serve`, run by hand, has no such right. It can start a window manager for its own
 //! user, in its own session, as any program can.
 
 use std::io;
 use std::path::{Path, PathBuf};
 
-use dsa_host_core::window_manager::WindowManagerHost;
+use pixel_host_core::window_manager::WindowManagerHost;
 use windows_sys::Win32::Foundation::{CloseHandle, ERROR_PRIVILEGE_NOT_HELD, HANDLE};
 use windows_sys::Win32::System::Environment::{CreateEnvironmentBlock, DestroyEnvironmentBlock};
 use windows_sys::Win32::System::RemoteDesktop::{
@@ -148,7 +148,7 @@ fn run_in_session(token: &OwnedHandle, program: &Path) -> io::Result<()> {
 }
 
 /// Starts `program` with `arguments` as the user with SID `sid`, in their active session (or
-/// another they are signed in to), and returns the process. Not SYSTEM, as `dsa-hostd serve`
+/// another they are signed in to), and returns the process. Not SYSTEM, as `pixel-hostd serve`
 /// run by hand is, it can start a program only as its own user.
 pub(crate) fn start_as_user(
     sid: &str,
@@ -279,7 +279,7 @@ impl UserWindowManager {
         }
     }
 
-    /// Whether this process runs as the user, as `dsa-hostd serve` by hand does.
+    /// Whether this process runs as the user, as `pixel-hostd serve` by hand does.
     fn is_own_user(&self) -> bool {
         current_user_sid().is_ok_and(|own| own == self.sid)
     }
@@ -287,7 +287,7 @@ impl UserWindowManager {
     fn program(&self) -> Result<PathBuf, String> {
         let service = std::env::current_exe().ok();
         window_manager_path(service.as_deref())
-            .ok_or_else(|| "dsa-wm.exe is not installed; repair the installation".to_string())
+            .ok_or_else(|| "pixel-wm.exe is not installed; repair the installation".to_string())
     }
 }
 
@@ -321,7 +321,7 @@ impl WindowManagerHost for UserWindowManager {
         else {
             return Err(
                 "you have no signed-in Windows session on this computer. Android waits until \
-                 you sign in, or stop it with `dsa stop`"
+                 you sign in, or stop it with `pixel stop`"
                     .to_string(),
             );
         };

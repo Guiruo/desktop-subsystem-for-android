@@ -7,12 +7,12 @@
 //! localizations does: a user who reads Dutch first and German second gets German.
 //!
 //! The text handed to Android (the guest's own locale) is not this: it follows the full list of
-//! the user's languages, whether DSA has words in them or not.
+//! the user's languages, whether Pixel has words in them or not.
 
-pub use dsa_host_core::ui_language::UiLanguage;
+pub use pixel_host_core::ui_language::UiLanguage;
 
 /// The language for the user's preferred languages `languages` (`NSLocale.preferredLanguages`,
-/// most preferred first, such as `ko-KR` or `zh-Hant-TW`): the first DSA has a translation
+/// most preferred first, such as `ko-KR` or `zh-Hant-TW`): the first Pixel has a translation
 /// for, English when there is none.
 pub fn of_preferred<'a>(languages: impl IntoIterator<Item = &'a str>) -> UiLanguage {
     UiLanguage::first_supported(languages)
@@ -45,7 +45,7 @@ pub fn current() -> UiLanguage {
     })
 }
 
-/// Whether `text` holds an em dash (U+2014), which DSA's words never use, in any language.
+/// Whether `text` holds an em dash (U+2014), which Pixel's words never use, in any language.
 #[cfg(test)]
 pub(crate) fn has_em_dash(text: &str) -> bool {
     text.contains(char::from_u32(0x2014).unwrap())

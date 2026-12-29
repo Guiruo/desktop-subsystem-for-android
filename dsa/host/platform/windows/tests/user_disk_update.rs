@@ -1,16 +1,16 @@
 //! A user's Android disk on a real attached VHDX: made from the image's template, and
 //! given a new image's Android while keeping the user's data (Windows only).
 //!
-//! It attaches disks to the machine, so it runs only when `DSA_SERVICE_TESTS=1` (CI sets
+//! It attaches disks to the machine, so it runs only when `PIXEL_SERVICE_TESTS=1` (CI sets
 //! it on the Windows runner) and needs administrator rights.
 #![cfg(windows)]
 
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 
-use dsa_host_core::disk::gpt::{partitions, SECTOR};
-use dsa_host_core::disk::{disk_image_version, record_disk_image_version};
-use dsa_host_windows::user_disk::{
+use pixel_host_core::disk::gpt::{partitions, SECTOR};
+use pixel_host_core::disk::{disk_image_version, record_disk_image_version};
+use pixel_host_windows::user_disk::{
     bring_disk_to, prepare_user_data_disk, AttachedDisk, VhdxBackend,
 };
 
@@ -78,8 +78,8 @@ fn read_partition(path: &Path, name: &str) -> Vec<u8> {
 
 #[test]
 fn fr14_a_users_disk_gets_the_new_android_and_keeps_its_data() {
-    if std::env::var_os("DSA_SERVICE_TESTS").is_none() {
-        eprintln!("skipped: set DSA_SERVICE_TESTS=1 to attach disks");
+    if std::env::var_os("PIXEL_SERVICE_TESTS").is_none() {
+        eprintln!("skipped: set PIXEL_SERVICE_TESTS=1 to attach disks");
         return;
     }
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
@@ -134,8 +134,8 @@ fn fr14_a_users_disk_gets_the_new_android_and_keeps_its_data() {
 
 #[test]
 fn fr14_a_blank_disk_made_before_any_image_was_downloaded_becomes_the_template() {
-    if std::env::var_os("DSA_SERVICE_TESTS").is_none() {
-        eprintln!("skipped: set DSA_SERVICE_TESTS=1 to attach disks");
+    if std::env::var_os("PIXEL_SERVICE_TESTS").is_none() {
+        eprintln!("skipped: set PIXEL_SERVICE_TESTS=1 to attach disks");
         return;
     }
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
@@ -159,8 +159,8 @@ fn fr14_a_blank_disk_made_before_any_image_was_downloaded_becomes_the_template()
 
 #[test]
 fn fr14_an_unused_disk_of_an_older_layout_becomes_the_new_template() {
-    if std::env::var_os("DSA_SERVICE_TESTS").is_none() {
-        eprintln!("skipped: set DSA_SERVICE_TESTS=1 to attach disks");
+    if std::env::var_os("PIXEL_SERVICE_TESTS").is_none() {
+        eprintln!("skipped: set PIXEL_SERVICE_TESTS=1 to attach disks");
         return;
     }
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
@@ -228,8 +228,8 @@ fn fr14_two_disk_data_template_creates_user_disk_and_preserves_data_on_update() 
 
 #[test]
 fn fr14_a_disk_from_a_one_disk_image_loses_androids_partitions_and_keeps_its_data() {
-    if std::env::var_os("DSA_SERVICE_TESTS").is_none() {
-        eprintln!("skipped: set DSA_SERVICE_TESTS=1 to attach disks");
+    if std::env::var_os("PIXEL_SERVICE_TESTS").is_none() {
+        eprintln!("skipped: set PIXEL_SERVICE_TESTS=1 to attach disks");
         return;
     }
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
@@ -273,14 +273,14 @@ fn fr14_a_disk_from_a_one_disk_image_loses_androids_partitions_and_keeps_its_dat
 
 #[test]
 fn fr14_a_disk_already_recorded_at_the_two_disk_image_still_loses_androids_partitions() {
-    if std::env::var_os("DSA_SERVICE_TESTS").is_none() {
-        eprintln!("skipped: set DSA_SERVICE_TESTS=1 to attach disks");
+    if std::env::var_os("PIXEL_SERVICE_TESTS").is_none() {
+        eprintln!("skipped: set PIXEL_SERVICE_TESTS=1 to attach disks");
         return;
     }
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
         .join(format!("recorded-two-disks-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
-    // A version of DSA that did not remove them recorded the disk at the new image.
+    // A version of Pixel that did not remove them recorded the disk at the new image.
     let user = dir.join("S-1-5-21-1-2-3-1001").join("data.vhdx");
     make_disk_with(
         &user,
@@ -308,8 +308,8 @@ fn fr14_a_disk_already_recorded_at_the_two_disk_image_still_loses_androids_parti
 
 #[test]
 fn fr14_an_unused_data_disk_without_a_partition_the_template_has_becomes_the_template() {
-    if std::env::var_os("DSA_SERVICE_TESTS").is_none() {
-        eprintln!("skipped: set DSA_SERVICE_TESTS=1 to attach disks");
+    if std::env::var_os("PIXEL_SERVICE_TESTS").is_none() {
+        eprintln!("skipped: set PIXEL_SERVICE_TESTS=1 to attach disks");
         return;
     }
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
@@ -340,8 +340,8 @@ fn fr14_an_unused_data_disk_without_a_partition_the_template_has_becomes_the_tem
 
 #[test]
 fn fr14_a_used_data_disk_without_a_partition_the_template_has_is_left_as_it_is() {
-    if std::env::var_os("DSA_SERVICE_TESTS").is_none() {
-        eprintln!("skipped: set DSA_SERVICE_TESTS=1 to attach disks");
+    if std::env::var_os("PIXEL_SERVICE_TESTS").is_none() {
+        eprintln!("skipped: set PIXEL_SERVICE_TESTS=1 to attach disks");
         return;
     }
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))

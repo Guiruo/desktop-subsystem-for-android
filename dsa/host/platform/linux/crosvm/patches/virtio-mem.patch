@@ -69,7 +69,7 @@ index 0000000..2e9579a
 --- /dev/null
 +++ b/devices/src/virtio/mem.rs
 @@ -0,0 +1,619 @@
-+// Copyright 2026 The Desktop Subsystem for Android Authors
++// Copyright 2026 The 归若的Pixel For Windows Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file. It is contributed under crosvm's own licence
 +// (BSD-3-Clause) so the patched crosvm keeps one licence.

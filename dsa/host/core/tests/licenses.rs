@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-fn dsa_root() -> PathBuf {
+fn pixel_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .unwrap()
@@ -13,8 +13,8 @@ fn dsa_root() -> PathBuf {
 
 #[test]
 fn nfr7_every_rust_crate_complies_with_licence_policy() {
-    let dsa_dir = dsa_root();
-    let deny_path = dsa_dir.join("deny.toml");
+    let pixel_dir = pixel_root();
+    let deny_path = pixel_dir.join("deny.toml");
     let deny_content = std::fs::read_to_string(&deny_path)
         .unwrap_or_else(|e| panic!("reading {}: {e}", deny_path.display()));
 
@@ -30,7 +30,7 @@ fn nfr7_every_rust_crate_complies_with_licence_policy() {
 
     let output = Command::new("cargo")
         .args(["metadata", "--format-version", "1"])
-        .current_dir(&dsa_dir)
+        .current_dir(&pixel_dir)
         .output()
         .expect("cargo metadata execution");
     assert!(output.status.success(), "cargo metadata failed");
@@ -70,8 +70,8 @@ fn nfr7_every_rust_crate_complies_with_licence_policy() {
 
 #[test]
 fn nfr7_licence_bundle_lists_every_rust_crate_in_cargo_lock() {
-    let dsa_dir = dsa_root();
-    let lock_path = dsa_dir.join("Cargo.lock");
+    let pixel_dir = pixel_root();
+    let lock_path = pixel_dir.join("Cargo.lock");
     let lock_content = std::fs::read_to_string(&lock_path)
         .unwrap_or_else(|e| panic!("reading {}: {e}", lock_path.display()));
 
@@ -90,7 +90,7 @@ fn nfr7_licence_bundle_lists_every_rust_crate_in_cargo_lock() {
     let _ = std::fs::remove_dir_all(&temp_dir);
     let out_dir = temp_dir.join("licenses");
     let master_notice = temp_dir.join("NOTICE.txt");
-    let script_path = dsa_dir.join("host/platform/windows/installer/generate-licenses.py");
+    let script_path = pixel_dir.join("host/platform/windows/installer/generate-licenses.py");
 
     let python = if Command::new("python3").arg("--version").output().is_ok() {
         "python3"
@@ -102,7 +102,7 @@ fn nfr7_licence_bundle_lists_every_rust_crate_in_cargo_lock() {
         .args([
             script_path.to_str().unwrap(),
             "--workspace",
-            dsa_dir.to_str().unwrap(),
+            pixel_dir.to_str().unwrap(),
             "--out-dir",
             out_dir.to_str().unwrap(),
             "--master-notice",
@@ -135,8 +135,8 @@ fn nfr7_licence_bundle_lists_every_rust_crate_in_cargo_lock() {
 
 #[test]
 fn nfr7_no_wsa_binaries_in_payload_or_image_inputs() {
-    let dsa_dir = dsa_root();
-    let inputs_path = dsa_dir.join("guest/image/inputs.json");
+    let pixel_dir = pixel_root();
+    let inputs_path = pixel_dir.join("guest/image/inputs.json");
     let inputs_content = std::fs::read_to_string(&inputs_path)
         .unwrap_or_else(|e| panic!("reading {}: {e}", inputs_path.display()));
 
@@ -154,20 +154,20 @@ fn nfr7_no_wsa_binaries_in_payload_or_image_inputs() {
         "inputs.json contains wsaservice"
     );
 
-    let wxs_path = dsa_dir.join("host/platform/windows/installer/dsa.wxs");
+    let wxs_path = pixel_dir.join("host/platform/windows/installer/pixel.wxs");
     let wxs_content = std::fs::read_to_string(&wxs_path)
         .unwrap_or_else(|e| panic!("reading {}: {e}", wxs_path.display()));
     let wxs_lower = wxs_content.to_lowercase();
     assert!(
         !wxs_lower.contains("wsaclient"),
-        "dsa.wxs contains wsaclient"
+        "pixel.wxs contains wsaclient"
     );
     assert!(
         !wxs_lower.contains("wsaservice"),
-        "dsa.wxs contains wsaservice"
+        "pixel.wxs contains wsaservice"
     );
     assert!(
         !wxs_lower.contains("wsapackage"),
-        "dsa.wxs contains wsapackage"
+        "pixel.wxs contains wsapackage"
     );
 }

@@ -6,8 +6,8 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use dsa_host_core::tasks::AppInfo;
-use dsa_host_windows::installed_apps::{
+use pixel_host_core::tasks::AppInfo;
+use pixel_host_windows::installed_apps::{
     entries, entry, install_date, is_ours, key_name, remove_all, sync, uninstall_command, Entry,
     InstalledAppKeys, RegistryKeys, Value, PUBLISHER,
 };
@@ -40,10 +40,10 @@ fn value<'a>(entry: &'a Entry, name: &str) -> Option<&'a Value> {
 
 #[test]
 fn fr23_each_app_is_listed_with_its_name_icon_version_publisher_size_and_uninstall() {
-    let program = Path::new(r"C:\Users\u\AppData\Local\DSA\apps\com.example.notes\Notes.exe");
-    let uninstaller = Path::new(r"C:\Program Files\DSA\settings\DsaSettings.exe");
+    let program = Path::new(r"C:\Users\u\AppData\Local\Pixel\apps\com.example.notes\Notes.exe");
+    let uninstaller = Path::new(r"C:\Program Files\Pixel\settings\PixelSettings.exe");
     let entry = entry(&notes(), program, uninstaller);
-    assert_eq!(entry.key, "Thisisthepy.DSA.com.example.notes");
+    assert_eq!(entry.key, "Guiruo.PixelForWindows.com.example.notes");
     assert_eq!(
         value(&entry, "DisplayName"),
         Some(&Value::Text("Notes".into()))
@@ -70,13 +70,13 @@ fn fr23_each_app_is_listed_with_its_name_icon_version_publisher_size_and_uninsta
     assert_eq!(
         value(&entry, "UninstallString"),
         Some(&Value::Text(
-            r#""C:\Program Files\DSA\settings\DsaSettings.exe" --uninstall-app com.example.notes"#
+            r#""C:\Program Files\Pixel\settings\PixelSettings.exe" --uninstall-app com.example.notes"#
                 .into()
         ))
     );
     assert_eq!(
         uninstall_command(uninstaller, "com.example.notes"),
-        r#""C:\Program Files\DSA\settings\DsaSettings.exe" --uninstall-app com.example.notes"#
+        r#""C:\Program Files\Pixel\settings\PixelSettings.exe" --uninstall-app com.example.notes"#
     );
 }
 
@@ -84,14 +84,14 @@ fn fr23_each_app_is_listed_with_its_name_icon_version_publisher_size_and_uninsta
 /// window; the settings app is a windowed program and shows its own uninstall window.
 #[test]
 fn fr23_uninstalling_from_windows_runs_the_windowed_settings_app_not_the_console_cli() {
-    let wm = Path::new(r"C:\Program Files\DSA\dsa-wm.exe");
-    let uninstaller = dsa_host_windows::start_menu::uninstaller_beside(wm).unwrap();
+    let wm = Path::new(r"C:\Program Files\Pixel\pixel-wm.exe");
+    let uninstaller = pixel_host_windows::start_menu::uninstaller_beside(wm).unwrap();
     assert_eq!(
         uninstaller,
-        Path::new(r"C:\Program Files\DSA\settings\DsaSettings.exe")
+        Path::new(r"C:\Program Files\Pixel\settings\PixelSettings.exe")
     );
     let command = uninstall_command(&uninstaller, "com.example.notes");
-    assert!(!command.contains("dsa.exe"), "{command}");
+    assert!(!command.contains("pixel.exe"), "{command}");
     assert!(
         command.ends_with("--uninstall-app com.example.notes"),
         "{command}"
@@ -104,7 +104,7 @@ fn fr23_an_app_android_says_little_of_still_gets_a_name_and_no_empty_values() {
         package_name: "com.example.bare".into(),
         ..Default::default()
     };
-    let entry = entry(&bare, Path::new(r"C:\a.exe"), Path::new(r"C:\dsa.exe"));
+    let entry = entry(&bare, Path::new(r"C:\a.exe"), Path::new(r"C:\pixel.exe"));
     assert_eq!(
         value(&entry, "DisplayName"),
         Some(&Value::Text("com.example.bare".into()))
@@ -133,7 +133,7 @@ fn fr23_the_entries_point_at_each_apps_window_program_and_skip_bad_names() {
     let list = entries(
         &[notes(), bad],
         Path::new(r"C:\apps"),
-        Path::new(r"C:\dsa.exe"),
+        Path::new(r"C:\pixel.exe"),
     );
     assert_eq!(list.len(), 1);
     assert_eq!(
@@ -174,7 +174,7 @@ fn fr23_keys_follow_the_apps_and_only_ours_are_touched() {
         &[("DisplayName", Value::Text("Other".into()))],
     )
     .unwrap();
-    let cli = Path::new(r"C:\dsa.exe");
+    let cli = Path::new(r"C:\pixel.exe");
     let clock = AppInfo {
         package_name: "com.example.clock".into(),
         label: "Clock".into(),
@@ -188,8 +188,8 @@ fn fr23_keys_follow_the_apps_and_only_ours_are_touched() {
     assert_eq!(
         keys.names().unwrap(),
         vec![
-            "Thisisthepy.DSA.com.example.clock".to_string(),
-            "Thisisthepy.DSA.com.example.notes".to_string(),
+            "Guiruo.PixelForWindows.com.example.clock".to_string(),
+            "Guiruo.PixelForWindows.com.example.notes".to_string(),
             "{1234-another-program}".to_string(),
         ]
     );
@@ -199,29 +199,29 @@ fn fr23_keys_follow_the_apps_and_only_ours_are_touched() {
     assert_eq!(
         keys.names().unwrap(),
         vec![
-            "Thisisthepy.DSA.com.example.notes".to_string(),
+            "Guiruo.PixelForWindows.com.example.notes".to_string(),
             "{1234-another-program}".to_string(),
         ]
     );
 
-    // Uninstalling DSA removes every key of ours and nothing else.
+    // Uninstalling Pixel removes every key of ours and nothing else.
     assert!(remove_all(&keys).is_empty());
     assert_eq!(
         keys.names().unwrap(),
         vec!["{1234-another-program}".to_string()]
     );
     assert!(is_ours(&key_name("com.example.notes")));
-    assert!(!is_ours("Thisisthepy.DSA."));
+    assert!(!is_ours("Guiruo.PixelForWindows."));
 }
 
 #[test]
 fn fr23_registry_keys_are_written_updated_and_removed() {
     let path = format!(
-        "Software\\Thisisthepy-DSA-tests\\installed-apps-{}",
+        "Software\\Guiruo-Pixel-tests\\installed-apps-{}",
         std::process::id()
     );
     let keys = RegistryKeys::current_user_at(&path);
-    let cli = Path::new(r"C:\dsa.exe");
+    let cli = Path::new(r"C:\pixel.exe");
     keys.write("{other}", &[("DisplayName", Value::Text("Other".into()))])
         .unwrap();
     let problems = sync(&entries(&[notes()], Path::new(r"C:\apps"), cli), &keys);
@@ -231,7 +231,7 @@ fn fr23_registry_keys_are_written_updated_and_removed() {
     assert_eq!(
         names,
         vec![
-            "Thisisthepy.DSA.com.example.notes".to_string(),
+            "Guiruo.PixelForWindows.com.example.notes".to_string(),
             "{other}".to_string()
         ]
     );
@@ -247,7 +247,7 @@ fn fr23_registry_keys_are_written_updated_and_removed() {
     assert!(remove_all(&keys).is_empty());
     assert_eq!(keys.names().unwrap(), vec!["{other}".to_string()]);
     keys.remove("{other}").unwrap();
-    let parent = RegistryKeys::current_user_at("Software\\Thisisthepy-DSA-tests");
+    let parent = RegistryKeys::current_user_at("Software\\Guiruo-Pixel-tests");
     parent
         .remove(&format!("installed-apps-{}", std::process::id()))
         .unwrap();

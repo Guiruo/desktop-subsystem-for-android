@@ -18,7 +18,7 @@
 //!
 //! The window manager keeps the shortcuts in step with the apps whenever Android says which it
 //! has. It records the shortcuts it made in a note (`start-menu.json` in
-//! `%LOCALAPPDATA%\DSA`) and only ever changes or removes those: a shortcut it did not make is
+//! `%LOCALAPPDATA%\Pixel`) and only ever changes or removes those: a shortcut it did not make is
 //! never touched. The one exception is a taskbar pin, Windows' copy of an app's shortcut,
 //! which keeps the app's AppUserModelID: when it runs another program in the app's folder (one
 //! of the app's older names), it is pointed at the app's program.
@@ -34,8 +34,8 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::Receiver;
 use std::sync::Arc;
 
-use dsa_host_core::compositor::window_hosts::is_valid_package;
-use dsa_host_core::tasks::AppInfo;
+use pixel_host_core::compositor::window_hosts::is_valid_package;
+use pixel_host_core::tasks::AppInfo;
 use serde::{Deserialize, Serialize};
 
 use crate::app_exe::program_name;
@@ -47,18 +47,21 @@ const MAX_APP_ID: usize = 128;
 
 /// What every app's AppUserModelID starts with. Microsoft asks for IDs of the form
 /// `CompanyName.ProductName.SubProduct`, so another vendor's IDs never collide with these:
-/// the company is thisisthepy, the product DSA, and the sub-product the app's package.
-pub const APP_ID_PREFIX: &str = "Thisisthepy.DSA.";
+/// the company is Guiruo, the product PixelForWindows, and the sub-product the app's package.
+pub const APP_ID_PREFIX: &str = "Guiruo.PixelForWindows.";
 
 /// What earlier versions started each app's AppUserModelID with. Their registry keys are
 /// removed on upgrade and uninstall.
 pub const OLD_APP_ID_PREFIX: &str = "DSA.";
+/// Every earlier AppUserModelID prefix, oldest first: the first DSA releases', then the
+/// last DSA releases' (`Thisisthepy.DSA.`), before the Pixel rename.
+pub const OLD_APP_ID_PREFIXES: [&str; 2] = [OLD_APP_ID_PREFIX, "Thisisthepy.DSA."];
 
-/// DSA's own AppUserModelID, which its own toasts (the news about updates) are shown under, so
-/// Windows names them DSA rather than an Android app. No package is one word, so no app's ID
+/// Pixel's own AppUserModelID, which its own toasts (the news about updates) are shown under, so
+/// Windows names them Pixel rather than an Android app. No package is one word, so no app's ID
 /// is this one; it starts with [`APP_ID_PREFIX`], so uninstalling removes its key with the
 /// apps' keys.
-pub const DSA_APP_ID: &str = "Thisisthepy.DSA.Notices";
+pub const PIXEL_APP_ID: &str = "Guiruo.PixelForWindows.Notices";
 
 /// The AppUserModelID of `package`'s windows and Start menu shortcut. Every app has its own,
 /// so the taskbar never groups two apps together.
@@ -75,7 +78,7 @@ pub fn default_programs_dir() -> Option<PathBuf> {
     crate::paths::start_menu_programs()
 }
 
-/// The note of the shortcuts the window manager made: `%LOCALAPPDATA%\DSA\start-menu.json`.
+/// The note of the shortcuts the window manager made: `%LOCALAPPDATA%\Pixel\start-menu.json`.
 pub fn default_note() -> Option<PathBuf> {
     crate::paths::UserRoot::current().map(|root| root.start_menu_note())
 }
@@ -121,7 +124,7 @@ impl MenuEntry {
                 .parent()
                 .map(Path::to_path_buf)
                 .unwrap_or_default(),
-            description: format!("{} (Desktop Subsystem for Android)", self.label),
+            description: format!("{} (归若的Pixel For Windows)", self.label),
             app_user_model_id: app_user_model_id(&self.package),
         }
     }
@@ -141,7 +144,7 @@ pub trait Shortcuts {
     fn read(&self, path: &Path) -> Result<Shortcut, String>;
 }
 
-/// The user's Start menu, as far as DSA's shortcuts go.
+/// The user's Start menu, as far as Pixel's shortcuts go.
 pub struct StartMenu {
     /// Where the shortcuts go.
     pub dir: PathBuf,
@@ -259,7 +262,7 @@ impl StartMenu {
 
     /// The file name `entry`'s shortcut gets: the app's name, else the name with the package
     /// after it when another program's shortcut has the name already. `None` when both are
-    /// taken by shortcuts that are not DSA's.
+    /// taken by shortcuts that are not Pixel's.
     fn file_name(
         &self,
         entry: &MenuEntry,
@@ -617,7 +620,7 @@ pub fn retargeted(link: &Shortcut, entry: &MenuEntry) -> Option<Shortcut> {
 
 /// Points every shortcut to `entry`'s app at its program `entry.program`, which was just made
 /// under the app's new name: the app's Start menu shortcut in `menu`, its desktop shortcuts
-/// and app shortcuts on `desktop`, and its taskbar pins in `pins`. Only shortcuts DSA made, and
+/// and app shortcuts on `desktop`, and its taskbar pins in `pins`. Only shortcuts Pixel made, and
 /// pins carrying the app's AppUserModelID, are changed. Returns what went wrong, one sentence
 /// each; the rest is done anyway.
 pub fn follow_program(
@@ -718,11 +721,11 @@ fn collect_links(dir: &Path, depth: usize, links: &mut Vec<PathBuf>) {
 }
 
 /// The settings app of the installation whose window manager is `wm`
-/// (`<install>\settings\DsaSettings.exe`), which Windows' list of installed apps runs to
-/// uninstall an app. It is a windowed program, unlike `dsa.exe`, so no console flashes up.
+/// (`<install>\settings\PixelSettings.exe`), which Windows' list of installed apps runs to
+/// uninstall an app. It is a windowed program, unlike `pixel.exe`, so no console flashes up.
 pub fn uninstaller_beside(wm: &std::path::Path) -> Option<PathBuf> {
     wm.parent()
-        .map(|dir| dir.join("settings").join("DsaSettings.exe"))
+        .map(|dir| dir.join("settings").join("PixelSettings.exe"))
 }
 
 /// The settings app installed with this window manager.

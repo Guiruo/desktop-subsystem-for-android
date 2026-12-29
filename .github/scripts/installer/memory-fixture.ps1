@@ -1,11 +1,11 @@
-# A stand-in for dsa.exe for the pictures of the settings app's Memory page. The installer
+# A stand-in for pixel.exe for the pictures of the settings app's Memory page. The installer
 # test has no real Android image, so no guest reports its memory; this answers
-# `dsa memory --json` with a VM, a window manager and a guest report that has the kernel's
-# breakdown, and hands every other command (the settings among them) to the real dsa.exe.
+# `pixel memory --json` with a VM, a window manager and a guest report that has the kernel's
+# breakdown, and hands every other command (the settings among them) to the real pixel.exe.
 # Dot-source it, then:
 #
-#   $fake = New-MemoryFixture "$env:RUNNER_TEMP\memory" "$env:PROGRAM_DIR\dsa.exe"
-#   $env:DSA_CLI = $fake
+#   $fake = New-MemoryFixture "$env:RUNNER_TEMP\memory" "$env:PROGRAM_DIR\pixel.exe"
+#   $env:PIXEL_CLI = $fake
 
 function New-MemoryFixture([string]$Dir, [string]$RealDsa) {
     New-Item -ItemType Directory -Force $Dir | Out-Null
@@ -50,6 +50,6 @@ if "%~1"=="memory" (
 )
 "$RealDsa" %*
 "@
-    Set-Content -Encoding ascii "$Dir\dsa.cmd" $cmd
-    "$Dir\dsa.cmd"
+    Set-Content -Encoding ascii "$Dir\pixel.cmd" $cmd
+    "$Dir\pixel.cmd"
 }

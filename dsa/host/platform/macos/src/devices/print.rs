@@ -4,7 +4,7 @@
 
 use std::sync::mpsc::channel;
 
-use dsa_host_core::print::{PrintJob, PrintOutcome};
+use pixel_host_core::print::{PrintJob, PrintOutcome};
 use objc2::msg_send;
 use objc2::rc::{autoreleasepool, Allocated, Retained};
 use objc2::runtime::AnyObject;

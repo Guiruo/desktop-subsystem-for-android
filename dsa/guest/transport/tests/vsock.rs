@@ -5,14 +5,14 @@
 //!
 //! ```text
 //! sudo modprobe vsock_loopback
-//! cargo test -p dsa-guest-transport --features vsock-loopback-tests
+//! cargo test -p pixel-guest-transport --features vsock-loopback-tests
 //! ```
 #![cfg(all(target_os = "linux", feature = "vsock-loopback-tests"))]
 
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use dsa_guest_transport::vsock::{VsockConnector, VsockListener, VMADDR_CID_ANY, VMADDR_CID_LOCAL};
-use dsa_transport::{Connector, Listener};
+use pixel_guest_transport::vsock::{VsockConnector, VsockListener, VMADDR_CID_ANY, VMADDR_CID_LOCAL};
+use pixel_transport::{Connector, Listener};
 
 fn fresh_port() -> u32 {
     static NEXT: AtomicU32 = AtomicU32::new(0);
@@ -30,4 +30,4 @@ fn vsock_loopback() -> (Box<dyn Listener>, Box<dyn Connector>) {
     (Box::new(listener), Box::new(connector))
 }
 
-dsa_transport::transport_conformance!(vsock_loopback());
+pixel_transport::transport_conformance!(vsock_loopback());

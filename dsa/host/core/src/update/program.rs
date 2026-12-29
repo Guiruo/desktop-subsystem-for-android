@@ -1,4 +1,4 @@
-//! The program list: the newest release of DSA itself, where its setup file is, and the
+//! The program list: the newest release of Pixel itself, where its setup file is, and the
 //! Ed25519 signature that proves the project published it.
 //!
 //! The list is JSON, signed as the exact bytes served, with the signature beside it in
@@ -41,7 +41,7 @@ use super::{check_signature, from_hex};
 /// The program list format this build reads.
 pub const FORMAT: u32 = 1;
 
-/// Which releases of DSA a computer takes: stable releases only, or pre-releases too.
+/// Which releases of Pixel a computer takes: stable releases only, or pre-releases too.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ReleaseChannel {
@@ -113,7 +113,7 @@ impl fmt::Display for ReleaseChannel {
 #[serde(deny_unknown_fields)]
 pub struct ProgramManifest {
     pub format: u32,
-    /// The newest release of DSA, as dot-separated numbers.
+    /// The newest release of Pixel, as dot-separated numbers.
     pub version: String,
     pub setup: SetupFile,
 }
@@ -246,14 +246,14 @@ pub enum ProgramError {
 impl fmt::Display for ProgramError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            ProgramError::Off(why) => write!(f, "DSA does not update itself here: {why}"),
+            ProgramError::Off(why) => write!(f, "Pixel does not update itself here: {why}"),
             ProgramError::BadSignature(why) => {
                 write!(f, "the program list is not signed by the project: {why}")
             }
             ProgramError::BadList(why) => write!(f, "the program list is not usable: {why}"),
-            ProgramError::Refused(why) => write!(f, "DSA was not updated: {why}"),
+            ProgramError::Refused(why) => write!(f, "Pixel was not updated: {why}"),
             ProgramError::Download(why) => {
-                write!(f, "downloading the new version of DSA failed: {why}")
+                write!(f, "downloading the new version of Pixel failed: {why}")
             }
             ProgramError::Store(why) => write!(f, "the program update folder: {why}"),
             ProgramError::Install(why) => write!(f, "starting setup failed: {why}"),
@@ -275,7 +275,7 @@ pub fn verify(
         serde_json::from_slice(bytes).map_err(|e| ProgramError::BadList(e.to_string()))?;
     if list.format != FORMAT {
         return Err(ProgramError::BadList(format!(
-            "format {} (this build reads format {FORMAT}); install the new version of DSA by hand",
+            "format {} (this build reads format {FORMAT}); install the new version of Pixel by hand",
             list.format
         )));
     }
@@ -310,11 +310,11 @@ pub fn decide(running: &str, list: &ProgramManifest) -> Result<ProgramDecision, 
     Ok(match offered.cmp(&running) {
         Ordering::Greater => ProgramDecision::Install(offered),
         Ordering::Equal => ProgramDecision::NotNewer(format!(
-            "the program list offers DSA {offered}, which is the version installed"
+            "the program list offers Pixel {offered}, which is the version installed"
         )),
         Ordering::Less => ProgramDecision::NotNewer(format!(
-            "the program list offers DSA {offered}, which is older than the installed \
-             {running}; DSA is never moved to a lower version"
+            "the program list offers Pixel {offered}, which is older than the installed \
+             {running}; Pixel is never moved to a lower version"
         )),
     })
 }

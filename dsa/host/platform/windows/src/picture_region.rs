@@ -1,5 +1,5 @@
 //! The memory the Android VM shares with the window manager for decoded video pictures
-//! (`dsa_host_core::video_slots`).
+//! (`pixel_host_core::video_slots`).
 //!
 //! The service makes a named section backed by the page file before it creates the VM, writes
 //! the region's header into it, and names it in the VM's HCS document as a shared memory region
@@ -21,7 +21,7 @@
 //! ([`prepare_section`]), the only part anyone reads before a picture: the window manager
 //! checks the header when it opens the section, and the guest kernel when it is told where the
 //! region is. The window manager commits each slot's pages in its own view before it first
-//! writes the slot (`dsa_host_core::video_slots`), and the guest reads a slot only once the
+//! writes the slot (`pixel_host_core::video_slots`), and the guest reads a slot only once the
 //! host has written it and named it in a message, so the guest never reaches a page that is
 //! only reserved. A committed page stays committed until the section closes with the VM, so
 //! the commit is the high-water mark of the slots the window manager wrote. A page takes
@@ -36,7 +36,7 @@
 
 use std::io;
 
-use dsa_host_core::video_slots::{new_region_id, write_header, SLOTS_START};
+use pixel_host_core::video_slots::{new_region_id, write_header, SLOTS_START};
 use serde_json::{json, Value};
 
 /// Who may open the section: SYSTEM, the VM worker processes, and `user_sid`, who may map it
@@ -48,7 +48,7 @@ pub fn section_sddl(user_sid: &str) -> String {
 /// The section's name for the VM of the user `user_sid`, in the global namespace: the service
 /// runs in session 0 and the window manager in the user's session.
 pub fn section_name(user_sid: &str) -> String {
-    format!(r"Global\DSA-VideoPictures-{user_sid}")
+    format!(r"Global\Pixel-VideoPictures-{user_sid}")
 }
 
 /// The name the VM's document gives the section `name`. HCS opens the section by its kernel
@@ -78,9 +78,9 @@ pub fn picture_region(user_sid: Option<&str>, mb: Option<u64>) -> Option<Picture
     let length = match mb {
         Some(0) => return None,
         Some(mb) => mb.checked_mul(1024 * 1024)?,
-        None => dsa_host_core::video_slots::DEFAULT_REGION_BYTES,
+        None => pixel_host_core::video_slots::DEFAULT_REGION_BYTES,
     };
-    if length < dsa_host_core::video_slots::MIN_REGION_BYTES {
+    if length < pixel_host_core::video_slots::MIN_REGION_BYTES {
         return None;
     }
     // Whole 2 MiB, the granularity HCS maps memory in.
@@ -214,7 +214,7 @@ mod system {
     use std::io;
     use std::sync::Arc;
 
-    use dsa_host_core::video_slots::SharedRegion;
+    use pixel_host_core::video_slots::SharedRegion;
     use windows_sys::Win32::Foundation::{
         CloseHandle, GetLastError, LocalFree, ERROR_ALREADY_EXISTS, HANDLE, HLOCAL,
         INVALID_HANDLE_VALUE,
@@ -463,7 +463,7 @@ mod system {
     }
 
     // SAFETY: the view is plain memory; who writes which bytes is the slots' business
-    // (`dsa_host_core::video_slots`).
+    // (`pixel_host_core::video_slots`).
     unsafe impl Send for SectionView {}
     // SAFETY: as above.
     unsafe impl Sync for SectionView {}

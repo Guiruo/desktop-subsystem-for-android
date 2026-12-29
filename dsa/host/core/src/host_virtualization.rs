@@ -210,7 +210,7 @@ impl VirtualizationCause {
         VirtualizationCause::HypervisorLaunchOff,
     ];
 
-    /// The cause's name in `dsa status --json` (`virtualization_causes`), which the settings
+    /// The cause's name in `pixel status --json` (`virtualization_causes`), which the settings
     /// apps turn into their own sentences.
     pub fn as_str(self) -> &'static str {
         match self {

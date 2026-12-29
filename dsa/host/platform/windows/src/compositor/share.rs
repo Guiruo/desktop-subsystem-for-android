@@ -1,7 +1,7 @@
 //! "Share on PC": what apps in the user's Android share, in Windows' own share window.
 //!
 //! The window manager watches the shares of the user's Android over the local API
-//! ([`dsa_host_core::share::serve`]). For each one it copies the shared files into the share
+//! ([`pixel_host_core::share::serve`]). For each one it copies the shared files into the share
 //! folder ([`crate::paths::UserRoot::share_spool`]), then opens Windows' share window
 //! ([`WindowsShareUi`]) with the same text, link and files, so the user can send them to an app,
 //! to a contact, or to a nearby PC with Nearby sharing. The share window belongs to a small
@@ -16,13 +16,13 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-use dsa_host_core::share::{self, ShareContent, ShareOutcome, ShareUi};
-use dsa_transport::Connector;
+use pixel_host_core::share::{self, ShareContent, ShareOutcome, ShareUi};
+use pixel_transport::Connector;
 
 use crate::compositor::log::{note, CompositorLogger};
 
 /// What the window manager calls itself to the service.
-const BUILD: &str = "dsa-wm share";
+const BUILD: &str = "pixel-wm share";
 
 /// How long the share window may stay open before the share counts as closed.
 const SHARE_WINDOW_LIMIT: Duration = Duration::from_secs(30 * 60);
@@ -55,7 +55,7 @@ impl ShareUi for WindowsShareUi {
         let content = content.clone();
         let (done, outcome) = mpsc::channel();
         let started = thread::Builder::new()
-            .name("dsa-wm-share-window".into())
+            .name("pixel-wm-share-window".into())
             .spawn(move || {
                 let result = std::panic::catch_unwind(|| show(&content))
                     .unwrap_or_else(|_| Err("the share window failed".into()));
@@ -94,7 +94,7 @@ mod window {
     use std::sync::Arc;
     use std::time::Duration;
 
-    use dsa_host_core::share::{ShareContent, ShareOutcome};
+    use pixel_host_core::share::{ShareContent, ShareOutcome};
     use windows::core::{Interface, HSTRING};
     use windows::ApplicationModel::DataTransfer::{
         DataPackage, DataRequestedEventArgs, DataTransferManager, ShareCompletedEventArgs,
@@ -164,7 +164,7 @@ mod window {
     /// A window that cannot be seen, in the middle of the screen the pointer is on, for the
     /// share window to belong to.
     fn open_anchor() -> Result<HWND, String> {
-        let class = wide(&format!("DsaWmShare_{}", std::process::id()));
+        let class = wide(&format!("PixelWmShare_{}", std::process::id()));
         // SAFETY: the module handle of this process.
         let instance = unsafe { GetModuleHandleW(null()) };
         let wc = WNDCLASSEXW {

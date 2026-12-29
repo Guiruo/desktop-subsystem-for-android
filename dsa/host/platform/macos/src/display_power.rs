@@ -2,10 +2,10 @@
 //! Low Power Mode.
 //!
 //! The agent runs in the user's login session, so it reads the displays' current modes from
-//! Core Graphics itself, every [`dsa_host_core::guest_refresh::MONITOR_POLL`] ([`follow`]),
+//! Core Graphics itself, every [`pixel_host_core::guest_refresh::MONITOR_POLL`] ([`follow`]),
 //! and hands the fastest to the user's session. Low Power Mode comes with the Mac's power
 //! ([`crate::power`]), and with it the session's rule
-//! ([`dsa_host_core::guest_refresh::refresh_rate`]) sets the rate the guest's display
+//! ([`pixel_host_core::guest_refresh::refresh_rate`]) sets the rate the guest's display
 //! refreshes at.
 
 /// A display mode's refresh rate as Core Graphics gives it, in whole hertz. Core Graphics
@@ -33,8 +33,8 @@ mod mac {
     use std::ffi::c_void;
     use std::sync::Weak;
 
-    use dsa_host_core::guest_refresh::{fastest, follow_monitors, MONITOR_POLL};
-    use dsa_host_core::session::Session;
+    use pixel_host_core::guest_refresh::{fastest, follow_monitors, MONITOR_POLL};
+    use pixel_host_core::session::Session;
 
     use super::hz_from_mode_rate;
 
@@ -118,7 +118,7 @@ pub fn main_display_dpi() -> Option<u32> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_host_core::guest_refresh::refresh_rate;
+    use pixel_host_core::guest_refresh::refresh_rate;
 
     #[test]
     fn fr10_a_display_mode_rate_is_whole_hertz_and_zero_is_unknown() {
@@ -130,7 +130,7 @@ mod tests {
 
     #[test]
     fn fr4_android_starts_at_the_main_monitors_density() {
-        use dsa_host_core::guest_display::{boot_density, with_display_density};
+        use pixel_host_core::guest_display::{boot_density, with_display_density};
         // A Retina display at 2x, a display at 1x, and one whose mode names no size.
         assert_eq!(dpi_from_mode(2880, 1440), Some(192));
         assert_eq!(dpi_from_mode(1920, 1920), Some(96));

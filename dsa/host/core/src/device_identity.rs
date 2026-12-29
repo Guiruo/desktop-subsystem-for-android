@@ -1,9 +1,9 @@
 //! The device identity a user's Android reports to its apps: the manufacturer, brand, model,
 //! device and product name, the form factor, and the build fingerprint.
 //!
-//! By default the manufacturer, brand and model are the computer's, as its firmware says them
-//! ([`crate::computer_identity`]), and the chip is its CPU; the device and product name, the
-//! form factor and the fingerprint's build are DSA's own, which the image carries. A user may
+//! By default the manufacturer, brand and model are Pixel's own (Google, google, Pixel 10 Pro),
+//! not the computer's firmware values; the chip is its CPU, and the device and product name, the
+//! form factor and the fingerprint's build are Pixel's own, which the image carries. A user may
 //! change any of the values below; the service keeps the changes per user and hands the
 //! identity to the guest at every boot, because Android reads these properties once, before
 //! its property service makes them read only.
@@ -22,21 +22,22 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use dsa_protocol::host_api::types;
+use pixel_protocol::host_api::types;
 use serde::{Deserialize, Serialize};
 
 use crate::computer_identity::{ComputerIdentity, ComputerInfo, Derived, Origin};
 use crate::settings::{read_json, user_file_stem, write_json};
 
-/// DSA's own manufacturer, brand and model, for a computer whose firmware does not say.
-pub const DEFAULT_MANUFACTURER: &str = "thisisthepy";
-pub const DEFAULT_BRAND: &str = "DSA";
-pub const DEFAULT_MODEL: &str = "Desktop Subsystem for Android";
+/// Pixel's own manufacturer, brand and model: the default device identity, which does not
+/// follow the computer's firmware. A user may still choose other values in the settings.
+pub const DEFAULT_MANUFACTURER: &str = "Google";
+pub const DEFAULT_BRAND: &str = "google";
+pub const DEFAULT_MODEL: &str = "Pixel 10 Pro";
 /// The device and product name of an x86_64 image.
-pub const DEFAULT_DEVICE: &str = "dsa_x86_64";
-pub const DEFAULT_NAME: &str = "dsa_x86_64";
+pub const DEFAULT_DEVICE: &str = "pixel_x86_64";
+pub const DEFAULT_NAME: &str = "pixel_x86_64";
 /// The device and product name of an arm64 image.
-pub const DEFAULT_DEVICE_ARM64: &str = "dsa_arm64";
+pub const DEFAULT_DEVICE_ARM64: &str = "pixel_arm64";
 /// Large-screen layouts without keeping phone apps out: apps pick their layout from the
 /// window's size, not from this value.
 pub const DEFAULT_CHARACTERISTICS: &str = "tablet";
@@ -99,7 +100,7 @@ impl Field {
         Field::FingerprintTags,
     ];
 
-    /// The name `dsa settings set device.<name>` takes.
+    /// The name `pixel settings set device.<name>` takes.
     pub fn key(self) -> &'static str {
         match self {
             Field::Manufacturer => "manufacturer",
@@ -352,7 +353,7 @@ impl ImageBuild {
     }
 }
 
-/// A user's device identity. An empty value is the default: the computer's or DSA's own.
+/// A user's device identity. An empty value is the default: the computer's or Pixel's own.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct DeviceIdentity {
@@ -464,9 +465,9 @@ impl DeviceIdentity {
     }
 
     /// Every value as Android will report it: the user's where they chose one, else the
-    /// default. The manufacturer, brand and model default to the computer's (`computer`, which
-    /// holds DSA's own where the computer said nothing usable), the device and product name to
-    /// the image's architecture, and the rest to DSA's values and the image's build. The
+    /// default. The manufacturer, brand and model default to Pixel's own (`computer` holds
+    /// them, with the chip and device name that do follow the computer), the device and product name to
+    /// the image's architecture, and the rest to Pixel's values and the image's build. The
     /// fingerprint's release, build ID and incremental version stay empty when neither the
     /// user nor `build` gives them, and so does the composed fingerprint.
     pub fn effective(
@@ -544,7 +545,7 @@ impl DeviceIdentity {
     ) -> String {
         let e = self.effective(build, computer);
         let mut lines = vec![
-            "# The device identity: the computer's, with what was chosen in DSA's settings"
+            "# The device identity: the computer's, with what was chosen in Pixel's settings"
                 .to_string(),
         ];
         for (field, value) in [
@@ -610,7 +611,7 @@ pub struct ComputerValues {
     pub soc_model: String,
 }
 
-/// The keys of [`ComputerValues`], as the local API and `dsa settings device --json` name
+/// The keys of [`ComputerValues`], as the local API and `pixel settings device --json` name
 /// them.
 pub const COMPUTER_KEYS: [&str; 4] = ["model_name", "device_name", "soc_manufacturer", "soc_model"];
 
@@ -625,7 +626,7 @@ pub struct IdentityReport {
     /// What follows the computer, as Android reports it.
     pub computer: ComputerValues,
     /// The keys (a [`Field::key`] or one of [`COMPUTER_KEYS`]) whose default is the
-    /// computer's; every other default is DSA's.
+    /// computer's; every other default is Pixel's.
     pub from_computer: Vec<String>,
 }
 
@@ -671,12 +672,12 @@ impl IdentityReport {
         }
     }
 
-    /// Where the default of `key` came from: `computer` or `dsa`.
+    /// Where the default of `key` came from: `computer` or `pixel`.
     pub fn origin(&self, key: &str) -> &'static str {
         if self.from_computer.iter().any(|k| k == key) {
             Origin::Computer.key()
         } else {
-            Origin::Dsa.key()
+            Origin::Pixel.key()
         }
     }
 

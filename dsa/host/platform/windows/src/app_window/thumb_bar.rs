@@ -18,8 +18,8 @@
 
 use std::cell::{Cell, RefCell};
 
-use dsa_host_core::compositor::window_hosts::{MediaButton, MediaButtons};
-use dsa_host_core::ui_language::UiLanguage;
+use pixel_host_core::compositor::window_hosts::{MediaButton, MediaButtons};
+use pixel_host_core::ui_language::UiLanguage;
 
 use crate::compositor::fluent::{glyph, Argb};
 

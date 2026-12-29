@@ -9,20 +9,20 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::compositor::FakeRenderer;
-use dsa_host_core::handshake::ControlHandshake;
-use dsa_host_core::host_api::{PerUser, UserAndroid};
-use dsa_host_core::host_api_conformance::RunningService;
-use dsa_host_core::session::{GuestLauncher, Session, SessionConfig, SessionState};
-use dsa_host_core::tasks::AppInfo;
-use dsa_host_windows::compositor::hosts::HostLauncher;
-use dsa_host_windows::compositor::{Compositor, CompositorConfig};
-use dsa_host_windows::pipe::{NamedPipeConnector, NamedPipeListener};
-use dsa_protocol::auth::BootSecret;
-use dsa_protocol::control::{self, envelope::Body, Envelope, Role};
-use dsa_protocol::handshake::{guest_connect, local_hello};
-use dsa_transport::memory::{self, MemoryConnector};
-use dsa_transport::{Connection, Connector, Listener, TransportError};
+use pixel_host_core::compositor::FakeRenderer;
+use pixel_host_core::handshake::ControlHandshake;
+use pixel_host_core::host_api::{PerUser, UserAndroid};
+use pixel_host_core::host_api_conformance::RunningService;
+use pixel_host_core::session::{GuestLauncher, Session, SessionConfig, SessionState};
+use pixel_host_core::tasks::AppInfo;
+use pixel_host_windows::compositor::hosts::HostLauncher;
+use pixel_host_windows::compositor::{Compositor, CompositorConfig};
+use pixel_host_windows::pipe::{NamedPipeConnector, NamedPipeListener};
+use pixel_protocol::auth::BootSecret;
+use pixel_protocol::control::{self, envelope::Body, Envelope, Role};
+use pixel_protocol::handshake::{guest_connect, local_hello};
+use pixel_transport::memory::{self, MemoryConnector};
+use pixel_transport::{Connection, Connector, Listener, TransportError};
 
 const WAIT: Duration = Duration::from_secs(10);
 
@@ -32,7 +32,7 @@ const TEST_SDDL: &str = "D:P(A;;GA;;;SY)(A;;GRGW;;;IU)(A;;GRGW;;;OW)(A;;GRGW;;;A
 fn fresh_name() -> String {
     static NEXT: AtomicU32 = AtomicU32::new(0);
     format!(
-        "dsa-watch-start-{}-{}",
+        "pixel-watch-start-{}-{}",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     )
@@ -90,9 +90,9 @@ fn connect_agent(control: &mut MemoryConnector, guest: &Guest) -> Box<dyn Connec
     .expect("the host accepts the agent");
     // The guest has finished booting and its agent has connected, as its daemon reports.
     agent
-        .send(&dsa_protocol::encode(&dsa_protocol::control::Envelope {
-            body: Some(dsa_protocol::control::envelope::Body::GuestBoot(
-                dsa_protocol::control::GuestBoot {
+        .send(&pixel_protocol::encode(&pixel_protocol::control::Envelope {
+            body: Some(pixel_protocol::control::envelope::Body::GuestBoot(
+                pixel_protocol::control::GuestBoot {
                     boot_completed: true,
                     agent_connected: true,
                 },
@@ -109,7 +109,7 @@ fn fr3_a_compositor_started_before_android_opens_a_window_once_android_reports_a
     let session = Arc::new(Session::new(
         guest.clone(),
         Box::new(control_listener),
-        ControlHandshake::new("dsa-host test", WAIT),
+        ControlHandshake::new("pixel-host test", WAIT),
         SessionConfig {
             connect_timeout: WAIT,
             stop_timeout: WAIT,
@@ -160,7 +160,7 @@ fn fr3_a_compositor_started_before_android_opens_a_window_once_android_reports_a
     assert!(session.wait_for(SessionState::Active, WAIT));
     thread::sleep(Duration::from_secs(1));
     agent
-        .send(&dsa_protocol::encode(&Envelope {
+        .send(&pixel_protocol::encode(&Envelope {
             body: Some(Body::TaskUpdated(control::TaskUpdated {
                 task_id: 7,
                 bounds: Some(control::Rect {

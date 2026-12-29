@@ -4,10 +4,10 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use dsa_host_windows::guid::Guid;
-use dsa_host_windows::vm_listener::{VmBoundListener, VmIdSlot};
-use dsa_transport::memory::{self, MemoryConnector};
-use dsa_transport::{Connector, Listener, TransportError};
+use pixel_host_windows::guid::Guid;
+use pixel_host_windows::vm_listener::{VmBoundListener, VmIdSlot};
+use pixel_transport::memory::{self, MemoryConnector};
+use pixel_transport::{Connector, Listener, TransportError};
 
 const WAIT: Duration = Duration::from_secs(10);
 

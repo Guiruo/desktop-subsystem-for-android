@@ -21,17 +21,17 @@
 //!
 //! The window takes the screenshot itself, since it has the window's frames. The other
 //! Android items go to the window rules as `FromHost::MenuChosen` and become requests to the
-//! guest ([`menu_work`]), or open DSA Settings at the app's page.
+//! guest ([`menu_work`]), or open Pixel Settings at the app's page.
 //!
 //! The items speak the session's interface language (`crate::interface_language`), English
-//! when DSA has no translation for it.
+//! when Pixel has no translation for it.
 
-use dsa_host_core::compositor::caption::scaled;
-use dsa_host_core::compositor::window_hosts::{MenuAction, MenuWork};
-use dsa_host_core::compositor::window_menu::{android_items, AndroidItem};
-use dsa_host_core::tasks::{AppSettingsPage, TaskRequest};
-use dsa_host_core::ui_language::UiLanguage;
-use dsa_host_core::ui_text::window_menu::{dsa_menu_text, DsaMenuText};
+use pixel_host_core::compositor::caption::scaled;
+use pixel_host_core::compositor::window_hosts::{MenuAction, MenuWork};
+use pixel_host_core::compositor::window_menu::{android_items, AndroidItem};
+use pixel_host_core::tasks::{AppSettingsPage, TaskRequest};
+use pixel_host_core::ui_language::UiLanguage;
+use pixel_host_core::ui_text::window_menu::{pixel_menu_text, PixelMenuText};
 
 use super::title_bar::Coverage;
 
@@ -261,7 +261,7 @@ pub enum MenuPlace {
 }
 
 /// Where the desktop's own window menu opens for More window options, in the window's
-/// logical units: where DSA's menu opened, its top left corner.
+/// logical units: where Pixel's menu opened, its top left corner.
 pub fn desktop_menu_point(place: MenuPlace) -> (i32, i32) {
     match place {
         MenuPlace::Below(left, top, _, height) => (left, top + height),
@@ -307,8 +307,8 @@ pub struct MenuText {
     pub move_window: &'static str,
     pub size: &'static str,
     pub close: &'static str,
-    /// DSA's own items, whose words every host shares.
-    pub dsa: DsaMenuText,
+    /// Pixel's own items, whose words every host shares.
+    pub pixel: PixelMenuText,
 }
 
 /// The menu's words in `language`, with the desktop's own words for the window's items.
@@ -321,7 +321,7 @@ pub fn menu_text(language: UiLanguage) -> MenuText {
             move_window: "Move",
             size: "Size",
             close: "Close",
-            dsa: dsa_menu_text(language),
+            pixel: pixel_menu_text(language),
         },
         UiLanguage::Korean => MenuText {
             minimize: "최소화",
@@ -330,7 +330,7 @@ pub fn menu_text(language: UiLanguage) -> MenuText {
             move_window: "이동",
             size: "크기 조정",
             close: "닫기",
-            dsa: dsa_menu_text(language),
+            pixel: pixel_menu_text(language),
         },
         UiLanguage::Japanese => MenuText {
             minimize: "最小化",
@@ -339,7 +339,7 @@ pub fn menu_text(language: UiLanguage) -> MenuText {
             move_window: "移動",
             size: "サイズ変更",
             close: "閉じる",
-            dsa: dsa_menu_text(language),
+            pixel: pixel_menu_text(language),
         },
         UiLanguage::ChineseSimplified => MenuText {
             minimize: "最小化",
@@ -348,7 +348,7 @@ pub fn menu_text(language: UiLanguage) -> MenuText {
             move_window: "移动",
             size: "大小",
             close: "关闭",
-            dsa: dsa_menu_text(language),
+            pixel: pixel_menu_text(language),
         },
         UiLanguage::ChineseTraditional => MenuText {
             minimize: "最小化",
@@ -357,7 +357,7 @@ pub fn menu_text(language: UiLanguage) -> MenuText {
             move_window: "移動",
             size: "大小",
             close: "關閉",
-            dsa: dsa_menu_text(language),
+            pixel: pixel_menu_text(language),
         },
         UiLanguage::Spanish => MenuText {
             minimize: "Minimizar",
@@ -366,7 +366,7 @@ pub fn menu_text(language: UiLanguage) -> MenuText {
             move_window: "Mover",
             size: "Tamaño",
             close: "Cerrar",
-            dsa: dsa_menu_text(language),
+            pixel: pixel_menu_text(language),
         },
         UiLanguage::French => MenuText {
             minimize: "Réduire",
@@ -375,7 +375,7 @@ pub fn menu_text(language: UiLanguage) -> MenuText {
             move_window: "Déplacer",
             size: "Taille",
             close: "Fermer",
-            dsa: dsa_menu_text(language),
+            pixel: pixel_menu_text(language),
         },
         UiLanguage::German => MenuText {
             minimize: "Minimieren",
@@ -384,7 +384,7 @@ pub fn menu_text(language: UiLanguage) -> MenuText {
             move_window: "Verschieben",
             size: "Größe ändern",
             close: "Schließen",
-            dsa: dsa_menu_text(language),
+            pixel: pixel_menu_text(language),
         },
         UiLanguage::PortugueseBrazil => MenuText {
             minimize: "Minimizar",
@@ -393,7 +393,7 @@ pub fn menu_text(language: UiLanguage) -> MenuText {
             move_window: "Mover",
             size: "Tamanho",
             close: "Fechar",
-            dsa: dsa_menu_text(language),
+            pixel: pixel_menu_text(language),
         },
         UiLanguage::Russian => MenuText {
             minimize: "Свернуть",
@@ -402,7 +402,7 @@ pub fn menu_text(language: UiLanguage) -> MenuText {
             move_window: "Переместить",
             size: "Размер",
             close: "Закрыть",
-            dsa: dsa_menu_text(language),
+            pixel: pixel_menu_text(language),
         },
         UiLanguage::Italian => MenuText {
             minimize: "Riduci a icona",
@@ -411,7 +411,7 @@ pub fn menu_text(language: UiLanguage) -> MenuText {
             move_window: "Sposta",
             size: "Ridimensiona",
             close: "Chiudi",
-            dsa: dsa_menu_text(language),
+            pixel: pixel_menu_text(language),
         },
         UiLanguage::Vietnamese => MenuText {
             minimize: "Thu nhỏ",
@@ -420,7 +420,7 @@ pub fn menu_text(language: UiLanguage) -> MenuText {
             move_window: "Di chuyển",
             size: "Kích thước",
             close: "Đóng",
-            dsa: dsa_menu_text(language),
+            pixel: pixel_menu_text(language),
         },
         UiLanguage::Indonesian => MenuText {
             minimize: "Minimalkan",
@@ -429,7 +429,7 @@ pub fn menu_text(language: UiLanguage) -> MenuText {
             move_window: "Pindahkan",
             size: "Ubah ukuran",
             close: "Tutup",
-            dsa: dsa_menu_text(language),
+            pixel: pixel_menu_text(language),
         },
         UiLanguage::Turkish => MenuText {
             minimize: "Simge durumuna küçült",
@@ -438,7 +438,7 @@ pub fn menu_text(language: UiLanguage) -> MenuText {
             move_window: "Taşı",
             size: "Boyutlandır",
             close: "Kapat",
-            dsa: dsa_menu_text(language),
+            pixel: pixel_menu_text(language),
         },
     }
 }
@@ -453,13 +453,13 @@ pub fn label(text: &MenuText, item: MenuItem) -> Option<&'static str> {
         MenuItem::Move => text.move_window,
         MenuItem::Size => text.size,
         MenuItem::Close => text.close,
-        MenuItem::MoreOptions => text.dsa.more_options,
+        MenuItem::MoreOptions => text.pixel.more_options,
         MenuItem::FullScreen
         | MenuItem::NewWindow
         | MenuItem::Screenshot
         | MenuItem::AspectRatio
         | MenuItem::OpenByDefault
-        | MenuItem::AppInfo => return item.android().map(|android| android.label(&text.dsa)),
+        | MenuItem::AppInfo => return item.android().map(|android| android.label(&text.pixel)),
     })
 }
 
@@ -566,7 +566,7 @@ impl MenuLayout {
 }
 
 pub(crate) fn premultiplied(color: u32, coverage: f64) -> [f64; 4] {
-    dsa_host_core::color::premultiplied(color, coverage).map(|value| value / 255.0)
+    pixel_host_core::color::premultiplied(color, coverage).map(|value| value / 255.0)
 }
 
 /// `top` over the premultiplied BGRA pixel `pixel`.
@@ -651,7 +651,7 @@ pub fn paint_menu(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_host_core::links::app_page_arguments;
+    use pixel_host_core::links::app_page_arguments;
 
     #[test]
     fn fr22_the_window_menu_carries_the_android_window_menu() {
@@ -862,20 +862,20 @@ mod tests {
                 );
                 assert!(!words.contains('{'), "{language:?} {item:?}");
             }
-            assert!(!text.dsa.screenshot_file.trim().is_empty(), "{language:?}");
+            assert!(!text.pixel.screenshot_file.trim().is_empty(), "{language:?}");
             // A screenshot's file name is a name, with no folder in it.
-            assert!(!text.dsa.screenshot_file.contains('/'), "{language:?}");
+            assert!(!text.pixel.screenshot_file.contains('/'), "{language:?}");
             if language != UiLanguage::English {
-                assert_ne!(text.dsa.app_info, english.dsa.app_info, "{language:?}");
+                assert_ne!(text.pixel.app_info, english.pixel.app_info, "{language:?}");
                 assert_ne!(
-                    text.dsa.more_options, english.dsa.more_options,
+                    text.pixel.more_options, english.pixel.more_options,
                     "{language:?}"
                 );
             }
         }
         assert_eq!(menu_text(UiLanguage::Japanese).close, "閉じる");
         assert_eq!(
-            menu_text(UiLanguage::ChineseTraditional).dsa.full_screen,
+            menu_text(UiLanguage::ChineseTraditional).pixel.full_screen,
             "全螢幕"
         );
         assert_eq!(menu_text(UiLanguage::German).close, "Schließen");
@@ -886,13 +886,13 @@ mod tests {
     fn fr22_the_window_menu_speaks_korean_and_english() {
         let english = menu_text(UiLanguage::English);
         let korean = menu_text(UiLanguage::Korean);
-        assert_eq!(english.dsa.new_window, "New window");
-        assert_eq!(korean.dsa.app_info, "앱 정보");
-        assert_eq!(english.dsa.more_options, "More window options");
-        assert_eq!(korean.dsa.more_options, "창 메뉴 더 보기");
+        assert_eq!(english.pixel.new_window, "New window");
+        assert_eq!(korean.pixel.app_info, "앱 정보");
+        assert_eq!(english.pixel.more_options, "More window options");
+        assert_eq!(korean.pixel.more_options, "창 메뉴 더 보기");
         assert_eq!(korean.move_window, "이동");
         assert_eq!(korean.size, "크기 조정");
-        assert_eq!(korean.dsa.screenshot_file, "스크린샷");
+        assert_eq!(korean.pixel.screenshot_file, "스크린샷");
     }
 
     #[test]

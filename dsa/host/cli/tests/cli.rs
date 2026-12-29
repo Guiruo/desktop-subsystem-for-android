@@ -1,19 +1,19 @@
-//! `dsa` against a running service, over the platform's real local transport.
+//! `pixel` against a running service, over the platform's real local transport.
 
-use dsa_host_core::ime::ImeEvent;
-use dsa_host_core::input::PointerEvent;
-use dsa_host_core::keys::KeyEvent;
-use dsa_host_core::tasks::TaskRequestError;
+use pixel_host_core::ime::ImeEvent;
+use pixel_host_core::input::PointerEvent;
+use pixel_host_core::keys::KeyEvent;
+use pixel_host_core::tasks::TaskRequestError;
 use std::process::{Command, Output};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use dsa_cli::{parse, Command as Cmd};
-use dsa_host_core::host_api::{ProgramUpdate, UserAndroid};
-use dsa_host_core::host_api_conformance::{
+use pixel_cli::{parse, Command as Cmd};
+use pixel_host_core::host_api::{ProgramUpdate, UserAndroid};
+use pixel_host_core::host_api_conformance::{
     FakeAndroids, FakeProgramUpdates, LocalPair, RunningService,
 };
-use dsa_host_core::session::SessionState;
+use pixel_host_core::session::SessionState;
 
 fn args(line: &str) -> Vec<String> {
     line.split_whitespace().map(str::to_string).collect()
@@ -36,9 +36,9 @@ fn pr5_the_command_line_is_parsed() {
 }
 
 #[test]
-fn pr3_settings_set_render_gpu_takes_only_what_dsa_gpus_lists() {
-    use dsa_cli::render_gpu_choice;
-    // What `dsa gpus --json` printed on the laptop of the report that `bogusvalue` was kept.
+fn pr3_settings_set_render_gpu_takes_only_what_pixel_gpus_lists() {
+    use pixel_cli::render_gpu_choice;
+    // What `pixel gpus --json` printed on the laptop of the report that `bogusvalue` was kept.
     let gpus = serde_json::json!({ "gpus": [
         { "name": "Intel(R) UHD Graphics", "luid": "00000000:00010e3c", "primary_display": true },
     ]});
@@ -52,14 +52,14 @@ fn pr3_settings_set_render_gpu_takes_only_what_dsa_gpus_lists() {
         render_gpu_choice("integrated", &gpus).unwrap(),
         "integrated"
     );
-    // A platform whose `dsa gpus` lists nothing keeps a name as given.
+    // A platform whose `pixel gpus` lists nothing keeps a name as given.
     let none = serde_json::json!({ "gpus": [] });
     assert_eq!(render_gpu_choice("RTX", &none).unwrap(), "RTX");
 }
 
 #[test]
 fn fr35_adb_shell_asks_for_root_like_an_app() {
-    use dsa_cli::AppsAction;
+    use pixel_cli::AppsAction;
     let invocation = parse(&args("apps root adb ask")).unwrap();
     assert_eq!(
         invocation.apps,
@@ -68,8 +68,8 @@ fn fr35_adb_shell_asks_for_root_like_an_app() {
 }
 
 #[test]
-fn fr21_dsa_logcat_takes_buffers_tag_filters_and_a_dump() {
-    use dsa_host_core::guest_log::{LogBuffer, LogFilter, DEFAULT_BUFFERS, INFO, SILENT};
+fn fr21_pixel_logcat_takes_buffers_tag_filters_and_a_dump() {
+    use pixel_host_core::guest_log::{LogBuffer, LogFilter, DEFAULT_BUFFERS, INFO, SILENT};
     let invocation = parse(&args(
         "logcat -d -b main,crash ActivityManager:I *:S --json",
     ))
@@ -101,8 +101,8 @@ fn fr21_dsa_logcat_takes_buffers_tag_filters_and_a_dump() {
 }
 
 #[test]
-fn fr21_dsa_logcat_prints_threadtime_or_one_json_object_a_line() {
-    use dsa_host_core::guest_log::{LogBuffer, LogEntry, WARN};
+fn fr21_pixel_logcat_prints_threadtime_or_one_json_object_a_line() {
+    use pixel_host_core::guest_log::{LogBuffer, LogEntry, WARN};
     let entry = LogEntry {
         buffer: LogBuffer::System,
         priority: WARN,
@@ -115,7 +115,7 @@ fn fr21_dsa_logcat_prints_threadtime_or_one_json_object_a_line() {
         dropped: 0,
     };
     let mut text = Vec::new();
-    assert!(dsa_cli::logs::write_entries(
+    assert!(pixel_cli::logs::write_entries(
         &mut text,
         &[entry.clone(), LogEntry::dropped(3)],
         false
@@ -125,7 +125,7 @@ fn fr21_dsa_logcat_prints_threadtime_or_one_json_object_a_line() {
         "2023-11-14 22:13:20.000     1     2 W Tag: hello\n--------- 3 records dropped\n"
     );
     let mut json = Vec::new();
-    assert!(dsa_cli::logs::write_entries(&mut json, &[entry], true));
+    assert!(pixel_cli::logs::write_entries(&mut json, &[entry], true));
     let value: serde_json::Value =
         serde_json::from_slice(json.split(|b| *b == b'\n').next().unwrap()).unwrap();
     assert_eq!(value["priority"], "W");
@@ -137,12 +137,12 @@ fn fr21_dsa_logcat_prints_threadtime_or_one_json_object_a_line() {
 
 #[cfg(unix)]
 fn local_pair() -> (LocalPair, String) {
-    use dsa_host_unix::socket::{current_uid, UnixLocalConnector, UnixLocalListener};
+    use pixel_host_unix::socket::{current_uid, UnixLocalConnector, UnixLocalListener};
     use std::path::{Path, PathBuf};
     use std::sync::atomic::{AtomicU32, Ordering};
 
     // Socket paths are limited to about 100 bytes, so the path is relative to the working
-    // directory, which the `dsa` process inherits.
+    // directory, which the `pixel` process inherits.
     fn relative_to_cwd(target: &Path) -> PathBuf {
         let cwd = std::env::current_dir().unwrap().canonicalize().unwrap();
         let target = target.canonicalize().unwrap();
@@ -177,11 +177,11 @@ fn local_pair() -> (LocalPair, String) {
 
 #[cfg(windows)]
 fn local_pair() -> (LocalPair, String) {
-    use dsa_host_windows::pipe::{current_user_sid, NamedPipeConnector, NamedPipeListener};
+    use pixel_host_windows::pipe::{current_user_sid, NamedPipeConnector, NamedPipeListener};
     use std::sync::atomic::{AtomicU32, Ordering};
     static NEXT: AtomicU32 = AtomicU32::new(0);
     let name = format!(
-        "dsa-cli-test-{}-{}",
+        "pixel-cli-test-{}-{}",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     );
@@ -206,12 +206,12 @@ fn endpoint_flag() -> &'static str {
     }
 }
 
-fn dsa(endpoint: &str, line: &str) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_dsa"))
+fn pixel(endpoint: &str, line: &str) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_pixel"))
         .args(args(line))
         .args([endpoint_flag(), endpoint])
         .output()
-        .expect("running dsa")
+        .expect("running pixel")
 }
 
 fn stdout(output: &Output) -> String {
@@ -223,49 +223,49 @@ fn stderr(output: &Output) -> String {
 }
 
 #[test]
-fn pr5_dsa_starts_and_stops_the_android_of_the_user_running_it() {
+fn pr5_pixel_starts_and_stops_the_android_of_the_user_running_it() {
     let ((listener, _, user), endpoint) = local_pair();
     let androids = Arc::new(FakeAndroids::default());
     let _service = RunningService::start(listener, androids.clone());
 
-    let status = dsa(&endpoint, "status");
+    let status = pixel(&endpoint, "status");
     assert!(status.status.success(), "{}", stderr(&status));
     assert_eq!(
         stdout(&status),
         "Android: Stopped (last stopped: stopped on request)"
     );
 
-    let started = dsa(&endpoint, "start --wait --timeout 10");
+    let started = pixel(&endpoint, "start --wait --timeout 10");
     assert!(started.status.success(), "{}", stderr(&started));
     assert_eq!(stdout(&started), "Android: Active");
     assert_eq!(androids.of(&user).unwrap().state(), SessionState::Active);
 
-    let stopped = dsa(&endpoint, "stop --wait --timeout 10");
+    let stopped = pixel(&endpoint, "stop --wait --timeout 10");
     assert!(stopped.status.success(), "{}", stderr(&stopped));
     assert_eq!(androids.of(&user).unwrap().state(), SessionState::Stopped);
 }
 
 #[test]
-fn pr5_dsa_reports_why_the_service_refused() {
+fn pr5_pixel_reports_why_the_service_refused() {
     let ((listener, _, user), endpoint) = local_pair();
     let androids = Arc::new(FakeAndroids {
         refused: vec![user.clone()],
         ..FakeAndroids::default()
     });
     let _service = RunningService::start(listener, androids);
-    let output = dsa(&endpoint, "start");
+    let output = pixel(&endpoint, "start");
     assert_eq!(output.status.code(), Some(1));
     assert!(stderr(&output).contains(&user), "{}", stderr(&output));
 }
 
 #[test]
-fn pr5_dsa_says_when_the_service_is_not_running() {
+fn pr5_pixel_says_when_the_service_is_not_running() {
     let ((listener, _, _), endpoint) = local_pair();
     drop(listener);
-    let output = dsa(&endpoint, "status");
+    let output = pixel(&endpoint, "status");
     assert_eq!(output.status.code(), Some(1));
     assert!(
-        stderr(&output).contains("cannot reach the DSA service"),
+        stderr(&output).contains("cannot reach the Pixel service"),
         "{}",
         stderr(&output)
     );
@@ -273,7 +273,7 @@ fn pr5_dsa_says_when_the_service_is_not_running() {
 
 #[test]
 fn pr5_a_wrong_command_line_is_a_usage_error() {
-    let output = Command::new(env!("CARGO_BIN_EXE_dsa"))
+    let output = Command::new(env!("CARGO_BIN_EXE_pixel"))
         .arg("launch")
         .output()
         .unwrap();
@@ -282,12 +282,12 @@ fn pr5_a_wrong_command_line_is_a_usage_error() {
 }
 
 #[test]
-fn fr14_dsa_status_says_a_start_the_host_refused_is_a_host_problem() {
-    use dsa_host_core::host_api::Status;
-    let reason = dsa_host_core::start_failure::host_problem(
+fn fr14_pixel_status_says_a_start_the_host_refused_is_a_host_problem() {
+    use pixel_host_core::host_api::Status;
+    let reason = pixel_host_core::start_failure::host_problem(
         "HcsCreateComputeSystem failed (HRESULT 0x803b0014)",
     );
-    let line = dsa_cli::describe(&Status {
+    let line = pixel_cli::describe(&Status {
         state: SessionState::Stopped,
         last_reason: Some(reason.clone()),
         update_notice: None,
@@ -302,9 +302,9 @@ fn fr14_dsa_status_says_a_start_the_host_refused_is_a_host_problem() {
 }
 
 #[test]
-fn fr14_dsa_shows_news_about_an_update_on_its_own_line() {
-    use dsa_host_core::host_api::Status;
-    let line = dsa_cli::describe(&Status {
+fn fr14_pixel_shows_news_about_an_update_on_its_own_line() {
+    use pixel_host_core::host_api::Status;
+    let line = pixel_cli::describe(&Status {
         state: SessionState::Active,
         last_reason: None,
         update_notice: Some("Android was updated to 16.0.3".into()),
@@ -318,9 +318,9 @@ fn fr14_dsa_shows_news_about_an_update_on_its_own_line() {
 }
 
 #[test]
-fn fr2_dsa_shows_the_guest_console_of_a_failed_start_below_the_status_line() {
-    use dsa_host_core::host_api::Status;
-    let line = dsa_cli::describe(&Status {
+fn fr2_pixel_shows_the_guest_console_of_a_failed_start_below_the_status_line() {
+    use pixel_host_core::host_api::Status;
+    let line = pixel_cli::describe(&Status {
         state: SessionState::Stopped,
         last_reason: Some(
             "the Android VM exited during boot\nlast console lines:\n  Kernel panic".into(),
@@ -337,9 +337,9 @@ fn fr2_dsa_shows_the_guest_console_of_a_failed_start_below_the_status_line() {
 }
 
 #[test]
-fn nfr5_dsa_status_says_android_crashed_with_its_reason() {
-    use dsa_host_core::host_api::Status;
-    let line = dsa_cli::describe(&Status {
+fn nfr5_pixel_status_says_android_crashed_with_its_reason() {
+    use pixel_host_core::host_api::Status;
+    let line = pixel_cli::describe(&Status {
         state: SessionState::Stopped,
         last_reason: Some(
             "Android crashed (kernel panic in binder_transaction)\nthe guest's console at the crash:\n  Kernel panic"
@@ -359,11 +359,11 @@ fn nfr5_dsa_status_says_android_crashed_with_its_reason() {
 }
 
 #[test]
-fn fr17_dsa_status_says_an_error_code_in_a_sentence_and_keeps_the_raw_line() {
-    use dsa_host_core::host_api::Status;
+fn fr17_pixel_status_says_an_error_code_in_a_sentence_and_keeps_the_raw_line() {
+    use pixel_host_core::host_api::Status;
     let raw =
         "the guest did not start: HcsStartComputeSystem failed (HRESULT 0x80070057): {\"Error\":1}";
-    let line = dsa_cli::describe(&Status {
+    let line = pixel_cli::describe(&Status {
         state: SessionState::Stopped,
         last_reason: Some(raw.into()),
         update_notice: None,
@@ -374,14 +374,14 @@ fn fr17_dsa_status_says_an_error_code_in_a_sentence_and_keeps_the_raw_line() {
         line,
         format!(
             "Android: Stopped (last stopped: the host refused the settings for Android's virtual \
-             machine; update or reinstall DSA)\ndetails: {raw}"
+             machine; update or reinstall Pixel)\ndetails: {raw}"
         )
     );
 }
 
 #[test]
-fn fr17_dsa_status_gives_each_mapped_code_its_sentence() {
-    use dsa_host_core::host_api::Status;
+fn fr17_pixel_status_gives_each_mapped_code_its_sentence() {
+    use pixel_host_core::host_api::Status;
     for (code, sentence) in [
         ("0x80370102", "virtualization is off"),
         ("0xC0351000", "virtualization is off"),
@@ -389,7 +389,7 @@ fn fr17_dsa_status_gives_each_mapped_code_its_sentence() {
         ("0x80070070", "a disk problem"),
         ("0x80004005", "Android could not start"),
     ] {
-        let line = dsa_cli::describe(&Status {
+        let line = pixel_cli::describe(&Status {
             state: SessionState::Stopped,
             last_reason: Some(format!("HcsStartComputeSystem failed (HRESULT {code})")),
             update_notice: None,
@@ -403,17 +403,17 @@ fn fr17_dsa_status_gives_each_mapped_code_its_sentence() {
 }
 
 #[test]
-fn fr14_dsa_status_says_virtualization_is_off_and_how_to_turn_it_on() {
-    use dsa_host_core::host_api::Status;
-    use dsa_host_core::start_failure::{host_problem, HYPERVISOR_NOT_RUNNING};
+fn fr14_pixel_status_says_virtualization_is_off_and_how_to_turn_it_on() {
+    use pixel_host_core::host_api::Status;
+    use pixel_host_core::start_failure::{host_problem, HYPERVISOR_NOT_RUNNING};
     // The start the host refused on every attempt, as the session reports it, and the
     // service's own finding at its start that no hypervisor runs.
     let refused = "HcsCreateComputeSystem failed (HRESULT 0x80370102): {\"Error\":-2143878910,\
         \"ErrorMessage\":\"The virtual machine could not be started because a required feature \
-        is not installed.\",\"ErrorEvents\":[{\"Message\":\"Cannot create system 'dsa-android' \
+        is not installed.\",\"ErrorEvents\":[{\"Message\":\"Cannot create system 'pixel-android' \
         since Hyper-V is not installed on the host.\"}]}";
     for why in [refused, HYPERVISOR_NOT_RUNNING] {
-        let line = dsa_cli::describe(&Status {
+        let line = pixel_cli::describe(&Status {
             state: SessionState::Stopped,
             last_reason: Some(format!("{}\nconsole tail", host_problem(why))),
             update_notice: None,
@@ -442,12 +442,12 @@ fn fr14_dsa_status_says_virtualization_is_off_and_how_to_turn_it_on() {
 }
 
 #[test]
-fn fr14_dsa_status_names_only_the_causes_of_virtualization_being_off_the_host_found() {
-    use dsa_host_core::host_api::Status;
-    use dsa_host_core::host_virtualization::{
+fn fr14_pixel_status_names_only_the_causes_of_virtualization_being_off_the_host_found() {
+    use pixel_host_core::host_api::Status;
+    use pixel_host_core::host_virtualization::{
         with_reading, HostVirtualization, HypervisorLaunch, Reading,
     };
-    use dsa_host_core::start_failure::host_problem;
+    use pixel_host_core::start_failure::host_problem;
     // #1065: the firmware's virtualization and Virtual Machine Platform were on; the boot
     // configuration kept the hypervisor from starting.
     let reading = HostVirtualization {
@@ -458,7 +458,7 @@ fn fr14_dsa_status_names_only_the_causes_of_virtualization_being_off_the_host_fo
     };
     let why = with_reading(
         "HcsCreateComputeSystem failed (HRESULT 0x80370102): Cannot create system \
-         'dsa-android' since Hyper-V is not installed on the host.",
+         'pixel-android' since Hyper-V is not installed on the host.",
         &reading,
     );
     let status = Status {
@@ -468,7 +468,7 @@ fn fr14_dsa_status_names_only_the_causes_of_virtualization_being_off_the_host_fo
         problem: None,
         program_update: None,
     };
-    let line = dsa_cli::describe(&status);
+    let line = pixel_cli::describe(&status);
     let first = line.lines().next().unwrap();
     assert!(
         first.contains("bcdedit /set hypervisorlaunchtype auto"),
@@ -479,13 +479,13 @@ fn fr14_dsa_status_names_only_the_causes_of_virtualization_being_off_the_host_fo
     }
     // The reading is in the details, for whoever reads the raw account.
     assert!(line.contains("hypervisor_launch=off"), "{line}");
-    let json = dsa_cli::status_json(&status);
+    let json = pixel_cli::status_json(&status);
     assert_eq!(
         json["virtualization_causes"],
         serde_json::json!(["hypervisor_launch_off"])
     );
     // Without a reading, all three; for any other reason, none.
-    let unread = dsa_cli::status_json(&Status {
+    let unread = pixel_cli::status_json(&Status {
         last_reason: Some(host_problem(
             "HcsCreateComputeSystem failed (HRESULT 0x80370102)",
         )),
@@ -499,7 +499,7 @@ fn fr14_dsa_status_names_only_the_causes_of_virtualization_being_off_the_host_fo
             "hypervisor_launch_off"
         ])
     );
-    let other = dsa_cli::status_json(&Status {
+    let other = pixel_cli::status_json(&Status {
         last_reason: Some("stopped on request".into()),
         ..status
     });
@@ -507,12 +507,12 @@ fn fr14_dsa_status_names_only_the_causes_of_virtualization_being_off_the_host_fo
 }
 
 #[test]
-fn fr1_dsa_status_offers_the_fix_only_for_a_cause_read_as_off() {
-    use dsa_host_core::host_api::Status;
-    use dsa_host_core::host_virtualization::{
+fn fr1_pixel_status_offers_the_fix_only_for_a_cause_read_as_off() {
+    use pixel_host_core::host_api::Status;
+    use pixel_host_core::host_virtualization::{
         with_reading, HostVirtualization, HypervisorLaunch, Reading,
     };
-    use dsa_host_core::start_failure::host_problem;
+    use pixel_host_core::start_failure::host_problem;
     let status = |reading: Option<HostVirtualization>| Status {
         state: SessionState::Stopped,
         last_reason: Some(match reading {
@@ -533,16 +533,16 @@ fn fr1_dsa_status_offers_the_fix_only_for_a_cause_read_as_off() {
         hypervisor_launch: Reading::Known(HypervisorLaunch::Off),
         hypervisor_running: false,
     };
-    let json = dsa_cli::status_json(&status(Some(issue)));
+    let json = pixel_cli::status_json(&status(Some(issue)));
     assert_eq!(
         json["virtualization_fixes"],
         serde_json::json!(["hypervisor_launch_off"])
     );
     // Nothing read: all three causes are named, and none is offered.
-    let unread = dsa_cli::status_json(&status(None));
+    let unread = pixel_cli::status_json(&status(None));
     assert_eq!(unread["virtualization_causes"].as_array().unwrap().len(), 3);
     assert_eq!(unread["virtualization_fixes"], serde_json::json!([]));
-    let unknown = dsa_cli::status_json(&status(Some(HostVirtualization::unknown())));
+    let unknown = pixel_cli::status_json(&status(Some(HostVirtualization::unknown())));
     assert_eq!(unknown["virtualization_fixes"], serde_json::json!([]));
     // The firmware alone: named, never offered.
     let firmware = HostVirtualization {
@@ -550,14 +550,14 @@ fn fr1_dsa_status_offers_the_fix_only_for_a_cause_read_as_off() {
         hypervisor_launch: Reading::Known(HypervisorLaunch::Auto),
         ..issue
     };
-    let json = dsa_cli::status_json(&status(Some(firmware)));
+    let json = pixel_cli::status_json(&status(Some(firmware)));
     assert_eq!(
         json["virtualization_causes"],
         serde_json::json!(["firmware_virtualization_off"])
     );
     assert_eq!(json["virtualization_fixes"], serde_json::json!([]));
     // Any other reason: null.
-    let other = dsa_cli::status_json(&Status {
+    let other = pixel_cli::status_json(&Status {
         last_reason: Some("stopped on request".into()),
         ..status(None)
     });
@@ -565,8 +565,8 @@ fn fr1_dsa_status_offers_the_fix_only_for_a_cause_read_as_off() {
 }
 
 #[test]
-fn fr1_dsa_virtualization_plan_shows_what_changes_and_changes_nothing() {
-    let plan = dsa_cli::parse(&args(
+fn fr1_pixel_virtualization_plan_shows_what_changes_and_changes_nothing() {
+    let plan = pixel_cli::parse(&args(
         "virtualization plan hypervisor_launch_off --lang ko --json",
     ))
     .unwrap();
@@ -574,9 +574,9 @@ fn fr1_dsa_virtualization_plan_shows_what_changes_and_changes_nothing() {
     assert_eq!(plan.virtualization, ["hypervisor_launch_off"]);
     assert_eq!(plan.lang.as_deref(), Some("ko"));
     // The plan needs no service: the connector would fail if it were asked.
-    let mut nothing = dsa_cli::connector(Some("dsa-no-such-endpoint")).unwrap();
+    let mut nothing = pixel_cli::connector(Some("pixel-no-such-endpoint")).unwrap();
     let json: serde_json::Value =
-        serde_json::from_str(&dsa_cli::run_with_starter(&plan, &mut *nothing, None).unwrap())
+        serde_json::from_str(&pixel_cli::run_with_starter(&plan, &mut *nothing, None).unwrap())
             .unwrap();
     assert_eq!(json["causes"], serde_json::json!(["hypervisor_launch_off"]));
     assert_eq!(
@@ -600,12 +600,12 @@ fn fr1_dsa_virtualization_plan_shows_what_changes_and_changes_nothing() {
         .ends_with("있습니다."));
 
     // Only the firmware, or a name this build does not know: nothing to run.
-    let firmware = dsa_cli::parse(&args(
+    let firmware = pixel_cli::parse(&args(
         "virtualization plan firmware_virtualization_off secure_boot_off --json",
     ))
     .unwrap();
     let json: serde_json::Value =
-        serde_json::from_str(&dsa_cli::run_with_starter(&firmware, &mut *nothing, None).unwrap())
+        serde_json::from_str(&pixel_cli::run_with_starter(&firmware, &mut *nothing, None).unwrap())
             .unwrap();
     assert!(json["arguments"].is_null());
     assert_eq!(json["causes"], serde_json::json!([]));
@@ -613,15 +613,15 @@ fn fr1_dsa_virtualization_plan_shows_what_changes_and_changes_nothing() {
 }
 
 #[test]
-fn fr1_dsa_virtualization_fix_takes_only_causes_software_can_change() {
-    // What DSA Settings runs, and what setup runs.
-    let fix = dsa_cli::parse(&args(
+fn fr1_pixel_virtualization_fix_takes_only_causes_software_can_change() {
+    // What Pixel Settings runs, and what setup runs.
+    let fix = pixel_cli::parse(&args(
         "virtualization fix vm_platform_feature_off hypervisor_launch_off",
     ))
     .unwrap();
     assert_eq!(fix.command, Cmd::VirtualizationFix);
     assert!(!fix.from_setup);
-    let setup = dsa_cli::parse(&args("virtualization fix --from-setup 1")).unwrap();
+    let setup = pixel_cli::parse(&args("virtualization fix --from-setup 1")).unwrap();
     assert!(setup.from_setup);
     assert_eq!(setup.virtualization, ["1"]);
     // Refused before anything runs: nothing named, the firmware, an unknown name.
@@ -632,14 +632,14 @@ fn fr1_dsa_virtualization_fix_takes_only_causes_software_can_change() {
         "virtualization",
         "virtualization undo",
     ] {
-        assert!(dsa_cli::parse(&args(line)).is_err(), "{line}");
+        assert!(pixel_cli::parse(&args(line)).is_err(), "{line}");
     }
-    assert!(dsa_cli::USAGE.contains("virtualization [plan"));
+    assert!(pixel_cli::USAGE.contains("virtualization [plan"));
 }
 
 #[test]
-fn fr2_dsa_says_what_keeps_a_stalled_android_from_being_ready() {
-    use dsa_host_core::host_api::Status;
+fn fr2_pixel_says_what_keeps_a_stalled_android_from_being_ready() {
+    use pixel_host_core::host_api::Status;
     let status = Status {
         state: SessionState::Stalled,
         last_reason: None,
@@ -648,11 +648,11 @@ fn fr2_dsa_says_what_keeps_a_stalled_android_from_being_ready() {
         program_update: None,
     };
     assert_eq!(
-        dsa_cli::describe(&status),
+        pixel_cli::describe(&status),
         "Android: Stalled\nProblem: Android has not finished booting after 300 s\n\
          Problem: the log is there"
     );
-    let json = dsa_cli::status_json(&status);
+    let json = pixel_cli::status_json(&status);
     assert_eq!(json["state"], "Stalled");
     assert!(json["problem"]
         .as_str()
@@ -661,9 +661,9 @@ fn fr2_dsa_says_what_keeps_a_stalled_android_from_being_ready() {
 }
 
 #[test]
-fn fr2_dsa_start_waits_longer_than_android_may_take_to_be_called_stalled() {
+fn fr2_pixel_start_waits_longer_than_android_may_take_to_be_called_stalled() {
     let start = parse(&args("start --wait")).unwrap();
-    assert!(start.timeout > dsa_host_core::session::DEFAULT_READY_TIMEOUT);
+    assert!(start.timeout > pixel_host_core::session::DEFAULT_READY_TIMEOUT);
     let stop = parse(&args("stop --wait")).unwrap();
     assert_eq!(stop.timeout, Duration::from_secs(120));
     let told = parse(&args("start --wait --timeout 5")).unwrap();
@@ -671,70 +671,70 @@ fn fr2_dsa_start_waits_longer_than_android_may_take_to_be_called_stalled() {
 }
 
 #[test]
-fn fr15_dsa_update_is_parsed() {
+fn fr15_pixel_update_is_parsed() {
     let invocation = parse(&args("update --wait --timeout 300")).unwrap();
     assert_eq!(invocation.command, Cmd::Update);
     assert!(invocation.wait);
     assert_eq!(invocation.timeout, Duration::from_secs(300));
-    assert!(dsa_cli::USAGE.contains("update"));
+    assert!(pixel_cli::USAGE.contains("update"));
 }
 
 #[test]
-fn fr15_dsa_update_asks_the_service_to_install_now_and_prints_its_answer() {
+fn fr15_pixel_update_asks_the_service_to_install_now_and_prints_its_answer() {
     let ((listener, _, _), endpoint) = local_pair();
     let program = Arc::new(FakeProgramUpdates::answering(Ok(ProgramUpdate {
         installing: Some("0.1.1".into()),
-        detail: "installing DSA 0.1.1; the service restarts when setup is done".into(),
+        detail: "installing Pixel 0.1.1; the service restarts when setup is done".into(),
     })));
     let _service = RunningService::start_updating(
         listener,
         Arc::new(FakeAndroids::default()),
         program.clone(),
     );
-    let output = dsa(&endpoint, "update");
+    let output = pixel(&endpoint, "update");
     assert!(output.status.success(), "{}", stderr(&output));
     assert_eq!(
         stdout(&output),
-        "installing DSA 0.1.1; the service restarts when setup is done"
+        "installing Pixel 0.1.1; the service restarts when setup is done"
     );
     assert_eq!(*program.requests.lock().unwrap(), 1);
 }
 
 #[test]
-fn fr15_dsa_update_json_says_which_version_setup_installs() {
+fn fr15_pixel_update_json_says_which_version_setup_installs() {
     let ((listener, _, _), endpoint) = local_pair();
     let program = Arc::new(FakeProgramUpdates::answering(Ok(ProgramUpdate {
         installing: Some("0.1.1".into()),
-        detail: "installing DSA 0.1.1".into(),
+        detail: "installing Pixel 0.1.1".into(),
     })));
     let _service =
         RunningService::start_updating(listener, Arc::new(FakeAndroids::default()), program);
-    let answer = json_of(&dsa(&endpoint, "update --json"));
+    let answer = json_of(&pixel(&endpoint, "update --json"));
     assert_eq!(answer["installing"], "0.1.1");
-    assert_eq!(answer["detail"], "installing DSA 0.1.1");
+    assert_eq!(answer["detail"], "installing Pixel 0.1.1");
     assert!(answer["status"].is_null());
 
     let ((listener, _, _), endpoint) = local_pair();
     let program = Arc::new(FakeProgramUpdates::answering(Ok(ProgramUpdate {
         installing: None,
-        detail: "DSA 0.1.1 is up to date".into(),
+        detail: "Pixel 0.1.1 is up to date".into(),
     })));
     let _service =
         RunningService::start_updating(listener, Arc::new(FakeAndroids::default()), program);
-    let answer = json_of(&dsa(&endpoint, "update --json"));
+    let answer = json_of(&pixel(&endpoint, "update --json"));
     assert!(answer["installing"].is_null(), "nothing newer: {answer}");
-    assert_eq!(answer["detail"], "DSA 0.1.1 is up to date");
+    assert_eq!(answer["detail"], "Pixel 0.1.1 is up to date");
 }
 
 #[test]
-fn fr15_dsa_update_reports_why_dsa_was_not_updated() {
+fn fr15_pixel_update_reports_why_pixel_was_not_updated() {
     let ((listener, _, _), endpoint) = local_pair();
     let program = Arc::new(FakeProgramUpdates::answering(Err(
-        "downloading the new version of DSA failed: setup-0.1.1.exe has SHA-256 00".into(),
+        "downloading the new version of Pixel failed: setup-0.1.1.exe has SHA-256 00".into(),
     )));
     let _service =
         RunningService::start_updating(listener, Arc::new(FakeAndroids::default()), program);
-    let output = dsa(&endpoint, "update");
+    let output = pixel(&endpoint, "update");
     assert_eq!(output.status.code(), Some(1));
     assert!(stderr(&output).contains("SHA-256"), "{}", stderr(&output));
 }
@@ -742,12 +742,12 @@ fn fr15_dsa_update_reports_why_dsa_was_not_updated() {
 /// A program updater whose answer is followed by the service restarting, as setup does.
 struct Restarting(std::sync::mpsc::Sender<()>);
 
-impl dsa_host_core::host_api::UpdateProgram for Restarting {
+impl pixel_host_core::host_api::UpdateProgram for Restarting {
     fn update_now(&self) -> Result<ProgramUpdate, String> {
         let _ = self.0.send(());
         Ok(ProgramUpdate {
             installing: Some("0.1.1".into()),
-            detail: "installing DSA 0.1.1".into(),
+            detail: "installing Pixel 0.1.1".into(),
         })
     }
 }
@@ -765,7 +765,7 @@ impl UserAndroid for Updated {
     fn start(&self) {}
     fn stop(&self) {}
     fn update_notice(&self) -> Option<String> {
-        Some("DSA was updated to 0.1.1".into())
+        Some("Pixel was updated to 0.1.1".into())
     }
     fn pointer(&self, _: &PointerEvent) -> Result<(), TaskRequestError> {
         Err(TaskRequestError::Failed("no input here".into()))
@@ -784,8 +784,8 @@ impl UserAndroid for Updated {
 }
 
 #[test]
-fn fr15_dsa_update_waits_for_the_service_to_restart_and_shows_how_it_went() {
-    use dsa_host_core::host_api::PerUser;
+fn fr15_pixel_update_waits_for_the_service_to_restart_and_shows_how_it_went() {
+    use pixel_host_core::host_api::PerUser;
     let ((listener, _, _), endpoint) = local_pair();
     let (asked, was_asked) = std::sync::mpsc::channel();
     let old = RunningService::start_updating(
@@ -793,7 +793,7 @@ fn fr15_dsa_update_waits_for_the_service_to_restart_and_shows_how_it_went() {
         Arc::new(FakeAndroids::default()),
         Arc::new(Restarting(asked)),
     );
-    let child = Command::new(env!("CARGO_BIN_EXE_dsa"))
+    let child = Command::new(env!("CARGO_BIN_EXE_pixel"))
         .args(args("update --wait --timeout 30"))
         .args([endpoint_flag(), &endpoint])
         .stdout(std::process::Stdio::piped())
@@ -816,32 +816,32 @@ fn fr15_dsa_update_waits_for_the_service_to_restart_and_shows_how_it_went() {
     assert!(output.status.success(), "{}", stderr(&output));
     assert_eq!(
         stdout(&output),
-        "installing DSA 0.1.1\nAndroid: Stopped\nUpdate: DSA was updated to 0.1.1"
+        "installing Pixel 0.1.1\nAndroid: Stopped\nUpdate: Pixel was updated to 0.1.1"
     );
 }
 
 #[cfg(unix)]
-fn listener_at(endpoint: &str) -> Box<dyn dsa_transport::local::LocalListener> {
+fn listener_at(endpoint: &str) -> Box<dyn pixel_transport::local::LocalListener> {
     Box::new(
-        dsa_host_unix::socket::UnixLocalListener::bind(std::path::Path::new(endpoint), 0o600)
+        pixel_host_unix::socket::UnixLocalListener::bind(std::path::Path::new(endpoint), 0o600)
             .unwrap(),
     )
 }
 
 #[cfg(windows)]
-fn listener_at(endpoint: &str) -> Box<dyn dsa_transport::local::LocalListener> {
+fn listener_at(endpoint: &str) -> Box<dyn pixel_transport::local::LocalListener> {
     let sddl = "D:P(A;;GA;;;SY)(A;;GRGW;;;IU)(A;;GRGW;;;AU)";
-    Box::new(dsa_host_windows::pipe::NamedPipeListener::bind(endpoint, sddl).unwrap())
+    Box::new(pixel_host_windows::pipe::NamedPipeListener::bind(endpoint, sddl).unwrap())
 }
 
 #[test]
-fn fr15_dsa_shows_news_about_the_image_and_the_program_on_their_own_lines() {
-    use dsa_host_core::host_api::Status;
-    let line = dsa_cli::describe(&Status {
+fn fr15_pixel_shows_news_about_the_image_and_the_program_on_their_own_lines() {
+    use pixel_host_core::host_api::Status;
+    let line = pixel_cli::describe(&Status {
         state: SessionState::Stopped,
         last_reason: None,
         update_notice: Some(
-            "Android was updated to 16.0.3\nDSA 0.1.1 is downloaded and installs when Android \
+            "Android was updated to 16.0.3\nPixel 0.1.1 is downloaded and installs when Android \
              is not running"
                 .into(),
         ),
@@ -850,21 +850,21 @@ fn fr15_dsa_shows_news_about_the_image_and_the_program_on_their_own_lines() {
     });
     assert_eq!(
         line,
-        "Android: Stopped\nUpdate: Android was updated to 16.0.3\nUpdate: DSA 0.1.1 is \
+        "Android: Stopped\nUpdate: Android was updated to 16.0.3\nUpdate: Pixel 0.1.1 is \
          downloaded and installs when Android is not running"
     );
 }
 
 #[test]
-fn fr15_dsa_update_says_when_the_service_did_not_restart_and_what_it_says_now() {
+fn fr15_pixel_update_says_when_the_service_did_not_restart_and_what_it_says_now() {
     let ((listener, _, _), endpoint) = local_pair();
     let program = Arc::new(FakeProgramUpdates::answering(Ok(ProgramUpdate {
         installing: Some("0.1.1".into()),
-        detail: "installing DSA 0.1.1".into(),
+        detail: "installing Pixel 0.1.1".into(),
     })));
     let _service =
         RunningService::start_updating(listener, Arc::new(FakeAndroids::default()), program);
-    let output = dsa(&endpoint, "update --wait --timeout 1");
+    let output = pixel(&endpoint, "update --wait --timeout 1");
     assert_eq!(output.status.code(), Some(1));
     let said = stderr(&output);
     assert!(said.contains("has not restarted after 1 seconds"), "{said}");
@@ -875,7 +875,7 @@ struct FakeStarter<F> {
     start: F,
 }
 
-impl<F> dsa_cli::ServiceStarter for FakeStarter<F>
+impl<F> pixel_cli::ServiceStarter for FakeStarter<F>
 where
     F: Fn() -> Result<(), String> + Send + Sync,
 {
@@ -885,7 +885,7 @@ where
 }
 
 #[test]
-fn fr2_dsa_start_starts_a_stopped_service_first() {
+fn fr2_pixel_start_starts_a_stopped_service_first() {
     let ((listener, mut connector, _user), _endpoint) = local_pair();
     let listener_slot = Arc::new(std::sync::Mutex::new(Some(listener)));
     let androids = Arc::new(FakeAndroids::default());
@@ -899,21 +899,21 @@ fn fr2_dsa_start_starts_a_stopped_service_first() {
         },
     };
     let invocation = parse(&args("start")).unwrap();
-    let result = dsa_cli::run_with_starter(&invocation, &mut *connector, Some(&fake_starter));
+    let result = pixel_cli::run_with_starter(&invocation, &mut *connector, Some(&fake_starter));
     assert!(result.is_ok(), "result: {result:?}");
     let line = result.unwrap();
     assert_eq!(line, "Android: Active");
 }
 
 #[test]
-fn fr2_dsa_start_reports_why_when_it_cannot_start_the_service() {
+fn fr2_pixel_start_reports_why_when_it_cannot_start_the_service() {
     let ((listener, mut connector, _), _) = local_pair();
     drop(listener);
     let fake_starter = FakeStarter {
         start: || Err("access denied (system error 5)".into()),
     };
     let invocation = parse(&args("start")).unwrap();
-    let result = dsa_cli::run_with_starter(&invocation, &mut *connector, Some(&fake_starter));
+    let result = pixel_cli::run_with_starter(&invocation, &mut *connector, Some(&fake_starter));
     assert!(result.is_err());
     let err = result.unwrap_err();
     assert!(
@@ -923,7 +923,7 @@ fn fr2_dsa_start_reports_why_when_it_cannot_start_the_service() {
 }
 
 #[test]
-fn fr2_dsa_status_starts_a_stopped_service_when_pipe_is_missing() {
+fn fr2_pixel_status_starts_a_stopped_service_when_pipe_is_missing() {
     let ((listener, mut connector, _user), _endpoint) = local_pair();
     let listener_slot = Arc::new(std::sync::Mutex::new(Some(listener)));
     let androids = Arc::new(FakeAndroids::default());
@@ -937,7 +937,7 @@ fn fr2_dsa_status_starts_a_stopped_service_when_pipe_is_missing() {
         },
     };
     let invocation = parse(&args("status")).unwrap();
-    let result = dsa_cli::run_with_starter(&invocation, &mut *connector, Some(&fake_starter));
+    let result = pixel_cli::run_with_starter(&invocation, &mut *connector, Some(&fake_starter));
     assert!(result.is_ok(), "result: {result:?}");
     assert_eq!(
         result.unwrap(),
@@ -946,7 +946,7 @@ fn fr2_dsa_status_starts_a_stopped_service_when_pipe_is_missing() {
 }
 
 #[test]
-fn fr2_dsa_stop_does_not_start_stopped_service() {
+fn fr2_pixel_stop_does_not_start_stopped_service() {
     let ((listener, mut connector, _), _) = local_pair();
     drop(listener);
     let started = Arc::new(std::sync::atomic::AtomicBool::new(false));
@@ -958,19 +958,19 @@ fn fr2_dsa_stop_does_not_start_stopped_service() {
         },
     };
     let invocation = parse(&args("stop")).unwrap();
-    let result = dsa_cli::run_with_starter(&invocation, &mut *connector, Some(&fake_starter));
+    let result = pixel_cli::run_with_starter(&invocation, &mut *connector, Some(&fake_starter));
     assert!(result.is_err());
     assert!(!started.load(std::sync::atomic::Ordering::Relaxed));
 }
 
 #[test]
-fn fr10_dsa_freeze_freezes_a_running_android_and_says_when_none_runs() {
+fn fr10_pixel_freeze_freezes_a_running_android_and_says_when_none_runs() {
     assert_eq!(parse(&args("freeze")).unwrap().command, Cmd::Freeze);
     let ((listener, _, user), endpoint) = local_pair();
     let androids = Arc::new(FakeAndroids::default());
     let _service = RunningService::start(listener, androids.clone());
 
-    let refused = dsa(&endpoint, "freeze");
+    let refused = pixel(&endpoint, "freeze");
     assert_eq!(refused.status.code(), Some(1));
     assert!(
         stderr(&refused).contains("not running"),
@@ -978,15 +978,15 @@ fn fr10_dsa_freeze_freezes_a_running_android_and_says_when_none_runs() {
         stderr(&refused)
     );
 
-    assert!(dsa(&endpoint, "start").status.success());
-    let frozen = dsa(&endpoint, "freeze");
+    assert!(pixel(&endpoint, "start").status.success());
+    let frozen = pixel(&endpoint, "freeze");
     assert!(frozen.status.success(), "{}", stderr(&frozen));
     assert_eq!(stdout(&frozen), "Android: Frozen");
     assert_eq!(androids.of(&user).unwrap().state(), SessionState::Frozen);
 }
 
 #[test]
-fn fr3_dsa_launch_and_dsa_tasks_are_parsed() {
+fn fr3_pixel_launch_and_pixel_tasks_are_parsed() {
     let launch = parse(&args("launch com.android.settings --pipe p")).unwrap();
     assert_eq!(launch.command, Cmd::Launch);
     assert_eq!(launch.package.as_deref(), Some("com.android.settings"));
@@ -1001,7 +1001,7 @@ fn fr3_dsa_launch_and_dsa_tasks_are_parsed() {
 }
 
 #[test]
-fn nfr4_dsa_launch_can_wait_for_the_first_frame() {
+fn nfr4_pixel_launch_can_wait_for_the_first_frame() {
     let launch = parse(&args(
         "launch com.android.settings --wait-first-frame --json",
     ))
@@ -1022,7 +1022,7 @@ fn nfr4_dsa_launch_can_wait_for_the_first_frame() {
 
 #[test]
 fn nfr4_the_first_frame_times_count_from_the_launch_request() {
-    use dsa_cli::{describe_first_frame, first_frame_json, FirstFrame};
+    use pixel_cli::{describe_first_frame, first_frame_json, FirstFrame};
     let ms = Duration::from_millis;
     let start = ms(10_000);
     let frame = FirstFrame::since(
@@ -1055,7 +1055,7 @@ fn nfr4_the_first_frame_times_count_from_the_launch_request() {
 }
 
 #[test]
-fn fr5_dsa_tap_names_the_app_and_the_point() {
+fn fr5_pixel_tap_names_the_app_and_the_point() {
     let tap = parse(&args("tap com.android.settings 200 300 --json")).unwrap();
     assert_eq!(tap.command, Cmd::Tap);
     assert_eq!(tap.package.as_deref(), Some("com.android.settings"));
@@ -1074,14 +1074,14 @@ fn fr5_dsa_tap_names_the_app_and_the_point() {
 }
 
 #[test]
-fn fr5_dsa_tap_presses_and_releases_in_the_apps_task_through_the_local_api() {
-    use dsa_host_core::host_api_conformance::sample_task;
-    use dsa_host_core::input::{buttons, PointerAction};
-    use dsa_host_core::tasks::TaskEvent;
+fn fr5_pixel_tap_presses_and_releases_in_the_apps_task_through_the_local_api() {
+    use pixel_host_core::host_api_conformance::sample_task;
+    use pixel_host_core::input::{buttons, PointerAction};
+    use pixel_host_core::tasks::TaskEvent;
     let ((listener, _, user), endpoint) = local_pair();
     let androids = Arc::new(FakeAndroids::default());
     let _service = RunningService::start(listener, androids.clone());
-    assert!(dsa(&endpoint, "start").status.success());
+    assert!(pixel(&endpoint, "start").status.success());
     let android = androids.of(&user).unwrap();
     android.publish(TaskEvent::Updated(sample_task(3, "Old")));
     let mut focused = sample_task(5, "Focused");
@@ -1089,7 +1089,7 @@ fn fr5_dsa_tap_presses_and_releases_in_the_apps_task_through_the_local_api() {
     android.publish(TaskEvent::Updated(focused));
     android.publish(TaskEvent::Updated(sample_task(9, "Newest")));
 
-    let output = dsa(&endpoint, "tap com.example.app 200 300");
+    let output = pixel(&endpoint, "tap com.example.app 200 300");
     assert!(output.status.success(), "{}", stderr(&output));
     assert!(
         stdout(&output).starts_with("Tapped task 5 of com.example.app at (200, 300)"),
@@ -1109,16 +1109,16 @@ fn fr5_dsa_tap_presses_and_releases_in_the_apps_task_through_the_local_api() {
     assert_eq!(pointers[1].action, PointerAction::Up);
     assert_eq!(pointers[1].buttons, 0);
 
-    let outside = dsa(&endpoint, "tap com.example.app 5000 300");
+    let outside = pixel(&endpoint, "tap com.example.app 5000 300");
     assert_eq!(outside.status.code(), Some(1));
     assert!(stderr(&outside).contains("outside"), "{}", stderr(&outside));
-    let missing = dsa(&endpoint, "tap com.example.none 1 1");
+    let missing = pixel(&endpoint, "tap com.example.none 1 1");
     assert_eq!(missing.status.code(), Some(1));
     assert!(stderr(&missing).contains("no task"), "{}", stderr(&missing));
 }
 
 #[test]
-fn nfr2_dsa_stop_app_names_the_app_to_stop() {
+fn nfr2_pixel_stop_app_names_the_app_to_stop() {
     let stop = parse(&args("stop-app com.example.music")).unwrap();
     assert_eq!(stop.command, Cmd::StopApp);
     assert_eq!(stop.package.as_deref(), Some("com.example.music"));
@@ -1127,8 +1127,8 @@ fn nfr2_dsa_stop_app_names_the_app_to_stop() {
 }
 
 #[test]
-fn nfr2_dsa_settings_set_memory_limit_takes_auto_or_a_size() {
-    use dsa_cli::Change;
+fn nfr2_pixel_settings_set_memory_limit_takes_auto_or_a_size() {
+    use pixel_cli::Change;
     let limit =
         |value: &str| parse(&args(&format!("settings set memory-limit {value}"))).map(|i| i.change);
     assert_eq!(limit("auto").unwrap(), Some(Change::MemoryLimit(0)));
@@ -1139,14 +1139,14 @@ fn nfr2_dsa_settings_set_memory_limit_takes_auto_or_a_size() {
 }
 
 #[test]
-fn fr3_dsa_launch_asks_the_users_android_to_start_the_app() {
-    use dsa_host_core::tasks::TaskRequest;
+fn fr3_pixel_launch_asks_the_users_android_to_start_the_app() {
+    use pixel_host_core::tasks::TaskRequest;
     let ((listener, _, user), endpoint) = local_pair();
     let androids = Arc::new(FakeAndroids::default());
     let _service = RunningService::start(listener, androids.clone());
-    assert!(dsa(&endpoint, "start").status.success());
+    assert!(pixel(&endpoint, "start").status.success());
 
-    let output = dsa(&endpoint, "launch com.example.clock");
+    let output = pixel(&endpoint, "launch com.example.clock");
     assert!(output.status.success(), "{}", stderr(&output));
     assert_eq!(stdout(&output), "Launching com.example.clock");
     assert_eq!(
@@ -1158,10 +1158,10 @@ fn fr3_dsa_launch_asks_the_users_android_to_start_the_app() {
 }
 
 #[test]
-fn fr3_dsa_launch_says_when_android_is_not_running() {
+fn fr3_pixel_launch_says_when_android_is_not_running() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = RunningService::start(listener, Arc::new(FakeAndroids::default()));
-    let output = dsa(&endpoint, "launch com.example.clock");
+    let output = pixel(&endpoint, "launch com.example.clock");
     assert_eq!(output.status.code(), Some(1));
     assert!(
         stderr(&output).contains("not running"),
@@ -1171,14 +1171,14 @@ fn fr3_dsa_launch_says_when_android_is_not_running() {
 }
 
 #[test]
-fn fr3_dsa_tasks_lists_the_tasks_android_shows_as_windows() {
-    use dsa_host_core::host_api_conformance::sample_task;
-    use dsa_host_core::tasks::TaskEvent;
+fn fr3_pixel_tasks_lists_the_tasks_android_shows_as_windows() {
+    use pixel_host_core::host_api_conformance::sample_task;
+    use pixel_host_core::tasks::TaskEvent;
     let ((listener, _, user), endpoint) = local_pair();
     let androids = Arc::new(FakeAndroids::default());
     let _service = RunningService::start(listener, androids.clone());
 
-    let none = dsa(&endpoint, "tasks");
+    let none = pixel(&endpoint, "tasks");
     assert!(none.status.success(), "{}", stderr(&none));
     assert_eq!(stdout(&none), "Android has no app tasks");
 
@@ -1191,7 +1191,7 @@ fn fr3_dsa_tasks_lists_the_tasks_android_shows_as_windows() {
         task_id: 3,
         display_id: 2,
     });
-    let output = dsa(&endpoint, "tasks");
+    let output = pixel(&endpoint, "tasks");
     assert!(output.status.success(), "{}", stderr(&output));
     assert_eq!(
         stdout(&output),
@@ -1200,15 +1200,15 @@ fn fr3_dsa_tasks_lists_the_tasks_android_shows_as_windows() {
     );
 }
 
-fn settings_service(listener: Box<dyn dsa_transport::local::LocalListener>) -> RunningService {
-    use dsa_host_core::host_api::{HostApiService, ServiceFacts};
-    use dsa_host_core::settings::MemorySettings;
+fn settings_service(listener: Box<dyn pixel_transport::local::LocalListener>) -> RunningService {
+    use pixel_host_core::host_api::{HostApiService, ServiceFacts};
+    use pixel_host_core::settings::MemorySettings;
     let service = HostApiService::new(Arc::new(FakeAndroids::default()), "test service")
         .with_settings(
             Arc::new(MemorySettings::default()),
             ServiceFacts {
                 version: "0.0.9".into(),
-                log_dir: Some("C:\\ProgramData\\DSA\\logs".into()),
+                log_dir: Some("C:\\ProgramData\\Pixel\\logs".into()),
                 program_updates_available: true,
                 update_channel_available: true,
                 image_updates_available: true,
@@ -1222,12 +1222,12 @@ fn settings_service(listener: Box<dyn dsa_transport::local::LocalListener>) -> R
 /// Each user's add-on disk, a raw disk in a folder of its own for every service a test starts,
 /// as the installed service keeps one in each user's data folder. The service puts the Google
 /// apps and ARM translation packages there, not on Android's own disk.
-fn addon_disks() -> dsa_host_core::host_api::AddonDiskSource {
-    use dsa_host_core::addon_disk::{AddonDisk, Format};
+fn addon_disks() -> pixel_host_core::host_api::AddonDiskSource {
+    use pixel_host_core::addon_disk::{AddonDisk, Format};
     use std::sync::atomic::{AtomicUsize, Ordering};
     static NEXT: AtomicUsize = AtomicUsize::new(0);
     let dir = std::env::temp_dir().join(format!(
-        "dsa-cli-addons-{}-{}",
+        "pixel-cli-addons-{}-{}",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     ));
@@ -1246,12 +1246,12 @@ fn addon_disks() -> dsa_host_core::host_api::AddonDiskSource {
 
 fn json_of(output: &Output) -> serde_json::Value {
     assert!(output.status.success(), "{}", stderr(output));
-    serde_json::from_str(&stdout(output)).expect("dsa printed JSON")
+    serde_json::from_str(&stdout(output)).expect("pixel printed JSON")
 }
 
 #[test]
-fn pr3_dsa_settings_set_vulkan_driver_takes_auto_native_or_dozen() {
-    use dsa_cli::Change;
+fn pr3_pixel_settings_set_vulkan_driver_takes_auto_native_or_dozen() {
+    use pixel_cli::Change;
     assert_eq!(
         parse(&args("settings set vulkan-driver Dozen"))
             .unwrap()
@@ -1276,10 +1276,10 @@ fn pr3_dsa_settings_set_vulkan_driver_takes_auto_native_or_dozen() {
 
 #[test]
 fn pr3_the_settings_show_the_vulkan_driver_and_what_the_renderer_runs_on() {
-    use dsa_host_core::graphics_state::GraphicsState;
-    use dsa_host_core::host_api::SettingsReport;
+    use pixel_host_core::graphics_state::GraphicsState;
+    use pixel_host_core::host_api::SettingsReport;
     let report = SettingsReport {
-        settings: dsa_host_core::settings::Settings {
+        settings: pixel_host_core::settings::Settings {
             vulkan_driver: "dozen".into(),
             ..Default::default()
         },
@@ -1291,16 +1291,16 @@ fn pr3_the_settings_show_the_vulkan_driver_and_what_the_renderer_runs_on() {
         adb_shell_root: String::new(),
         imported_certificates: Vec::new(),
     };
-    let json = dsa_cli::settings_json(&report);
+    let json = pixel_cli::settings_json(&report);
     assert_eq!(json["vulkan_driver"], "dozen");
     assert_eq!(json["graphics_state"], "dozen-cpu");
-    let line = dsa_cli::describe_settings(&report)
+    let line = pixel_cli::describe_settings(&report)
         .lines()
         .find(|line| line.starts_with("Vulkan driver:"))
         .map(str::to_string)
         .expect("a Vulkan driver line");
     assert!(line.contains("dozen") && line.contains("CPU"), "{line}");
-    let none = dsa_cli::describe_graphics(&GraphicsState::Unavailable("install it".into()));
+    let none = pixel_cli::describe_graphics(&GraphicsState::Unavailable("install it".into()));
     assert!(
         none.contains("does not start") && none.contains("install it"),
         "{none}"
@@ -1308,7 +1308,7 @@ fn pr3_the_settings_show_the_vulkan_driver_and_what_the_renderer_runs_on() {
 }
 
 #[test]
-fn pr3_dsa_gpus_lists_the_vulkan_devices_and_the_pack() {
+fn pr3_pixel_gpus_lists_the_vulkan_devices_and_the_pack() {
     let vulkan = serde_json::json!({
         "devices": [
             {"name": "Intel(R) Arc(TM) Graphics", "kind": "native", "cpu": false},
@@ -1320,7 +1320,7 @@ fn pr3_dsa_gpus_lists_the_vulkan_devices_and_the_pack() {
         "native": {"outcome": "native", "reason": "rendering on Intel(R) Arc(TM) Graphics"},
         "dozen": {"outcome": "dozen", "reason": "rendering through Dozen"},
     });
-    let text = dsa_cli::describe_vulkan(&vulkan);
+    let text = pixel_cli::describe_vulkan(&vulkan);
     assert!(
         text.contains("Intel(R) Arc(TM) Graphics (native driver)"),
         "{text}"
@@ -1332,12 +1332,12 @@ fn pr3_dsa_gpus_lists_the_vulkan_devices_and_the_pack() {
         text.contains("vulkan-driver dozen: rendering through Dozen"),
         "{text}"
     );
-    assert_eq!(dsa_cli::describe_vulkan(&serde_json::Value::Null), "");
+    assert_eq!(pixel_cli::describe_vulkan(&serde_json::Value::Null), "");
 }
 
 #[test]
-fn fr17_dsa_settings_set_is_parsed() {
-    use dsa_cli::Change;
+fn fr17_pixel_settings_set_is_parsed() {
+    use pixel_cli::Change;
     let invocation = parse(&args("settings set render-gpu discrete --json")).unwrap();
     assert_eq!(invocation.command, Cmd::Settings);
     assert_eq!(
@@ -1368,8 +1368,8 @@ fn fr17_dsa_settings_set_is_parsed() {
 }
 
 #[test]
-fn fr19_trace_switches_are_settings_dsa_reads_and_parses() {
-    use dsa_cli::Change;
+fn fr19_trace_switches_are_settings_pixel_reads_and_parses() {
+    use pixel_cli::Change;
     assert_eq!(
         parse(&args("settings set input-trace on")).unwrap().change,
         Some(Change::InputTrace(true))
@@ -1382,14 +1382,14 @@ fn fr19_trace_switches_are_settings_dsa_reads_and_parses() {
     );
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
-    let settings = json_of(&dsa(&endpoint, "settings --json"));
+    let settings = json_of(&pixel(&endpoint, "settings --json"));
     assert_eq!(settings["input_trace"], false);
     assert_eq!(settings["resize_trace"], false);
 }
 
 #[test]
-fn fr20_adb_auto_connect_is_on_by_default_and_dsa_turns_it_off() {
-    use dsa_cli::Change;
+fn fr20_adb_auto_connect_is_on_by_default_and_pixel_turns_it_off() {
+    use pixel_cli::Change;
     assert_eq!(
         parse(&args("settings set adb-auto-connect off"))
             .unwrap()
@@ -1405,12 +1405,12 @@ fn fr20_adb_auto_connect_is_on_by_default_and_dsa_turns_it_off() {
     assert!(parse(&args("settings set adb-auto-connect maybe")).is_err());
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
-    let settings = json_of(&dsa(&endpoint, "settings --json"));
+    let settings = json_of(&pixel(&endpoint, "settings --json"));
     assert_eq!(settings["adb_auto_connect"], true);
     assert_eq!(settings["adb_auto_connect_state"], "off");
-    let changed = json_of(&dsa(&endpoint, "settings set adb-auto-connect off --json"));
+    let changed = json_of(&pixel(&endpoint, "settings set adb-auto-connect off --json"));
     assert_eq!(changed["adb_auto_connect"], false);
-    let output = dsa(&endpoint, "settings");
+    let output = pixel(&endpoint, "settings");
     assert!(
         stdout(&output).contains("adb auto-connect: off"),
         "{}",
@@ -1419,8 +1419,8 @@ fn fr20_adb_auto_connect_is_on_by_default_and_dsa_turns_it_off() {
 }
 
 #[test]
-fn fr5_touch_gestures_off_is_on_by_default_and_dsa_turns_it_off() {
-    use dsa_cli::Change;
+fn fr5_touch_gestures_off_is_on_by_default_and_pixel_turns_it_off() {
+    use pixel_cli::Change;
     assert_eq!(
         parse(&args("settings set touch-gestures-off off"))
             .unwrap()
@@ -1436,11 +1436,11 @@ fn fr5_touch_gestures_off_is_on_by_default_and_dsa_turns_it_off() {
     assert!(parse(&args("settings set touch-gestures-off maybe")).is_err());
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
-    let settings = json_of(&dsa(&endpoint, "settings --json"));
+    let settings = json_of(&pixel(&endpoint, "settings --json"));
     assert_eq!(settings["touch_gestures_off"], true);
     assert_eq!(settings["touch_gestures_state"], "");
     assert_eq!(settings["touch_gestures_problem"], "");
-    let changed = json_of(&dsa(
+    let changed = json_of(&pixel(
         &endpoint,
         "settings set touch-gestures-off off --json",
     ));
@@ -1448,8 +1448,8 @@ fn fr5_touch_gestures_off_is_on_by_default_and_dsa_turns_it_off() {
 }
 
 #[test]
-fn fr28_host_certificates_are_on_by_default_and_dsa_turns_them_off() {
-    use dsa_cli::Change;
+fn fr28_host_certificates_are_on_by_default_and_pixel_turns_them_off() {
+    use pixel_cli::Change;
     assert_eq!(
         parse(&args("settings set host-certificates off"))
             .unwrap()
@@ -1459,19 +1459,19 @@ fn fr28_host_certificates_are_on_by_default_and_dsa_turns_them_off() {
     assert!(parse(&args("settings set host-certificates maybe")).is_err());
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
-    let settings = json_of(&dsa(&endpoint, "settings --json"));
+    let settings = json_of(&pixel(&endpoint, "settings --json"));
     assert_eq!(settings["host_certificates"], true);
     assert_eq!(settings["imported_certificates"], serde_json::json!([]));
-    let changed = json_of(&dsa(&endpoint, "settings set host-certificates off --json"));
+    let changed = json_of(&pixel(&endpoint, "settings set host-certificates off --json"));
     assert_eq!(changed["host_certificates"], false);
 }
 
 #[test]
 fn fr28_the_settings_list_the_root_certificates_found_and_where() {
-    use dsa_host_core::host_api::SettingsReport;
-    use dsa_host_core::host_certificates::ImportedCertificate;
+    use pixel_host_core::host_api::SettingsReport;
+    use pixel_host_core::host_certificates::ImportedCertificate;
     let report = SettingsReport {
-        settings: dsa_host_core::settings::Settings::default(),
+        settings: pixel_host_core::settings::Settings::default(),
         facts: Default::default(),
         network: None,
         adb_auto_connect_state: Default::default(),
@@ -1487,12 +1487,12 @@ fn fr28_the_settings_list_the_root_certificates_found_and_where() {
             not_after: 1_893_456_000,
         }],
     };
-    let json = dsa_cli::settings_json(&report);
+    let json = pixel_cli::settings_json(&report);
     let listed = &json["imported_certificates"][0];
     assert_eq!(listed["subject"], "CN=Filter Root, O=Example Filter");
     assert_eq!(listed["source"], "machine_group_policy");
     assert_eq!(listed["not_after"], 1_893_456_000);
-    let text = dsa_cli::describe_settings(&report);
+    let text = pixel_cli::describe_settings(&report);
     assert!(
         text.contains("Trust the root certificates added to this computer: on (1 found)"),
         "{text}"
@@ -1506,10 +1506,10 @@ fn fr28_the_settings_list_the_root_certificates_found_and_where() {
 
 #[test]
 fn fr5_the_touch_gestures_line_says_why_it_cannot_be_used_and_is_hidden_without_gestures() {
-    use dsa_host_core::host_api::SettingsReport;
-    use dsa_host_core::touch_gestures::TouchGesturesState;
+    use pixel_host_core::host_api::SettingsReport;
+    use pixel_host_core::touch_gestures::TouchGesturesState;
     let report = |state: TouchGesturesState| SettingsReport {
-        settings: dsa_host_core::settings::Settings::default(),
+        settings: pixel_host_core::settings::Settings::default(),
         facts: Default::default(),
         network: None,
         adb_auto_connect_state: Default::default(),
@@ -1519,9 +1519,9 @@ fn fr5_the_touch_gestures_line_says_why_it_cannot_be_used_and_is_hidden_without_
         imported_certificates: Vec::new(),
     };
     let line = |report: &SettingsReport| {
-        dsa_cli::describe_settings(report)
+        pixel_cli::describe_settings(report)
             .lines()
-            .find(|line| line.starts_with("Touch gestures off in DSA app windows:"))
+            .find(|line| line.starts_with("Touch gestures off in Pixel app windows:"))
             .map(str::to_string)
     };
     let failed = line(&report(TouchGesturesState::Failed(
@@ -1533,22 +1533,22 @@ fn fr5_the_touch_gestures_line_says_why_it_cannot_be_used_and_is_hidden_without_
     assert_eq!(line(&report(TouchGesturesState::Unsupported)), None);
     assert!(line(&report(TouchGesturesState::Available))
         .unwrap()
-        .starts_with("Touch gestures off in DSA app windows: on"));
+        .starts_with("Touch gestures off in Pixel app windows: on"));
 }
 
 #[test]
 fn fr20_the_auto_connect_state_is_described_in_words() {
-    use dsa_host_core::adb_discovery::AutoConnectState;
+    use pixel_host_core::adb_discovery::AutoConnectState;
     assert_eq!(
-        dsa_cli::describe_auto_connect(AutoConnectState::Attached),
-        "adb lists DSA"
+        pixel_cli::describe_auto_connect(AutoConnectState::Attached),
+        "adb lists Pixel"
     );
-    assert!(dsa_cli::describe_auto_connect(AutoConnectState::Detached).contains("restarts"));
+    assert!(pixel_cli::describe_auto_connect(AutoConnectState::Detached).contains("restarts"));
 }
 
 #[test]
-fn fr20_developer_mode_is_off_by_default_and_dsa_turns_it_on_with_the_adb_address() {
-    use dsa_cli::Change;
+fn fr20_developer_mode_is_off_by_default_and_pixel_turns_it_on_with_the_adb_address() {
+    use pixel_cli::Change;
     assert_eq!(
         parse(&args("settings set developer-mode on"))
             .unwrap()
@@ -1563,13 +1563,13 @@ fn fr20_developer_mode_is_off_by_default_and_dsa_turns_it_on_with_the_adb_addres
     assert!(parse(&args("settings set adb-port 70000")).is_err());
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
-    let settings = json_of(&dsa(&endpoint, "settings --json"));
+    let settings = json_of(&pixel(&endpoint, "settings --json"));
     assert_eq!(settings["developer_mode"], false);
     assert_eq!(settings["adb_port"], 58526);
-    let changed = json_of(&dsa(&endpoint, "settings set developer-mode on --json"));
+    let changed = json_of(&pixel(&endpoint, "settings set developer-mode on --json"));
     assert_eq!(changed["developer_mode"], true);
     assert_eq!(changed["adb_address"], "127.0.0.1:58526");
-    let output = dsa(&endpoint, "settings");
+    let output = pixel(&endpoint, "settings");
     assert!(
         stdout(&output).contains("Developer mode: on (adb connect 127.0.0.1:58526)"),
         "{}",
@@ -1579,7 +1579,7 @@ fn fr20_developer_mode_is_off_by_default_and_dsa_turns_it_on_with_the_adb_addres
 
 #[test]
 fn fr25_dsa_arm_translation_commands_are_parsed() {
-    use dsa_cli::Change;
+    use pixel_cli::Change;
     assert_eq!(
         parse(&args("arm-translation")).unwrap().command,
         Cmd::ArmTranslationStatus
@@ -1626,8 +1626,8 @@ fn fr25_dsa_arm_translation_commands_are_parsed() {
 }
 
 #[test]
-fn fr25_dsa_installs_reports_and_removes_an_arm_translation_package() {
-    let folder = std::env::temp_dir().join(format!("dsa-cli-arm-{}", std::process::id()));
+fn fr25_pixel_installs_reports_and_removes_an_arm_translation_package() {
+    let folder = std::env::temp_dir().join(format!("pixel-cli-arm-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&folder);
     std::fs::create_dir_all(&folder).unwrap();
     std::fs::write(
@@ -1642,12 +1642,12 @@ fn fr25_dsa_installs_reports_and_removes_an_arm_translation_package() {
 
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
-    let none = json_of(&dsa(&endpoint, "arm-translation --json"));
+    let none = json_of(&pixel(&endpoint, "arm-translation --json"));
     assert!(none["package"].is_null());
     assert_eq!(none["supported"], false);
     assert_eq!(none["enabled"], true);
 
-    let installed = dsa(
+    let installed = pixel(
         &endpoint,
         &format!("arm-translation install {} --json", folder.display()),
     );
@@ -1656,20 +1656,20 @@ fn fr25_dsa_installs_reports_and_removes_an_arm_translation_package() {
     assert_eq!(installed["supported"], true);
     assert_eq!(installed["android"]["installed"], true);
     assert_eq!(installed["restart_needed"], true);
-    let text = stdout(&dsa(&endpoint, "arm-translation status"));
+    let text = stdout(&pixel(&endpoint, "arm-translation status"));
     assert!(
         text.contains("ARM apps: supported by Translator 1.0 (Apache-2.0)"),
         "{text}"
     );
     assert!(text.contains("Restart Android"), "{text}");
 
-    let removed = json_of(&dsa(&endpoint, "arm-translation remove --json"));
+    let removed = json_of(&pixel(&endpoint, "arm-translation remove --json"));
     assert!(removed["package"].is_null());
     assert_eq!(removed["android"]["installed"], false);
 
     // A folder that is not a package is refused before Android is asked for anything.
     std::fs::write(folder.join("system.img"), vec![0u8; 8192]).unwrap();
-    let refused = dsa(
+    let refused = pixel(
         &endpoint,
         &format!("arm-translation install {}", folder.display()),
     );
@@ -1679,11 +1679,11 @@ fn fr25_dsa_installs_reports_and_removes_an_arm_translation_package() {
 }
 
 #[test]
-fn fr25_dsa_uses_the_images_default_translator_until_a_package_replaces_it() {
-    use dsa_host_core::arm_translation::Package;
-    use dsa_host_core::host_api::{HostApiService, ServiceFacts};
-    use dsa_host_core::settings::MemorySettings;
-    let folder = std::env::temp_dir().join(format!("dsa-cli-arm-default-{}", std::process::id()));
+fn fr25_pixel_uses_the_images_default_translator_until_a_package_replaces_it() {
+    use pixel_host_core::arm_translation::Package;
+    use pixel_host_core::host_api::{HostApiService, ServiceFacts};
+    use pixel_host_core::settings::MemorySettings;
+    let folder = std::env::temp_dir().join(format!("pixel-cli-arm-default-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&folder);
     std::fs::create_dir_all(&folder).unwrap();
     std::fs::write(
@@ -1710,7 +1710,7 @@ fn fr25_dsa_uses_the_images_default_translator_until_a_package_replaces_it() {
     let _service = RunningService::start_service(listener, service);
 
     // From the first start, with nothing installed.
-    let first = json_of(&dsa(&endpoint, "arm-translation --json"));
+    let first = json_of(&pixel(&endpoint, "arm-translation --json"));
     assert!(first["package"].is_null(), "{first}");
     assert_eq!(first["default"]["name"], "Digitalis");
     assert_eq!(first["translator"]["source"], "default");
@@ -1719,21 +1719,21 @@ fn fr25_dsa_uses_the_images_default_translator_until_a_package_replaces_it() {
     assert_eq!(first["translator"]["license"], "Apache-2.0");
     assert_eq!(first["supported"], true);
     assert_eq!(first["restart_needed"], false);
-    let text = stdout(&dsa(&endpoint, "arm-translation"));
+    let text = stdout(&pixel(&endpoint, "arm-translation"));
     assert!(
         text.contains(
             "ARM apps: supported by Digitalis 17-abefbe2b1600 (Apache-2.0), this Android's default translator"
         ),
         "{text}"
     );
-    let already = stdout(&dsa(&endpoint, "arm-translation use-default"));
+    let already = stdout(&pixel(&endpoint, "arm-translation use-default"));
     assert!(
         already.contains("already uses its default translator"),
         "{already}"
     );
 
     // A package the user installs replaces it, and use-default goes back.
-    let installed = json_of(&dsa(
+    let installed = json_of(&pixel(
         &endpoint,
         &format!("arm-translation install {} --json", folder.display()),
     ));
@@ -1741,18 +1741,18 @@ fn fr25_dsa_uses_the_images_default_translator_until_a_package_replaces_it() {
     assert_eq!(installed["translator"]["name"], "Translator");
     assert_eq!(installed["default"]["name"], "Digitalis");
     assert_eq!(installed["restart_needed"], true);
-    let text = stdout(&dsa(&endpoint, "arm-translation status"));
+    let text = stdout(&pixel(&endpoint, "arm-translation status"));
     assert!(text.contains("the package you installed"), "{text}");
-    assert!(text.contains("dsa arm-translation use-default"), "{text}");
-    let back = json_of(&dsa(&endpoint, "arm-translation use-default --json"));
+    assert!(text.contains("pixel arm-translation use-default"), "{text}");
+    let back = json_of(&pixel(&endpoint, "arm-translation use-default --json"));
     assert!(back["package"].is_null(), "{back}");
     assert_eq!(back["translator"]["source"], "default");
     assert_eq!(back["android"]["installed"], false);
 
     // Turned off, nothing translates, and the default is still offered.
-    let off = dsa(&endpoint, "settings set arm-translation off");
+    let off = pixel(&endpoint, "settings set arm-translation off");
     assert!(off.status.success(), "{}", stderr(&off));
-    let off = json_of(&dsa(&endpoint, "arm-translation --json"));
+    let off = json_of(&pixel(&endpoint, "arm-translation --json"));
     assert!(off["translator"].is_null(), "{off}");
     assert_eq!(off["supported"], false);
     assert_eq!(off["default"]["name"], "Digitalis");
@@ -1760,13 +1760,13 @@ fn fr25_dsa_uses_the_images_default_translator_until_a_package_replaces_it() {
 }
 
 #[test]
-fn fr25_dsa_offers_no_default_translator_where_the_image_has_none() {
+fn fr25_pixel_offers_no_default_translator_where_the_image_has_none() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
-    let none = json_of(&dsa(&endpoint, "arm-translation --json"));
+    let none = json_of(&pixel(&endpoint, "arm-translation --json"));
     assert!(none["default"].is_null(), "{none}");
     assert!(none["translator"].is_null(), "{none}");
-    let refused = dsa(&endpoint, "arm-translation use-default");
+    let refused = pixel(&endpoint, "arm-translation use-default");
     assert!(!refused.status.success());
     assert!(
         stderr(&refused).contains("no default translator")
@@ -1776,35 +1776,35 @@ fn fr25_dsa_offers_no_default_translator_where_the_image_has_none() {
     );
 }
 
-/// `dsa` with Google's repository replaced by the one in `repository`.
-fn dsa_with_repository(endpoint: &str, line: &str, repository: &std::path::Path) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_dsa"))
+/// `pixel` with Google's repository replaced by the one in `repository`.
+fn pixel_with_repository(endpoint: &str, line: &str, repository: &std::path::Path) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_pixel"))
         .args(args(line))
         .args([endpoint_flag(), endpoint])
-        .env("DSA_GOOGLE_REPOSITORY", repository)
+        .env("PIXEL_GOOGLE_REPOSITORY", repository)
         .output()
-        .expect("running dsa")
+        .expect("running pixel")
 }
 
 #[test]
-fn fr25_dsa_fetches_googles_translator_and_installs_it_only_when_agreed() {
-    use dsa_host_core::arm_translation::google::fixture;
+fn fr25_pixel_fetches_googles_translator_and_installs_it_only_when_agreed() {
+    use pixel_host_core::arm_translation::google::fixture;
     let id = std::process::id();
-    let repository = std::env::temp_dir().join(format!("dsa-cli-google-{id}"));
+    let repository = std::env::temp_dir().join(format!("pixel-cli-google-{id}"));
     let _ = std::fs::remove_dir_all(&repository);
     let zip = fixture::image_archive(true);
     fixture::write_repository(&repository, &zip, None, &["36", "37.0"]).unwrap();
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
-    let status = json_of(&dsa(&endpoint, "arm-translation --json"));
+    let status = json_of(&pixel(&endpoint, "arm-translation --json"));
     assert_eq!(
         status["google_fetch_available"],
-        dsa_cli::GOOGLE_FETCH_AVAILABLE
+        pixel_cli::GOOGLE_FETCH_AVAILABLE
     );
     let agreed = "arm-translation fetch google --yes --json";
-    if !dsa_cli::GOOGLE_FETCH_AVAILABLE {
+    if !pixel_cli::GOOGLE_FETCH_AVAILABLE {
         // An ARM64 computer runs ARM apps itself.
-        let refused = dsa_with_repository(&endpoint, agreed, &repository);
+        let refused = pixel_with_repository(&endpoint, agreed, &repository);
         assert!(!refused.status.success());
         assert!(stderr(&refused).contains("ARM64"), "{}", stderr(&refused));
         let _ = std::fs::remove_dir_all(&repository);
@@ -1813,7 +1813,7 @@ fn fr25_dsa_fetches_googles_translator_and_installs_it_only_when_agreed() {
 
     // Asked with nobody to answer, it says where the download comes from and its terms, and
     // downloads nothing.
-    let asked = dsa_with_repository(&endpoint, "arm-translation fetch google", &repository);
+    let asked = pixel_with_repository(&endpoint, "arm-translation fetch google", &repository);
     assert!(!asked.status.success());
     let said = stderr(&asked);
     assert!(said.contains("Android SDK License"), "{said}");
@@ -1822,10 +1822,10 @@ fn fr25_dsa_fetches_googles_translator_and_installs_it_only_when_agreed() {
         "{said}"
     );
     assert!(said.contains("nothing was changed"), "{said}");
-    let none = json_of(&dsa(&endpoint, "arm-translation --json"));
+    let none = json_of(&pixel(&endpoint, "arm-translation --json"));
     assert!(none["package"].is_null(), "{none}");
 
-    let fetched = json_of(&dsa_with_repository(&endpoint, agreed, &repository));
+    let fetched = json_of(&pixel_with_repository(&endpoint, agreed, &repository));
     assert_eq!(fetched["package"]["name"], "Google ARM translator");
     assert_eq!(fetched["package"]["library"], "libndk_translation.so");
     assert_eq!(fetched["package"]["license"], "Android SDK License");
@@ -1836,13 +1836,13 @@ fn fr25_dsa_fetches_googles_translator_and_installs_it_only_when_agreed() {
 }
 
 #[test]
-fn fr25_dsa_refuses_googles_image_when_its_hash_differs() {
-    use dsa_host_core::arm_translation::google::fixture;
-    if !dsa_cli::GOOGLE_FETCH_AVAILABLE {
+fn fr25_pixel_refuses_googles_image_when_its_hash_differs() {
+    use pixel_host_core::arm_translation::google::fixture;
+    if !pixel_cli::GOOGLE_FETCH_AVAILABLE {
         return;
     }
     let id = std::process::id();
-    let repository = std::env::temp_dir().join(format!("dsa-cli-google-hash-{id}"));
+    let repository = std::env::temp_dir().join(format!("pixel-cli-google-hash-{id}"));
     let _ = std::fs::remove_dir_all(&repository);
     let zip = fixture::image_archive(true);
     let wrong = Some("0123456789012345678901234567890123456789");
@@ -1850,16 +1850,16 @@ fn fr25_dsa_refuses_googles_image_when_its_hash_differs() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
     let line = "arm-translation fetch google --yes";
-    let refused = dsa_with_repository(&endpoint, line, &repository);
+    let refused = pixel_with_repository(&endpoint, line, &repository);
     assert!(!refused.status.success());
     assert!(stderr(&refused).contains("SHA-1"), "{}", stderr(&refused));
-    let none = json_of(&dsa(&endpoint, "arm-translation --json"));
+    let none = json_of(&pixel(&endpoint, "arm-translation --json"));
     assert!(none["package"].is_null(), "the stored state is unchanged");
     let _ = std::fs::remove_dir_all(&repository);
 }
 
 #[test]
-fn fr37_dsa_drm_widevine_commands_are_parsed() {
+fn fr37_pixel_drm_widevine_commands_are_parsed() {
     assert_eq!(
         parse(&args("drm widevine")).unwrap().command,
         Cmd::WidevineStatus
@@ -1881,10 +1881,10 @@ fn fr37_dsa_drm_widevine_commands_are_parsed() {
 }
 
 #[test]
-fn fr37_dsa_takes_widevine_from_googles_image_only_when_agreed_and_removes_it() {
-    use dsa_host_core::widevine::{self, fixture};
+fn fr37_pixel_takes_widevine_from_googles_image_only_when_agreed_and_removes_it() {
+    use pixel_host_core::widevine::{self, fixture};
     let id = std::process::id();
-    let repository = std::env::temp_dir().join(format!("dsa-cli-widevine-{id}"));
+    let repository = std::env::temp_dir().join(format!("pixel-cli-widevine-{id}"));
     let _ = std::fs::remove_dir_all(&repository);
     let abi = widevine::guest_abi();
     let module = fixture::apex(widevine::MODULE, abi);
@@ -1893,22 +1893,22 @@ fn fr37_dsa_takes_widevine_from_googles_image_only_when_agreed_and_removes_it() 
     fixture::write_repository(&repository, &[("37.0", abi, &zip)]).unwrap();
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
-    let none = json_of(&dsa(&endpoint, "drm widevine --json"));
+    let none = json_of(&pixel(&endpoint, "drm widevine --json"));
     assert!(none["package"].is_null(), "{none}");
     assert_eq!(none["installed"], false);
     assert_eq!(none["security_level"], "L3");
 
     // Asked with nobody to answer, it says where the download comes from and its terms, and
     // changes nothing.
-    let asked = dsa_with_repository(&endpoint, "drm widevine install", &repository);
+    let asked = pixel_with_repository(&endpoint, "drm widevine install", &repository);
     assert!(!asked.status.success());
     let said = stderr(&asked);
     assert!(said.contains("Android SDK License"), "{said}");
     assert!(said.contains("nothing was changed"), "{said}");
-    assert!(json_of(&dsa(&endpoint, "drm widevine --json"))["package"].is_null());
+    assert!(json_of(&pixel(&endpoint, "drm widevine --json"))["package"].is_null());
 
     let line = "drm widevine install --yes --json";
-    let installed = json_of(&dsa_with_repository(&endpoint, line, &repository));
+    let installed = json_of(&pixel_with_repository(&endpoint, line, &repository));
     assert_eq!(installed["installed"], true, "{installed}");
     assert_eq!(installed["on_disk"], true);
     assert_eq!(installed["package"]["abi"], abi);
@@ -1922,53 +1922,53 @@ fn fr37_dsa_takes_widevine_from_googles_image_only_when_agreed_and_removes_it() 
         installed["package"]["sha256"],
         widevine::sha256_hex(&module)
     );
-    let text = stdout(&dsa(&endpoint, "drm widevine status"));
+    let text = stdout(&pixel(&endpoint, "drm widevine status"));
     assert!(text.contains("standard definition"), "{text}");
     assert!(text.contains("browser or app"), "{text}");
 
-    let removed = json_of(&dsa(&endpoint, "drm widevine remove --json"));
+    let removed = json_of(&pixel(&endpoint, "drm widevine remove --json"));
     assert!(removed["package"].is_null());
     assert_eq!(removed["on_disk"], false);
     let _ = std::fs::remove_dir_all(&repository);
 }
 
 #[test]
-fn fr37_dsa_refuses_an_image_without_widevine_and_changes_nothing() {
-    use dsa_host_core::widevine::{self, fixture};
+fn fr37_pixel_refuses_an_image_without_widevine_and_changes_nothing() {
+    use pixel_host_core::widevine::{self, fixture};
     let id = std::process::id();
-    let repository = std::env::temp_dir().join(format!("dsa-cli-widevine-none-{id}"));
+    let repository = std::env::temp_dir().join(format!("pixel-cli-widevine-none-{id}"));
     let _ = std::fs::remove_dir_all(&repository);
     let abi = widevine::guest_abi();
     let zip = fixture::image_archive("37", abi, None);
     fixture::write_repository(&repository, &[("37.0", abi, &zip)]).unwrap();
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
-    let refused = dsa_with_repository(&endpoint, "drm widevine install --yes", &repository);
+    let refused = pixel_with_repository(&endpoint, "drm widevine install --yes", &repository);
     assert!(!refused.status.success());
     assert!(
         stderr(&refused).contains("holds no Widevine module"),
         "{}",
         stderr(&refused)
     );
-    let none = json_of(&dsa(&endpoint, "drm widevine --json"));
+    let none = json_of(&pixel(&endpoint, "drm widevine --json"));
     assert!(none["package"].is_null(), "the stored state is unchanged");
     assert_eq!(none["on_disk"], false);
     let _ = std::fs::remove_dir_all(&repository);
 }
 
 #[test]
-fn fr17_dsa_status_json_reports_the_state_and_the_last_reason() {
+fn fr17_pixel_status_json_reports_the_state_and_the_last_reason() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = RunningService::start(listener, Arc::new(FakeAndroids::default()));
-    let status = json_of(&dsa(&endpoint, "status --json"));
+    let status = json_of(&pixel(&endpoint, "status --json"));
     assert_eq!(status["state"], "Stopped");
     assert_eq!(status["last_reason"], "stopped on request");
     assert!(status["update_notice"].is_null());
-    let started = json_of(&dsa(&endpoint, "start --wait --timeout 10 --json"));
+    let started = json_of(&pixel(&endpoint, "start --wait --timeout 10 --json"));
     assert_eq!(started["state"], "Active");
     assert!(
         status["program_update"].is_null(),
-        "no update of DSA is reported by a service that does not update DSA"
+        "no update of Pixel is reported by a service that does not update Pixel"
     );
 }
 
@@ -1976,12 +1976,12 @@ fn fr17_dsa_status_json_reports_the_state_and_the_last_reason() {
 fn fr17_the_start_button_becomes_restart_while_android_runs() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = RunningService::start(listener, Arc::new(FakeAndroids::default()));
-    let stopped = json_of(&dsa(&endpoint, "status --json"));
+    let stopped = json_of(&pixel(&endpoint, "status --json"));
     assert_eq!(stopped["start_button"], "start");
-    let started = json_of(&dsa(&endpoint, "start --wait --timeout 10 --json"));
+    let started = json_of(&pixel(&endpoint, "start --wait --timeout 10 --json"));
     assert_eq!(started["start_button"], "restart");
     // With no image waiting, the Restart button's command stops Android and starts it again.
-    let restarted = json_of(&dsa(
+    let restarted = json_of(&pixel(
         &endpoint,
         "android restart --wait --timeout 20 --json",
     ));
@@ -1991,8 +1991,8 @@ fn fr17_the_start_button_becomes_restart_while_android_runs() {
 }
 
 #[test]
-fn fr15_dsa_status_says_how_far_an_update_of_dsa_has_got() {
-    use dsa_host_core::host_api::{ProgramPhase, ProgramProgress, Status};
+fn fr15_pixel_status_says_how_far_an_update_of_pixel_has_got() {
+    use pixel_host_core::host_api::{ProgramPhase, ProgramProgress, Status};
     let status = |phase| Status {
         state: SessionState::Stopped,
         last_reason: None,
@@ -2004,33 +2004,33 @@ fn fr15_dsa_status_says_how_far_an_update_of_dsa_has_got() {
         (
             ProgramPhase::Downloading,
             "downloading",
-            "downloading DSA 0.1.11",
+            "downloading Pixel 0.1.11",
         ),
         (
             ProgramPhase::StoppingAndroid,
             "stopping_android",
-            "stopping Android to install DSA 0.1.11",
+            "stopping Android to install Pixel 0.1.11",
         ),
         (
             ProgramPhase::Installing,
             "installing",
-            "installing DSA 0.1.11",
+            "installing Pixel 0.1.11",
         ),
         (
             ProgramPhase::Restarting,
             "restarting",
-            "DSA is restarting to finish the update to 0.1.11",
+            "Pixel is restarting to finish the update to 0.1.11",
         ),
     ] {
-        let line = dsa_cli::describe(&status(phase));
-        assert!(line.contains(&format!("\nUpdating DSA: {said}")), "{line}");
+        let line = pixel_cli::describe(&status(phase));
+        assert!(line.contains(&format!("\nUpdating Pixel: {said}")), "{line}");
         if phase != ProgramPhase::Downloading {
             assert!(
-                line.contains("do not close DSA or start Android apps"),
+                line.contains("do not close Pixel or start Android apps"),
                 "{line}"
             );
         }
-        let json = dsa_cli::status_json(&status(phase));
+        let json = pixel_cli::status_json(&status(phase));
         assert_eq!(json["program_update"]["phase"], name);
         assert_eq!(json["program_update"]["version"], "0.1.11");
         assert_eq!(json["program_update"]["in_progress"], true);
@@ -2040,15 +2040,15 @@ fn fr15_dsa_status_says_how_far_an_update_of_dsa_has_got() {
         (ProgramPhase::Applied, "applied"),
         (ProgramPhase::Failed, "failed"),
     ] {
-        assert_eq!(dsa_cli::describe(&status(phase)), "Android: Stopped");
-        let json = dsa_cli::status_json(&status(phase));
+        assert_eq!(pixel_cli::describe(&status(phase)), "Android: Stopped");
+        let json = pixel_cli::status_json(&status(phase));
         assert_eq!(json["program_update"]["phase"], name);
         assert_eq!(json["program_update"]["in_progress"], false);
     }
 }
 
 #[test]
-fn fr15_dsa_status_no_start_asks_a_running_service_only() {
+fn fr15_pixel_status_no_start_asks_a_running_service_only() {
     let invocation = parse(&args("status --no-start --json")).unwrap();
     assert_eq!(invocation.command, Cmd::Status);
     assert!(invocation.no_start);
@@ -2060,32 +2060,32 @@ fn fr15_dsa_status_no_start_asks_a_running_service_only() {
 }
 
 #[test]
-fn fr17_dsa_settings_reads_and_changes_the_settings_through_the_service() {
+fn fr17_pixel_settings_reads_and_changes_the_settings_through_the_service() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
-    let settings = json_of(&dsa(&endpoint, "settings --json"));
+    let settings = json_of(&pixel(&endpoint, "settings --json"));
     assert_eq!(settings["render_gpu"], "display");
     assert_eq!(settings["freeze"], false);
     assert_eq!(settings["clipboard"], true);
     assert_eq!(settings["program_updates"], true);
     assert_eq!(settings["version"], "0.0.9");
     assert_eq!(settings["android_version"], "17.0.0-16373615-7");
-    assert_eq!(settings["log_dir"], "C:\\ProgramData\\DSA\\logs");
+    assert_eq!(settings["log_dir"], "C:\\ProgramData\\Pixel\\logs");
 
-    let changed = json_of(&dsa(&endpoint, "settings set render-gpu Integrated --json"));
+    let changed = json_of(&pixel(&endpoint, "settings set render-gpu Integrated --json"));
     assert_eq!(changed["render_gpu"], "integrated");
-    let changed = json_of(&dsa(&endpoint, "settings set freeze on --json"));
+    let changed = json_of(&pixel(&endpoint, "settings set freeze on --json"));
     assert_eq!(changed["freeze"], true);
     assert_eq!(
         changed["render_gpu"], "integrated",
         "one change keeps the others"
     );
 
-    let changed = json_of(&dsa(&endpoint, "settings set clipboard off --json"));
+    let changed = json_of(&pixel(&endpoint, "settings set clipboard off --json"));
     assert_eq!(changed["clipboard"], false);
     assert_eq!(changed["freeze"], true, "one change keeps the others");
 
-    let text = dsa(&endpoint, "settings");
+    let text = pixel(&endpoint, "settings");
     assert!(text.status.success(), "{}", stderr(&text));
     assert!(
         stdout(&text).contains("Clipboard sharing: off"),
@@ -2110,10 +2110,10 @@ fn fr17_dsa_settings_reads_and_changes_the_settings_through_the_service() {
 }
 
 #[test]
-fn fr17_dsa_settings_reports_why_a_value_was_refused() {
+fn fr17_pixel_settings_reports_why_a_value_was_refused() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
-    let output = Command::new(env!("CARGO_BIN_EXE_dsa"))
+    let output = Command::new(env!("CARGO_BIN_EXE_pixel"))
         .args(["settings", "set", "render-gpu", "   ", "--json"])
         .args([endpoint_flag(), &endpoint])
         .output()
@@ -2127,21 +2127,21 @@ fn fr17_dsa_settings_reports_why_a_value_was_refused() {
 }
 
 #[test]
-fn fr17_dsa_memory_json_says_what_it_knows_of_the_host_and_android() {
+fn fr17_pixel_memory_json_says_what_it_knows_of_the_host_and_android() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
-    let memory = json_of(&dsa(&endpoint, "memory --json"));
+    let memory = json_of(&pixel(&endpoint, "memory --json"));
     assert!(memory["guest"].is_null(), "{memory}");
     assert!(memory["host"].as_array().unwrap().is_empty(), "{memory}");
     assert_eq!(memory["host_total_kb"], 0);
 }
 
 #[test]
-fn fr17_dsa_memory_json_carries_the_guest_breakdown_and_the_host_processes() {
-    use dsa_host_core::memory::{
+fn fr17_pixel_memory_json_carries_the_guest_breakdown_and_the_host_processes() {
+    use pixel_host_core::memory::{
         GuestMemory, GuestMemoryReport, HostProcessMemory, HostRole, MemorySnapshot, ProcessMemory,
     };
-    let json = dsa_cli::memory_json(&MemorySnapshot {
+    let json = pixel_cli::memory_json(&MemorySnapshot {
         guest: Some(GuestMemoryReport {
             memory: GuestMemory {
                 mem_total_kb: 4 * 1024 * 1024,
@@ -2183,8 +2183,8 @@ fn fr17_dsa_memory_json_carries_the_guest_breakdown_and_the_host_processes() {
 }
 
 #[test]
-fn nfr1_dsa_memory_json_has_private_working_sets_sections_and_the_balloon() {
-    use dsa_host_core::memory::{
+fn nfr1_pixel_memory_json_has_private_working_sets_sections_and_the_balloon() {
+    use pixel_host_core::memory::{
         GuestMemory, GuestMemoryReport, HostProcessMemory, HostRole, MemorySnapshot,
     };
     let process = |role, pid, working_set_kb, private_working_set_kb, mapped_kb, section_kb| {
@@ -2198,7 +2198,7 @@ fn nfr1_dsa_memory_json_has_private_working_sets_sections_and_the_balloon() {
             section_kb,
         }
     };
-    let json = dsa_cli::memory_json(&MemorySnapshot {
+    let json = pixel_cli::memory_json(&MemorySnapshot {
         guest: Some(GuestMemoryReport {
             memory: GuestMemory {
                 ballooned_kb: 640 * 1024,
@@ -2234,12 +2234,12 @@ fn nfr1_dsa_memory_json_has_private_working_sets_sections_and_the_balloon() {
 }
 
 #[test]
-fn nfr2_dsa_memory_json_counts_zram_compressed_and_google_play_services_apart() {
-    use dsa_host_core::memory::{
+fn nfr2_pixel_memory_json_counts_zram_compressed_and_google_play_services_apart() {
+    use pixel_host_core::memory::{
         GooglePlayMemory, GuestMemory, GuestMemoryReport, MemorySnapshot, ProcessMemory,
     };
     const MIB: u64 = 1024;
-    let json = dsa_cli::memory_json(&MemorySnapshot {
+    let json = pixel_cli::memory_json(&MemorySnapshot {
         guest: Some(GuestMemoryReport {
             memory: GuestMemory {
                 zram_original_kb: 300 * MIB,
@@ -2278,7 +2278,7 @@ fn nfr2_dsa_memory_json_counts_zram_compressed_and_google_play_services_apart() 
     assert_eq!(gms["resident_kb"], 6 * MIB);
     assert_eq!(gms["compressed_kb"], 25 * MIB);
 
-    let without = dsa_cli::memory_json(&MemorySnapshot {
+    let without = pixel_cli::memory_json(&MemorySnapshot {
         guest: Some(GuestMemoryReport {
             memory: GuestMemory {
                 total_pss_kb: 100 * MIB,
@@ -2295,8 +2295,8 @@ fn nfr2_dsa_memory_json_counts_zram_compressed_and_google_play_services_apart() 
 }
 
 #[test]
-fn fr17_dsa_gpus_prints_a_list() {
-    let output = Command::new(env!("CARGO_BIN_EXE_dsa"))
+fn fr17_pixel_gpus_prints_a_list() {
+    let output = Command::new(env!("CARGO_BIN_EXE_pixel"))
         .args(["gpus", "--json"])
         .output()
         .unwrap();
@@ -2305,7 +2305,7 @@ fn fr17_dsa_gpus_prints_a_list() {
 }
 
 #[test]
-fn nfr1_dsa_memory_snapshot_saves_one_moment_to_a_file() {
+fn nfr1_pixel_memory_snapshot_saves_one_moment_to_a_file() {
     let snapshot = parse(&args("memory snapshot -o memory.zip")).unwrap();
     assert_eq!(snapshot.command, Cmd::MemorySnapshot);
     assert_eq!(
@@ -2316,7 +2316,7 @@ fn nfr1_dsa_memory_snapshot_saves_one_moment_to_a_file() {
 }
 
 #[test]
-fn nfr1_dsa_memory_is_parsed() {
+fn nfr1_pixel_memory_is_parsed() {
     assert_eq!(parse(&args("memory")).unwrap().command, Cmd::Memory);
     assert_eq!(
         parse(&args("memory --pipe p")).unwrap().endpoint.as_deref(),
@@ -2325,10 +2325,10 @@ fn nfr1_dsa_memory_is_parsed() {
 }
 
 #[test]
-fn nfr1_dsa_memory_says_what_it_knows_of_the_host_and_android() {
+fn nfr1_pixel_memory_says_what_it_knows_of_the_host_and_android() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = RunningService::start(listener, Arc::new(FakeAndroids::default()));
-    let output = dsa(&endpoint, "memory");
+    let output = pixel(&endpoint, "memory");
     assert!(output.status.success(), "{}", stderr(&output));
     let text = stdout(&output);
     assert!(text.starts_with("Host: 0 MiB in all"), "{text}");
@@ -2362,19 +2362,19 @@ fn scratch_file(name: &str, content: &[u8]) -> std::path::PathBuf {
     path
 }
 
-/// Runs dsa with `before`, then the path, then `after`, so a path with spaces stays whole.
-fn dsa_with_path(endpoint: &str, before: &str, path: &std::path::Path, after: &str) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_dsa"))
+/// Runs pixel with `before`, then the path, then `after`, so a path with spaces stays whole.
+fn pixel_with_path(endpoint: &str, before: &str, path: &std::path::Path, after: &str) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_pixel"))
         .args(args(before))
         .arg(path)
         .args(args(after))
         .args([endpoint_flag(), endpoint])
         .output()
-        .expect("running dsa")
+        .expect("running pixel")
 }
 
 #[test]
-fn fr11_dsa_install_is_parsed() {
+fn fr11_pixel_install_is_parsed() {
     let install = parse(&args("install notes.apk --json")).unwrap();
     assert_eq!(install.command, Cmd::Install);
     assert_eq!(
@@ -2392,15 +2392,15 @@ fn fr11_dsa_install_is_parsed() {
 }
 
 #[test]
-fn fr11_dsa_install_starts_android_and_installs_the_apk() {
-    use dsa_host_core::host_api_conformance::INSTALLED_PACKAGE;
+fn fr11_pixel_install_starts_android_and_installs_the_apk() {
+    use pixel_host_core::host_api_conformance::INSTALLED_PACKAGE;
     let ((listener, _, user), endpoint) = local_pair();
     let androids = Arc::new(FakeAndroids::default());
     let _service = RunningService::start(listener, androids.clone());
     let content: Vec<u8> = (0..3 * 1024 * 1024 + 5).map(|i| (i % 249) as u8).collect();
     let path = apk_file("My Notes.apk", &content);
 
-    let output = dsa_with_path(&endpoint, "install", &path, "");
+    let output = pixel_with_path(&endpoint, "install", &path, "");
     assert!(output.status.success(), "{}", stderr(&output));
     assert_eq!(
         stdout(&output),
@@ -2419,18 +2419,18 @@ fn fr11_dsa_install_starts_android_and_installs_the_apk() {
 }
 
 #[test]
-fn fr11_dsa_install_json_reports_the_package() {
+fn fr11_pixel_install_json_reports_the_package() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = RunningService::start(listener, Arc::new(FakeAndroids::default()));
     let path = apk_file("json.apk", b"PK\x03\x04 an apk");
-    let json = json_of(&dsa_with_path(&endpoint, "install", &path, "--json"));
+    let json = json_of(&pixel_with_path(&endpoint, "install", &path, "--json"));
     assert_eq!(json["installed"], true);
     assert_eq!(json["status"], "installed");
     assert_eq!(json["package"], "com.example.installed");
 }
 
 #[test]
-fn fr11_dsa_apk_info_and_install_progress_are_parsed() {
+fn fr11_pixel_apk_info_and_install_progress_are_parsed() {
     let info = parse(&args("apk-info notes.apk --json")).unwrap();
     assert_eq!(info.command, Cmd::ApkInfo);
     assert_eq!(
@@ -2449,15 +2449,15 @@ fn fr11_dsa_apk_info_and_install_progress_are_parsed() {
 }
 
 #[test]
-fn fr11_dsa_apk_info_reads_the_apk_and_says_it_updates_the_installed_app() {
-    use dsa_host_core::apk_info::fixture::notes_apk;
-    use dsa_host_core::host_api_conformance::INSTALLED_VERSION;
+fn fr11_pixel_apk_info_reads_the_apk_and_says_it_updates_the_installed_app() {
+    use pixel_host_core::apk_info::fixture::notes_apk;
+    use pixel_host_core::host_api_conformance::INSTALLED_VERSION;
     let ((listener, _, _), endpoint) = local_pair();
     let _service = RunningService::start(listener, Arc::new(FakeAndroids::default()));
     let path = apk_file("notes.apk", &notes_apk());
 
     // Before Android runs, everything comes from the file, and Android is not started.
-    let json = json_of(&dsa_with_path(&endpoint, "apk-info", &path, "--json"));
+    let json = json_of(&pixel_with_path(&endpoint, "apk-info", &path, "--json"));
     assert_eq!(json["package"], "com.example.notes");
     assert_eq!(json["label"], "Notes");
     assert_eq!(json["version_code"], 42);
@@ -2475,22 +2475,22 @@ fn fr11_dsa_apk_info_reads_the_apk_and_says_it_updates_the_installed_app() {
     assert!(json["install"].is_null());
 
     // With Android running, what it has of the package decides what installing does.
-    assert!(dsa(&endpoint, "start --wait --timeout 10").status.success());
-    let json = json_of(&dsa_with_path(&endpoint, "apk-info", &path, "--json"));
+    assert!(pixel(&endpoint, "start --wait --timeout 10").status.success());
+    let json = json_of(&pixel_with_path(&endpoint, "apk-info", &path, "--json"));
     assert_eq!(json["android"], "running");
     assert_eq!(json["installed"]["version_code"], INSTALLED_VERSION);
     assert_eq!(json["install"], "update");
-    let text = stdout(&dsa_with_path(&endpoint, "apk-info", &path, ""));
+    let text = stdout(&pixel_with_path(&endpoint, "apk-info", &path, ""));
     assert!(text.contains("Notes (com.example.notes)"), "{text}");
     assert!(text.contains("this APK updates it"), "{text}");
 }
 
 #[test]
-fn fr25_dsa_apk_info_says_whether_android_runs_arm64_code() {
-    use dsa_host_core::apk_info::fixture::notes_apk;
-    use dsa_host_core::arm_translation::Package;
-    use dsa_host_core::host_api::{HostApiService, ServiceFacts};
-    use dsa_host_core::settings::MemorySettings;
+fn fr25_pixel_apk_info_says_whether_android_runs_arm64_code() {
+    use pixel_host_core::apk_info::fixture::notes_apk;
+    use pixel_host_core::arm_translation::Package;
+    use pixel_host_core::host_api::{HostApiService, ServiceFacts};
+    use pixel_host_core::settings::MemorySettings;
     let digitalis = Package {
         name: "Digitalis".into(),
         version: "17-abefbe2b1600".into(),
@@ -2507,33 +2507,33 @@ fn fr25_dsa_apk_info_says_whether_android_runs_arm64_code() {
 
     // Before Android runs: it starts with the image's default translator, so an app with
     // arm64-v8a code runs, and the installer has nothing to warn of.
-    let json = json_of(&dsa_with_path(&endpoint, "apk-info", &path, "--json"));
+    let json = json_of(&pixel_with_path(&endpoint, "apk-info", &path, "--json"));
     assert_eq!(json["android"], "stopped");
     assert_eq!(json["runs_arm64"], true, "{json}");
 
     // With the translator turned off, it does not.
-    let off = dsa(&endpoint, "settings set arm-translation off");
+    let off = pixel(&endpoint, "settings set arm-translation off");
     assert!(off.status.success(), "{}", stderr(&off));
-    let json = json_of(&dsa_with_path(&endpoint, "apk-info", &path, "--json"));
+    let json = json_of(&pixel_with_path(&endpoint, "apk-info", &path, "--json"));
     assert_eq!(json["runs_arm64"], false, "{json}");
 }
 
 #[test]
-fn fr25_dsa_apk_info_cannot_say_whether_arm64_code_runs_without_the_settings() {
-    use dsa_host_core::apk_info::fixture::notes_apk;
+fn fr25_pixel_apk_info_cannot_say_whether_arm64_code_runs_without_the_settings() {
+    use pixel_host_core::apk_info::fixture::notes_apk;
     let ((listener, _, _), endpoint) = local_pair();
     let _service = RunningService::start(listener, Arc::new(FakeAndroids::default()));
     let path = apk_file("notes-unknown.apk", &notes_apk());
-    let json = json_of(&dsa_with_path(&endpoint, "apk-info", &path, "--json"));
+    let json = json_of(&pixel_with_path(&endpoint, "apk-info", &path, "--json"));
     assert!(json["runs_arm64"].is_null(), "{json}");
 }
 
 #[test]
-fn fr11_dsa_apk_info_refuses_a_file_that_is_not_an_apk() {
+fn fr11_pixel_apk_info_refuses_a_file_that_is_not_an_apk() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = RunningService::start(listener, Arc::new(FakeAndroids::default()));
     let path = apk_file("broken.apk", b"PK\x03\x04 not really");
-    let output = dsa_with_path(&endpoint, "apk-info", &path, "--json");
+    let output = pixel_with_path(&endpoint, "apk-info", &path, "--json");
     assert!(!output.status.success());
     assert!(
         stderr(&output).contains("not a ZIP archive"),
@@ -2543,12 +2543,12 @@ fn fr11_dsa_apk_info_refuses_a_file_that_is_not_an_apk() {
 }
 
 #[test]
-fn fr11_dsa_install_progress_says_each_step() {
+fn fr11_pixel_install_progress_says_each_step() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = RunningService::start(listener, Arc::new(FakeAndroids::default()));
     let content: Vec<u8> = (0..3 * 1024 * 1024).map(|i| (i % 251) as u8).collect();
     let path = apk_file("progress.apk", &content);
-    let output = dsa_with_path(&endpoint, "install", &path, "--progress --json");
+    let output = pixel_with_path(&endpoint, "install", &path, "--progress --json");
     assert!(output.status.success(), "{}", stderr(&output));
     let text = stdout(&output);
     let lines: Vec<&str> = text.lines().collect();
@@ -2564,26 +2564,26 @@ fn fr11_dsa_install_progress_says_each_step() {
 }
 
 #[test]
-fn fr11_dsa_install_says_why_android_refused_the_apk_and_fails() {
-    use dsa_host_core::host_api_conformance::BAD_APK;
+fn fr11_pixel_install_says_why_android_refused_the_apk_and_fails() {
+    use pixel_host_core::host_api_conformance::BAD_APK;
     let ((listener, _, _), endpoint) = local_pair();
     let _service = RunningService::start(listener, Arc::new(FakeAndroids::default()));
     let path = apk_file("broken.apk", BAD_APK);
-    let output = dsa_with_path(&endpoint, "install", &path, "");
+    let output = pixel_with_path(&endpoint, "install", &path, "");
     assert_eq!(output.status.code(), Some(1));
     let error = stderr(&output);
     assert!(
-        error.starts_with("dsa: not installed (invalid-apk): broken.apk"),
+        error.starts_with("pixel: not installed (invalid-apk): broken.apk"),
         "{error}"
     );
     assert!(error.contains("INSTALL_PARSE_FAILED_NOT_APK"), "{error}");
 }
 
 #[test]
-fn fr25_dsa_install_refuses_an_arm64_only_app_with_its_reason_while_translation_is_off() {
-    use dsa_host_core::apk_info::fixture::archive;
-    use dsa_host_core::host_api::{HostApiService, ServiceFacts};
-    use dsa_host_core::settings::MemorySettings;
+fn fr25_pixel_install_refuses_an_arm64_only_app_with_its_reason_while_translation_is_off() {
+    use pixel_host_core::apk_info::fixture::archive;
+    use pixel_host_core::host_api::{HostApiService, ServiceFacts};
+    use pixel_host_core::settings::MemorySettings;
     let ((listener, _, user), endpoint) = local_pair();
     let androids = Arc::new(FakeAndroids::default());
     let service = HostApiService::new(androids.clone(), "test service")
@@ -2599,11 +2599,11 @@ fn fr25_dsa_install_refuses_an_arm64_only_app_with_its_reason_while_translation_
     let path = apk_file("arm-game.apk", &content);
 
     // The running Android does not translate ARM code: refused with the reason, unsent.
-    let output = dsa_with_path(&endpoint, "install", &path, "");
+    let output = pixel_with_path(&endpoint, "install", &path, "");
     assert_eq!(output.status.code(), Some(1));
     let error = stderr(&output);
     assert!(
-        error.starts_with("dsa: not installed (translation-off): arm-game.apk: "),
+        error.starts_with("pixel: not installed (translation-off): arm-game.apk: "),
         "{error}"
     );
     assert!(error.contains("ARM translation is not on"), "{error}");
@@ -2613,7 +2613,7 @@ fn fr25_dsa_install_refuses_an_arm64_only_app_with_its_reason_while_translation_
 
     // It does: installed as arm64-v8a.
     *android.translating.lock().unwrap() = true;
-    let output = dsa_with_path(&endpoint, "install", &path, "");
+    let output = pixel_with_path(&endpoint, "install", &path, "");
     assert!(output.status.success(), "{}", stderr(&output));
     assert_eq!(
         *android.install_abis.lock().unwrap(),
@@ -2622,19 +2622,19 @@ fn fr25_dsa_install_refuses_an_arm64_only_app_with_its_reason_while_translation_
 }
 
 #[test]
-fn fr11_dsa_install_refuses_a_file_that_is_no_apk_before_starting_android() {
+fn fr11_pixel_install_refuses_a_file_that_is_no_apk_before_starting_android() {
     let ((listener, _, user), endpoint) = local_pair();
     let androids = Arc::new(FakeAndroids::default());
     let _service = RunningService::start(listener, androids.clone());
     let path = apk_file("notes.zip", b"PK");
-    let output = dsa_with_path(&endpoint, "install", &path, "");
+    let output = pixel_with_path(&endpoint, "install", &path, "");
     assert_eq!(output.status.code(), Some(1));
     assert!(
         stderr(&output).contains("not an APK file"),
         "{}",
         stderr(&output)
     );
-    let missing = dsa(&endpoint, "install no-such-file.apk");
+    let missing = pixel(&endpoint, "install no-such-file.apk");
     assert_eq!(missing.status.code(), Some(1));
     assert!(
         stderr(&missing).contains("cannot read"),
@@ -2650,7 +2650,7 @@ fn fr11_dsa_install_refuses_a_file_that_is_no_apk_before_starting_android() {
 /// An APKPure bundle of the notes app: its base APK, which has complete x86_64 and arm64-v8a
 /// libraries, splits for two languages and two densities, and an expansion file.
 fn notes_xapk() -> Vec<u8> {
-    use dsa_host_core::apk_info::fixture::{archive, notes_apk, notes_split};
+    use pixel_host_core::apk_info::fixture::{archive, notes_apk, notes_split};
     let base = notes_apk();
     let en = notes_split("config.en", &[]);
     let fr = notes_split("config.fr", &[]);
@@ -2674,13 +2674,13 @@ fn notes_xapk() -> Vec<u8> {
 }
 
 #[test]
-fn fr11_dsa_install_installs_the_splits_of_an_xapk_this_android_takes_in_one_install() {
+fn fr11_pixel_install_installs_the_splits_of_an_xapk_this_android_takes_in_one_install() {
     let ((listener, _, user), endpoint) = local_pair();
     let androids = Arc::new(FakeAndroids::default());
     let _service = RunningService::start(listener, androids.clone());
     let path = apk_file("Notes.xapk", &notes_xapk());
 
-    let output = dsa_with_path(&endpoint, "install", &path, "--json");
+    let output = pixel_with_path(&endpoint, "install", &path, "--json");
     assert!(output.status.success(), "{}", stderr(&output));
     let android = androids.of(&user).unwrap();
     let installs = android.part_installs.lock().unwrap();
@@ -2712,12 +2712,12 @@ fn fr11_dsa_install_installs_the_splits_of_an_xapk_this_android_takes_in_one_ins
 }
 
 #[test]
-fn fr11_dsa_apk_info_reads_the_base_of_a_bundle_and_says_what_installing_sends() {
+fn fr11_pixel_apk_info_reads_the_base_of_a_bundle_and_says_what_installing_sends() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = RunningService::start(listener, Arc::new(FakeAndroids::default()));
     // Told by what is in it, whatever its name.
     let path = apk_file("notes.zip", &notes_xapk());
-    let json = json_of(&dsa_with_path(&endpoint, "apk-info", &path, "--json"));
+    let json = json_of(&pixel_with_path(&endpoint, "apk-info", &path, "--json"));
     assert_eq!(json["package"], "com.example.notes");
     assert_eq!(json["label"], "Notes");
     assert_eq!(json["format"], "xapk");
@@ -2725,19 +2725,19 @@ fn fr11_dsa_apk_info_reads_the_base_of_a_bundle_and_says_what_installing_sends()
     assert!(json["split_count"].as_u64().unwrap() >= 2, "{json}");
     assert_eq!(json["obbs"][0], "main.42.com.example.notes.obb");
     assert!(json["total_size"].as_u64().unwrap() > json["size"].as_u64().unwrap());
-    let text = stdout(&dsa_with_path(&endpoint, "apk-info", &path, ""));
+    let text = stdout(&pixel_with_path(&endpoint, "apk-info", &path, ""));
     assert!(text.contains("split-APK bundle (.xapk)"), "{text}");
     // One APK says it is one.
-    let apk = apk_file("notes.apk", &dsa_host_core::apk_info::fixture::notes_apk());
-    let json = json_of(&dsa_with_path(&endpoint, "apk-info", &apk, "--json"));
+    let apk = apk_file("notes.apk", &pixel_host_core::apk_info::fixture::notes_apk());
+    let json = json_of(&pixel_with_path(&endpoint, "apk-info", &apk, "--json"));
     assert_eq!(json["format"], "apk");
     assert_eq!(json["split_count"], 0);
     assert_eq!(json["total_size"], json["size"]);
 }
 
 #[test]
-fn fr11_dsa_install_refuses_an_app_bundle_and_an_encrypted_bundle_with_their_reasons() {
-    use dsa_host_core::apk_info::fixture::archive;
+fn fr11_pixel_install_refuses_an_app_bundle_and_an_encrypted_bundle_with_their_reasons() {
+    use pixel_host_core::apk_info::fixture::archive;
     let ((listener, _, user), endpoint) = local_pair();
     let androids = Arc::new(FakeAndroids::default());
     let _service = RunningService::start(listener, androids.clone());
@@ -2749,11 +2749,11 @@ fn fr11_dsa_install_refuses_an_app_bundle_and_an_encrypted_bundle_with_their_rea
         b"",
     );
     let aab = apk_file("notes.aab", &aab);
-    let output = dsa_with_path(&endpoint, "install", &aab, "");
+    let output = pixel_with_path(&endpoint, "install", &aab, "");
     assert_eq!(output.status.code(), Some(1));
     let error = stderr(&output);
     assert!(
-        error.starts_with("dsa: not installed (app-bundle): notes.aab: "),
+        error.starts_with("pixel: not installed (app-bundle): notes.aab: "),
         "{error}"
     );
     assert!(error.contains("another key"), "{error}");
@@ -2766,11 +2766,11 @@ fn fr11_dsa_install_refuses_an_app_bundle_and_an_encrypted_bundle_with_their_rea
     );
     let sealed = apk_file("notes.apkm", &sealed);
     for command in ["install", "apk-info"] {
-        let output = dsa_with_path(&endpoint, command, &sealed, "");
+        let output = pixel_with_path(&endpoint, command, &sealed, "");
         assert_eq!(output.status.code(), Some(1), "{command}");
         let error = stderr(&output);
         assert!(
-            error.starts_with("dsa: not installed (encrypted-bundle): notes.apkm: "),
+            error.starts_with("pixel: not installed (encrypted-bundle): notes.apkm: "),
             "{command}: {error}"
         );
     }
@@ -2781,19 +2781,19 @@ fn fr11_dsa_install_refuses_an_app_bundle_and_an_encrypted_bundle_with_their_rea
 }
 
 #[test]
-fn fr11_two_dsa_installs_at_once_both_succeed_one_after_the_other() {
+fn fr11_two_pixel_installs_at_once_both_succeed_one_after_the_other() {
     let ((listener, _, user), endpoint) = local_pair();
     let androids = Arc::new(FakeAndroids::default());
     let _service = RunningService::start(listener, androids.clone());
-    assert!(dsa(&endpoint, "start").status.success());
+    assert!(pixel(&endpoint, "start").status.success());
     *androids.of(&user).unwrap().install_time.lock().unwrap() = Duration::from_millis(300);
     let one = apk_file("one.apk", b"one");
     let two = apk_file("two.apk", b"two");
     let first = {
         let endpoint = endpoint.clone();
-        std::thread::spawn(move || dsa_with_path(&endpoint, "install", &one, ""))
+        std::thread::spawn(move || pixel_with_path(&endpoint, "install", &one, ""))
     };
-    let second = dsa_with_path(&endpoint, "install", &two, "");
+    let second = pixel_with_path(&endpoint, "install", &two, "");
     let first = first.join().unwrap();
     assert!(first.status.success(), "{}", stderr(&first));
     assert!(second.status.success(), "{}", stderr(&second));
@@ -2813,8 +2813,8 @@ fn fr11_two_dsa_installs_at_once_both_succeed_one_after_the_other() {
 }
 
 #[test]
-fn fr9_dsa_open_and_dsa_share_are_parsed() {
-    use dsa_cli::Change;
+fn fr9_pixel_open_and_pixel_share_are_parsed() {
+    use pixel_cli::Change;
     let open = parse(&args("open C:\\Users\\me\\photo.jpg")).unwrap();
     assert_eq!(open.command, Cmd::Open);
     assert_eq!(
@@ -2837,22 +2837,22 @@ fn fr9_dsa_open_and_dsa_share_are_parsed() {
 }
 
 #[test]
-fn fr9_dsa_open_sends_the_file_to_the_users_android() {
-    use dsa_host_core::files::FileAction;
+fn fr9_pixel_open_sends_the_file_to_the_users_android() {
+    use pixel_host_core::files::FileAction;
     let ((listener, _, user), endpoint) = local_pair();
     let androids = Arc::new(FakeAndroids::default());
     let _service = RunningService::start(listener, androids.clone());
     let path = scratch_file("report.pdf", b"%PDF-1.7 hello");
 
     // Android is started first when it is not running.
-    let output = dsa(&endpoint, &format!("open {}", path.display()));
+    let output = pixel(&endpoint, &format!("open {}", path.display()));
     assert!(output.status.success(), "{}", stderr(&output));
     assert!(
         stdout(&output).contains("report.pdf"),
         "{}",
         stdout(&output)
     );
-    let output = dsa(&endpoint, &format!("share {}", path.display()));
+    let output = pixel(&endpoint, &format!("share {}", path.display()));
     assert!(output.status.success(), "{}", stderr(&output));
 
     let files = androids.of(&user).unwrap().files.lock().unwrap().clone();
@@ -2864,8 +2864,8 @@ fn fr9_dsa_open_sends_the_file_to_the_users_android() {
 }
 
 #[test]
-fn fr9_dsa_open_refuses_a_file_larger_than_the_limit() {
-    use dsa_host_core::files::MAX_FILE_BYTES;
+fn fr9_pixel_open_refuses_a_file_larger_than_the_limit() {
+    use pixel_host_core::files::MAX_FILE_BYTES;
     let ((listener, _, user), endpoint) = local_pair();
     let androids = Arc::new(FakeAndroids::default());
     let _service = RunningService::start(listener, androids.clone());
@@ -2876,7 +2876,7 @@ fn fr9_dsa_open_refuses_a_file_larger_than_the_limit() {
         .unwrap()
         .set_len(MAX_FILE_BYTES + 1)
         .unwrap();
-    let output = dsa(&endpoint, &format!("open {}", path.display()));
+    let output = pixel(&endpoint, &format!("open {}", path.display()));
     assert_eq!(output.status.code(), Some(1));
     assert!(stderr(&output).contains("64 MiB"), "{}", stderr(&output));
     assert!(
@@ -2889,10 +2889,10 @@ fn fr9_dsa_open_refuses_a_file_larger_than_the_limit() {
 }
 
 #[test]
-fn fr28_dsa_turns_advanced_networking_on_and_dsa_network_shows_the_address_and_dns() {
-    use dsa_cli::Change;
-    use dsa_host_core::host_api::{HostApiService, NetworkSource, NetworkStatus, ServiceFacts};
-    use dsa_host_core::settings::{MemorySettings, Settings};
+fn fr28_pixel_turns_advanced_networking_on_and_pixel_network_shows_the_address_and_dns() {
+    use pixel_cli::Change;
+    use pixel_host_core::host_api::{HostApiService, NetworkSource, NetworkStatus, ServiceFacts};
+    use pixel_host_core::settings::{MemorySettings, Settings};
     assert_eq!(
         parse(&args("settings set advanced-networking on"))
             .unwrap()
@@ -2927,15 +2927,15 @@ fn fr28_dsa_turns_advanced_networking_on_and_dsa_network_shows_the_address_and_d
         .with_network(network);
     let _service = RunningService::start_service(listener, service);
 
-    let settings = json_of(&dsa(&endpoint, "settings --json"));
+    let settings = json_of(&pixel(&endpoint, "settings --json"));
     assert_eq!(settings["advanced_networking"], false);
     assert_eq!(settings["network"]["mode"], "nat");
-    let status = json_of(&dsa(&endpoint, "network --json"));
+    let status = json_of(&pixel(&endpoint, "network --json"));
     assert_eq!(status["addresses"][0], "172.28.16.2");
     assert_eq!(status["addresses"][1], "fd5a:d5a:0:1::2");
     assert_eq!(status["dns_servers"][0], "172.28.16.1");
     assert_eq!(status["gateway"], "172.28.16.1");
-    let text = stdout(&dsa(&endpoint, "network"));
+    let text = stdout(&pixel(&endpoint, "network"));
     assert!(text.contains("Network: NAT"), "{text}");
     assert!(
         text.contains("Addresses: 172.28.16.2, fd5a:d5a:0:1::2"),
@@ -2946,55 +2946,55 @@ fn fr28_dsa_turns_advanced_networking_on_and_dsa_network_shows_the_address_and_d
     // Who answers Android's names: this computer's resolver, or the network's DNS servers
     // when that does not answer.
     *resolver.lock().unwrap() = NetworkStatus::DNS_HOST.into();
-    let status = json_of(&dsa(&endpoint, "network --json"));
+    let status = json_of(&pixel(&endpoint, "network --json"));
     assert_eq!(status["dns_resolver"], "host");
-    let text = stdout(&dsa(&endpoint, "network"));
+    let text = stdout(&pixel(&endpoint, "network"));
     assert!(
         text.contains("DNS: answered by this computer's resolver"),
         "{text}"
     );
     *resolver.lock().unwrap() = NetworkStatus::DNS_NETWORK.into();
-    let status = json_of(&dsa(&endpoint, "network --json"));
+    let status = json_of(&pixel(&endpoint, "network --json"));
     assert_eq!(status["dns_resolver"], "network");
-    let text = stdout(&dsa(&endpoint, "network"));
+    let text = stdout(&pixel(&endpoint, "network"));
     assert!(
         text.contains("DNS: this computer's resolver does not answer, so Android asks 172.28.16.1"),
         "{text}"
     );
 
-    let changed = json_of(&dsa(
+    let changed = json_of(&pixel(
         &endpoint,
         "settings set advanced-networking on --json",
     ));
     assert_eq!(changed["advanced_networking"], true);
     assert_eq!(changed["network"]["mode"], "advanced");
-    let text = stdout(&dsa(&endpoint, "settings"));
+    let text = stdout(&pixel(&endpoint, "settings"));
     assert!(text.contains("Advanced networking: on"), "{text}");
 }
 
 #[test]
-fn fr9_dsa_settings_turns_links_in_android_on_and_off() {
+fn fr9_pixel_settings_turns_links_in_android_on_and_off() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
-    let settings = json_of(&dsa(&endpoint, "settings --json"));
+    let settings = json_of(&pixel(&endpoint, "settings --json"));
     assert_eq!(settings["links_in_android"], false);
-    let changed = json_of(&dsa(&endpoint, "settings set links-in-android on --json"));
+    let changed = json_of(&pixel(&endpoint, "settings set links-in-android on --json"));
     assert_eq!(changed["links_in_android"], true);
-    let text = dsa(&endpoint, "settings");
+    let text = pixel(&endpoint, "settings");
     assert!(
         stdout(&text).contains("Web links open in: Android apps"),
         "{}",
         stdout(&text)
     );
-    let changed = json_of(&dsa(&endpoint, "settings set links-in-android off --json"));
+    let changed = json_of(&pixel(&endpoint, "settings set links-in-android off --json"));
     assert_eq!(changed["links_in_android"], false);
 }
 
 #[test]
-fn fr29_dsa_settings_turns_file_sharing_off_and_chooses_the_folders() {
+fn fr29_pixel_settings_turns_file_sharing_off_and_chooses_the_folders() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
-    let settings = json_of(&dsa(&endpoint, "settings --json"));
+    let settings = json_of(&pixel(&endpoint, "settings --json"));
     assert_eq!(settings["file_sharing"], true);
     assert_eq!(
         settings["shared_folders"],
@@ -3007,7 +3007,7 @@ fn fr29_dsa_settings_turns_file_sharing_off_and_chooses_the_folders() {
             "Desktop"
         ])
     );
-    let changed = json_of(&dsa(
+    let changed = json_of(&pixel(
         &endpoint,
         "settings set shared-folders pictures,Documents --json",
     ));
@@ -3015,40 +3015,40 @@ fn fr29_dsa_settings_turns_file_sharing_off_and_chooses_the_folders() {
         changed["shared_folders"],
         serde_json::json!(["Documents", "Pictures"])
     );
-    let changed = json_of(&dsa(&endpoint, "settings set file-sharing off --json"));
+    let changed = json_of(&pixel(&endpoint, "settings set file-sharing off --json"));
     assert_eq!(changed["file_sharing"], false);
-    let text = dsa(&endpoint, "settings");
+    let text = pixel(&endpoint, "settings");
     assert!(
         stdout(&text).contains("File sharing: off (Documents, Pictures)"),
         "{}",
         stdout(&text)
     );
-    let changed = json_of(&dsa(&endpoint, "settings set shared-folders none --json"));
+    let changed = json_of(&pixel(&endpoint, "settings set shared-folders none --json"));
     assert_eq!(changed["shared_folders"], serde_json::json!([]));
 }
 
 #[test]
-fn fr29_dsa_settings_refuses_a_folder_it_cannot_share() {
+fn fr29_pixel_settings_refuses_a_folder_it_cannot_share() {
     assert!(parse(&args("settings set shared-folders C:\\Windows")).is_err());
     assert_eq!(
         parse(&args("settings set shared-folders all"))
             .unwrap()
             .change,
-        Some(dsa_cli::Change::SharedFolders(
-            dsa_host_core::file_share::all_folders()
+        Some(pixel_cli::Change::SharedFolders(
+            pixel_host_core::file_share::all_folders()
         ))
     );
 }
 
 #[test]
-fn fr29_dsa_files_is_parsed() {
+fn fr29_pixel_files_is_parsed() {
     assert_eq!(parse(&args("files")).unwrap().command, Cmd::Files);
     assert_eq!(parse(&args("files open")).unwrap().command, Cmd::FilesOpen);
 }
 
 #[test]
-fn fr12_dsa_widgets_is_parsed() {
-    use dsa_cli::WidgetAction;
+fn fr12_pixel_widgets_is_parsed() {
+    use pixel_cli::WidgetAction;
     assert_eq!(
         parse(&args("widgets")).unwrap().widgets,
         Some(WidgetAction::List)
@@ -3081,16 +3081,16 @@ fn fr12_dsa_widgets_is_parsed() {
     );
     assert!(parse(&args("widgets settings")).is_err());
     assert!(parse(&args("widgets settings 0")).is_err());
-    assert!(dsa_cli::USAGE.contains("settings <id>"));
+    assert!(pixel_cli::USAGE.contains("settings <id>"));
     assert_eq!(parse(&args("status")).unwrap().widgets, None);
 }
 
 #[test]
 fn fr12_widgets_watch_prints_one_json_line_per_change_with_the_app_name() {
-    use dsa_host_core::widgets::{Placement, Widget, WidgetEvent};
+    use pixel_host_core::widgets::{Placement, Widget, WidgetEvent};
     let widget = Widget {
         widget_id: 3,
-        provider: dsa_host_core::host_api_conformance::sample_widget_provider(),
+        provider: pixel_host_core::host_api_conformance::sample_widget_provider(),
         placement: Placement {
             x: 64,
             y: 64,
@@ -3099,7 +3099,7 @@ fn fr12_widgets_watch_prints_one_json_line_per_change_with_the_app_name() {
             resized: false,
         },
     };
-    let first: serde_json::Value = serde_json::from_str(&dsa_cli::widgets_now_line(
+    let first: serde_json::Value = serde_json::from_str(&pixel_cli::widgets_now_line(
         std::slice::from_ref(&widget),
         true,
     ))
@@ -3108,37 +3108,37 @@ fn fr12_widgets_watch_prints_one_json_line_per_change_with_the_app_name() {
     assert_eq!(first["widgets"][0]["id"], 3);
     assert_eq!(first["widgets"][0]["app"], "Clock App");
     let placed: serde_json::Value = serde_json::from_str(
-        &dsa_cli::widget_event_line(&WidgetEvent::Placed(widget.clone()), true).unwrap(),
+        &pixel_cli::widget_event_line(&WidgetEvent::Placed(widget.clone()), true).unwrap(),
     )
     .unwrap();
     assert_eq!(placed["event"], "placed");
     assert_eq!(placed["widget"]["label"], "Clock");
     let removed: serde_json::Value = serde_json::from_str(
-        &dsa_cli::widget_event_line(&WidgetEvent::Removed { widget_id: 3 }, true).unwrap(),
+        &pixel_cli::widget_event_line(&WidgetEvent::Removed { widget_id: 3 }, true).unwrap(),
     )
     .unwrap();
     assert_eq!(removed, serde_json::json!({ "event": "removed", "id": 3 }));
     assert_eq!(
-        dsa_cli::widget_event_line(&WidgetEvent::Listed(vec![3]), true),
+        pixel_cli::widget_event_line(&WidgetEvent::Listed(vec![3]), true),
         None
     );
     assert_eq!(
-        dsa_cli::widget_event_line(&WidgetEvent::Removed { widget_id: 3 }, false).unwrap(),
+        pixel_cli::widget_event_line(&WidgetEvent::Removed { widget_id: 3 }, false).unwrap(),
         "Removed widget 3"
     );
 }
 
 #[test]
 fn fr12_previews_are_printed_in_base64() {
-    assert_eq!(dsa_cli::base64(b""), "");
-    assert_eq!(dsa_cli::base64(b"f"), "Zg==");
-    assert_eq!(dsa_cli::base64(b"fo"), "Zm8=");
-    assert_eq!(dsa_cli::base64(b"foobar"), "Zm9vYmFy");
-    assert_eq!(dsa_cli::base64(&[0x89, b'P', b'N', b'G']), "iVBORw==");
+    assert_eq!(pixel_cli::base64(b""), "");
+    assert_eq!(pixel_cli::base64(b"f"), "Zg==");
+    assert_eq!(pixel_cli::base64(b"fo"), "Zm8=");
+    assert_eq!(pixel_cli::base64(b"foobar"), "Zm9vYmFy");
+    assert_eq!(pixel_cli::base64(&[0x89, b'P', b'N', b'G']), "iVBORw==");
 }
 
 fn offer_clock(androids: &FakeAndroids, user: &str) {
-    use dsa_host_core::host_api::UserAndroids;
+    use pixel_host_core::host_api::UserAndroids;
     let _ = androids.android(user).unwrap();
     androids
         .of(user)
@@ -3146,17 +3146,17 @@ fn offer_clock(androids: &FakeAndroids, user: &str) {
         .widget_offer
         .lock()
         .unwrap()
-        .push(dsa_host_core::host_api_conformance::sample_widget_provider());
+        .push(pixel_host_core::host_api_conformance::sample_widget_provider());
 }
 
 #[test]
-fn fr12_dsa_widgets_lists_adds_and_removes_widgets() {
+fn fr12_pixel_widgets_lists_adds_and_removes_widgets() {
     let ((listener, _, user), endpoint) = local_pair();
     let androids = Arc::new(FakeAndroids::default());
     let _service = RunningService::start(listener, androids.clone());
     offer_clock(&androids, &user);
 
-    let output = dsa(&endpoint, "widgets list");
+    let output = pixel(&endpoint, "widgets list");
     assert!(output.status.success(), "{}", stderr(&output));
     let listed = stdout(&output);
     assert!(
@@ -3170,11 +3170,11 @@ fn fr12_dsa_widgets_lists_adds_and_removes_widgets() {
         "Android was started first"
     );
 
-    let output = dsa(&endpoint, "widgets add com.example.clock/.ClockWidget");
+    let output = pixel(&endpoint, "widgets add com.example.clock/.ClockWidget");
     assert!(output.status.success(), "{}", stderr(&output));
     assert_eq!(stdout(&output), "Placed Clock (widget 1)");
 
-    let json = json_of(&dsa(&endpoint, "widgets list --json"));
+    let json = json_of(&pixel(&endpoint, "widgets list --json"));
     assert_eq!(
         json["providers"][0]["provider"],
         "com.example.clock/.ClockWidget"
@@ -3184,16 +3184,16 @@ fn fr12_dsa_widgets_lists_adds_and_removes_widgets() {
     assert_eq!(json["widgets"][0]["id"], 1);
     assert_eq!(json["widgets"][0]["placement"]["width_dp"], 180);
 
-    let output = dsa(&endpoint, "widgets remove 1");
+    let output = pixel(&endpoint, "widgets remove 1");
     assert!(output.status.success(), "{}", stderr(&output));
     assert_eq!(stdout(&output), "Removed widget 1");
-    let json = json_of(&dsa(&endpoint, "widgets list --json"));
+    let json = json_of(&pixel(&endpoint, "widgets list --json"));
     assert_eq!(json["widgets"].as_array().unwrap().len(), 0);
 }
 
 #[test]
-fn fr12_dsa_widgets_lists_by_app_and_draws_the_previews_asked_for() {
-    use dsa_host_core::widgets::{PreviewSource, WidgetPreview};
+fn fr12_pixel_widgets_lists_by_app_and_draws_the_previews_asked_for() {
+    use pixel_host_core::widgets::{PreviewSource, WidgetPreview};
     let ((listener, _, user), endpoint) = local_pair();
     let androids = Arc::new(FakeAndroids::default());
     let _service = RunningService::start(listener, androids.clone());
@@ -3210,7 +3210,7 @@ fn fr12_dsa_widgets_lists_by_app_and_draws_the_previews_asked_for() {
             source: PreviewSource::Layout,
         });
 
-    let json = json_of(&dsa(&endpoint, "widgets list --by-app --json"));
+    let json = json_of(&pixel(&endpoint, "widgets list --by-app --json"));
     let app = &json["apps"][0];
     assert_eq!(app["package"], "com.example.clock");
     assert_eq!(app["app"], "Clock App");
@@ -3223,7 +3223,7 @@ fn fr12_dsa_widgets_lists_by_app_and_draws_the_previews_asked_for() {
     assert_eq!(app["widgets"][0]["default_width_dp"], 180);
     assert_eq!(json["widgets"].as_array().unwrap().len(), 0);
 
-    let output = dsa(&endpoint, "widgets list --by-app");
+    let output = pixel(&endpoint, "widgets list --by-app");
     assert!(output.status.success(), "{}", stderr(&output));
     assert!(
         stdout(&output).contains("Clock App (com.example.clock): 1 widget"),
@@ -3231,7 +3231,7 @@ fn fr12_dsa_widgets_lists_by_app_and_draws_the_previews_asked_for() {
         stdout(&output)
     );
 
-    let json = json_of(&dsa(
+    let json = json_of(&pixel(
         &endpoint,
         "widgets previews com.example.clock/.ClockWidget --json",
     ));
@@ -3244,8 +3244,8 @@ fn fr12_dsa_widgets_lists_by_app_and_draws_the_previews_asked_for() {
 }
 
 #[test]
-fn fr12_dsa_widgets_previews_and_by_app_are_parsed() {
-    use dsa_cli::WidgetAction;
+fn fr12_pixel_widgets_previews_and_by_app_are_parsed() {
+    use pixel_cli::WidgetAction;
     assert_eq!(
         parse(&args("widgets list --by-app --json"))
             .unwrap()
@@ -3273,36 +3273,36 @@ fn fr12_dsa_widgets_previews_and_by_app_are_parsed() {
         .collect::<Vec<_>>()
         .join(" ");
     assert!(parse(&args(&format!("widgets previews {many}"))).is_err());
-    assert!(dsa_cli::USAGE.contains("previews <provider>..."));
+    assert!(pixel_cli::USAGE.contains("previews <provider>..."));
 }
 
 #[test]
-fn fr12_dsa_widgets_says_why_a_widget_was_not_placed() {
+fn fr12_pixel_widgets_says_why_a_widget_was_not_placed() {
     let ((listener, _, user), endpoint) = local_pair();
     let androids = Arc::new(FakeAndroids::default());
     let _service = RunningService::start(listener, androids.clone());
     offer_clock(&androids, &user);
-    let output = dsa(&endpoint, "widgets add com.example.other/.Nothing");
+    let output = pixel(&endpoint, "widgets add com.example.other/.Nothing");
     assert_eq!(output.status.code(), Some(1));
     assert!(
         stderr(&output).contains("the widget was not placed"),
         "{}",
         stderr(&output)
     );
-    let output = dsa(&endpoint, "widgets remove 77");
+    let output = pixel(&endpoint, "widgets remove 77");
     assert_eq!(output.status.code(), Some(1));
 }
 
-fn identity_service(listener: Box<dyn dsa_transport::local::LocalListener>) -> RunningService {
+fn identity_service(listener: Box<dyn pixel_transport::local::LocalListener>) -> RunningService {
     identity_service_on(listener, None)
 }
 
 fn identity_service_on(
-    listener: Box<dyn dsa_transport::local::LocalListener>,
-    computer: Option<dsa_host_core::computer_identity::ComputerInfo>,
+    listener: Box<dyn pixel_transport::local::LocalListener>,
+    computer: Option<pixel_host_core::computer_identity::ComputerInfo>,
 ) -> RunningService {
-    use dsa_host_core::device_identity::{ImageBuild, MemoryDeviceIdentities};
-    use dsa_host_core::host_api::HostApiService;
+    use pixel_host_core::device_identity::{ImageBuild, MemoryDeviceIdentities};
+    use pixel_host_core::host_api::HostApiService;
     let build = ImageBuild {
         release: "16".into(),
         id: "BP2A".into(),
@@ -3322,11 +3322,11 @@ fn identity_service_on(
 }
 
 #[test]
-fn fr17_dsa_shows_the_computers_identity_and_where_each_default_came_from() {
+fn fr17_pixel_shows_the_pixel_identity_and_where_each_default_came_from() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = identity_service_on(
         listener,
-        Some(dsa_host_core::computer_identity::ComputerInfo {
+        Some(pixel_host_core::computer_identity::ComputerInfo {
             system_manufacturer: "SAMSUNG ELECTRONICS CO., LTD.".into(),
             system_product: "960XGL".into(),
             system_family: "Galaxy Book4 Ultra".into(),
@@ -3337,48 +3337,48 @@ fn fr17_dsa_shows_the_computers_identity_and_where_each_default_came_from() {
             cpu_name: "Intel(R) Core(TM) Ultra 7 155H".into(),
         }),
     );
-    let shown = json_of(&dsa(&endpoint, "settings device --json"));
-    assert_eq!(shown["effective"]["manufacturer"], "Samsung");
-    assert_eq!(shown["effective"]["model"], "NT960XGP-G72AG");
-    assert_eq!(shown["effective"]["model_name"], "Galaxy Book4 Ultra");
+    let shown = json_of(&pixel(&endpoint, "settings device --json"));
+    assert_eq!(shown["effective"]["manufacturer"], "Google");
+    assert_eq!(shown["effective"]["model"], "Pixel 10 Pro");
+    assert_eq!(shown["effective"]["model_name"], "Pixel 10 Pro");
     assert_eq!(shown["effective"]["device_name"], "BREW-BOOK");
     assert_eq!(shown["effective"]["soc_manufacturer"], "Intel");
     assert_eq!(shown["effective"]["soc_model"], "Core Ultra 7 155H");
-    assert_eq!(shown["sources"]["model"], "computer");
+    assert_eq!(shown["sources"]["model"], "pixel");
     assert_eq!(shown["sources"]["device_name"], "computer");
-    assert_eq!(shown["sources"]["device"], "dsa");
-    assert_eq!(shown["sources"]["fingerprint_type"], "dsa");
+    assert_eq!(shown["sources"]["device"], "pixel");
+    assert_eq!(shown["sources"]["fingerprint_type"], "pixel");
 
-    let changed = json_of(&dsa(&endpoint, "settings set device.model Tab --json"));
+    let changed = json_of(&pixel(&endpoint, "settings set device.model Tab --json"));
     assert_eq!(changed["effective"]["model"], "Tab");
-    assert_eq!(changed["defaults"]["model"], "NT960XGP-G72AG");
-    let reset = json_of(&dsa(&endpoint, "settings reset device.model --json"));
-    assert_eq!(reset["effective"]["model"], "NT960XGP-G72AG");
+    assert_eq!(changed["defaults"]["model"], "Pixel 10 Pro");
+    let reset = json_of(&pixel(&endpoint, "settings reset device.model --json"));
+    assert_eq!(reset["effective"]["model"], "Pixel 10 Pro");
 
-    let text = stdout(&dsa(&endpoint, "settings device"));
+    let text = stdout(&pixel(&endpoint, "settings device"));
     assert!(
-        text.contains("model: NT960XGP-G72AG (from this computer)"),
+        text.contains("model: Pixel 10 Pro (Pixel's value)"),
         "{text}"
     );
-    assert!(text.contains("device: dsa_x86_64 (DSA's value)"), "{text}");
+    assert!(text.contains("device: pixel_x86_64 (Pixel's value)"), "{text}");
     assert!(
         text.contains("device_name: BREW-BOOK (from this computer)"),
         "{text}"
     );
 }
 
-fn dsa_words(endpoint: &str, words: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_dsa"))
+fn pixel_words(endpoint: &str, words: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_pixel"))
         .args(words)
         .args([endpoint_flag(), endpoint])
         .output()
-        .expect("running dsa")
+        .expect("running pixel")
 }
 
 #[test]
-fn fr17_dsa_settings_device_fields_are_parsed() {
-    use dsa_cli::Change;
-    use dsa_host_core::device_identity::Field;
+fn fr17_pixel_settings_device_fields_are_parsed() {
+    use pixel_cli::Change;
+    use pixel_host_core::device_identity::Field;
     let words = ["settings", "set", "device.model", "My tablet"].map(String::from);
     assert_eq!(
         parse(&words).unwrap().change,
@@ -3408,31 +3408,31 @@ fn fr17_dsa_settings_device_fields_are_parsed() {
 }
 
 #[test]
-fn fr17_dsa_changes_and_resets_the_device_identity_through_the_service() {
+fn fr17_pixel_changes_and_resets_the_device_identity_through_the_service() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = identity_service(listener);
-    let shown = json_of(&dsa(&endpoint, "settings device --json"));
-    assert_eq!(shown["effective"]["model"], "Desktop Subsystem for Android");
-    assert_eq!(shown["effective"]["manufacturer"], "thisisthepy");
+    let shown = json_of(&pixel(&endpoint, "settings device --json"));
+    assert_eq!(shown["effective"]["model"], "Pixel 10 Pro");
+    assert_eq!(shown["effective"]["manufacturer"], "Google");
     assert_eq!(shown["chosen"]["model"], "");
 
-    let changed = json_of(&dsa_words(
+    let changed = json_of(&pixel_words(
         &endpoint,
         &["settings", "set", "device.model", "My tablet", "--json"],
     ));
     assert_eq!(changed["chosen"]["model"], "My tablet");
     assert_eq!(changed["effective"]["model"], "My tablet");
-    let changed = json_of(&dsa(&endpoint, "settings set device.brand mine --json"));
+    let changed = json_of(&pixel(&endpoint, "settings set device.brand mine --json"));
     assert_eq!(
         changed["effective"]["model"], "My tablet",
         "one change keeps the others"
     );
     assert_eq!(
         changed["effective"]["fingerprint"],
-        "mine/dsa_x86_64/dsa_x86_64:16/BP2A/1.dsaab:user/release-keys"
+        "mine/pixel_x86_64/pixel_x86_64:16/BP2A/1.dsaab:user/release-keys"
     );
 
-    let refused = dsa(&endpoint, "settings set device.fingerprint not-one");
+    let refused = pixel(&endpoint, "settings set device.fingerprint not-one");
     assert_eq!(refused.status.code(), Some(2), "refused before it is sent");
     assert!(
         stderr(&refused).contains("fingerprint"),
@@ -3440,21 +3440,21 @@ fn fr17_dsa_changes_and_resets_the_device_identity_through_the_service() {
         stderr(&refused)
     );
 
-    let reset = json_of(&dsa(&endpoint, "settings reset device.brand --json"));
-    assert_eq!(reset["effective"]["brand"], "DSA");
+    let reset = json_of(&pixel(&endpoint, "settings reset device.brand --json"));
+    assert_eq!(reset["effective"]["brand"], "google");
     assert_eq!(reset["chosen"]["model"], "My tablet");
-    let reset = json_of(&dsa(&endpoint, "settings reset device --json"));
-    assert_eq!(reset["effective"]["model"], "Desktop Subsystem for Android");
+    let reset = json_of(&pixel(&endpoint, "settings reset device --json"));
+    assert_eq!(reset["effective"]["model"], "Pixel 10 Pro");
 
-    let text = dsa(&endpoint, "settings device");
+    let text = pixel(&endpoint, "settings device");
     assert!(text.status.success(), "{}", stderr(&text));
-    assert!(stdout(&text).contains("model: Desktop Subsystem for Android"));
+    assert!(stdout(&text).contains("model: Pixel 10 Pro"));
     assert!(stdout(&text).contains("next start"));
 }
 
 #[test]
-fn fr23_dsa_apps_is_parsed() {
-    use dsa_cli::AppsAction;
+fn fr23_pixel_apps_is_parsed() {
+    use pixel_cli::AppsAction;
     assert_eq!(parse(&args("apps")).unwrap().apps, Some(AppsAction::List));
     assert_eq!(
         parse(&args("apps list --json")).unwrap().apps,
@@ -3490,13 +3490,13 @@ fn fr23_dsa_apps_is_parsed() {
 }
 
 #[test]
-fn fr23_dsa_apps_list_and_info_show_each_app_with_its_details() {
-    use dsa_host_core::host_api_conformance::{KNOWN_PACKAGE, SYSTEM_PACKAGE};
+fn fr23_pixel_apps_list_and_info_show_each_app_with_its_details() {
+    use pixel_host_core::host_api_conformance::{KNOWN_PACKAGE, SYSTEM_PACKAGE};
     let ((listener, _, user), endpoint) = local_pair();
     let androids = Arc::new(FakeAndroids::default());
     let _service = RunningService::start(listener, androids.clone());
 
-    let list = dsa(&endpoint, "apps list");
+    let list = pixel(&endpoint, "apps list");
     assert!(list.status.success(), "{}", stderr(&list));
     let text = stdout(&list);
     assert!(
@@ -3516,7 +3516,7 @@ fn fr23_dsa_apps_list_and_info_show_each_app_with_its_details() {
         "sizes were read again"
     );
 
-    let json = json_of(&dsa(&endpoint, "apps list --json"));
+    let json = json_of(&pixel(&endpoint, "apps list --json"));
     let apps = json["apps"].as_array().unwrap();
     assert_eq!(apps.len(), 2);
     let notes = apps
@@ -3536,36 +3536,36 @@ fn fr23_dsa_apps_list_and_info_show_each_app_with_its_details() {
         .unwrap();
     assert_eq!(settings["system_app"], true);
 
-    let info = dsa(&endpoint, "apps info com.example.notes");
+    let info = pixel(&endpoint, "apps info com.example.notes");
     assert!(info.status.success(), "{}", stderr(&info));
     let text = stdout(&info);
     assert!(text.starts_with("Notes (com.example.notes)"), "{text}");
     assert!(text.contains("Version: 4.1 (41)"), "{text}");
     assert!(text.contains("Installed: 2023-11-14"), "{text}");
-    let missing = dsa(&endpoint, "apps info com.example.missing");
+    let missing = pixel(&endpoint, "apps info com.example.missing");
     assert_eq!(missing.status.code(), Some(1));
     assert!(stderr(&missing).contains("no app of com.example.missing"));
 }
 
 #[test]
-fn fr23_dsa_apps_uninstall_removes_a_user_app_and_refuses_a_system_app() {
+fn fr23_pixel_apps_uninstall_removes_a_user_app_and_refuses_a_system_app() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = RunningService::start(listener, Arc::new(FakeAndroids::default()));
 
-    let removed = dsa(&endpoint, "apps uninstall com.example.notes");
+    let removed = pixel(&endpoint, "apps uninstall com.example.notes");
     assert!(removed.status.success(), "{}", stderr(&removed));
     assert_eq!(stdout(&removed), "Uninstalled com.example.notes");
-    let json = json_of(&dsa(&endpoint, "apps list --json"));
+    let json = json_of(&pixel(&endpoint, "apps list --json"));
     assert_eq!(json["apps"].as_array().unwrap().len(), 1, "the app is gone");
 
-    let system = dsa(&endpoint, "apps uninstall com.android.settings");
+    let system = pixel(&endpoint, "apps uninstall com.android.settings");
     assert_eq!(system.status.code(), Some(1));
     assert!(
         stderr(&system).contains("not uninstalled (system-app)"),
         "{}",
         stderr(&system)
     );
-    let gone = dsa(&endpoint, "apps uninstall com.example.notes");
+    let gone = pixel(&endpoint, "apps uninstall com.example.notes");
     assert!(
         stderr(&gone).contains("not uninstalled (not-installed)"),
         "{}",
@@ -3574,8 +3574,8 @@ fn fr23_dsa_apps_uninstall_removes_a_user_app_and_refuses_a_system_app() {
 }
 
 #[test]
-fn fr25_dsa_apps_run_as_arm_is_parsed() {
-    use dsa_cli::AppsAction;
+fn fr25_pixel_apps_run_as_arm_is_parsed() {
+    use pixel_cli::AppsAction;
     let line = args("apps run-as-arm com.example.game on");
     let on = parse(&line).unwrap();
     assert_eq!(
@@ -3596,8 +3596,8 @@ fn fr25_dsa_apps_run_as_arm_is_parsed() {
 }
 
 #[test]
-fn fr7_dsa_apps_shortcut_and_desktop_shortcut_are_parsed() {
-    use dsa_cli::AppsAction;
+fn fr7_pixel_apps_shortcut_and_desktop_shortcut_are_parsed() {
+    use pixel_cli::AppsAction;
     assert_eq!(
         parse(&args("apps shortcut com.example.chat new-chat"))
             .unwrap()
@@ -3619,12 +3619,12 @@ fn fr7_dsa_apps_shortcut_and_desktop_shortcut_are_parsed() {
 }
 
 #[test]
-fn fr7_dsa_apps_shortcut_starts_the_shortcut_in_the_users_android() {
-    use dsa_host_core::tasks::TaskRequest;
+fn fr7_pixel_apps_shortcut_starts_the_shortcut_in_the_users_android() {
+    use pixel_host_core::tasks::TaskRequest;
     let ((listener, _, user), endpoint) = local_pair();
     let androids = Arc::new(FakeAndroids::default());
     let _service = RunningService::start(listener, androids.clone());
-    let output = dsa(&endpoint, "apps shortcut com.example.chat new-chat --json");
+    let output = pixel(&endpoint, "apps shortcut com.example.chat new-chat --json");
     assert!(output.status.success(), "{}", stderr(&output));
     assert!(
         stdout(&output).contains("\"started\":true"),
@@ -3644,8 +3644,8 @@ fn fr7_dsa_apps_shortcut_starts_the_shortcut_in_the_users_android() {
 }
 
 #[test]
-fn fr7_dsa_apps_lists_each_apps_shortcuts() {
-    use dsa_host_core::tasks::{AppInfo, AppShortcut};
+fn fr7_pixel_apps_lists_each_apps_shortcuts() {
+    use pixel_host_core::tasks::{AppInfo, AppShortcut};
     let app = AppInfo {
         package_name: "com.example.chat".into(),
         label: "Chat".into(),
@@ -3658,24 +3658,24 @@ fn fr7_dsa_apps_lists_each_apps_shortcuts() {
         }],
         ..Default::default()
     };
-    let listed = dsa_cli::app_json(&app, true);
+    let listed = pixel_cli::app_json(&app, true);
     assert_eq!(listed["shortcuts"][0]["id"], "new-chat");
     assert_eq!(listed["shortcuts"][0]["label"], "New chat");
     assert_eq!(listed["shortcuts"][0]["in_jump_list"], true);
     assert_eq!(listed["shortcuts"][0]["pinned"], false);
     assert_eq!(listed["shortcuts"][0]["icon_png"], "AQID");
-    assert!(dsa_cli::app_json(&app, false)["shortcuts"][0]
+    assert!(pixel_cli::app_json(&app, false)["shortcuts"][0]
         .get("icon_png")
         .is_none());
 }
 
 #[test]
-fn fr25_dsa_apps_run_as_arm_asks_before_erasing_data_and_lists_the_switch() {
+fn fr25_pixel_apps_run_as_arm_asks_before_erasing_data_and_lists_the_switch() {
     let ((listener, _, user), endpoint) = local_pair();
     let androids = Arc::new(FakeAndroids::default());
     let _service = RunningService::start(listener, androids.clone());
 
-    let off = dsa(&endpoint, "apps run-as-arm com.example.notes on");
+    let off = pixel(&endpoint, "apps run-as-arm com.example.notes on");
     assert_eq!(off.status.code(), Some(1));
     assert!(
         stderr(&off).contains("not changed (translation-off)"),
@@ -3683,14 +3683,14 @@ fn fr25_dsa_apps_run_as_arm_asks_before_erasing_data_and_lists_the_switch() {
         stderr(&off)
     );
     *androids.of(&user).unwrap().translating.lock().unwrap() = true;
-    let asks = dsa(&endpoint, "apps run-as-arm com.example.notes on");
+    let asks = pixel(&endpoint, "apps run-as-arm com.example.notes on");
     assert_eq!(asks.status.code(), Some(1));
     assert!(
         stderr(&asks).contains("not changed (data-would-be-erased)"),
         "{}",
         stderr(&asks)
     );
-    let done = dsa(
+    let done = pixel(
         &endpoint,
         "apps run-as-arm com.example.notes on --erase-data --json",
     );
@@ -3700,7 +3700,7 @@ fn fr25_dsa_apps_run_as_arm_asks_before_erasing_data_and_lists_the_switch() {
     assert_eq!(json["on"], true);
 
     // The sample apps have no native code, so their switch cannot be changed.
-    let list = json_of(&dsa(&endpoint, "apps list --json"));
+    let list = json_of(&pixel(&endpoint, "apps list --json"));
     let notes = list["apps"]
         .as_array()
         .unwrap()
@@ -3714,15 +3714,15 @@ fn fr25_dsa_apps_run_as_arm_asks_before_erasing_data_and_lists_the_switch() {
 }
 
 #[test]
-fn fr23_dsa_apps_settings_opens_androids_app_page_or_its_list_of_apps() {
+fn fr23_pixel_apps_settings_opens_androids_app_page_or_its_list_of_apps() {
     let ((listener, _, user), endpoint) = local_pair();
     let androids = Arc::new(FakeAndroids::default());
     let _service = RunningService::start(listener, androids.clone());
 
-    let one = dsa(&endpoint, "apps settings com.example.notes");
+    let one = pixel(&endpoint, "apps settings com.example.notes");
     assert!(one.status.success(), "{}", stderr(&one));
     assert_eq!(stdout(&one), "Opening the settings of com.example.notes");
-    let all = dsa(&endpoint, "apps settings");
+    let all = pixel(&endpoint, "apps settings");
     assert!(all.status.success(), "{}", stderr(&all));
     assert_eq!(
         *androids.of(&user).unwrap().app_settings.lock().unwrap(),
@@ -3731,8 +3731,8 @@ fn fr23_dsa_apps_settings_opens_androids_app_page_or_its_list_of_apps() {
 }
 
 #[test]
-fn fr24_dsa_background_is_parsed() {
-    use dsa_cli::BackgroundAction;
+fn fr24_pixel_background_is_parsed() {
+    use pixel_cli::BackgroundAction;
     assert_eq!(
         parse(&args("background")).unwrap().background,
         Some(BackgroundAction::List)
@@ -3761,17 +3761,17 @@ fn fr24_dsa_background_is_parsed() {
 }
 
 #[test]
-fn fr24_dsa_background_lists_and_stops_the_apps_that_run_in_the_background() {
-    use dsa_host_core::background::{BackgroundApp, BackgroundCommand, BackgroundEvent};
-    use dsa_host_core::host_api::UserAndroids;
-    use dsa_host_core::session::BackgroundRequest;
+fn fr24_pixel_background_lists_and_stops_the_apps_that_run_in_the_background() {
+    use pixel_host_core::background::{BackgroundApp, BackgroundCommand, BackgroundEvent};
+    use pixel_host_core::host_api::UserAndroids;
+    use pixel_host_core::session::BackgroundRequest;
     let ((listener, _, user), endpoint) = local_pair();
     let androids = Arc::new(FakeAndroids::default());
     let _service = RunningService::start(listener, androids.clone());
 
-    let json = json_of(&dsa(&endpoint, "background --json"));
+    let json = json_of(&pixel(&endpoint, "background --json"));
     assert_eq!(json["apps"].as_array().unwrap().len(), 0);
-    let output = dsa(&endpoint, "background");
+    let output = pixel(&endpoint, "background");
     assert!(output.status.success(), "{}", stderr(&output));
     assert_eq!(stdout(&output), "No app runs in the background.");
 
@@ -3785,16 +3785,16 @@ fn fr24_dsa_background_lists_and_stops_the_apps_that_run_in_the_background() {
         text: "Song".into(),
         actions: vec!["Pause".into()],
     }));
-    let json = json_of(&dsa(&endpoint, "background list --json"));
+    let json = json_of(&pixel(&endpoint, "background list --json"));
     assert_eq!(json["apps"][0]["package"], "com.example.music");
     assert_eq!(json["apps"][0]["label"], "Music");
     assert_eq!(json["apps"][0]["title"], "Playing");
     assert_eq!(json["apps"][0]["actions"][0], "Pause");
     assert_eq!(json["apps"][0]["icon_png"], "iVBORw==");
 
-    let output = dsa(&endpoint, "start --wait --timeout 5");
+    let output = pixel(&endpoint, "start --wait --timeout 5");
     assert!(output.status.success(), "{}", stderr(&output));
-    let json = json_of(&dsa(&endpoint, "background stop com.example.music --json"));
+    let json = json_of(&pixel(&endpoint, "background stop com.example.music --json"));
     assert_eq!(json["stopped"], "com.example.music");
     assert_eq!(
         *android.background_requests.lock().unwrap(),
@@ -3809,9 +3809,9 @@ fn fr24_dsa_background_lists_and_stops_the_apps_that_run_in_the_background() {
 fn fr24_stopping_without_asking_is_a_setting_off_by_default() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
-    let settings = json_of(&dsa(&endpoint, "settings --json"));
+    let settings = json_of(&pixel(&endpoint, "settings --json"));
     assert_eq!(settings["stop_without_asking"], false);
-    let changed = json_of(&dsa(
+    let changed = json_of(&pixel(
         &endpoint,
         "settings set stop-without-asking on --json",
     ));
@@ -3819,8 +3819,8 @@ fn fr24_stopping_without_asking_is_a_setting_off_by_default() {
 }
 
 #[test]
-fn fr30_dsa_app_window_is_parsed() {
-    use dsa_cli::AppWindowAction;
+fn fr30_pixel_app_window_is_parsed() {
+    use pixel_cli::AppWindowAction;
     let list = parse(&args("app-window --json")).unwrap();
     assert_eq!(list.command, Cmd::AppWindow);
     assert_eq!(list.app_window, Some(AppWindowAction::List));
@@ -3874,12 +3874,12 @@ fn fr30_dsa_app_window_is_parsed() {
 }
 
 #[test]
-fn fr30_dsa_app_window_changes_and_resets_an_apps_window_settings() {
+fn fr30_pixel_app_window_changes_and_resets_an_apps_window_settings() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
-    let none = json_of(&dsa(&endpoint, "app-window --json"));
+    let none = json_of(&pixel(&endpoint, "app-window --json"));
     assert_eq!(none["apps"], serde_json::json!([]));
-    let set = json_of(&dsa(
+    let set = json_of(&pixel(
         &endpoint,
         "app-window com.example.notes --fixed-size on --start-size 400x700 --json",
     ));
@@ -3887,7 +3887,7 @@ fn fr30_dsa_app_window_changes_and_resets_an_apps_window_settings() {
     assert_eq!(set["apps"][0]["fixed_size"], true);
     assert_eq!(set["apps"][0]["start_size"], serde_json::json!([400, 700]));
     // Changing one setting keeps the other.
-    let resizable = json_of(&dsa(
+    let resizable = json_of(&pixel(
         &endpoint,
         "app-window com.example.notes --fixed-size off --json",
     ));
@@ -3896,19 +3896,19 @@ fn fr30_dsa_app_window_changes_and_resets_an_apps_window_settings() {
         resizable["apps"][0]["start_size"],
         serde_json::json!([400, 700])
     );
-    let listed = json_of(&dsa(&endpoint, "app-window --json"));
+    let listed = json_of(&pixel(&endpoint, "app-window --json"));
     assert_eq!(listed["apps"].as_array().unwrap().len(), 1);
-    let output = dsa(&endpoint, "app-window com.example.notes");
+    let output = pixel(&endpoint, "app-window com.example.notes");
     assert_eq!(
         stdout(&output).trim(),
         "com.example.notes: resizable, opens at 400 x 700 dp, scales its own way on another \
          monitor"
     );
-    let reset = json_of(&dsa(&endpoint, "app-window com.example.notes reset --json"));
+    let reset = json_of(&pixel(&endpoint, "app-window com.example.notes reset --json"));
     assert_eq!(reset["apps"][0]["start_size"], serde_json::Value::Null);
-    let none = json_of(&dsa(&endpoint, "app-window --json"));
+    let none = json_of(&pixel(&endpoint, "app-window --json"));
     assert_eq!(none["apps"], serde_json::json!([]));
-    let refused = dsa(&endpoint, "app-window com.example.notes --start-size 10x10");
+    let refused = pixel(&endpoint, "app-window com.example.notes --start-size 10x10");
     assert!(!refused.status.success());
     assert!(
         stderr(&refused).contains("start size"),
@@ -3918,9 +3918,9 @@ fn fr30_dsa_app_window_changes_and_resets_an_apps_window_settings() {
 }
 
 #[test]
-fn fr4_dsa_app_window_dpi_scaling_is_parsed() {
-    use dsa_cli::AppWindowAction;
-    use dsa_host_core::app_windows::DpiScaling;
+fn fr4_pixel_app_window_dpi_scaling_is_parsed() {
+    use pixel_cli::AppWindowAction;
+    use pixel_host_core::app_windows::DpiScaling;
     for (name, scaling) in [
         ("app", DpiScaling::App),
         ("system", DpiScaling::System),
@@ -3969,31 +3969,31 @@ fn fr4_dsa_app_window_dpi_scaling_is_parsed() {
 }
 
 #[test]
-fn fr4_dsa_app_window_sets_and_keeps_an_apps_dpi_scaling() {
+fn fr4_pixel_app_window_sets_and_keeps_an_apps_dpi_scaling() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
-    let none = json_of(&dsa(&endpoint, "app-window --json"));
+    let none = json_of(&pixel(&endpoint, "app-window --json"));
     // The forced way does what it says.
     assert_eq!(none["system_forced_available"], true);
-    let set = json_of(&dsa(
+    let set = json_of(&pixel(
         &endpoint,
         "app-window com.example.notes --dpi-scaling system --json",
     ));
     assert_eq!(set["apps"][0]["dpi_scaling"], "system");
     // Changing another setting keeps it.
-    let fixed = json_of(&dsa(
+    let fixed = json_of(&pixel(
         &endpoint,
         "app-window com.example.notes --fixed-size on --json",
     ));
     assert_eq!(fixed["apps"][0]["dpi_scaling"], "system");
     assert_eq!(fixed["apps"][0]["fixed_size"], true);
-    let output = dsa(&endpoint, "app-window com.example.notes");
+    let output = pixel(&endpoint, "app-window com.example.notes");
     assert_eq!(
         stdout(&output).trim(),
-        "com.example.notes: fixed size, opens at the size Android gives it, is scaled by DSA on \
+        "com.example.notes: fixed size, opens at the size Android gives it, is scaled by Pixel on \
          another monitor"
     );
-    let forced = dsa(
+    let forced = pixel(
         &endpoint,
         "app-window com.example.notes --dpi-scaling system-forced",
     );
@@ -4003,18 +4003,18 @@ fn fr4_dsa_app_window_sets_and_keeps_an_apps_dpi_scaling() {
         stdout(&forced)
     );
     // Back to auto and resizable is the defaults: the entry goes.
-    let auto = json_of(&dsa(
+    let auto = json_of(&pixel(
         &endpoint,
         "app-window com.example.notes --dpi-scaling auto --fixed-size off --json",
     ));
     assert_eq!(auto["apps"][0]["dpi_scaling"], "auto");
-    let none = json_of(&dsa(&endpoint, "app-window --json"));
+    let none = json_of(&pixel(&endpoint, "app-window --json"));
     assert_eq!(none["apps"], serde_json::json!([]));
 }
 
 #[test]
 fn fr30_app_window_sets_and_shows_the_below_title_bar_switch() {
-    use dsa_cli::AppWindowAction;
+    use pixel_cli::AppWindowAction;
     assert_eq!(
         parse(&args("app-window com.example.player --below-title-bar on"))
             .unwrap()
@@ -4039,40 +4039,40 @@ fn fr30_app_window_sets_and_shows_the_below_title_bar_switch() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
     // Off by default, with no built-in list of apps.
-    let none = json_of(&dsa(&endpoint, "app-window com.example.player --json"));
+    let none = json_of(&pixel(&endpoint, "app-window com.example.player --json"));
     assert_eq!(none["apps"][0]["below_title_bar"], false);
     assert_eq!(none["below_title_bar_by_default"], serde_json::json!([]));
     // Turned on, it is stored and read back, and the app's other settings stay.
-    let on = json_of(&dsa(
+    let on = json_of(&pixel(
         &endpoint,
         "app-window com.example.player --below-title-bar on --fixed-size on --json",
     ));
     assert_eq!(on["apps"][0]["below_title_bar"], true);
     assert_eq!(on["apps"][0]["fixed_size"], true);
-    let kept = json_of(&dsa(
+    let kept = json_of(&pixel(
         &endpoint,
         "app-window com.example.player --fixed-size off --json",
     ));
     assert_eq!(kept["apps"][0]["below_title_bar"], true);
-    let output = dsa(&endpoint, "app-window com.example.player");
+    let output = pixel(&endpoint, "app-window com.example.player");
     assert_eq!(
         stdout(&output).trim(),
         "com.example.player: resizable, opens at the size Android gives it, scales its own way \
          on another monitor, starts below the title bar"
     );
     // Turned off again, the app is back at the defaults and has no entry.
-    let off = json_of(&dsa(
+    let off = json_of(&pixel(
         &endpoint,
         "app-window com.example.player --below-title-bar off --json",
     ));
     assert_eq!(off["apps"][0]["below_title_bar"], false);
-    let listed = json_of(&dsa(&endpoint, "app-window --json"));
+    let listed = json_of(&pixel(&endpoint, "app-window --json"));
     assert_eq!(listed["apps"], serde_json::json!([]));
 }
 
 #[test]
 fn fr44_app_window_and_games_parse_the_keep_focus_switch() {
-    use dsa_cli::{AppWindowAction, GamesAction};
+    use pixel_cli::{AppWindowAction, GamesAction};
     assert_eq!(
         parse(&args("app-window com.ustwo.monumentvalley --keep-focus on"))
             .unwrap()
@@ -4126,39 +4126,39 @@ fn fr44_keep_game_focus_is_off_by_default_and_stored_with_the_window_settings() 
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
     // Off for an app the user set nothing for.
-    let none = json_of(&dsa(&endpoint, "app-window com.example.chess --json"));
+    let none = json_of(&pixel(&endpoint, "app-window com.example.chess --json"));
     assert_eq!(none["apps"][0]["keep_focus"], false);
     // Turned on, it is kept by the service (as across a restart, with the other window
     // settings), and the app's other settings stay.
-    let on = json_of(&dsa(
+    let on = json_of(&pixel(
         &endpoint,
         "app-window com.example.chess --keep-focus on --fixed-size on --json",
     ));
     assert_eq!(on["apps"][0]["keep_focus"], true);
     assert_eq!(on["apps"][0]["fixed_size"], true);
-    let kept = json_of(&dsa(
+    let kept = json_of(&pixel(
         &endpoint,
         "app-window com.example.chess --fixed-size off --json",
     ));
     assert_eq!(kept["apps"][0]["keep_focus"], true);
-    let output = dsa(&endpoint, "app-window com.example.chess");
+    let output = pixel(&endpoint, "app-window com.example.chess");
     assert!(
         stdout(&output).contains("keeps its focus while another app's window has it"),
         "{}",
         stdout(&output)
     );
-    // dsa games turns it off and on for the apps named.
-    let games = dsa(&endpoint, "games keep-focus off com.example.chess --json");
+    // pixel games turns it off and on for the apps named.
+    let games = pixel(&endpoint, "games keep-focus off com.example.chess --json");
     assert!(games.status.success(), "{}", stdout(&games));
     assert!(json_of(&games)["apps"].is_array());
-    let off = json_of(&dsa(&endpoint, "app-window --json"));
+    let off = json_of(&pixel(&endpoint, "app-window --json"));
     assert_eq!(off["apps"], serde_json::json!([]));
-    let games = dsa(
+    let games = pixel(
         &endpoint,
         "games keep-focus on com.example.chess com.example.notes --json",
     );
     assert!(games.status.success(), "{}", stdout(&games));
-    let both = json_of(&dsa(&endpoint, "app-window --json"));
+    let both = json_of(&pixel(&endpoint, "app-window --json"));
     assert_eq!(both["apps"][0]["package"], "com.example.chess");
     assert_eq!(both["apps"][0]["keep_focus"], true);
     assert_eq!(both["apps"][1]["package"], "com.example.notes");
@@ -4166,32 +4166,32 @@ fn fr44_keep_game_focus_is_off_by_default_and_stored_with_the_window_settings() 
 }
 
 #[test]
-fn fr4_dsa_app_window_shows_youtube_scales_the_system_way_by_default() {
+fn fr4_pixel_app_window_shows_youtube_scales_the_system_way_by_default() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
     // The settings apps learn the built-in list from here.
-    let none = json_of(&dsa(&endpoint, "app-window --json"));
+    let none = json_of(&pixel(&endpoint, "app-window --json"));
     assert_eq!(
         none["system_scaled_by_default"],
         serde_json::json!(["com.google.android.youtube"])
     );
-    // YouTube with no choice of the user's is shown scaled by DSA, and why.
-    let youtube = json_of(&dsa(
+    // YouTube with no choice of the user's is shown scaled by Pixel, and why.
+    let youtube = json_of(&pixel(
         &endpoint,
         "app-window com.google.android.youtube --json",
     ));
     assert_eq!(youtube["apps"][0]["dpi_scaling"], "auto");
     assert_eq!(youtube["apps"][0]["default_dpi_scaling"], "system");
-    let output = dsa(&endpoint, "app-window com.google.android.youtube");
+    let output = pixel(&endpoint, "app-window com.google.android.youtube");
     assert_eq!(
         stdout(&output).trim(),
         "com.google.android.youtube: resizable, opens at the size Android gives it, is scaled \
-         by DSA on another monitor (the default for this app, which breaks when its density \
+         by Pixel on another monitor (the default for this app, which breaks when its density \
          changes while it runs)"
     );
     // Any other app's default is its own way: the app way if it says it handles a change of
     // density, the system way if not.
-    let notes = json_of(&dsa(&endpoint, "app-window com.example.notes --json"));
+    let notes = json_of(&pixel(&endpoint, "app-window com.example.notes --json"));
     assert_eq!(notes["apps"][0]["default_dpi_scaling"], "auto");
 }
 
@@ -4199,12 +4199,12 @@ fn fr4_dsa_app_window_shows_youtube_scales_the_system_way_by_default() {
 fn fr4_the_users_choice_wins_over_the_built_in_list() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
-    let set = json_of(&dsa(
+    let set = json_of(&pixel(
         &endpoint,
         "app-window com.google.android.youtube --dpi-scaling app --json",
     ));
     assert_eq!(set["apps"][0]["dpi_scaling"], "app");
-    let output = dsa(&endpoint, "app-window com.google.android.youtube");
+    let output = pixel(&endpoint, "app-window com.google.android.youtube");
     assert_eq!(
         stdout(&output).trim(),
         "com.google.android.youtube: resizable, opens at the size Android gives it, redraws at \
@@ -4214,8 +4214,8 @@ fn fr4_the_users_choice_wins_over_the_built_in_list() {
 
 #[test]
 fn fr30_an_apps_full_screen_choice_wins_over_the_default() {
-    use dsa_cli::AppWindowAction;
-    use dsa_host_core::app_windows::FullScreenPlace;
+    use pixel_cli::AppWindowAction;
+    use pixel_host_core::app_windows::FullScreenPlace;
     assert_eq!(
         parse(&args(
             "app-window com.example.video --fullscreen window --immersive SCREEN"
@@ -4238,37 +4238,37 @@ fn fr30_an_apps_full_screen_choice_wins_over_the_default() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = settings_service(listener);
     // Without a choice, a clear request fills the screen and bars hidden alone stays inside.
-    let none = json_of(&dsa(&endpoint, "app-window --json"));
+    let none = json_of(&pixel(&endpoint, "app-window --json"));
     assert_eq!(none["defaults"]["fullscreen"], "screen");
     assert_eq!(none["defaults"]["immersive"], "window");
-    let set = json_of(&dsa(
+    let set = json_of(&pixel(
         &endpoint,
         "app-window com.example.video --fullscreen window --json",
     ));
     assert_eq!(set["apps"][0]["fullscreen"], "window");
     assert_eq!(set["apps"][0]["immersive"], "default");
-    let output = dsa(&endpoint, "app-window com.example.video");
+    let output = pixel(&endpoint, "app-window com.example.video");
     assert!(
         stdout(&output).contains("full screen inside its window"),
         "{}",
         stdout(&output)
     );
     // The default for every app is a setting of its own.
-    let changed = json_of(&dsa(&endpoint, "settings set app-immersive screen --json"));
+    let changed = json_of(&pixel(&endpoint, "settings set app-immersive screen --json"));
     assert_eq!(changed["app_immersive"], "screen");
     assert_eq!(changed["app_fullscreen"], "screen");
-    let listed = json_of(&dsa(&endpoint, "app-window --json"));
+    let listed = json_of(&pixel(&endpoint, "app-window --json"));
     assert_eq!(listed["defaults"]["immersive"], "screen");
     assert_eq!(listed["apps"][0]["fullscreen"], "window");
-    let refused = dsa(&endpoint, "settings set app-fullscreen monitor");
+    let refused = pixel(&endpoint, "settings set app-fullscreen monitor");
     assert!(!refused.status.success());
     // Following the default again is the defaults: the entry goes.
-    let back = json_of(&dsa(
+    let back = json_of(&pixel(
         &endpoint,
         "app-window com.example.video --fullscreen default --json",
     ));
     assert_eq!(back["apps"][0]["fullscreen"], "default");
-    let none = json_of(&dsa(&endpoint, "app-window --json"));
+    let none = json_of(&pixel(&endpoint, "app-window --json"));
     assert_eq!(none["apps"], serde_json::json!([]));
 }
 
@@ -4287,11 +4287,11 @@ fn fr31_there_is_no_run_mode_setting_to_stop_an_idle_android() {
 }
 
 #[test]
-fn fr31_dsa_reset_data_says_what_is_lost_and_resets_only_with_yes() {
-    use dsa_host_core::data_reset::TemplateDataDisk;
-    use dsa_host_core::host_api::HostApiService;
+fn fr31_pixel_reset_data_says_what_is_lost_and_resets_only_with_yes() {
+    use pixel_host_core::data_reset::TemplateDataDisk;
+    use pixel_host_core::host_api::HostApiService;
     let ((listener, _, user), endpoint) = local_pair();
-    let dir = std::env::temp_dir().join(format!("dsa-cli-reset-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("pixel-cli-reset-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let disk = dir.join(format!("{}.vhdx", user.replace([':', '\\', '/'], "_")));
@@ -4309,7 +4309,7 @@ fn fr31_dsa_reset_data_says_what_is_lost_and_resets_only_with_yes() {
         .with_data_reset(Arc::new(reset));
     let _service = RunningService::start_service(listener, service);
 
-    let asked = dsa(&endpoint, "reset-data");
+    let asked = pixel(&endpoint, "reset-data");
     assert!(!asked.status.success());
     let warning = stderr(&asked);
     assert!(warning.contains("every app you installed"), "{warning}");
@@ -4321,7 +4321,7 @@ fn fr31_dsa_reset_data_says_what_is_lost_and_resets_only_with_yes() {
         "nothing was reset"
     );
 
-    let json = json_of(&dsa(&endpoint, "reset-data --yes --json"));
+    let json = json_of(&pixel(&endpoint, "reset-data --yes --json"));
     assert_eq!(json["reset"], true);
     assert_eq!(std::fs::read(&disk).unwrap(), b"fresh");
     assert_eq!(
@@ -4334,22 +4334,22 @@ fn fr31_dsa_reset_data_says_what_is_lost_and_resets_only_with_yes() {
 #[test]
 fn fr29_android_files_open_as_a_dav_location_on_linux() {
     assert_eq!(
-        dsa_cli::dav_location("http://127.0.0.1:50000/token/"),
+        pixel_cli::dav_location("http://127.0.0.1:50000/token/"),
         "dav://127.0.0.1:50000/token/"
     );
-    assert_eq!(dsa_cli::dav_location("dav://a/"), "dav://a/");
+    assert_eq!(pixel_cli::dav_location("dav://a/"), "dav://a/");
     #[cfg(target_os = "linux")]
     assert_eq!(
-        dsa_cli::files_path("http://127.0.0.1:50000/token/"),
+        pixel_cli::files_path("http://127.0.0.1:50000/token/"),
         "dav://127.0.0.1:50000/token/"
     );
 }
 
 #[test]
 fn fr15_settings_say_where_program_updates_come_from() {
-    use dsa_host_core::host_api::{ServiceFacts, SettingsReport};
+    use pixel_host_core::host_api::{ServiceFacts, SettingsReport};
     let report = SettingsReport {
-        settings: dsa_host_core::settings::Settings::default(),
+        settings: pixel_host_core::settings::Settings::default(),
         facts: ServiceFacts {
             version: "0.0.9".into(),
             log_dir: None,
@@ -4365,7 +4365,7 @@ fn fr15_settings_say_where_program_updates_come_from() {
         adb_shell_root: String::new(),
         imported_certificates: Vec::new(),
     };
-    let text = dsa_cli::describe_settings(&report);
+    let text = pixel_cli::describe_settings(&report);
     let line = text
         .lines()
         .find(|line| line.starts_with("Program updates:"))
@@ -4379,14 +4379,14 @@ fn fr15_settings_say_where_program_updates_come_from() {
 
 /// Android versions kept in memory: 17 runs, and 16 can be chosen.
 #[derive(Default)]
-struct FakeVersions(std::sync::Mutex<dsa_host_core::update::versions::Channel>);
+struct FakeVersions(std::sync::Mutex<pixel_host_core::update::versions::Channel>);
 
-impl dsa_host_core::update::versions::AndroidVersions for FakeVersions {
+impl pixel_host_core::update::versions::AndroidVersions for FakeVersions {
     fn needs_administrator(&self) -> bool {
         false
     }
-    fn report(&self) -> Result<dsa_host_core::update::versions::VersionReport, String> {
-        use dsa_host_core::update::versions::{target_major, VersionReport};
+    fn report(&self) -> Result<pixel_host_core::update::versions::VersionReport, String> {
+        use pixel_host_core::update::versions::{target_major, VersionReport};
         let channel = *self.0.lock().unwrap();
         Ok(VersionReport {
             version: "17.0.0-16373615-8".into(),
@@ -4404,13 +4404,13 @@ impl dsa_host_core::update::versions::AndroidVersions for FakeVersions {
     }
     fn choose(
         &self,
-        channel: dsa_host_core::update::versions::Channel,
+        channel: pixel_host_core::update::versions::Channel,
         erase_data: bool,
     ) -> Result<
-        dsa_host_core::update::versions::VersionReport,
-        dsa_host_core::update::versions::ChooseError,
+        pixel_host_core::update::versions::VersionReport,
+        pixel_host_core::update::versions::ChooseError,
     > {
-        use dsa_host_core::update::versions::{Channel, ChooseError};
+        use pixel_host_core::update::versions::{Channel, ChooseError};
         if channel == Channel::Major(16) && !erase_data {
             return Err(ChooseError::DataWouldBeLost("16 is older".into()));
         }
@@ -4420,28 +4420,28 @@ impl dsa_host_core::update::versions::AndroidVersions for FakeVersions {
 }
 
 #[test]
-fn fr14_dsa_android_shows_the_version_and_moves_down_only_with_erase_data() {
-    use dsa_host_core::host_api::HostApiService;
-    use dsa_host_core::update::versions::Channel;
+fn fr14_pixel_android_shows_the_version_and_moves_down_only_with_erase_data() {
+    use pixel_host_core::host_api::HostApiService;
+    use pixel_host_core::update::versions::Channel;
     let ((listener, _, _), endpoint) = local_pair();
     let service = HostApiService::new(Arc::new(FakeAndroids::default()), "test service")
         .with_android_versions(Arc::new(FakeVersions::default()));
     let _service = RunningService::start_service(listener, service);
 
-    let shown = stdout(&dsa(&endpoint, "android version"));
+    let shown = stdout(&pixel(&endpoint, "android version"));
     assert!(shown.contains("Android 17 (17.0.0-16373615-8)"), "{shown}");
     assert!(shown.contains("security patch 2026-06-05"), "{shown}");
     assert!(shown.contains("Supported: Android 16, 17"), "{shown}");
-    let json = json_of(&dsa(&endpoint, "android --json"));
+    let json = json_of(&pixel(&endpoint, "android --json"));
     assert_eq!(json["android_major"], 17);
     assert_eq!(json["channel"], "latest");
 
-    let refused = dsa(&endpoint, "android use 16");
+    let refused = pixel(&endpoint, "android use 16");
     assert!(!refused.status.success());
     let warning = stderr(&refused);
     assert!(warning.contains("accounts"), "{warning}");
     assert!(warning.contains("--erase-data"), "{warning}");
-    let moved = json_of(&dsa(&endpoint, "android use 16 --erase-data --json"));
+    let moved = json_of(&pixel(&endpoint, "android use 16 --erase-data --json"));
     assert_eq!(moved["channel"], "16");
     assert_eq!(moved["target_major"], 16);
 
@@ -4455,12 +4455,12 @@ fn fr14_dsa_android_shows_the_version_and_moves_down_only_with_erase_data() {
 /// Android versions of an installation that bundled no image and has none yet.
 struct NoImageVersions;
 
-impl dsa_host_core::update::versions::AndroidVersions for NoImageVersions {
+impl pixel_host_core::update::versions::AndroidVersions for NoImageVersions {
     fn needs_administrator(&self) -> bool {
         false
     }
-    fn report(&self) -> Result<dsa_host_core::update::versions::VersionReport, String> {
-        use dsa_host_core::update::versions::{Channel, VersionReport};
+    fn report(&self) -> Result<pixel_host_core::update::versions::VersionReport, String> {
+        use pixel_host_core::update::versions::{Channel, VersionReport};
         Ok(VersionReport {
             version: "none".into(),
             android_major: 0,
@@ -4477,26 +4477,26 @@ impl dsa_host_core::update::versions::AndroidVersions for NoImageVersions {
     }
     fn choose(
         &self,
-        _: dsa_host_core::update::versions::Channel,
+        _: pixel_host_core::update::versions::Channel,
         _: bool,
     ) -> Result<
-        dsa_host_core::update::versions::VersionReport,
-        dsa_host_core::update::versions::ChooseError,
+        pixel_host_core::update::versions::VersionReport,
+        pixel_host_core::update::versions::ChooseError,
     > {
         self.report()
-            .map_err(dsa_host_core::update::versions::ChooseError::Store)
+            .map_err(pixel_host_core::update::versions::ChooseError::Store)
     }
 }
 
 #[test]
-fn fr14_dsa_android_version_with_no_image_says_none_is_installed() {
-    use dsa_host_core::host_api::HostApiService;
+fn fr14_pixel_android_version_with_no_image_says_none_is_installed() {
+    use pixel_host_core::host_api::HostApiService;
     let ((listener, _, _), endpoint) = local_pair();
     let service = HostApiService::new(Arc::new(FakeAndroids::default()), "test service")
         .with_android_versions(Arc::new(NoImageVersions));
     let _service = RunningService::start_service(listener, service);
 
-    let shown = stdout(&dsa(&endpoint, "android version"));
+    let shown = stdout(&pixel(&endpoint, "android version"));
     assert!(
         shown.starts_with("No Android image is installed\n"),
         "{shown}"
@@ -4508,7 +4508,7 @@ fn fr14_dsa_android_version_with_no_image_says_none_is_installed() {
 }
 
 #[test]
-fn fr14_dsa_android_install_image_takes_the_folder_and_refuses_one_without_a_list() {
+fn fr14_pixel_android_install_image_takes_the_folder_and_refuses_one_without_a_list() {
     let parsed = parse(&args("android install-image dev-build")).unwrap();
     assert_eq!(parsed.command, Cmd::AndroidInstallImage);
     assert_eq!(
@@ -4524,7 +4524,7 @@ fn fr14_dsa_android_install_image_takes_the_folder_and_refuses_one_without_a_lis
     let empty = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
         .join(format!("install-image-empty-{}", std::process::id()));
     std::fs::create_dir_all(&empty).unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_dsa"))
+    let output = Command::new(env!("CARGO_BIN_EXE_pixel"))
         .arg("android")
         .arg("install-image")
         .arg(&empty)
@@ -4537,8 +4537,8 @@ fn fr14_dsa_android_install_image_takes_the_folder_and_refuses_one_without_a_lis
 
 #[test]
 fn fr14_a_downloaded_image_is_applied_without_the_user_restarting() {
-    use dsa_host_core::host_api::{HostApiService, ServiceFacts};
-    use dsa_host_core::settings::MemorySettings;
+    use pixel_host_core::host_api::{HostApiService, ServiceFacts};
+    use pixel_host_core::settings::MemorySettings;
     let ((listener, _, user), endpoint) = local_pair();
     let androids = Arc::new(FakeAndroids::default());
     let service = HostApiService::new(androids.clone(), "test service")
@@ -4558,15 +4558,15 @@ fn fr14_a_downloaded_image_is_applied_without_the_user_restarting() {
 
     // The setting is on by default, and the user's Android follows a change at once.
     assert_eq!(
-        json_of(&dsa(&endpoint, "settings --json"))["image_auto_restart"],
+        json_of(&pixel(&endpoint, "settings --json"))["image_auto_restart"],
         true
     );
-    let shown = stdout(&dsa(&endpoint, "settings"));
+    let shown = stdout(&pixel(&endpoint, "settings"));
     assert!(
         shown.contains("Restart into a downloaded Android image by itself: on"),
         "{shown}"
     );
-    let changed = json_of(&dsa(
+    let changed = json_of(&pixel(
         &endpoint,
         "settings set image-auto-restart off --json",
     ));
@@ -4575,20 +4575,20 @@ fn fr14_a_downloaded_image_is_applied_without_the_user_restarting() {
     assert_eq!(*android.image_auto_restart.lock().unwrap(), [false]);
     assert!(parse(&args("settings set image-auto-restart maybe")).is_err());
 
-    // Nothing waits: `dsa android restart` says so and restarts nothing.
-    let json = json_of(&dsa(&endpoint, "android --json"));
+    // Nothing waits: `pixel android restart` says so and restarts nothing.
+    let json = json_of(&pixel(&endpoint, "android --json"));
     assert_eq!(json["restart_pending"], serde_json::Value::Null);
-    let nothing = json_of(&dsa(&endpoint, "android restart --json"));
+    let nothing = json_of(&pixel(&endpoint, "android restart --json"));
     assert_eq!(nothing["restarting"], serde_json::Value::Null);
     assert!(android.restarted_into.lock().unwrap().is_empty());
 
     // An image waits: the version report says which, and the restart applies it.
     *android.restart_pending.lock().unwrap() = Some("17.0.0-16373615-9".into());
-    let json = json_of(&dsa(&endpoint, "android version --json"));
+    let json = json_of(&pixel(&endpoint, "android version --json"));
     assert_eq!(json["restart_pending"], "17.0.0-16373615-9");
-    let shown = stdout(&dsa(&endpoint, "android version"));
-    assert!(shown.contains("dsa android restart"), "{shown}");
-    let restart = dsa(&endpoint, "android restart");
+    let shown = stdout(&pixel(&endpoint, "android version"));
+    assert!(shown.contains("pixel android restart"), "{shown}");
+    let restart = pixel(&endpoint, "android restart");
     assert!(restart.status.success(), "{}", stderr(&restart));
     assert!(
         stdout(&restart).contains("17.0.0-16373615-9"),
@@ -4606,7 +4606,7 @@ fn fr14_a_downloaded_image_is_applied_without_the_user_restarting() {
 }
 
 #[test]
-fn fr36_dsa_backup_commands_are_parsed() {
+fn fr36_pixel_backup_commands_are_parsed() {
     assert_eq!(parse(&args("backup")).unwrap().command, Cmd::BackupStatus);
     assert_eq!(
         parse(&args("backup --json")).unwrap().command,
@@ -4642,38 +4642,38 @@ fn fr36_dsa_backup_commands_are_parsed() {
 }
 
 #[test]
-fn fr36_dsa_backup_says_backup_is_off_and_offers_to_delete_what_is_kept() {
-    let off = dsa_host_core::backup::BackupReport {
-        folder: "C:\\Users\\ada\\DSA Backup".into(),
+fn fr36_pixel_backup_says_backup_is_off_and_offers_to_delete_what_is_kept() {
+    let off = pixel_host_core::backup::BackupReport {
+        folder: "C:\\Users\\ada\\Pixel Backup".into(),
         ..Default::default()
     };
-    let text = dsa_cli::describe_backup(Cmd::BackupStatus, &off);
+    let text = pixel_cli::describe_backup(Cmd::BackupStatus, &off);
     assert!(text.contains("Backup: off"), "{text}");
-    assert!(text.contains("dsa backup on"), "{text}");
+    assert!(text.contains("pixel backup on"), "{text}");
     assert!(text.contains("second copy"), "{text}");
-    let kept = dsa_host_core::backup::BackupReport {
+    let kept = pixel_host_core::backup::BackupReport {
         packages: 4,
         size: 3 * 1024 * 1024,
         ..off.clone()
     };
-    let text = dsa_cli::describe_backup(Cmd::BackupOff, &kept);
+    let text = pixel_cli::describe_backup(Cmd::BackupOff, &kept);
     assert!(text.contains("still kept"), "{text}");
     assert!(text.contains("--delete-backups"), "{text}");
-    let text = dsa_cli::describe_backup(Cmd::BackupOff, &off);
+    let text = pixel_cli::describe_backup(Cmd::BackupOff, &off);
     assert!(text.contains("no backups are kept"), "{text}");
-    let on = dsa_host_core::backup::BackupReport {
+    let on = pixel_host_core::backup::BackupReport {
         enabled: true,
         available: true,
         ..off
     };
-    assert!(dsa_cli::describe_backup(Cmd::BackupOn, &on).contains("Backup is on"));
-    assert_eq!(dsa_cli::backup_json(&on, None)["enabled"], true);
+    assert!(pixel_cli::describe_backup(Cmd::BackupOn, &on).contains("Backup is on"));
+    assert_eq!(pixel_cli::backup_json(&on, None)["enabled"], true);
 }
 
 #[test]
-fn fr36_dsa_status_says_what_seals_the_keymint_root_key() {
-    use dsa_host_core::host_keys::KeyProtection;
-    use dsa_host_core::session::KeyMintKeyState;
+fn fr36_pixel_status_says_what_seals_the_keymint_root_key() {
+    use pixel_host_core::host_keys::KeyProtection;
+    use pixel_host_core::session::KeyMintKeyState;
     let tpm = KeyMintKeyState {
         protection: Some(KeyProtection {
             sealed_by: "tpm".into(),
@@ -4683,9 +4683,9 @@ fn fr36_dsa_status_says_what_seals_the_keymint_root_key() {
         }),
         problem: String::new(),
     };
-    let text = dsa_cli::describe_keymint_key(&tpm);
+    let text = pixel_cli::describe_keymint_key(&tpm);
     assert!(text.contains("sealed by the computer's TPM 2.0"), "{text}");
-    let json = dsa_cli::keymint_key_json(&tpm);
+    let json = pixel_cli::keymint_key_json(&tpm);
     assert_eq!(json["sealed_by"], "tpm");
     assert_eq!(json["hardware"], true);
     assert_eq!(json["kept"], true);
@@ -4699,7 +4699,7 @@ fn fr36_dsa_status_says_what_seals_the_keymint_root_key() {
         }),
         problem: "the TPM is locked out".into(),
     };
-    let text = dsa_cli::describe_keymint_key(&dpapi);
+    let text = pixel_cli::describe_keymint_key(&dpapi);
     assert!(
         text.contains("kept by DPAPI under your account only"),
         "{text}"
@@ -4707,25 +4707,25 @@ fn fr36_dsa_status_says_what_seals_the_keymint_root_key() {
     assert!(text.contains("this computer has no TPM"), "{text}");
     assert!(text.contains("the TPM is locked out"), "{text}");
     let none = KeyMintKeyState::default();
-    assert!(dsa_cli::describe_keymint_key(&none).contains("no root key yet"));
-    assert_eq!(dsa_cli::keymint_key_json(&none)["kept"], false);
+    assert!(pixel_cli::describe_keymint_key(&none).contains("no root key yet"));
+    assert_eq!(pixel_cli::keymint_key_json(&none)["kept"], false);
 }
 
 #[test]
-fn fr36_dsa_backup_describes_where_the_backup_stands() {
-    let report = dsa_host_core::backup::BackupReport {
+fn fr36_pixel_backup_describes_where_the_backup_stands() {
+    let report = pixel_host_core::backup::BackupReport {
         available: true,
-        folder: "C:\\Users\\ada\\DSA Backup".into(),
+        folder: "C:\\Users\\ada\\Pixel Backup".into(),
         last_backup_ms: 86_400_000 * 365,
         packages: 3,
         size: 5 * 1024 * 1024,
         ..Default::default()
     };
-    let text = dsa_cli::describe_backup(Cmd::BackupStatus, &report);
-    assert!(text.contains("DSA Backup"), "{text}");
+    let text = pixel_cli::describe_backup(Cmd::BackupStatus, &report);
+    assert!(text.contains("Pixel Backup"), "{text}");
     assert!(text.contains("1971-01-01 00:00 UTC"), "{text}");
     assert!(text.contains("Apps: 3 (5 MiB"), "{text}");
-    let json = dsa_cli::backup_json(&report, None);
+    let json = pixel_cli::backup_json(&report, None);
     assert_eq!(json["packages"], 3);
     assert_eq!(json["available"], true);
 }
@@ -4752,7 +4752,7 @@ fn fr32_dsa_gapps_commands_are_parsed() {
 }
 
 #[test]
-fn fr43_dsa_stores_install_names_one_of_three_stores() {
+fn fr43_pixel_stores_install_names_one_of_three_stores() {
     assert_eq!(parse(&args("stores")).unwrap().command, Cmd::StoresStatus);
     assert_eq!(
         parse(&args("stores --json")).unwrap().command,
@@ -4775,14 +4775,14 @@ fn fr43_dsa_stores_install_names_one_of_three_stores() {
 }
 
 #[test]
-fn fr43_dsa_stores_json_lists_every_store_with_its_state() {
-    use dsa_host_core::alt_stores;
-    let app = dsa_host_core::tasks::AppInfo {
+fn fr43_pixel_stores_json_lists_every_store_with_its_state() {
+    use pixel_host_core::alt_stores;
+    let app = pixel_host_core::tasks::AppInfo {
         package_name: "com.aurora.store".into(),
         version_name: "4.8.4".into(),
         ..Default::default()
     };
-    let json = dsa_cli::stores_json(&alt_stores::states(&[app]));
+    let json = pixel_cli::stores_json(&alt_stores::states(&[app]));
     let stores = json["stores"].as_array().unwrap();
     let ids: Vec<&str> = stores.iter().map(|s| s["id"].as_str().unwrap()).collect();
     assert_eq!(ids, ["onestore", "aurora", "fdroid"]);
@@ -4795,7 +4795,7 @@ fn fr43_dsa_stores_json_lists_every_store_with_its_state() {
 /// LiteGapps' file host, from memory: one x86_64 build for API level 36.
 struct FakeLiteGapps(std::collections::HashMap<String, Vec<u8>>);
 
-impl dsa_host_core::update::store::Fetch for FakeLiteGapps {
+impl pixel_host_core::update::store::Fetch for FakeLiteGapps {
     fn fetch(&self, url: &str, out: &mut dyn std::io::Write) -> Result<u64, String> {
         let body = self.0.get(url).ok_or_else(|| format!("404 for {url}"))?;
         out.write_all(body).map_err(|e| e.to_string())?;
@@ -4803,10 +4803,10 @@ impl dsa_host_core::update::store::Fetch for FakeLiteGapps {
     }
 }
 
-fn gapps_service(listener: Box<dyn dsa_transport::local::LocalListener>) -> RunningService {
-    use dsa_host_core::gapps::{listing, md5, package, Source};
-    use dsa_host_core::host_api::{HostApiService, ServiceFacts};
-    use dsa_host_core::settings::MemorySettings;
+fn gapps_service(listener: Box<dyn pixel_transport::local::LocalListener>) -> RunningService {
+    use pixel_host_core::gapps::{listing, md5, package, Source};
+    use pixel_host_core::host_api::{HostApiService, ServiceFacts};
+    use pixel_host_core::settings::MemorySettings;
     let project = "https://litegapps.test/projects/litegapps";
     let path =
         "/litegapps/x86_64/36/core/2026-10-01/LiteGapps-core-x86_64-16.0-20261001-official.zip";
@@ -4825,7 +4825,7 @@ fn gapps_service(listener: Box<dyn dsa_transport::local::LocalListener>) -> Runn
         ),
         (format!("{project}/files{path}/download"), zip),
     ]));
-    let work = std::env::temp_dir().join(format!("dsa-cli-gapps-{}", std::process::id()));
+    let work = std::env::temp_dir().join(format!("pixel-cli-gapps-{}", std::process::id()));
     let service = HostApiService::new(Arc::new(FakeAndroids::default()), "test service")
         .with_settings(Arc::new(MemorySettings::default()), ServiceFacts::default())
         .with_gapps(Source::new(Arc::new(host), work).with_project(project))
@@ -4834,10 +4834,10 @@ fn gapps_service(listener: Box<dyn dsa_transport::local::LocalListener>) -> Runn
 }
 
 #[test]
-fn fr32_dsa_installs_reports_and_removes_google_play() {
+fn fr32_pixel_installs_reports_and_removes_google_play() {
     let ((listener, _, _), endpoint) = local_pair();
     let _service = gapps_service(listener);
-    let none = json_of(&dsa(&endpoint, "gapps --json"));
+    let none = json_of(&pixel(&endpoint, "gapps --json"));
     assert!(none["package"].is_null());
     assert_eq!(none["installed"], false);
     assert!(none["android"].is_null(), "Android is not running yet");
@@ -4846,7 +4846,7 @@ fn fr32_dsa_installs_reports_and_removes_google_play() {
         "https://www.google.com/android/uncertified/"
     );
 
-    let installed = json_of(&dsa(&endpoint, "gapps install --json"));
+    let installed = json_of(&pixel(&endpoint, "gapps install --json"));
     assert_eq!(installed["package"]["variant"], "core");
     assert_eq!(installed["package"]["version"], "20261001");
     assert_eq!(installed["package"]["android_version"], "16.0");
@@ -4855,7 +4855,7 @@ fn fr32_dsa_installs_reports_and_removes_google_play() {
     assert_eq!(installed["android"]["installed"], true);
     assert_eq!(installed["android"]["active"], false);
     assert_eq!(installed["restart_needed"], true);
-    let text = stdout(&dsa(&endpoint, "gapps status"));
+    let text = stdout(&pixel(&endpoint, "gapps status"));
     assert!(
         text.contains("Google Play: LiteGapps core 20261001 for Android 16.0 (x86_64)"),
         "{text}"
@@ -4863,7 +4863,7 @@ fn fr32_dsa_installs_reports_and_removes_google_play() {
     assert!(text.contains("Restart Android"), "{text}");
     assert!(text.contains("google.com/android/uncertified"), "{text}");
 
-    let removed = json_of(&dsa(&endpoint, "gapps remove --json"));
+    let removed = json_of(&pixel(&endpoint, "gapps remove --json"));
     assert!(removed["package"].is_null());
     assert_eq!(removed["android"]["installed"], false);
     assert_eq!(removed["restart_needed"], false);
@@ -4872,12 +4872,12 @@ fn fr32_dsa_installs_reports_and_removes_google_play() {
 #[test]
 fn fr32_dsa_gapps_remove_works_while_android_is_stopped_and_starts_nothing() {
     // An Android that Google's apps keep from starting is exactly when they must go.
-    use dsa_host_core::gapps::GappsPackage;
-    use dsa_host_core::host_api::{HostApiService, ServiceFacts};
-    use dsa_host_core::settings::{MemorySettings, SettingsStore};
+    use pixel_host_core::gapps::GappsPackage;
+    use pixel_host_core::host_api::{HostApiService, ServiceFacts};
+    use pixel_host_core::settings::{MemorySettings, SettingsStore};
     let ((listener, _, user), endpoint) = local_pair();
     let store = Arc::new(MemorySettings::default());
-    // What 0.2.0 recorded, from an image this DSA no longer lays over.
+    // What 0.2.0 recorded, from an image this Pixel no longer lays over.
     let old = GappsPackage {
         variant: "core".into(),
         version: "20261001".into(),
@@ -4891,38 +4891,38 @@ fn fr32_dsa_gapps_remove_works_while_android_is_stopped_and_starts_nothing() {
     };
     store.set_gapps(&user, Some(&old)).unwrap();
     let androids = Arc::new(FakeAndroids::default());
-    let work = std::env::temp_dir().join(format!("dsa-cli-gapps-stopped-{}", std::process::id()));
+    let work = std::env::temp_dir().join(format!("pixel-cli-gapps-stopped-{}", std::process::id()));
     let service = HostApiService::new(androids.clone(), "test service")
         .with_settings(store.clone(), ServiceFacts::default())
-        .with_gapps(dsa_host_core::gapps::Source::new(
+        .with_gapps(pixel_host_core::gapps::Source::new(
             Arc::new(FakeLiteGapps(Default::default())),
             work,
         ));
     let _service = RunningService::start_service(listener, service);
 
-    let status = json_of(&dsa(&endpoint, "gapps --json"));
+    let status = json_of(&pixel(&endpoint, "gapps --json"));
     assert_eq!(status["reinstall_needed"], true);
     assert_eq!(status["package"]["image_format"], 0);
-    let text = stdout(&dsa(&endpoint, "gapps status"));
+    let text = stdout(&pixel(&endpoint, "gapps status"));
     assert!(text.contains("Install Google Play again"), "{text}");
     assert!(!text.contains("Restart Android"), "{text}");
 
-    let removed = json_of(&dsa(&endpoint, "gapps remove --json"));
+    let removed = json_of(&pixel(&endpoint, "gapps remove --json"));
     assert!(removed["package"].is_null());
     assert!(removed["android"].is_null(), "Android was not started");
     assert_eq!(removed["reinstall_needed"], false);
     assert_eq!(store.gapps(&user).unwrap(), None);
-    let state = json_of(&dsa(&endpoint, "status --json"));
+    let state = json_of(&pixel(&endpoint, "status --json"));
     assert_eq!(state["state"], "Stopped", "{state}");
-    let text = stdout(&dsa(&endpoint, "gapps remove"));
+    let text = stdout(&pixel(&endpoint, "gapps remove"));
     assert!(text.contains("from its next start"), "{text}");
 }
 
 #[test]
-fn fr15_dsa_settings_chooses_whether_to_take_prereleases() {
-    use dsa_cli::Change;
+fn fr15_pixel_settings_chooses_whether_to_take_prereleases() {
+    use pixel_cli::Change;
     let parse = |line: &str| {
-        dsa_cli::parse(&line.split(' ').map(str::to_string).collect::<Vec<_>>())
+        pixel_cli::parse(&line.split(' ').map(str::to_string).collect::<Vec<_>>())
             .unwrap()
             .change
     };
@@ -4934,7 +4934,7 @@ fn fr15_dsa_settings_chooses_whether_to_take_prereleases() {
         parse("settings set prerelease-updates off"),
         Some(Change::PrereleaseUpdates(false))
     );
-    assert!(dsa_cli::parse(
+    assert!(pixel_cli::parse(
         &"settings set prerelease-updates later"
             .split(' ')
             .map(str::to_string)
@@ -4942,9 +4942,9 @@ fn fr15_dsa_settings_chooses_whether_to_take_prereleases() {
     )
     .is_err());
 
-    use dsa_host_core::host_api::{ServiceFacts, SettingsReport};
+    use pixel_host_core::host_api::{ServiceFacts, SettingsReport};
     let report = |prereleases: bool, available: bool| SettingsReport {
-        settings: dsa_host_core::settings::Settings {
+        settings: pixel_host_core::settings::Settings {
             prerelease_updates: prereleases,
             ..Default::default()
         },
@@ -4962,7 +4962,7 @@ fn fr15_dsa_settings_chooses_whether_to_take_prereleases() {
         imported_certificates: Vec::new(),
     };
     let channel_line = |report: &SettingsReport| {
-        dsa_cli::describe_settings(report)
+        pixel_cli::describe_settings(report)
             .lines()
             .find(|line| line.starts_with("Update channel:"))
             .expect("an update channel line")
@@ -4973,17 +4973,17 @@ fn fr15_dsa_settings_chooses_whether_to_take_prereleases() {
     let line = channel_line(&report(false, true));
     assert!(line.starts_with("Update channel: stable"), "{line}");
     let line = channel_line(&report(false, false));
-    assert!(line.contains("does not update DSA"), "{line}");
-    let json = dsa_cli::settings_json(&report(true, true));
+    assert!(line.contains("does not update Pixel"), "{line}");
+    let json = pixel_cli::settings_json(&report(true, true));
     assert_eq!(json["prerelease_updates"], true);
     assert_eq!(json["update_channel_available"], true);
 }
 
 #[test]
 fn fr35_the_settings_apps_read_root_elevation_and_each_apps_level() {
-    use dsa_host_core::host_api::{ServiceFacts, SettingsReport};
+    use pixel_host_core::host_api::{ServiceFacts, SettingsReport};
     let report = SettingsReport {
-        settings: dsa_host_core::settings::Settings {
+        settings: pixel_host_core::settings::Settings {
             root_elevation: true,
             ..Default::default()
         },
@@ -4995,8 +4995,8 @@ fn fr35_the_settings_apps_read_root_elevation_and_each_apps_level() {
         adb_shell_root: String::new(),
         imported_certificates: Vec::new(),
     };
-    assert_eq!(dsa_cli::settings_json(&report)["root_elevation"], true);
-    let line = dsa_cli::describe_settings(&report)
+    assert_eq!(pixel_cli::settings_json(&report)["root_elevation"], true);
+    let line = pixel_cli::describe_settings(&report)
         .lines()
         .find(|line| line.starts_with("Root elevation:"))
         .expect("a root elevation line")
@@ -5005,13 +5005,13 @@ fn fr35_the_settings_apps_read_root_elevation_and_each_apps_level() {
     assert!(line.contains("next start of Android"), "{line}");
 
     for level in ["off", "ask", "remember", "unavailable"] {
-        let app = dsa_host_core::tasks::AppInfo {
+        let app = pixel_host_core::tasks::AppInfo {
             package_name: "com.example.backup".into(),
             root: level.into(),
             ..Default::default()
         };
-        assert_eq!(dsa_cli::app_json(&app, false)["root"], level);
-        let described = dsa_cli::describe_app(&app);
+        assert_eq!(pixel_cli::app_json(&app, false)["root"], level);
+        let described = pixel_cli::describe_app(&app);
         let root = described
             .lines()
             .find(|line| line.starts_with("Root: "))

@@ -2,13 +2,13 @@
 
 [English](../memory.md) · [한국어](../ko/memory.md) · [日本語](../ja/memory.md) · [简体中文](../zh-CN/memory.md) · [繁體中文](../zh-TW/memory.md) · [Español](../es/memory.md) · **Français** · [Deutsch](../de/memory.md) · [Português (Brasil)](../pt-BR/memory.md) · [Русский](../ru/memory.md) · [Italiano](../it/memory.md) · [Tiếng Việt](../vi/memory.md) · [Bahasa Indonesia](../id/memory.md) · [Türkçe](../tr/memory.md)
 
-Desktop Subsystem for Android™ (DSA) rend la mémoire à votre PC pendant qu'Android tourne, et
+Pixel for Windows (Pixel) rend la mémoire à votre PC pendant qu'Android tourne, et
 pas seulement quand il s'arrête. Il n'y a rien à configurer pour cela. Cette page explique ce
 qui se passe et comment l'observer.
 
 ## Voir combien de mémoire Android utilise
 
-Ouvrez la page **Memory** (mémoire) de DSA Settings, ou exécutez `dsa memory`. Les deux
+Ouvrez la page **Memory** (mémoire) de Pixel Settings, ou exécutez `pixel memory`. Les deux
 affichent :
 
 - **On this PC** (sur ce PC) : ce que la machine virtuelle d'Android, le gestionnaire de
@@ -24,7 +24,7 @@ d'Android s'éteint et Android passe en Doze, comme un téléphone dans une poch
 
 - Les notifications, les alarmes et les widgets continuent de fonctionner en Doze. Le
   processeur se repose entre-temps.
-- `dsa status` indique `Dozing`. La page **General** (général) de DSA Settings indique
+- `pixel status` indique `Dozing`. La page **General** (général) de Pixel Settings indique
   **Dozing (idle)**.
 - Afficher n'importe quelle fenêtre Android réveille Android immédiatement.
 
@@ -34,13 +34,13 @@ veille du PC et règle son horloge à la sortie de veille.
 ## Gel (désactivé par défaut)
 
 Le gel arrête tous les processus d'Android. Android n'utilise alors plus de processeur, mais
-les notifications, les alarmes et les widgets s'arrêtent aussi. C'est pourquoi DSA ne gèle
+les notifications, les alarmes et les widgets s'arrêtent aussi. C'est pourquoi Pixel ne gèle
 jamais Android sauf si vous le demandez.
 
 - Pour geler maintenant : **Freeze** sous **Freeze Android now** sur la page **General**, ou
-  `dsa freeze`.
+  `pixel freeze`.
 - Pour geler après 30 minutes en Doze : activez **Freeze Android when idle** sur la page
-  **Advanced** (avancé), ou `dsa settings set freeze on`.
+  **Advanced** (avancé), ou `pixel settings set freeze on`.
 - Ouvrir une fenêtre Android, ou une saisie dans l'une d'elles, relance Android.
 
 ## Comment la mémoire est rendue
@@ -54,7 +54,7 @@ jamais Android sauf si vous le demandez.
   continue de tourner.
 - Une application qui garde un service en arrière-plan actif sans fenêtre, sans
   notification, sans son et sans widget est arrêtée au bout de cinq minutes. Si Android la
-  relance encore et encore, DSA attend plus longtemps à chaque fois, jusqu'à une heure.
+  relance encore et encore, Pixel attend plus longtemps à chaque fois, jusqu'à une heure.
 - Tant qu'aucune fenêtre d'application n'est ouverte, Android vide ses caches de fichiers et
   déplace la mémoire inutilisée vers la mémoire compressée, pour qu'une plus grande partie
   puisse être rendue.
@@ -71,8 +71,8 @@ Pour fixer une limite, utilisez **Memory limit** (limite de mémoire) sur la pag
 ou :
 
 ```
-dsa settings set memory-limit 4g     # 4 Gio
-dsa settings set memory-limit auto   # revient au mode automatique
+pixel settings set memory-limit 4g     # 4 Gio
+pixel settings set memory-limit auto   # revient au mode automatique
 ```
 
 Une nouvelle limite s'applique au prochain démarrage d'Android.
@@ -80,4 +80,4 @@ Une nouvelle limite s'applique au prochain démarrage d'Android.
 ---
 
 Android est une marque de Google LLC. Windows est une marque du groupe de sociétés Microsoft.
-DSA n'est ni affilié à Google ou à Microsoft, ni approuvé ou parrainé par eux.
+Pixel n'est ni affilié à Google ou à Microsoft, ni approuvé ou parrainé par eux.

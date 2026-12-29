@@ -2,7 +2,7 @@
 //! of the caller's Android.
 //!
 //! Backing up, restoring and the recovery key are plain requests, which the settings app and
-//! `dsa backup` make. The passkey ceremonies come on a connection of their own, watched by the
+//! `pixel backup` make. The passkey ceremonies come on a connection of their own, watched by the
 //! window manager in the user's desktop session, where the host's passkey prompt can show; the
 //! service hands it only ceremonies it has checked ([`crate::passkeys`]).
 
@@ -10,13 +10,13 @@ use std::sync::mpsc::TryRecvError;
 use std::sync::Arc;
 use std::time::Duration;
 
-use dsa_protocol::control::BackupStatus;
-use dsa_protocol::host_api::types::{
+use pixel_protocol::control::BackupStatus;
+use pixel_protocol::host_api::types::{
     self, envelope::Body, request, response, Envelope, ErrorCode, Response,
 };
-use dsa_protocol::host_api::{decode, send};
-use dsa_transport::local::Peer;
-use dsa_transport::{Connection, TransportError};
+use pixel_protocol::host_api::{decode, send};
+use pixel_transport::local::Peer;
+use pixel_transport::{Connection, TransportError};
 
 use super::{error, ClientError, HostApiClient, HostApiService, UserAndroid, CLIPBOARD_POLL};
 use crate::backup::{BackupReport, BackupService, BACKUP_RUN_WAIT, RESTORE_WAIT};
@@ -252,7 +252,7 @@ impl HostApiService {
         let backup = android.backup().ok_or_else(|| {
             Box::new(error(
                 ErrorCode::Unavailable,
-                "this computer keeps no backups of Android's apps; update DSA".into(),
+                "this computer keeps no backups of Android's apps; update Pixel".into(),
             ))
         })?;
         Ok((android, backup))

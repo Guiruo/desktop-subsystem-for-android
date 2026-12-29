@@ -3,7 +3,7 @@
 #                                                      [--prerelease-packages <folder>]
 #                                                      [--existing <folder>]
 #
-# Builds DSA's Linux package repositories from .deb and .rpm files, signed, laid out to be
+# Builds Pixel's Linux package repositories from .deb and .rpm files, signed, laid out to be
 # served as static files (GitHub Pages):
 #
 #   <out>/apt/pool/main/stable/*.deb              the stable packages
@@ -15,12 +15,12 @@
 #   <out>/rpm/<arch>/*.rpm                         the stable packages, each signed with rpmsign
 #   <out>/rpm-prerelease/<arch>/*.rpm              every package, stable and pre-release
 #   <out>/rpm*/<arch>/repodata/                    createrepo_c metadata, with repomd.xml.asc
-#   <out>/dsa-archive-keyring.gpg, <out>/dsa.asc   the public key, binary and armored
+#   <out>/pixel-archive-keyring.gpg, <out>/pixel.asc   the public key, binary and armored
 #
 # There are two release channels. The apt suite stable and rpm/ carry the packages of
 # --packages, the stable releases. The suite prerelease and rpm-prerelease/ carry those and
 # the pre-releases of --prerelease-packages, so a computer that takes pre-releases is offered
-# the higher version of the two. Each package's entry points at one channel, and the DSA
+# the higher version of the two. Each package's entry points at one channel, and the Pixel
 # service points it at the other when the user changes the prerelease-updates setting.
 #
 # The packages register these repositories when they are installed (build-packages.sh), so
@@ -30,8 +30,8 @@
 #
 # The signing key comes from the environment, never from a file in the repository:
 #
-#   DSA_REPO_GPG_KEY         the ASCII-armored secret key (a repository secret in CI)
-#   DSA_REPO_GPG_PASSPHRASE  its passphrase, when it has one
+#   PIXEL_REPO_GPG_KEY         the ASCII-armored secret key (a repository secret in CI)
+#   PIXEL_REPO_GPG_PASSPHRASE  its passphrase, when it has one
 #
 # The key is imported into a GnuPG home made for this run and deleted when it ends.
 #
@@ -63,7 +63,7 @@ done
 
 [[ -n "$packages" && -d "$packages" ]] || die "name the folder of .deb and .rpm files with --packages"
 [[ -n "$out" ]] || die "name the output folder with --out"
-[[ -n "${DSA_REPO_GPG_KEY:-}" ]] || die "DSA_REPO_GPG_KEY holds no signing key"
+[[ -n "${PIXEL_REPO_GPG_KEY:-}" ]] || die "PIXEL_REPO_GPG_KEY holds no signing key"
 for tool in gpg dpkg-scanpackages apt-ftparchive rpmsign createrepo_c; do
     command -v "$tool" >/dev/null || die "$tool is needed and is not installed"
 done
@@ -81,13 +81,13 @@ GNUPGHOME="$(mktemp -d)"
 export GNUPGHOME
 chmod 0700 "$GNUPGHOME"
 trap 'gpgconf --kill all >/dev/null 2>&1 || true; rm -rf "$GNUPGHOME"' EXIT
-passphrase="${DSA_REPO_GPG_PASSPHRASE:-}"
+passphrase="${PIXEL_REPO_GPG_PASSPHRASE:-}"
 printf 'allow-loopback-pinentry\n' > "$GNUPGHOME/gpg-agent.conf"
-printf '%s\n' "$DSA_REPO_GPG_KEY" | gpg --batch --pinentry-mode loopback \
+printf '%s\n' "$PIXEL_REPO_GPG_KEY" | gpg --batch --pinentry-mode loopback \
     --passphrase "$passphrase" --import
 fingerprint="$(gpg --batch --with-colons --list-secret-keys \
     | awk -F: '$1 == "fpr" { print $10; exit }')"
-[[ -n "$fingerprint" ]] || die "DSA_REPO_GPG_KEY holds no secret key"
+[[ -n "$fingerprint" ]] || die "PIXEL_REPO_GPG_KEY holds no secret key"
 echo "signing with $fingerprint"
 # gpg as the signing steps run it: no prompts, the passphrase from a file of this run.
 printf '%s' "$passphrase" > "$GNUPGHOME/passphrase"
@@ -103,8 +103,8 @@ sign() {
 }
 
 # The public key, for the packages and for anyone adding the repository by hand.
-gpg --batch --yes --export "$fingerprint" > "$out/dsa-archive-keyring.gpg"
-gpg --batch --yes --armor --export "$fingerprint" > "$out/dsa.asc"
+gpg --batch --yes --export "$fingerprint" > "$out/pixel-archive-keyring.gpg"
+gpg --batch --yes --armor --export "$fingerprint" > "$out/pixel.asc"
 
 shopt -s nullglob
 
@@ -153,8 +153,8 @@ apt_suite() {
     (
         cd "$apt/dists/$suite"
         apt-ftparchive \
-            -o APT::FTPArchive::Release::Origin="DSA" \
-            -o APT::FTPArchive::Release::Label="Desktop Subsystem for Android" \
+            -o APT::FTPArchive::Release::Origin="Pixel" \
+            -o APT::FTPArchive::Release::Label="Pixel for Windows" \
             -o APT::FTPArchive::Release::Suite="$suite" \
             -o APT::FTPArchive::Release::Codename="$suite" \
             -o APT::FTPArchive::Release::Architectures="${architectures[*]}" \

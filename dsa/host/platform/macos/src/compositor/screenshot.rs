@@ -17,15 +17,15 @@
 
 use std::path::{Path, PathBuf};
 
-use dsa_host_core::screenshot::PixelOrder;
-use dsa_host_core::ui_language::UiLanguage;
+use pixel_host_core::screenshot::PixelOrder;
+use pixel_host_core::ui_language::UiLanguage;
 
-pub use dsa_host_core::screenshot::Shot;
+pub use pixel_host_core::screenshot::Shot;
 
 /// The app's content of a frame: of the BGRA `pixels` (`stride` bytes a row), the top-left
 /// `content` region less its top `band` rows, every pixel opaque.
 pub fn app_content(pixels: &[u8], stride: usize, content: (u32, u32), band: u32) -> Option<Shot> {
-    dsa_host_core::screenshot::app_content(pixels, stride, content, band, PixelOrder::Bgra)
+    pixel_host_core::screenshot::app_content(pixels, stride, content, band, PixelOrder::Bgra)
 }
 
 /// The rows of a task's frame that a band of `band` client pixels covers in a window that
@@ -33,7 +33,7 @@ pub fn app_content(pixels: &[u8], stride: usize, content: (u32, u32), band: u32)
 /// the task's, in its own pixels, so a task that keeps its density on a display of another
 /// scale has fewer or more rows under the band than the band has pixels.
 pub fn band_rows(band: u32, frame_scale: (u32, u32)) -> u32 {
-    dsa_host_core::compositor::window_sizing::to_task_length(band, frame_scale)
+    pixel_host_core::compositor::window_sizing::to_task_length(band, frame_scale)
 }
 
 /// A local date and time, to the second.
@@ -210,7 +210,7 @@ mod mac {
     use super::{free_path, screenshot_folder, LocalTime, Shot};
     use crate::devices::settings::is_24_hour;
     use crate::objc::{bytes_of, class, ns_data, ns_string, on_main, string_of};
-    use dsa_host_core::ui_language::UiLanguage;
+    use pixel_host_core::ui_language::UiLanguage;
 
     /// `NSBitmapImageFileTypePNG`.
     const FILE_TYPE_PNG: usize = 4;
@@ -219,14 +219,14 @@ mod mac {
     /// goes to the log.
     pub fn take(shot: Shot) {
         let spawned = std::thread::Builder::new()
-            .name("dsa-app-window-screenshot".into())
+            .name("pixel-app-window-screenshot".into())
             .spawn(move || {
                 if let Err(why) = autoreleasepool(|_| shoot(&shot)) {
-                    eprintln!("dsa-app-window: the screenshot was not taken: {why}");
+                    eprintln!("pixel-app-window: the screenshot was not taken: {why}");
                 }
             });
         if let Err(e) = spawned {
-            eprintln!("dsa-app-window: could not start the screenshot: {e}");
+            eprintln!("pixel-app-window: could not start the screenshot: {e}");
         }
     }
 
@@ -237,7 +237,7 @@ mod mac {
         let pasted = png.clone();
         on_main(move || {
             if let Err(why) = put_on_pasteboard(&pasted) {
-                eprintln!("dsa-app-window: the screenshot is not on the pasteboard: {why}");
+                eprintln!("pixel-app-window: the screenshot is not on the pasteboard: {why}");
             }
         });
         let (lang, twenty_four_hour, location) = unsafe { preferences() };
@@ -410,7 +410,7 @@ mod tests {
 
     #[test]
     fn fr22_a_screenshot_of_a_window_at_another_scale_leaves_out_the_bands_rows_of_the_frame() {
-        use dsa_host_core::compositor::window_sizing::{density_for_dpi, scale_between};
+        use pixel_host_core::compositor::window_sizing::{density_for_dpi, scale_between};
         // 1:1, the band's pixels are the frame's rows.
         assert_eq!(band_rows(40, (1, 1)), 40);
         // A task kept at 130 dpi (100%) shown at 164 dpi (125%): 40 client pixels of band are

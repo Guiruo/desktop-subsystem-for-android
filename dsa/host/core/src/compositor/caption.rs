@@ -2610,11 +2610,11 @@ mod tests {
     }
 
     /// Writes pictures of the top of a light and a dark app window, at 100% and 200%, at rest
-    /// and with the pointer over close, into the folder `DSA_CAPTION_PICTURES` names. CI keeps
+    /// and with the pointer over close, into the folder `PIXEL_CAPTION_PICTURES` names. CI keeps
     /// them with the run; without the variable the pictures are only checked.
     #[test]
     fn fr22_pictures_of_a_light_and_a_dark_app_window() {
-        let folder = std::env::var_os("DSA_CAPTION_PICTURES").map(std::path::PathBuf::from);
+        let folder = std::env::var_os("PIXEL_CAPTION_PICTURES").map(std::path::PathBuf::from);
         let at_rest = CaptionState {
             active: true,
             ..CaptionState::default()

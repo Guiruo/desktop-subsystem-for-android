@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::time::{Duration, UNIX_EPOCH};
 
-use dsa_host_core::console_log::{
+use pixel_host_core::console_log::{
     boot_header, diagnostic_files, old_copy_path, rotate_if_large, utc_timestamp,
 };
 
@@ -59,7 +59,7 @@ fn fr2_each_boot_starts_with_a_header_naming_the_time_image_and_command_line() {
     );
     assert_eq!(
         header,
-        "==== DSA 1.2.3 boot at 2026-10-17T19:33:45Z, image 17.0.0-1, kernel command line: \
+        "==== Pixel 1.2.3 boot at 2026-10-17T19:33:45Z, image 17.0.0-1, kernel command line: \
          console=ttyS0,115200 panic=-1\n"
     );
     assert!(boot_header("1", UNIX_EPOCH, None, "").contains("image (unversioned)"));

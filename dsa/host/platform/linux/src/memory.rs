@@ -1,12 +1,12 @@
 //! The host's share of each user's Android: its crosvm process, and the window manager, the
-//! graphics renderer (`dsa-gfx`) and the window processes in the user's session, from
+//! graphics renderer (`pixel-gfx`) and the window processes in the user's session, from
 //! `/proc`.
 //!
 //! crosvm keeps the guest's memory in a memory file that its sandboxed device processes map
 //! too, so the guest's pages count as shared in crosvm's own `smaps_rollup`. The VM's share is
 //! therefore everything resident or swapped out in the crosvm process, which maps all of it.
 
-use dsa_host_core::memory::{HostMemory, HostProcessMemory, HostRole};
+use pixel_host_core::memory::{HostMemory, HostProcessMemory, HostRole};
 
 /// `VmRSS` from a `/proc/<pid>/status`, in KiB.
 pub fn resident_kb(status: &str) -> Option<u64> {
@@ -44,12 +44,12 @@ pub fn owner_uid(status: &str) -> Option<u32> {
         .and_then(|uid| uid.parse().ok())
 }
 
-/// The role of a process named `name` in a user's session, if it is one of DSA's windows.
+/// The role of a process named `name` in a user's session, if it is one of Pixel's windows.
 pub fn window_role(name: &str) -> Option<HostRole> {
     match name {
-        "dsa-compositor" => Some(HostRole::WindowManager),
-        "dsa-gfx" => Some(HostRole::Renderer),
-        "dsa-app-window" => Some(HostRole::AppWindow),
+        "pixel-compositor" => Some(HostRole::WindowManager),
+        "pixel-gfx" => Some(HostRole::Renderer),
+        "pixel-app-window" => Some(HostRole::AppWindow),
         _ => None,
     }
 }
@@ -160,8 +160,8 @@ mod tests {
         assert_eq!(owner_uid(status), Some(1000));
         let rollup = "Rss: 9 kB\nPrivate_Clean:  100 kB\nPrivate_Dirty:  700000 kB\nSwap: 20 kB\n";
         assert_eq!(private_kb(rollup), Some(700_120));
-        assert_eq!(window_role("dsa-compositor"), Some(HostRole::WindowManager));
-        assert_eq!(window_role("dsa-gfx"), Some(HostRole::Renderer));
+        assert_eq!(window_role("pixel-compositor"), Some(HostRole::WindowManager));
+        assert_eq!(window_role("pixel-gfx"), Some(HostRole::Renderer));
         assert_eq!(window_role("bash"), None);
     }
 
@@ -171,7 +171,7 @@ mod tests {
                       RssShmem:\t  449000 kB\n";
         assert_eq!(mapped_file_kb(status), 450_000);
         assert_eq!(mapped_file_kb("VmRSS:\t 5 kB\n"), 0);
-        let mapped = b"crosvm\0run\0--pmem\0path=/var/lib/dsa/direct-mapped/a.img,ro=true\0";
+        let mapped = b"crosvm\0run\0--pmem\0path=/var/lib/pixel/direct-mapped/a.img,ro=true\0";
         assert!(maps_disks(mapped));
         assert!(maps_disks(b"crosvm\0run\0--pmem=path=/x.img\0"));
         assert!(!maps_disks(b"crosvm\0run\0--block\0path=/x.img,ro=true\0"));

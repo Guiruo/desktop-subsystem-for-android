@@ -3,7 +3,7 @@
 //!
 //! Every settings app shows the same button for the same state, so the rule lives here once.
 //! The Linux app calls [`start_button`]; the Windows and macOS apps read the `start_button`
-//! name that `dsa status --json` prints, which comes from the same function.
+//! name that `pixel status --json` prints, which comes from the same function.
 
 use crate::session::SessionState;
 
@@ -53,7 +53,7 @@ impl StartButton {
         self == StartButton::Restart
     }
 
-    /// The name `dsa status --json` prints for it.
+    /// The name `pixel status --json` prints for it.
     pub fn as_str(self) -> &'static str {
         match self {
             StartButton::Start => "start",

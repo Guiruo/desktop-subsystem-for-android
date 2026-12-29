@@ -15,8 +15,8 @@
 
 use std::io::{self, Read};
 
-use dsa_protocol::control;
-use dsa_protocol::host_api::types;
+use pixel_protocol::control;
+use pixel_protocol::host_api::types;
 
 /// The most bytes one read of a dragged file asks for: 256 KiB, half the agent's share of a
 /// one-way binder call, so an answer always fits.

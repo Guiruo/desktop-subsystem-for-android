@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="860" height="238" viewBox="0 0 860 238" role="img" aria-labelledby="t">
-<title id="t">Android versions DSA supports, by date</title>
+<title id="t">Android versions Pixel supports, by date</title>
 <style>
 :root{--fg:#0b2e40;--muted:#5b7380;--grid:#d5e3e8;--band:#2fbf71;--band-x:#a8e8c4;--line:#1a5873;--today:#e5484d;--bg:#ffffff}
 @media (prefers-color-scheme: dark){:root{--fg:#e6f4ee;--muted:#8fa7b2;--grid:#24404d;--band:#45d483;--band-x:#1f5a3d;--line:#7fb3c8;--today:#ff6b6e;--bg:#0d1117}}
@@ -41,7 +41,7 @@ text{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;fill:var(--fg)}
 <circle cx="126" cy="222" r="5" fill="none" stroke="var(--line)" stroke-width="2"/>
 <text x="136" y="226" class="m">Android release</text>
 <rect x="250" y="216" width="28" height="12" rx="6" fill="var(--band)"/>
-<text x="284" y="226" class="m">supported by DSA</text>
+<text x="284" y="226" class="m">supported by Pixel</text>
 <line x1="410" y1="222" x2="438" y2="222" stroke="var(--grid)" stroke-width="2" stroke-dasharray="4 4"/>
 <text x="444" y="226" class="m">expected date</text>
 </svg>

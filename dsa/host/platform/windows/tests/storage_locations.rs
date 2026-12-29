@@ -1,13 +1,13 @@
-//! Where DSA keeps its files: two roots, a fixed place for each file, and moving files from
+//! Where Pixel keeps its files: two roots, a fixed place for each file, and moving files from
 //! where earlier releases kept them.
 
 use std::path::{Path, PathBuf};
 
-use dsa_host_windows::paths::{
+use pixel_host_windows::paths::{
     clear_tmp, migrate, migrate_user_disk, old_trace_markers, unique_name, MachineRoot, Moved,
     OldTraceMarkers, UserRoot,
 };
-use dsa_host_windows::uninstall::{remove_machine_files, remove_user_files};
+use pixel_host_windows::uninstall::{remove_machine_files, remove_user_files};
 
 /// What builds a path from a user's or the machine's folders, or from a temporary folder.
 const FORBIDDEN: &[&str] = &[
@@ -38,7 +38,7 @@ fn is_test_kit(path: &Path) -> bool {
 fn is_paths_module(path: &Path) -> bool {
     let text = path.to_string_lossy().replace('\\', "/");
     text.ends_with("platform/windows/src/paths.rs")
-        || text.ends_with("settings/DsaSettings.Core/StoragePaths.cs")
+        || text.ends_with("settings/PixelSettings.Core/StoragePaths.cs")
 }
 
 fn sources(dir: &Path, out: &mut Vec<PathBuf>) {
@@ -110,7 +110,7 @@ fn fr19_production_code_builds_runtime_paths_only_in_the_paths_module() {
     assert!(
         found.is_empty(),
         "these build a path from a user's, the machine's or a temporary folder outside the \
-         paths module, so the file would land outside DSA's two folders:\n{}",
+         paths module, so the file would land outside Pixel's two folders:\n{}",
         found.join("\n")
     );
 }
@@ -124,37 +124,37 @@ fn scratch(name: &str) -> PathBuf {
 
 #[test]
 fn fr19_every_file_has_its_place_in_one_of_the_two_roots() {
-    let machine = MachineRoot::at(r"C:\ProgramData\DSA");
+    let machine = MachineRoot::at(r"C:\ProgramData\Pixel");
     assert_eq!(
         machine.images(),
-        PathBuf::from(r"C:\ProgramData\DSA\images")
+        PathBuf::from(r"C:\ProgramData\Pixel\images")
     );
     assert_eq!(
         machine.updates(),
-        PathBuf::from(r"C:\ProgramData\DSA\updates")
+        PathBuf::from(r"C:\ProgramData\Pixel\updates")
     );
     assert_eq!(
         machine.settings(),
-        PathBuf::from(r"C:\ProgramData\DSA\settings")
+        PathBuf::from(r"C:\ProgramData\Pixel\settings")
     );
     assert_eq!(
         machine.service_log(),
-        PathBuf::from(r"C:\ProgramData\DSA\logs\dsa-hostd.log")
+        PathBuf::from(r"C:\ProgramData\Pixel\logs\pixel-hostd.log")
     );
-    assert_eq!(machine.tmp(), PathBuf::from(r"C:\ProgramData\DSA\tmp"));
+    assert_eq!(machine.tmp(), PathBuf::from(r"C:\ProgramData\Pixel\tmp"));
     assert_eq!(
-        MachineRoot::of_config_file(Path::new(r"D:\Data\DSA\dsa-hostd.json")),
-        MachineRoot::at(r"D:\Data\DSA")
+        MachineRoot::of_config_file(Path::new(r"D:\Data\Pixel\pixel-hostd.json")),
+        MachineRoot::at(r"D:\Data\Pixel")
     );
 
     let user = UserRoot::in_local_app_data(Path::new(r"C:\Users\alice\AppData\Local"));
-    let under = |rest: &str| PathBuf::from(format!(r"C:\Users\alice\AppData\Local\DSA\{rest}"));
+    let under = |rest: &str| PathBuf::from(format!(r"C:\Users\alice\AppData\Local\Pixel\{rest}"));
     assert_eq!(user.android_disk(), under("android.vhdx"));
     assert_eq!(user.old_pstore_disk(), under("pstore.vhd"));
     assert_eq!(user.apps(), under("apps"));
     assert_eq!(user.notifications(), under("notifications"));
-    assert_eq!(user.window_manager_log(), under(r"logs\dsa-wm.log"));
-    assert_eq!(user.app_window_log(), under(r"logs\dsa-app-window.log"));
+    assert_eq!(user.window_manager_log(), under(r"logs\pixel-wm.log"));
+    assert_eq!(user.app_window_log(), under(r"logs\pixel-app-window.log"));
     assert_eq!(user.compositor_settings(), under("compositor.json"));
     assert_eq!(user.monitors(), under("monitors.txt"));
     assert_eq!(user.monitor_density(), under("monitor-density.txt"));
@@ -271,7 +271,7 @@ fn fr19_uninstalling_leaves_only_the_users_android_disk() {
     assert!(!programs.join("Notes.lnk").exists());
     assert!(
         programs.join("Other.lnk").exists(),
-        "a shortcut DSA did not make stays"
+        "a shortcut Pixel did not make stays"
     );
 
     let empty = UserRoot::in_local_app_data(&dir.join("nobody"));

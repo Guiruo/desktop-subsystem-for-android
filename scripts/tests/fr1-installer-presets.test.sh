@@ -56,10 +56,10 @@ grep -q 'preset-majors:' "$action" || fail "the installer action builds no prese
 grep -q 'PresetMajors' "$build" || fail "build.ps1 builds no presets"
 
 # fr1_preset_installers_are_published_under_their_names
-grep -q 'DSA-v$version-a$major-win-x64-setup.exe' "$workflow" || fail "the x64 preset installers are not published as DSA-v<version>-a<major>-win-x64-setup.exe"
-grep -q 'DSA-v$version-a$major-win-arm64-setup.exe' "$workflow" || fail "the ARM64 preset installers are not published as DSA-v<version>-a<major>-win-arm64-setup.exe"
+grep -q 'Pixel-v$version-a$major-win-x64-setup.exe' "$workflow" || fail "the x64 preset installers are not published as Pixel-v<version>-a<major>-win-x64-setup.exe"
+grep -q 'Pixel-v$version-a$major-win-arm64-setup.exe' "$workflow" || fail "the ARM64 preset installers are not published as Pixel-v<version>-a<major>-win-arm64-setup.exe"
 grep -q 'presetHash  $presetAsset' "$workflow" || fail "SHA256SUMS.txt does not list the preset installers"
 grep -q 'Android $major fixed' "$workflow" || fail "the release notes do not explain the a<major> installers"
-grep -q 'DSA_PRESET_MAJORS' "$macos" || fail "the macOS package builds no presets"
+grep -q 'PIXEL_PRESET_MAJORS' "$macos" || fail "the macOS package builds no presets"
 
 echo "fr1 installer presets: ok"

@@ -21,8 +21,8 @@ use std::sync::Arc;
 
 use crate::compositor::log::{input_trace, note, CompositorLogger};
 
-use dsa_host_core::ime::{ImeCursor, ImeEditor, ImeEvent, InputKind};
-use dsa_host_core::input::InputEvent;
+use pixel_host_core::ime::{ImeCursor, ImeEditor, ImeEvent, InputKind};
+use pixel_host_core::input::InputEvent;
 use windows::core::{implement, IUnknown, Interface, Ref, BOOL, GUID, HRESULT, PCWSTR, PWSTR};
 use windows::Win32::Foundation::{E_INVALIDARG, E_NOTIMPL, E_UNEXPECTED, HWND, POINT, RECT, S_OK};
 use windows::Win32::System::Com::{
@@ -219,11 +219,11 @@ impl Shared {
                     self.sent.set(self.sent.get().saturating_add(1));
                     format!(
                         "composition units={} cursor={cursor}",
-                        dsa_host_core::ime::utf16_len(text)
+                        pixel_host_core::ime::utf16_len(text)
                     )
                 }
                 ImeEvent::Commit { text, .. } => {
-                    format!("commit units={}", dsa_host_core::ime::utf16_len(text))
+                    format!("commit units={}", pixel_host_core::ime::utf16_len(text))
                 }
                 ImeEvent::DeleteSurrounding { before, after, .. } => {
                     format!("delete before={before} after={after}")
@@ -1419,9 +1419,9 @@ impl Drop for Document {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_host_core::compositor::task_windows::TaskWindows;
-    use dsa_host_core::compositor::task_windows::WindowChange;
-    use dsa_host_core::tasks::{Task, TaskEvent};
+    use pixel_host_core::compositor::task_windows::TaskWindows;
+    use pixel_host_core::compositor::task_windows::WindowChange;
+    use pixel_host_core::tasks::{Task, TaskEvent};
 
     /// The candidate list of a task kept at the density of a main monitor at 100% (130 dpi),
     /// whose window is on a monitor at 125% (164 dpi) left of and above the main one.
@@ -1433,7 +1433,7 @@ mod tests {
             package_name: "com.example.notes".into(),
             label: "Notes".into(),
             density_dpi: 130,
-            bounds: dsa_host_core::tasks::Bounds {
+            bounds: pixel_host_core::tasks::Bounds {
                 left: 0,
                 top: 0,
                 right: 810,

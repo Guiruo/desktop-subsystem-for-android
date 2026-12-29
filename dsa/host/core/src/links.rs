@@ -7,7 +7,7 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use dsa_transport::Connector;
+use pixel_transport::Connector;
 
 use crate::follower::wait;
 use crate::host_api::HostApiClient;
@@ -19,7 +19,7 @@ use crate::host_api::HostApiClient;
 /// path and options; no real page needs a longer one.
 pub const MAX_URL_BYTES: usize = 32_000;
 
-/// The arguments that open DSA's settings on the Apps page with `package`'s row in view.
+/// The arguments that open Pixel's settings on the Apps page with `package`'s row in view.
 pub fn app_page_arguments(package: &str) -> [String; 4] {
     [
         "--page".into(),
@@ -269,7 +269,7 @@ mod tests {
 
     #[test]
     fn fr9_a_settings_app_that_cannot_start_is_reported_with_its_path() {
-        let missing = std::path::Path::new("/dsa-test/no-such-settings-app");
+        let missing = std::path::Path::new("/pixel-test/no-such-settings-app");
         let why = open_app_page_with(missing, "com.example.chat").unwrap_err();
         assert!(why.contains("no-such-settings-app"), "{why}");
     }

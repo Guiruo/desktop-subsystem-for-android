@@ -1,5 +1,5 @@
 //! File operations the service makes as SYSTEM in a folder its user can change: the user's
-//! `%LOCALAPPDATA%\DSA` and profile.
+//! `%LOCALAPPDATA%\Pixel` and profile.
 //!
 //! The service keeps what it writes itself in the machine's folder, which only SYSTEM and
 //! Administrators write. What has to stay in the user's folder (the Android disk, which is the
@@ -355,7 +355,7 @@ mod tests {
     use std::process::Command;
 
     fn scratch(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("dsa-safe-fs-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-safe-fs-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir
@@ -364,7 +364,7 @@ mod tests {
     #[test]
     fn nfr5_guarded_dir_holds_plain_folders_and_refuses_junctions_and_files() {
         let dir = scratch("dirs");
-        let root = dir.join("DSA");
+        let root = dir.join("Pixel");
         let sub = root.join("keys");
         fs::create_dir_all(&sub).unwrap();
 

@@ -15,9 +15,9 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use dsa_host_core::adb_bridge::BridgeStream;
-use dsa_transport::stream::{FramedConnection, RawStreamConnection, StreamSocket};
-use dsa_transport::{Connection, Listener, TransportError};
+use pixel_host_core::adb_bridge::BridgeStream;
+use pixel_transport::stream::{FramedConnection, RawStreamConnection, StreamSocket};
+use pixel_transport::{Connection, Listener, TransportError};
 
 /// One vsock connection. The descriptor is a connected stream socket, which `UnixStream`
 /// reads, writes, times and shuts down whatever its family.

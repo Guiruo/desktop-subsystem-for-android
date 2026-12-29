@@ -5,14 +5,14 @@
 # missing one. A fork has none of the official repository's secrets until its owner adds them,
 # and without this check the run fails an hour later inside a build step.
 #
-#   image       the Android key set (DSA_ANDROID_KEYS_1, and _2 when the packed set is larger
-#               than one secret holds; _3 is optional) and DSA_RELEASE_SIGNING_KEY, which signs
+#   image       the Android key set (PIXEL_ANDROID_KEYS_1, and _2 when the packed set is larger
+#               than one secret holds; _3 is optional) and PIXEL_RELEASE_SIGNING_KEY, which signs
 #               the image list.
-#   installer   DSA_RELEASE_SIGNING_KEY, which signs the program list and whose public half
+#   installer   PIXEL_RELEASE_SIGNING_KEY, which signs the program list and whose public half
 #               the installer trusts.
 #
 # The secrets come in as environment variables of the same names. A Development build reads
-# the official repository's published image list and checks it with DSA_RELEASE_SIGNING_KEY,
+# the official repository's published image list and checks it with PIXEL_RELEASE_SIGNING_KEY,
 # so a fork that makes the installer needs the same key as the official repository.
 
 set -euo pipefail
@@ -23,9 +23,9 @@ installer="$2"
 
 needed=()
 if [[ "$image" == true ]]; then
-    needed+=(DSA_ANDROID_KEYS_1 DSA_ANDROID_KEYS_2 DSA_RELEASE_SIGNING_KEY)
+    needed+=(PIXEL_ANDROID_KEYS_1 PIXEL_ANDROID_KEYS_2 PIXEL_RELEASE_SIGNING_KEY)
 elif [[ "$installer" == true ]]; then
-    needed+=(DSA_RELEASE_SIGNING_KEY)
+    needed+=(PIXEL_RELEASE_SIGNING_KEY)
 fi
 
 missing=()

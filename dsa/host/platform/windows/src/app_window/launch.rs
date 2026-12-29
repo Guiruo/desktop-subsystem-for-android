@@ -16,13 +16,13 @@ use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
-use dsa_transport::Connector;
+use pixel_transport::Connector;
 use windows_sys::Win32::Foundation::{GetLastError, ERROR_SEM_TIMEOUT, HWND};
 use windows_sys::Win32::System::Pipes::WaitNamedPipeW;
 use windows_sys::Win32::UI::WindowsAndMessaging::{PostMessageW, WM_CLOSE};
 
 /// How long Android may take to start before opening the app gives up.
-pub const START_ANDROID: Duration = dsa_host_core::host_api::APP_START_ANDROID;
+pub const START_ANDROID: Duration = pixel_host_core::host_api::APP_START_ANDROID;
 
 /// How long the window manager may take to open its pipe once started.
 pub const START_WINDOW_MANAGER: Duration = Duration::from_secs(20);
@@ -31,14 +31,14 @@ pub const START_WINDOW_MANAGER: Duration = Duration::from_secs(20);
 pub const POLL: Duration = Duration::from_millis(250);
 
 /// The build the window program names itself by on the local API.
-const BUILD: &str = "dsa-app-window";
+const BUILD: &str = "pixel-app-window";
 
 /// The name of the value in `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run` the installer
 /// starts the window manager with at sign-in, which says where it is.
-pub const RUN_VALUE: &str = "DsaWindowManager";
+pub const RUN_VALUE: &str = "PixelWindowManager";
 
 /// The window manager's file name, beside the installed window host.
-pub const WINDOW_MANAGER_NAME: &str = "dsa-wm.exe";
+pub const WINDOW_MANAGER_NAME: &str = "pixel-wm.exe";
 
 /// Makes sure the caller's Android runs: asks the service at `api` to start it when it is
 /// stopped and waits until it runs. `waiting` is called once when it has to wait, to show
@@ -49,7 +49,7 @@ pub fn ensure_android(api: &mut dyn Connector, waiting: impl FnMut()) -> Result<
     if let Err(why) = crate::monitors::record_current() {
         eprintln!("{BUILD}: {why}");
     }
-    dsa_host_core::host_api::ensure_android_for_app(api, BUILD, START_ANDROID, POLL, waiting)
+    pixel_host_core::host_api::ensure_android_for_app(api, BUILD, START_ANDROID, POLL, waiting)
 }
 
 /// Makes sure the window manager runs: when `running` says it does not, `start` starts it,
@@ -68,7 +68,7 @@ pub fn ensure_window_manager(
     while !running() {
         if Instant::now() >= deadline {
             return Err(format!(
-                "the DSA Window Manager did not start within {} s",
+                "the Pixel Window Manager did not start within {} s",
                 timeout.as_secs()
             ));
         }
@@ -238,7 +238,7 @@ impl StartingWindow {
         let shared = Arc::clone(&hwnd);
         let title = title.to_string();
         let thread = thread::Builder::new()
-            .name("dsa-app-window-starting".into())
+            .name("pixel-app-window-starting".into())
             .spawn(move || super::starting_splash::run(&title, &shared, logger))
             .ok();
         StartingWindow { hwnd, thread }

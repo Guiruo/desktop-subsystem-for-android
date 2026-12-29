@@ -1,25 +1,25 @@
 //! The KeyMint root key sealed by the Mac's Secure Enclave.
 //!
-//! The Secure Enclave keeps a P-256 private key for DSA that never leaves it (made with
-//! `kSecAttrTokenIDSecureEnclave`, permanent, tagged `io.github.thisisthepy.DSA.keymint-sealing`,
+//! The Secure Enclave keeps a P-256 private key for Pixel that never leaves it (made with
+//! `kSecAttrTokenIDSecureEnclave`, permanent, tagged `io.github.guiruo.Pixel.keymint-sealing`,
 //! usable after the first unlock and on this Mac only). A secret is sealed by encrypting it,
 //! with what it is for after it, to that key's public half (ECIES: cofactor ECDH, X9.63 KDF
 //! with SHA-256, AES-GCM with a variable IV); only the Secure Enclave opens it again. The
-//! sealed bytes are kept in a file of the user's DSA folder.
+//! sealed bytes are kept in a file of the user's Pixel folder.
 //!
-//! A Mac without a Secure Enclave (an Intel Mac without a T2 chip), or a copy of DSA not signed
+//! A Mac without a Secure Enclave (an Intel Mac without a T2 chip), or a copy of Pixel not signed
 //! with the keychain entitlement the data protection keychain needs, cannot make the key; the
 //! KeyMint root key is then kept by the login keychain, with that reason. A Mac that was erased
 //! or restored to another Mac has another Secure Enclave, and a key sealed by the old one is
 //! told to be gone.
 
-use dsa_host_core::host_keys::KeyError;
+use pixel_host_core::host_keys::KeyError;
 
 /// The sealer's name, as sealed files record it.
 pub const SEALER: &str = "secure-enclave";
 
-/// The application tag of DSA's key in the Secure Enclave.
-pub const KEY_TAG: &str = "io.github.thisisthepy.DSA.keymint-sealing";
+/// The application tag of Pixel's key in the Secure Enclave.
+pub const KEY_TAG: &str = "io.github.guiruo.Pixel.keymint-sealing";
 
 /// `errSecMissingEntitlement`.
 pub const MISSING_ENTITLEMENT: i64 = -34018;
@@ -40,18 +40,18 @@ pub fn unusable_reason(step: &str, code: i64, message: &str) -> String {
     };
     if code == MISSING_ENTITLEMENT {
         format!(
-            "this copy of DSA is not signed with the keychain entitlement the Secure Enclave \
+            "this copy of Pixel is not signed with the keychain entitlement the Secure Enclave \
              needs ({step}: {said})"
         )
     } else if NO_ENCLAVE.contains(&code) {
-        format!("this Mac has no Secure Enclave DSA can use ({step}: {said})")
+        format!("this Mac has no Secure Enclave Pixel can use ({step}: {said})")
     } else if code == INTERACTION_NOT_ALLOWED {
         format!(
-            "the Mac has not been unlocked since it started ({step}: {said}); DSA seals the key \
+            "the Mac has not been unlocked since it started ({step}: {said}); Pixel seals the key \
              with the Secure Enclave at the next start"
         )
     } else {
-        format!("the Secure Enclave failed ({step}: {said}); DSA tries it again at the next start")
+        format!("the Secure Enclave failed ({step}: {said}); Pixel tries it again at the next start")
     }
 }
 
@@ -74,8 +74,8 @@ pub fn unseal_error(label: &str, step: &str, code: i64, message: &str) -> KeyErr
         ))
     } else if code == MISSING_ENTITLEMENT {
         KeyError::Unavailable(format!(
-            "the {label} was sealed by the Secure Enclave, which this copy of DSA is not signed \
-             to use ({step}: {said}); install DSA's signed release again"
+            "the {label} was sealed by the Secure Enclave, which this copy of Pixel is not signed \
+             to use ({step}: {said}); install Pixel's signed release again"
         ))
     } else {
         KeyError::Unreadable(format!(
@@ -102,7 +102,7 @@ pub use mac::{usable, SecureEnclaveSealer};
 
 #[cfg(target_os = "macos")]
 mod mac {
-    use dsa_host_core::host_keys::{KeyError, Sealer};
+    use pixel_host_core::host_keys::{KeyError, Sealer};
 
     use super::*;
     use crate::security::*;
@@ -110,7 +110,7 @@ mod mac {
     /// `kSecAccessControlPrivateKeyUsage`: the key may be used, with no prompt.
     const PRIVATE_KEY_USAGE: usize = 1 << 30;
 
-    /// The query that finds DSA's key, with the objects it points into.
+    /// The query that finds Pixel's key, with the objects it points into.
     fn key_query() -> (Cf, Cf) {
         let tag = Cf::data(KEY_TAG.as_bytes());
         // SAFETY: the keychain's constants are live CFTypes; so is the tag.
@@ -127,7 +127,7 @@ mod mac {
         (query, tag)
     }
 
-    /// DSA's private key in the Secure Enclave; `Err` with the OSStatus when there is none
+    /// Pixel's private key in the Secure Enclave; `Err` with the OSStatus when there is none
     /// (`ITEM_NOT_FOUND`) or it cannot be had.
     fn find_key() -> Result<Cf, (i64, String)> {
         let (query, _tag) = key_query();
@@ -142,7 +142,7 @@ mod mac {
         Ok(key)
     }
 
-    /// Makes DSA's private key in the Secure Enclave.
+    /// Makes Pixel's private key in the Secure Enclave.
     fn make_key() -> Result<Cf, (i64, String)> {
         let mut error: CFTypeRef = std::ptr::null();
         // SAFETY: the constants are live CFTypes; the call returns an object this code owns,
@@ -241,7 +241,7 @@ mod mac {
         opened.bytes().ok_or_else(|| error_of(&error))
     }
 
-    /// Whether the Secure Enclave can seal and open for DSA now: its key is there or can be
+    /// Whether the Secure Enclave can seal and open for Pixel now: its key is there or can be
     /// made, and a test secret goes through it and back. `Err` says why not.
     pub fn usable() -> Result<(), String> {
         let key = find_or_make_key()

@@ -1,10 +1,10 @@
-//! The names, version information and icons every DSA program carries, as resources.
+//! The names, version information and icons every Pixel program carries, as resources.
 //!
 //! The desktop names a program by its version information (`FileDescription`) and shows the
 //! first icon group in it. Task Manager and the taskbar take both from the executable, so
-//! every DSA program carries them: the service, the window manager, the graphics renderer,
-//! the `dsa` command and the app window host. Each app's own window host carries the app's name and icon instead
-//! (see `dsa_host_windows::app_exe`).
+//! every Pixel program carries them: the service, the window manager, the graphics renderer,
+//! the `pixel` command and the app window host. Each app's own window host carries the app's name and icon instead
+//! (see `pixel_host_windows::app_exe`).
 //!
 //! The bytes are built here in plain Rust, so the build scripts need no resource compiler:
 //! [`embed`] writes a `.res` file the linker takes as it is, and the window manager uses
@@ -14,7 +14,7 @@
 //! they are translated into.
 
 pub mod languages {
-    //! The fourteen languages DSA's interface is translated into, in the order every
+    //! The fourteen languages Pixel's interface is translated into, in the order every
     //! translated table here lists them (English first, as the README lists its
     //! translations), and the Windows language IDs each is written under.
 
@@ -57,18 +57,18 @@ pub mod languages {
 }
 
 pub mod names {
-    //! What the desktop calls each DSA program. Renaming one is a change here alone.
+    //! What the desktop calls each Pixel program. Renaming one is a change here alone.
 
     use super::languages::COUNT;
 
-    /// The product every DSA program belongs to.
-    pub const PRODUCT: &str = "Desktop Subsystem for Android";
+    /// The product every Pixel program belongs to.
+    pub const PRODUCT: &str = "归若的Pixel For Windows";
     /// Who publishes it.
-    pub const COMPANY: &str = "ThisIsThePy";
-    /// The service (`dsa-hostd.exe`), as Task Manager lists it.
-    pub const SERVICE: &str = "Desktop Subsystem for Android Service";
-    /// The window manager (`dsa-wm.exe`), as Task Manager lists it.
-    pub const WINDOW_MANAGER: &str = "DSA Window Manager";
+    pub const COMPANY: &str = "归若的Pixel For Windows";
+    /// The service (`pixel-hostd.exe`), as Task Manager lists it.
+    pub const SERVICE: &str = "归若的Pixel For Windows 服务";
+    /// The window manager (`pixel-wm.exe`), as Task Manager lists it.
+    pub const WINDOW_MANAGER: &str = "Pixel Window Manager";
     /// The window manager's name in every language, in [`super::languages::TAGS`]' order.
     /// Android is never the first word of a name, so a language that would put "for Android"
     /// first puts it after the name.
@@ -88,7 +88,7 @@ pub mod names {
         "Pengelola jendela untuk Android",
         "Pencere yöneticisi (Android için)",
     ];
-    /// The graphics renderer (`dsa-gfx.exe`), which the window manager starts.
+    /// The graphics renderer (`pixel-gfx.exe`), which the window manager starts.
     pub const RENDERER: &str = "Graphics renderer for Android";
     /// The graphics renderer's name in every language, in [`super::languages::TAGS`]' order.
     pub const RENDERER_NAMES: [&str; COUNT] = [
@@ -107,25 +107,25 @@ pub mod names {
         "Perender grafis untuk Android",
         "Grafik işleyici (Android için)",
     ];
-    /// The command line tool (`dsa.exe`).
-    pub const CLI: &str = "Desktop Subsystem for Android command line";
-    /// The app window host as installed (`dsa-app-window.exe`). Each app's copy carries the
+    /// The command line tool (`pixel.exe`).
+    pub const CLI: &str = "归若的Pixel For Windows command line";
+    /// The app window host as installed (`pixel-app-window.exe`). Each app's copy carries the
     /// app's own name instead.
-    pub const APP_WINDOW: &str = "DSA app window";
+    pub const APP_WINDOW: &str = "Pixel app window";
 }
 
 pub mod shell {
-    //! The words Explorer, the Start menu and the Services console show for DSA, in every
+    //! The words Explorer, the Start menu and the Services console show for Pixel, in every
     //! language they are translated into. They are a string table in the installed
-    //! `dsa-app-window.exe`, and the installer points at them as indirect strings
+    //! `pixel-app-window.exe`, and the installer points at them as indirect strings
     //! (`@<file>,-<id>`), so Windows shows each user the words in that user's display
-    //! language. Product names (DSA Files, DSA Settings) are not translated; the verbs are.
+    //! language. Product names (Pixel Files, Pixel Settings) are not translated; the verbs are.
 
     /// "Open in an Android app", the context menu entry of every file.
     pub const OPEN_IN_ANDROID_APP: u16 = 101;
     /// "Share with an Android app", the context menu entry of every file.
     pub const SHARE_WITH_ANDROID_APP: u16 = 102;
-    /// The description of the "DSA Settings" Start menu shortcut.
+    /// The description of the "Pixel Settings" Start menu shortcut.
     pub const SETTINGS_SHORTCUT_DESCRIPTION: u16 = 104;
     /// "Install in Android", the open verb of an `.apk` file.
     pub const INSTALL_IN_ANDROID: u16 = 105;
@@ -136,7 +136,7 @@ pub mod shell {
     pub const NAVIGATION_NAME: u16 = 107;
     /// The tooltip of the entry in Explorer's navigation pane.
     pub const NAVIGATION_TIP: u16 = 108;
-    /// The description of the DSA service, as the Services console shows it.
+    /// The description of the Pixel service, as the Services console shows it.
     pub const SERVICE_DESCRIPTION: u16 = 109;
     /// The APK Installer's name, as Open with and the taskbar show it.
     pub const APK_INSTALLER_NAME: u16 = 110;
@@ -188,20 +188,20 @@ pub mod shell {
         (
             SETTINGS_SHORTCUT_DESCRIPTION,
             [
-                "Settings and state of Desktop Subsystem for Android",
-                "Desktop Subsystem for Android의 설정과 상태",
-                "Desktop Subsystem for Android の設定と状態",
-                "Desktop Subsystem for Android 的设置和状态",
-                "Desktop Subsystem for Android 的設定與狀態",
-                "Configuración y estado de Desktop Subsystem for Android",
-                "Paramètres et état de Desktop Subsystem for Android",
-                "Einstellungen und Status von Desktop Subsystem for Android",
-                "Configurações e estado do Desktop Subsystem for Android",
-                "Параметры и состояние Desktop Subsystem for Android",
-                "Impostazioni e stato di Desktop Subsystem for Android",
-                "Cài đặt và trạng thái của Desktop Subsystem for Android",
-                "Pengaturan dan status Desktop Subsystem for Android",
-                "Desktop Subsystem for Android ayarları ve durumu",
+                "Settings and state of 归若的Pixel For Windows",
+                "归若的Pixel For Windows의 설정과 상태",
+                "归若的Pixel For Windows の設定と状態",
+                "归若的Pixel For Windows 的设置和状态",
+                "归若的Pixel For Windows 的設定與狀態",
+                "Configuración y estado de 归若的Pixel For Windows",
+                "Paramètres et état de 归若的Pixel For Windows",
+                "Einstellungen und Status von 归若的Pixel For Windows",
+                "Configurações e estado do 归若的Pixel For Windows",
+                "Параметры и состояние 归若的Pixel For Windows",
+                "Impostazioni e stato di 归若的Pixel For Windows",
+                "Cài đặt và trạng thái của 归若的Pixel For Windows",
+                "Pengaturan dan status 归若的Pixel For Windows",
+                "归若的Pixel For Windows ayarları ve durumu",
             ],
         ),
         (
@@ -265,20 +265,20 @@ pub mod shell {
         (
             SERVICE_DESCRIPTION,
             [
-                "Runs each user's Android in its own virtual machine and answers the dsa command and the desktop apps.",
-                "사용자마다 Android를 자체 가상 머신에서 실행하고, dsa 명령과 데스크톱 앱의 요청에 응답합니다.",
-                "ユーザーごとに Android を専用の仮想マシンで実行し、dsa コマンドとデスクトップ アプリの要求に応答します。",
-                "在各自的虚拟机中运行每个用户的 Android，并响应 dsa 命令和桌面应用的请求。",
-                "在各自的虛擬機器中執行每位使用者的 Android，並回應 dsa 命令和桌面應用程式的要求。",
-                "Ejecuta el Android de cada usuario en su propia máquina virtual y responde al comando dsa y a las aplicaciones de escritorio.",
-                "Exécute l'Android de chaque utilisateur dans sa propre machine virtuelle et répond à la commande dsa et aux applications de bureau.",
-                "Führt das Android jedes Benutzers in einem eigenen virtuellen Computer aus und beantwortet den Befehl dsa und die Desktop-Apps.",
-                "Executa o Android de cada usuário em sua própria máquina virtual e responde ao comando dsa e aos apps da área de trabalho.",
-                "Запускает Android каждого пользователя в отдельной виртуальной машине и отвечает на команду dsa и запросы классических приложений.",
-                "Esegue l'Android di ogni utente nella propria macchina virtuale e risponde al comando dsa e alle app desktop.",
-                "Chạy Android của từng người dùng trong máy ảo riêng và phản hồi lệnh dsa cùng các ứng dụng máy tính.",
-                "Menjalankan Android setiap pengguna di mesin virtualnya sendiri dan menjawab perintah dsa serta aplikasi desktop.",
-                "Her kullanıcının Android'ini kendi sanal makinesinde çalıştırır ve dsa komutuna ve masaüstü uygulamalarına yanıt verir.",
+                "Runs each user's Android in its own virtual machine and answers the pixel command and the desktop apps.",
+                "사용자마다 Android를 자체 가상 머신에서 실행하고, pixel 명령과 데스크톱 앱의 요청에 응답합니다.",
+                "ユーザーごとに Android を専用の仮想マシンで実行し、pixel コマンドとデスクトップ アプリの要求に応答します。",
+                "在各自的虚拟机中运行每个用户的 Android，并响应 pixel 命令和桌面应用的请求。",
+                "在各自的虛擬機器中執行每位使用者的 Android，並回應 pixel 命令和桌面應用程式的要求。",
+                "Ejecuta el Android de cada usuario en su propia máquina virtual y responde al comando pixel y a las aplicaciones de escritorio.",
+                "Exécute l'Android de chaque utilisateur dans sa propre machine virtuelle et répond à la commande pixel et aux applications de bureau.",
+                "Führt das Android jedes Benutzers in einem eigenen virtuellen Computer aus und beantwortet den Befehl pixel und die Desktop-Apps.",
+                "Executa o Android de cada usuário em sua própria máquina virtual e responde ao comando pixel e aos apps da área de trabalho.",
+                "Запускает Android каждого пользователя в отдельной виртуальной машине и отвечает на команду pixel и запросы классических приложений.",
+                "Esegue l'Android di ogni utente nella propria macchina virtuale e risponde al comando pixel e alle app desktop.",
+                "Chạy Android của từng người dùng trong máy ảo riêng và phản hồi lệnh pixel cùng các ứng dụng máy tính.",
+                "Menjalankan Android setiap pengguna di mesin virtualnya sendiri dan menjawab perintah pixel serta aplikasi desktop.",
+                "Her kullanıcının Android'ini kendi sanal makinesinde çalıştırır ve pixel komutuna ve masaüstü uygulamalarına yanıt verir.",
             ],
         ),
         (
@@ -364,13 +364,13 @@ pub const CAPTION_ICON_ID: u16 = 2;
 /// The largest image an icon resource holds, in pixels on a side.
 pub const MAX_ICON_IMAGE_SIDE: u32 = 256;
 
-/// The ID of the icon group every DSA program shows, the first and only one.
+/// The ID of the icon group every Pixel program shows, the first and only one.
 pub const ICON_GROUP_ID: u16 = 1;
 /// The ID of the version information.
 pub const VERSION_ID: u16 = 1;
 /// The ID of the second icon group the installed window host carries: the icon of Android's
-/// entry in Explorer's navigation pane (DSA Files), which the entry names as
-/// `dsa-app-window.exe,-3`. It was 2 while the icon carried a Files badge; Explorer caches
+/// entry in Explorer's navigation pane (Pixel Files), which the entry names as
+/// `pixel-app-window.exe,-3`. It was 2 while the icon carried a Files badge; Explorer caches
 /// an icon by file and index, so a new index makes an upgrade show the new drawing.
 pub const FILES_ICON_GROUP_ID: u16 = 3;
 /// The `RT_ICON` ID of the Files icon's first image, clear of the program icon's images.
@@ -734,7 +734,7 @@ pub fn res_file(resources: &[Resource]) -> Vec<u8> {
     out
 }
 
-/// The resources of a DSA program: its version information in English, and, when its name is
+/// The resources of a Pixel program: its version information in English, and, when its name is
 /// translated (`descriptions`, the name in every language in [`languages::TAGS`]' order), in
 /// every language under each of its Windows language IDs; and its icon. The English block
 /// under US English always names the program as `strings` does.
@@ -788,7 +788,7 @@ pub fn program_resources(
 /// `.res` file into `OUT_DIR` and has the linker take it, when the target links with the
 /// Microsoft linker; elsewhere it does nothing.
 ///
-/// The version is `DSA_VERSION` when the installer build sets it, else the crate's.
+/// The version is `PIXEL_VERSION` when the installer build sets it, else the crate's.
 /// `descriptions` is the program's name in every language ([`program_resources`]), or `None`
 /// for a name that is not translated.
 pub fn embed(
@@ -808,14 +808,14 @@ pub fn embed_with(
     icon_file: &str,
     extra: Vec<Resource>,
 ) {
-    println!("cargo:rerun-if-env-changed=DSA_VERSION");
+    println!("cargo:rerun-if-env-changed=PIXEL_VERSION");
     println!("cargo:rerun-if-changed={icon_file}");
     let windows = std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows");
     let msvc = std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc");
     if !windows || !msvc {
         return;
     }
-    let version = std::env::var("DSA_VERSION")
+    let version = std::env::var("PIXEL_VERSION")
         .or_else(|_| std::env::var("CARGO_PKG_VERSION"))
         .unwrap_or_default();
     let icon = std::fs::read(icon_file)
@@ -847,7 +847,7 @@ mod tests {
             description: names::WINDOW_MANAGER.into(),
             product: names::PRODUCT.into(),
             company: names::COMPANY.into(),
-            internal_name: "dsa-wm".into(),
+            internal_name: "pixel-wm".into(),
             version: "0.1.8".into(),
         }
     }
@@ -963,14 +963,14 @@ mod tests {
                 if words[0].contains("Android") {
                     assert!(text.contains("Android"), "{id} in {tag}: {text}");
                 }
-                if words[0].contains("Desktop Subsystem for Android") {
+                if words[0].contains("归若的Pixel For Windows") {
                     assert!(
-                        text.contains("Desktop Subsystem for Android"),
+                        text.contains("归若的Pixel For Windows"),
                         "{id} in {tag}"
                     );
                 }
-                if words[0].contains("dsa") {
-                    assert!(text.contains("dsa"), "{id} in {tag}");
+                if words[0].contains("pixel") {
+                    assert!(text.contains("pixel"), "{id} in {tag}");
                 }
                 if language != 0 && *id != shell::NAVIGATION_NAME {
                     assert_ne!(*text, words[0], "{id} has no translation in {tag}");
@@ -983,7 +983,7 @@ mod tests {
                 assert!(!name.trim().is_empty(), "{tag}");
                 assert!(!name.contains(char::from_u32(0x2014).unwrap()), "{tag}");
                 assert!(
-                    name.contains("Android") || name.contains("DSA"),
+                    name.contains("Android") || name.contains("Pixel"),
                     "{tag}: {name}"
                 );
                 // Android is never the first word of a name, but where Korean grammar puts
@@ -1012,9 +1012,9 @@ mod tests {
             "the outer block's length is the whole resource"
         );
         assert_eq!(&info[6..6 + 30], utf16("VS_VERSION_INFO").as_slice());
-        assert!(contains(&info, &utf16("DSA Window Manager")));
+        assert!(contains(&info, &utf16("Pixel Window Manager")));
         assert!(contains(&info, &utf16("040904B0")));
-        assert!(contains(&info, &utf16("ThisIsThePy")));
+        assert!(contains(&info, &utf16("归若的Pixel For Windows")));
         assert!(contains(&info, &0xFEEF_04BDu32.to_le_bytes()));
         let korean = version_info(
             &VersionStrings {
@@ -1030,13 +1030,13 @@ mod tests {
 
     #[test]
     fn nfr5_the_renderer_process_names_itself_in_english_and_korean() {
-        // Task Manager lists dsa-gfx.exe by these, beside the window manager.
+        // Task Manager lists pixel-gfx.exe by these, beside the window manager.
         assert_eq!(names::RENDERER, "Graphics renderer for Android");
         assert_eq!(names::RENDERER_NAMES[1], "Android용 그래픽 렌더러");
         assert_eq!(names::RENDERER_NAMES[0], names::RENDERER);
         let renderer = VersionStrings {
             description: names::RENDERER.into(),
-            internal_name: "dsa-gfx".into(),
+            internal_name: "pixel-gfx".into(),
             ..strings()
         };
         let resources = program_resources(
@@ -1054,7 +1054,7 @@ mod tests {
         ));
         assert!(contains(
             &english.data,
-            &utf16("Desktop Subsystem for Android")
+            &utf16("归若的Pixel For Windows")
         ));
         let korean = resources
             .iter()
@@ -1177,13 +1177,13 @@ mod tests {
 
     #[test]
     fn fr29_the_files_icon_is_the_plain_symbol_without_a_badge() {
-        // The navigation pane entry shows the DSA symbol alone, the same drawing as the
+        // The navigation pane entry shows the Pixel symbol alone, the same drawing as the
         // program icon, with no folder badge in its corner.
         let files = include_bytes!("../icons/files.ico");
         let program = include_bytes!("../../installer/setup-ui/assets/logo.ico");
         assert!(
             files[..] == program[..],
-            "files.ico is not the plain DSA symbol"
+            "files.ico is not the plain Pixel symbol"
         );
         assert_ne!(
             FILES_ICON_GROUP_ID, 2,

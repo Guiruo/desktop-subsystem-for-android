@@ -1,35 +1,35 @@
 <div align="center">
 
-<img src="../../.github/assets/dsa-logo.png" width="112" height="112" alt="Logo DSA">
+<img src="../../.github/assets/pixel-logo.png" width="112" height="112" alt="Logo Pixel">
 
-# Desktop Subsystem for Android™
+# Pixel for Windows
 
 **Aplikasi Android sebagai jendela desktop sungguhan, di atas tumpukan perangkat lunak sumber terbuka.**
 
-[![Test](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test.yml)
-[![Installer test](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-installer.yml/badge.svg?branch=develop)](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-installer.yml)
-[![Image test](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-image.yml/badge.svg?branch=develop)](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-image.yml)
-[![Kernel test](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-kernel.yml/badge.svg?branch=develop)](https://github.com/thisisthepy/desktop-subsystem-for-android/actions/workflows/test-kernel.yml)
-[![Release](https://img.shields.io/github/v/release/thisisthepy/desktop-subsystem-for-android?sort=semver)](https://github.com/thisisthepy/desktop-subsystem-for-android/releases/latest)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/thisisthepy/desktop-subsystem-for-android/blob/main/LICENSE)
+[![Test](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test.yml)
+[![Installer test](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-installer.yml/badge.svg?branch=develop)](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-installer.yml)
+[![Image test](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-image.yml/badge.svg?branch=develop)](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-image.yml)
+[![Kernel test](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-kernel.yml/badge.svg?branch=develop)](https://github.com/Guiruo/desktop-subsystem-for-android/actions/workflows/test-kernel.yml)
+[![Release](https://img.shields.io/github/v/release/Guiruo/desktop-subsystem-for-android?sort=semver)](https://github.com/Guiruo/desktop-subsystem-for-android/releases/latest)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/Guiruo/desktop-subsystem-for-android/blob/main/LICENSE)
 
 [English](../../README.md) · [한국어](README_ko.md) · [日本語](README_ja.md) · [简体中文](README_zh-CN.md) · [繁體中文](README_zh-TW.md) · [Español](README_es.md) · [Français](README_fr.md) · [Deutsch](README_de.md) · [Português (Brasil)](README_pt-BR.md) · [Русский](README_ru.md) · [Italiano](README_it.md) · [Tiếng Việt](README_vi.md) · **Bahasa Indonesia** · [Türkçe](README_tr.md)
 
 </div>
 
-> DSA adalah proyek sumber terbuka yang independen. DSA tidak berafiliasi dengan, tidak
+> Pixel adalah proyek sumber terbuka yang independen. Pixel tidak berafiliasi dengan, tidak
 > didukung oleh, dan tidak disponsori oleh Microsoft maupun Google. Android adalah merek
 > dagang Google LLC. Windows adalah merek dagang grup perusahaan Microsoft.
 
-## Apa itu DSA
+## Apa itu Pixel
 
-DSA menjalankan Android di dalam VM ringan miliknya sendiri dan menampilkan setiap tugas
+Pixel menjalankan Android di dalam VM ringan miliknya sendiri dan menampilkan setiap tugas
 Android di jendela desktop native. Setiap aplikasi memiliki tombol bilah tugas, entri menu
 Mulai, pemberitahuan, dan entri di daftar aplikasi terinstal sendiri, seperti pada Windows
-Subsystem for Android (WSA), yang dihentikan Microsoft pada 5 Maret 2025. Setiap bagian DSA
+Subsystem for Android (WSA), yang dihentikan Microsoft pada 5 Maret 2025. Setiap bagian Pixel
 bersifat sumber terbuka, sehingga siapa pun dapat meneruskannya.
 
-**Status.** DSA berjalan di Windows 11, pada PC x64 dan ARM64. Rilis di bawah 1.0 adalah
+**Status.** Pixel berjalan di Windows 11, pada PC x64 dan ARM64. Rilis di bawah 1.0 adalah
 pra-rilis; mulai 1.0, rilis hadir dalam kanal stabil dan kanal pra-rilis (lihat
 [Pembaruan dan kanal rilis](#pembaruan-dan-kanal-rilis)). Fitur diuji di CI, dan pemeriksaan
 manual di perangkat keras sungguhan terus dilakukan pada setiap rilis, jadi silakan laporkan
@@ -55,14 +55,14 @@ apa yang Anda temukan. Linux dan macOS sedang dikerjakan dan belum dirilis (liha
 - Permintaan layar penuh dari aplikasi, seperti tombol layar penuh di pemutar video, mengisi
   layar; bilah judul muncul saat penunjuk menyentuh tepi atas. Aplikasi yang hanya
   menyembunyikan bilahnya, seperti feed video pendek, tetap berada di jendelanya. Keduanya
-  dapat dipilih di DSA Settings, untuk semua aplikasi atau per aplikasi, dan F11 selalu
+  dapat dipilih di Pixel Settings, untuk semua aplikasi atau per aplikasi, dan F11 selalu
   mengalihkan layar penuh.
 - Tampilan tajam di setiap monitor. Saat Anda memindahkan aplikasi ke monitor dengan skala
-  lain, aplikasi menggambar ulang pada skala baru begitu jendelanya tiba di sana, atau DSA
+  lain, aplikasi menggambar ulang pada skala baru begitu jendelanya tiba di sana, atau Pixel
   yang menskalakan jendelanya, sesuai pilihan Anda untuk setiap aplikasi. Secara bawaan,
-  aplikasi yang menyatakan dapat menangani perubahan skala sendiri menggambar ulang, dan DSA
+  aplikasi yang menyatakan dapat menangani perubahan skala sendiri menggambar ulang, dan Pixel
   menskalakan aplikasi lainnya. Aplikasi yang diketahui rusak jika skalanya berubah saat
-  berjalan, seperti YouTube, secara bawaan diskalakan oleh DSA.
+  berjalan, seperti YouTube, secara bawaan diskalakan oleh Pixel.
 - Teks di aplikasi mengikuti pengaturan ukuran teks Windows.
 - Mouse (dengan hover), sentuhan hingga sepuluh jari, pena (tekanan, penghapus, tombol
   barrel), dan keyboard dengan semua tata letak.
@@ -72,7 +72,7 @@ apa yang Anda temukan. Linux dan macOS sedang dikerjakan dan belum dirilis (liha
   dan panel emoji bekerja pada teks milik editor itu sendiri. Tidak ada aplikasi keyboard
   Android.
 - File dapat diseret antara File Explorer dan jendela aplikasi, ke dua arah.
-- Gestur sentuh tiga dan empat jari Windows 11 dimatikan saat jendela DSA berada di depan
+- Gestur sentuh tiga dan empat jari Windows 11 dimatikan saat jendela Pixel berada di depan
   (aktif secara bawaan), sehingga aplikasi yang menerimanya.
 - Pohon aksesibilitas setiap aplikasi diekspos ke Windows UI Automation, untuk pembaca layar
   dan alat otomatisasi (lihat [UI Automation](#ui-automation) dan
@@ -96,7 +96,7 @@ apa yang Anda temukan. Linux dan macOS sedang dikerjakan dan belum dirilis (liha
   Android.
 - File Android di File Explorer, di bawah **Android** pada panel navigasi.
 - Instalasi APK dengan klik ganda, dari menu konteks, dengan menjatuhkan file ke jendela, atau
-  dengan `dsa install`, dengan jendela yang menunjukkan isi APK sebelum Android dimulai.
+  dengan `pixel install`, dengan jendela yang menunjukkan isi APK sebelum Android dimulai.
 - "Share on PC" di lembar berbagi Android: teks, tautan, dan file masuk ke jendela berbagi
   Windows, termasuk Berbagi di sekitar.
 
@@ -114,7 +114,7 @@ apa yang Anda temukan. Linux dan macOS sedang dikerjakan dan belum dirilis (liha
   masing-masing dilindungi oleh pengaturan privasi Windows dan izin Android.
 - Lokasi jaringan Android dijawab oleh host, dengan atau tanpa Google Play. Tanpa Google Play,
   pencarian alamat (`Geocoder`) dijawab di komputer dari data batas administratif yang
-  disertakan bersama DSA: sebuah posisi menjadi negara, provinsi, dan kotanya, dan di Korea
+  disertakan bersama Pixel: sebuah posisi menjadi negara, provinsi, dan kotanya, dan di Korea
   juga distrik dan lingkungannya. Tidak ada server maupun kunci yang terlibat, dan posisi
   tetap berada di komputer. Alamat jalan, dan mengubah alamat menjadi posisi, tidak tersedia.
   Dengan Google Play, geocoder Google yang menjawab.
@@ -133,25 +133,25 @@ apa yang Anda temukan. Linux dan macOS sedang dikerjakan dan belum dirilis (liha
   sendiri, dan persetujuan berlaku 15 menit. Aplikasi yang tidak diizinkan sama sekali tidak
   dapat melihat `su`. Setiap permintaan dicatat.
 - Pencadangan data aplikasi ke folder pengguna Anda, terenkripsi, nonaktif secara bawaan.
-- DSA Settings: aplikasi dan jendelanya, aplikasi latar belakang, widget, tampilan dan GPU,
+- Pixel Settings: aplikasi dan jendelanya, aplikasi latar belakang, widget, tampilan dan GPU,
   memori, jaringan, identitas perangkat, pembaruan, add-on, akses root, mode pengembang dengan
   adb, log langsung Android, dan diagnostik. Semua yang ada di sana juga tersedia sebagai
-  perintah `dsa`.
+  perintah `pixel`.
 
 **Add-on pilihan Anda**
 
-DSA tidak menyertakan perangkat lunak Google. Masing-masing add-on berikut diunduh dari
-sumbernya hanya saat Anda memintanya, setelah DSA menunjukkan sumber dan ketentuannya, lalu
+Pixel tidak menyertakan perangkat lunak Google. Masing-masing add-on berikut diunduh dari
+sumbernya hanya saat Anda memintanya, setelah Pixel menunjukkan sumber dan ketentuannya, lalu
 disimpan di disk add-on di samping Android. Image sistem tidak pernah diubah, dan setiap
-add-on dapat dihapus lagi dari DSA Settings atau baris perintah.
+add-on dapat dihapus lagi dari Pixel Settings atau baris perintah.
 
-- **Google Play.** `dsa gapps install`, atau **Advanced** > **Google Play** di DSA Settings,
+- **Google Play.** `pixel gapps install`, atau **Advanced** > **Google Play** di Pixel Settings,
   mengunduh paket publik LiteGapps Core (layanan Google Play, Play Store, dan sinkronisasi
   akun) untuk versi Android Anda. Android ini tidak tersertifikasi Google, sehingga Google
-  mungkin meminta Anda mendaftarkan perangkat; DSA Settings menunjukkan Android ID dan halaman
+  mungkin meminta Anda mendaftarkan perangkat; Pixel Settings menunjukkan Android ID dan halaman
   untuk melakukannya. Google Play tidak pernah menghalangi Android untuk dimulai. Aplikasi
   Google tunduk pada ketentuan Google.
-- **Widevine L3.** `dsa drm widevine install`, atau **Advanced** > **Protected content**,
+- **Widevine L3.** `pixel drm widevine install`, atau **Advanced** > **Protected content**,
   mengambil modul Widevine Google, tanpa diubah, dari image emulator Android milik Google untuk
   versi Android Anda (sekitar 2 GB untuk diunduh; hanya Widevine yang disimpan). Aplikasi
   streaming kemudian dapat memutar video yang dilindungi. Pada tingkat keamanan L3, layanan
@@ -160,7 +160,7 @@ add-on dapat dihapus lagi dari DSA Settings atau baris perintah.
 - **Terjemahan ARM.** Di PC x64, aplikasi yang hanya dibuat untuk ARM berjalan melalui
   penerjemah. Penerjemah sumber terbuka Digitalis disertakan dalam image x64 dan digunakan
   sejak awal. Anda dapat menggantinya dengan penerjemah Google
-  (`dsa arm-translation fetch google`) atau paket milik Anda sendiri. Hanya aplikasi ARM 64-bit
+  (`pixel arm-translation fetch google`) atau paket milik Anda sendiri. Hanya aplikasi ARM 64-bit
   (`arm64-v8a`) yang berjalan. Di PC ARM64, Android menjalankan aplikasi ARM secara langsung.
 
 **Tidak disertakan:** layanan Google Play, toko aplikasi, atau biner Google lainnya
@@ -168,13 +168,13 @@ add-on dapat dihapus lagi dari DSA Settings atau baris perintah.
 
 ## UI Automation
 
-DSA mengekspos antarmuka pengguna di dalam setiap jendela aplikasi Android ke Windows UI
+Pixel mengekspos antarmuka pengguna di dalam setiap jendela aplikasi Android ke Windows UI
 Automation (UIA), antarmuka yang sama yang digunakan aplikasi Windows. Pembaca layar, alat
 pengujian, dan klien UIA lainnya melihat tombol, daftar, dan kolom teks aplikasi Android
 sebagai elemen jendelanya, bukan sebagai satu gambar.
 
-**Cara kerjanya.** Saat klien UIA pertama kali meminta pohon dari jendela aplikasi DSA,
-jendela tersebut meminta agen DSA di Android untuk memantau tugas itu. Agen membaca node
+**Cara kerjanya.** Saat klien UIA pertama kali meminta pohon dari jendela aplikasi Pixel,
+jendela tersebut meminta agen Pixel di Android untuk memantau tugas itu. Agen membaca node
 aksesibilitas Android hanya untuk tugas tersebut dan mengirimnya ke host: pertama seluruh
 pohon, lalu perubahannya. Host menyimpan pohon di proses jendela, sehingga setiap pembacaan
 properti dan setiap panggilan navigasi dijawab secara lokal, tanpa bolak-balik ke VM. Jika
@@ -229,13 +229,13 @@ pohon.
 **Menggunakannya dari alat lain.** Klien UIA apa pun dapat digunakan, seperti Inspect dan
 Accessibility Insights for Windows, atau pustaka seperti FlaUI. Temukan jendela aplikasi dari
 namanya, lalu elemennya dari AutomationId, nama, atau control type. Untuk skrip yang perlu
-menekan sebuah titik alih-alih sebuah elemen, `dsa tap <package> <x> <y>` menekan di dalam
+menekan sebuah titik alih-alih sebuah elemen, `pixel tap <package> <x> <y>` menekan di dalam
 tugas aplikasi.
 
 **Belum tersedia.** Belum ada pola Text, pola RangeValue atau ExpandCollapse, tekan lama
 melalui UIA, tingkat heading, maupun peristiwa notification atau live region. Fokus
 aksesibilitas Android tidak diekspor; hanya fokus input yang diekspor. Perbaikan dilacak di
-issue [#744](https://github.com/thisisthepy/desktop-subsystem-for-android/issues/744)
+issue [#744](https://github.com/Guiruo/desktop-subsystem-for-android/issues/744)
 (terbuka).
 
 ## Aksesibilitas
@@ -246,7 +246,7 @@ switch, daftar, serta kolom teks dapat digunakan tanpa mouse. JAWS menggunakan p
 proyek ini belum memeriksanya, jadi laporan sangat diterima.
 
 **Yang sedang diperbaiki.** Hal-hal ini berasal dari laporan seorang pengguna pembaca layar,
-issue [#744](https://github.com/thisisthepy/desktop-subsystem-for-android/issues/744).
+issue [#744](https://github.com/Guiruo/desktop-subsystem-for-android/issues/744).
 Masing-masing masih terbuka dan dilacak di sana:
 
 - **Fokus yang lebih cepat.** Saat ini perubahan fokus menunggu di Android sebelum sampai ke
@@ -259,9 +259,9 @@ Masing-masing masih terbuka dan dilacak di sana:
 - **Pola Text.** Kolom edit belum memiliki pola Text, yang digunakan NVDA untuk membaca dan
   meninjau teks per karakter, kata, dan baris. Nilainya dapat dibaca dan diatur.
 
-**Jendela milik DSA sendiri.**
+**Jendela milik Pixel sendiri.**
 
-- **DSA Settings** dapat digunakan dengan keyboard dan pembaca layar: navigasi, baris, dan
+- **Pixel Settings** dapat digunakan dengan keyboard dan pembaca layar: navigasi, baris, dan
   kontrolnya adalah elemen UIA yang bernama.
 - **APK Installer** memberi nama pada setiap elemennya, dan tautan **More**-nya dapat
   diperluas dan diciutkan melalui UIA.
@@ -276,32 +276,32 @@ Di Linux, host mengekspor pohon yang sama ke AT-SPI, dengan teks per karakter, k
 baris, untuk Orca; Linux belum dirilis. Host macOS belum mengekspor pohon aplikasi.
 
 **Melaporkan masalah.** Buka
-[issue](https://github.com/thisisthepy/desktop-subsystem-for-android/issues/new) dengan nama
+[issue](https://github.com/Guiruo/desktop-subsystem-for-android/issues/new) dengan nama
 pembaca layar dan versinya, aplikasinya, apa yang Anda lakukan, apa yang Anda dengar, dan apa
-yang Anda harapkan. Paket diagnostik dari `dsa logs collect -o diag.zip` akan membantu.
-[Discord DSA](https://discord.gg/MtpQnR4eQQ) juga terbuka untuk pertanyaan.
+yang Anda harapkan. Paket diagnostik dari `pixel logs collect -o diag.zip` akan membantu.
+[Discord Pixel](https://discord.gg/MtpQnR4eQQ) juga terbuka untuk pertanyaan.
 
 ## Platform yang didukung
 
 | Host | Status |
 |---|---|
-| Windows 11, x64 | Dirilis sebagai `DSA-v<version>-win-x64-setup.exe` |
-| Windows 11, ARM64 | Dirilis sebagai `DSA-v<version>-win-arm64-setup.exe`. Android juga ARM64, sehingga aplikasi ARM berjalan tanpa terjemahan |
+| Windows 11, x64 | Dirilis sebagai `Pixel-v<version>-win-x64-setup.exe` |
+| Windows 11, ARM64 | Dirilis sebagai `Pixel-v<version>-win-arm64-setup.exe`. Android juga ARM64, sehingga aplikasi ARM berjalan tanpa terjemahan |
 | Linux (x64, ARM64) | Sedang dikerjakan, belum dirilis. Host KVM, compositor Wayland, serta paket `.deb` dan `.rpm` dibangun dan berjalan di CI |
 | macOS (Apple silicon) | Sedang dikerjakan, belum dirilis. Host di atas Virtualization framework milik Apple dan app bundle-nya dibangun di CI |
 
 ### Versi Android
 
-DSA mendukung dua versi mayor Android terbaru: saat ini Android 16 dan Android 17. Sebuah
+Pixel mendukung dua versi mayor Android terbaru: saat ini Android 16 dan Android 17. Sebuah
 versi tidak lagi didukung saat versi mayor kedua yang lebih baru dirilis, jadi Android 16
 didukung hingga Android 18 dirilis. Pembaru image memindahkan setiap pengguna ke versi yang
 didukung dan tidak pernah turun ke versi mayor yang lebih rendah dengan sendirinya. Anda dapat
-memilih salah satu versi yang didukung di DSA Settings atau dengan `dsa android use`; pindah ke
+memilih salah satu versi yang didukung di Pixel Settings atau dengan `pixel android use`; pindah ke
 versi yang lebih lama menghapus data Android, karena Android tidak dapat membaca data yang
 ditulis oleh versi yang lebih baru.
 
 <p align="center">
-  <img src="../../.github/assets/android-support.svg" alt="Linimasa versi Android yang didukung DSA: Android 16 dan 17 sejak DSA 0.1.0 pada Oktober 2026, Android 18 dan 19 diperkirakan pada 2027 dan 2028" width="860">
+  <img src="../../.github/assets/android-support.svg" alt="Linimasa versi Android yang didukung Pixel: Android 16 dan 17 sejak Pixel 0.1.0 pada Oktober 2026, Android 18 dan 19 diperkirakan pada 2027 dan 2028" width="860">
 </p>
 
 Tanggal setelah hari ini adalah perkiraan, bukan rilis.
@@ -315,39 +315,39 @@ petunjuk jika fitur itu nonaktif.
 1. Aktifkan **Platform Mesin Virtual**: Pengaturan > Sistem > Fitur opsional > Fitur Windows
    lainnya, atau `dism /online /enable-feature /featurename:VirtualMachinePlatform /all`
    di terminal administrator. Mulai ulang.
-2. Unduh `DSA-v<version>-win-x64-setup.exe`, atau `DSA-v<version>-win-arm64-setup.exe` di PC
-   ARM64, dari [rilis terbaru](https://github.com/thisisthepy/desktop-subsystem-for-android/releases/latest)
+2. Unduh `Pixel-v<version>-win-x64-setup.exe`, atau `Pixel-v<version>-win-arm64-setup.exe` di PC
+   ARM64, dari [rilis terbaru](https://github.com/Guiruo/desktop-subsystem-for-android/releases/latest)
    dan periksa dengan `SHA256SUMS.txt`.
-3. Jalankan. Penyiapan menginstal layanan `DsaHost`, perintah `dsa`, DSA Settings, APK
+3. Jalankan. Penyiapan menginstal layanan `PixelHost`, perintah `pixel`, Pixel Settings, APK
    Installer, dan image Android pertama (diunduh jika penyiapan tidak membawanya).
    Android dimulai saat Anda masuk, sehingga aplikasi pertama yang Anda buka tidak menunggu
    boot.
 
-Tidak ada kernel yang perlu dibangun dan tidak ada perubahan pada penyiapan WSL Anda: DSA
-menyertakan kernel dan VM-nya sendiri. Pencopotan menghapus semua yang ditulis DSA kecuali disk
+Tidak ada kernel yang perlu dibangun dan tidak ada perubahan pada penyiapan WSL Anda: Pixel
+menyertakan kernel dan VM-nya sendiri. Pencopotan menghapus semua yang ditulis Pixel kecuali disk
 Android setiap pengguna.
 
 ## Pembaruan dan kanal rilis
 
-DSA memperbarui dirinya sendiri dan image Android. Keduanya ditandatangani, dan tidak ada yang
+Pixel memperbarui dirinya sendiri dan image Android. Keduanya ditandatangani, dan tidak ada yang
 diterapkan jika tanda tangan, ukuran, atau hash-nya tidak cocok.
 
-- **DSA itu sendiri.** Layanan memeriksa daftar rilis yang ditandatangani dan menginstal versi
+- **Pixel itu sendiri.** Layanan memeriksa daftar rilis yang ditandatangani dan menginstal versi
   yang lebih baru saat Android milik pengguna mana pun tidak sedang berjalan; jika tidak, ia
-  menunggu, dan `dsa update` langsung menginstalnya. Anda diberi tahu sebelum dan sesudahnya.
-  Pembaruan tidak pernah memindahkan DSA ke versi yang lebih rendah.
+  menunggu, dan `pixel update` langsung menginstalnya. Anda diberi tahu sebelum dan sesudahnya.
+  Pembaruan tidak pernah memindahkan Pixel ke versi yang lebih rendah.
 - **Kanal.** Mulai 1.0 ada dua kanal: **stable**, dan **pre-release** untuk versi yang masih
   disempurnakan. Kanal pra-rilis mengambil yang lebih baru di antara keduanya. Kanal Anda
   ditentukan oleh penginstal yang Anda gunakan, dan peningkatan versi mempertahankannya. Ubah
   dengan **Get pre-release versions** (dapatkan versi pra-rilis) di halaman **Updates**
-  (pembaruan) DSA Settings, atau `dsa settings set prerelease-updates on|off`
-  (administrator). Keluar dari pra-rilis tidak pernah memundurkan DSA: DSA menunggu rilis
+  (pembaruan) Pixel Settings, atau `pixel settings set prerelease-updates on|off`
+  (administrator). Keluar dari pra-rilis tidak pernah memundurkan Pixel: Pixel menunggu rilis
   stabil yang lebih baru. Setiap rilis sebelum 1.0 adalah pra-rilis.
 - **Image Android.** Pembaruan image tidak bergantung pada kanal. Image yang gagal boot
-  diganti dengan image baik terakhir, dan `dsa status` memberitahukannya. Dengan **Restart
+  diganti dengan image baik terakhir, dan `pixel status` memberitahukannya. Dengan **Restart
   Android into updates by itself**, Android dimulai ulang ke pembaruan yang sudah diunduh saat
   tidak ada jendela aplikasi yang terbuka.
-- **Mematikan pembaruan.** Administrator dapat mematikan **Update DSA automatically** dan
+- **Mematikan pembaruan.** Administrator dapat mematikan **Update Pixel automatically** dan
   **Update the Android image automatically** di halaman **Updates**.
 
 Rilis stabil hanya dibuat dari `main`, setelah ditinjau. Build dari `develop` adalah pra-rilis
@@ -355,19 +355,19 @@ atau build uji untuk kontributor.
 
 ## Mulai cepat
 
-Buka aplikasi Android dari menu Mulai, atau gunakan perintah `dsa`:
+Buka aplikasi Android dari menu Mulai, atau gunakan perintah `pixel`:
 
 ```
-dsa status                          # status Android dan pembaruan yang tertunda
-dsa install app.apk                 # instal APK, atau bundel split-APK (.xapk, .apks, .apkm)
-dsa apps list                       # aplikasi yang terinstal
-dsa launch com.android.settings     # buka aplikasi di jendelanya sendiri
-dsa settings set clipboard off      # ubah pengaturan (DSA Settings memiliki sakelar yang sama)
-dsa logcat -d -b all *:W            # log Android, peringatan ke atas
-dsa logs collect -o diag.zip        # semua yang dibutuhkan laporan masalah, dalam satu zip
+pixel status                          # status Android dan pembaruan yang tertunda
+pixel install app.apk                 # instal APK, atau bundel split-APK (.xapk, .apks, .apkm)
+pixel apps list                       # aplikasi yang terinstal
+pixel launch com.android.settings     # buka aplikasi di jendelanya sendiri
+pixel settings set clipboard off      # ubah pengaturan (Pixel Settings memiliki sakelar yang sama)
+pixel logcat -d -b all *:W            # log Android, peringatan ke atas
+pixel logs collect -o diag.zip        # semua yang dibutuhkan laporan masalah, dalam satu zip
 ```
 
-`dsa` tanpa argumen menampilkan semua perintah. Log Android tetap berada di memori dan baru
+`pixel` tanpa argumen menampilkan semua perintah. Log Android tetap berada di memori dan baru
 mengalir ke host selama ada yang membacanya. Lampirkan `diag.zip` pada laporan masalah.
 
 ## Batasan
@@ -375,12 +375,12 @@ mengalir ke host selama ada yang membacanya. Lampirkan `diag.zip` pada laporan m
 Hal-hal berikut berlaku saat ini:
 
 - Hanya Windows yang sudah dirilis. Linux dan macOS sedang dikerjakan.
-- DSA Settings hanya tampil dalam bahasa Inggris dan Korea.
+- Pixel Settings hanya tampil dalam bahasa Inggris dan Korea.
 - Hanya aplikasi 64-bit yang berjalan: `arm64-v8a` dan, di x64, `x86_64`. Aplikasi 32-bit
   tidak berjalan.
 - Widevine adalah L3, sehingga streaming yang dilindungi diputar paling tinggi dalam definisi
   standar.
-- Google Play tidak tersertifikasi Google di DSA; Google mungkin meminta Anda mendaftarkan
+- Google Play tidak tersertifikasi Google di Pixel; Google mungkin meminta Anda mendaftarkan
   perangkat.
 - Papan klip hanya membagikan teks.
 - Pilihan penskalaan **System (forced)** belum tersedia dan bekerja seperti **System**.
@@ -403,17 +403,17 @@ flowchart LR
     apps["Android apps"] --> sf["SurfaceFlinger"]
     sf --> hwc["hwcomposer"]
     apps --> angle["ANGLE"] --> vk["Vulkan (gfxstream guest)"]
-    agent["DSA agent"]
+    agent["Pixel agent"]
     hal["HAL clients"]
     hwc & agent --> channeld["channeld"]
   end
   subgraph host["Host"]
-    service["dsa-hostd service"]
-    wm["dsa-wm window manager"]
+    service["pixel-hostd service"]
+    wm["pixel-wm window manager"]
     win["one window per task"]
     renderer["host Vulkan renderer"]
     devices["host devices"]
-    cli["dsa / DSA Settings"]
+    cli["pixel / Pixel Settings"]
   end
   channeld <-- "control protocol over vsock" --> service
   vk -- "Vulkan remoting" --> renderer --> wm --> win
@@ -436,12 +436,12 @@ flowchart LR
 
 ## Membangun dari kode sumber
 
-Crate Rust membentuk satu workspace di `dsa/`:
+Crate Rust membentuk satu workspace di `pixel/`:
 
 ```
-cd dsa
+cd pixel
 cargo test --workspace
-cargo build -p dsa-host-windows --release
+cargo build -p pixel-host-windows --release
 ```
 
 Bagian lain memiliki proses build sendiri, yang dijelaskan di sampingnya:
@@ -461,8 +461,8 @@ dipatok dan menerapkan patch yang disimpan di sini. Alat Python dijalankan denga
 |---|---|
 | `dsa/protocol/` | Protokol kontrol guest-host dan pembuat kodenya |
 | `dsa/host/core/` | Host yang netral terhadap platform |
-| `dsa/host/cli/` | Perintah `dsa` |
-| `dsa/host/platform/windows/` | Host Windows, pengelola jendela, penginstal, dan DSA Settings |
+| `dsa/host/cli/` | Perintah `pixel` |
+| `dsa/host/platform/windows/` | Host Windows, pengelola jendela, penginstal, dan Pixel Settings |
 | `dsa/host/platform/linux/`, `macos/`, `unix/` | Host Linux dan macOS serta bagian yang mereka gunakan bersama |
 | `dsa/graphics/` | Vulkan remoting, berawal dari gfxstream |
 | `dsa/guest/` | Agen, hwcomposer, layanan HAL, dan konfigurasi image |
@@ -472,20 +472,20 @@ dipatok dan menerapkan patch yang disimpan di sini. Alat Python dijalankan denga
 
 ## Berkontribusi
 
-DSA masih muda dan masih dalam tahap pemantapan, jadi setiap laporan membantu, baik Anda
+Pixel masih muda dan masih dalam tahap pemantapan, jadi setiap laporan membantu, baik Anda
 memiliki perbaikannya maupun tidak.
 
 <p>
-  <a href="https://github.com/thisisthepy/desktop-subsystem-for-android/issues/new"><img alt="Buka issue" src="https://img.shields.io/badge/GitHub-open%20an%20issue-24292f?logo=github&amp;logoColor=white"></a>
+  <a href="https://github.com/Guiruo/desktop-subsystem-for-android/issues/new"><img alt="Buka issue" src="https://img.shields.io/badge/GitHub-open%20an%20issue-24292f?logo=github&amp;logoColor=white"></a>
   <a href="https://discord.gg/MtpQnR4eQQ"><img alt="Gabung ke Discord" src="https://img.shields.io/badge/Discord-join%20the%20chat-5865F2?logo=discord&amp;logoColor=white"></a>
 </p>
 
-- **Menemukan bug atau punya ide?** [Buka issue](https://github.com/thisisthepy/desktop-subsystem-for-android/issues/new).
+- **Menemukan bug atau punya ide?** [Buka issue](https://github.com/Guiruo/desktop-subsystem-for-android/issues/new).
   Ceritakan apa yang Anda lakukan dan apa yang terjadi, beserta build Windows Anda (`winver`)
-  serta versi DSA dan Android (`dsa status`). Paket diagnostik dari
-  `dsa logs collect -o diag.zip` membuat bug jauh lebih mudah dilacak.
+  serta versi Pixel dan Android (`pixel status`). Paket diagnostik dari
+  `pixel logs collect -o diag.zip` membuat bug jauh lebih mudah dilacak.
 - **Ingin bertanya dulu atau sekadar berdiskusi?** Datanglah ke
-  [Discord DSA](https://discord.gg/MtpQnR4eQQ). Pertanyaan, apa yang sedang Anda coba
+  [Discord Pixel](https://discord.gg/MtpQnR4eQQ). Pertanyaan, apa yang sedang Anda coba
   jalankan, dan masukan awal semuanya diterima di sana.
 - **Mengirim perubahan?** Pekerjaan dilakukan di branch `develop`; `main` diterbitkan darinya.
   Buka pull request ke `develop`, dengan satu perubahan logis per commit dan satu pengujian
@@ -495,22 +495,22 @@ memiliki perbaikannya maupun tidak.
 
 ## Lisensi
 
-[Apache-2.0](https://github.com/thisisthepy/desktop-subsystem-for-android/blob/main/LICENSE).
+[Apache-2.0](https://github.com/Guiruo/desktop-subsystem-for-android/blob/main/LICENSE).
 Setiap komponen pihak ketiga yang disertakan tetap memakai lisensinya sendiri, yang tercantum
 di penginstal.
 
 ## Merek dagang
 
 Android adalah merek dagang Google LLC. Windows adalah merek dagang grup perusahaan Microsoft.
-DSA tidak berafiliasi dengan, tidak didukung oleh, dan tidak disponsori oleh Microsoft maupun
+Pixel tidak berafiliasi dengan, tidak didukung oleh, dan tidak disponsori oleh Microsoft maupun
 Google.
 
 ## Riwayat bintang
 
-<a href="https://www.star-history.com/#thisisthepy/desktop-subsystem-for-android&Date">
+<a href="https://www.star-history.com/#Guiruo/desktop-subsystem-for-android&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=thisisthepy/desktop-subsystem-for-android&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=thisisthepy/desktop-subsystem-for-android&type=Date" />
-    <img alt="Riwayat bintang thisisthepy/desktop-subsystem-for-android" src="https://api.star-history.com/svg?repos=thisisthepy/desktop-subsystem-for-android&type=Date" width="720" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Guiruo/desktop-subsystem-for-android&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Guiruo/desktop-subsystem-for-android&type=Date" />
+    <img alt="Riwayat bintang Guiruo/desktop-subsystem-for-android" src="https://api.star-history.com/svg?repos=Guiruo/desktop-subsystem-for-android&type=Date" width="720" />
   </picture>
 </a>

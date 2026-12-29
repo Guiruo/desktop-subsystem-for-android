@@ -1,9 +1,9 @@
-//! Running a downloaded setup file to update DSA.
+//! Running a downloaded setup file to update Pixel.
 
 use std::path::Path;
 
-use dsa_host_core::update::program_service::{after_setup, AfterSetup, SetupOutcome};
-use dsa_host_windows::setup::{
+use pixel_host_core::update::program_service::{after_setup, AfterSetup, SetupOutcome};
+use pixel_host_windows::setup::{
     parse_process_key, process_key, quote_argument, restart_command_line, setup_command_line,
     setup_outcome,
 };
@@ -40,8 +40,8 @@ fn fr15_a_setup_process_is_named_by_its_id_and_creation_time() {
 #[test]
 fn fr15_the_service_restarts_through_the_installed_program() {
     assert_eq!(
-        restart_command_line(Path::new(r"C:\Program Files\DSA\dsa-hostd.exe")),
-        r#""C:\Program Files\DSA\dsa-hostd.exe" restart-service"#
+        restart_command_line(Path::new(r"C:\Program Files\Pixel\pixel-hostd.exe")),
+        r#""C:\Program Files\Pixel\pixel-hostd.exe" restart-service"#
     );
 }
 
@@ -70,8 +70,8 @@ fn fr15_arguments_are_quoted_the_way_windows_programs_read_them() {
 mod on_windows {
     use std::path::PathBuf;
 
-    use dsa_host_core::update::program_service::ProgramInstaller;
-    use dsa_host_windows::setup::{spawn_detached, SetupInstaller};
+    use pixel_host_core::update::program_service::ProgramInstaller;
+    use pixel_host_windows::setup::{spawn_detached, SetupInstaller};
 
     #[test]
     fn fr15_a_detached_process_runs_and_its_exit_code_is_read() {
@@ -84,7 +84,7 @@ mod on_windows {
         .unwrap();
         assert_eq!(process.wait().unwrap(), 7);
         assert!(
-            dsa_host_windows::setup::reattach("4294967295:1").is_none(),
+            pixel_host_windows::setup::reattach("4294967295:1").is_none(),
             "no such process"
         );
         let missing = spawn_detached(
@@ -99,14 +99,14 @@ mod on_windows {
 
     #[test]
     fn fr15_setup_in_a_folder_with_spaces_is_started_and_awaited() {
-        // dsa-hostd stands in for setup: it rejects setup's options with exit code 1, which
+        // pixel-hostd stands in for setup: it rejects setup's options with exit code 1, which
         // shows that it started, received them and ended.
         let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
             .join(format!("setup test {}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("0.1.1")).unwrap();
         let setup = dir.join("0.1.1").join("setup 0.1.1.exe");
-        std::fs::copy(env!("CARGO_BIN_EXE_dsa-hostd"), &setup).unwrap();
+        std::fs::copy(env!("CARGO_BIN_EXE_pixel-hostd"), &setup).unwrap();
         let running = SetupInstaller::default()
             .install(&setup, &dir.join("setup-0.1.1.log"))
             .unwrap();
@@ -115,7 +115,7 @@ mod on_windows {
 
     #[test]
     fn fr15_a_running_setup_is_found_again_and_an_ended_one_is_not() {
-        use dsa_host_core::update::program_service::RunningSetup;
+        use pixel_host_core::update::program_service::RunningSetup;
         let cmd =
             std::env::var("ComSpec").unwrap_or_else(|_| r"C:\Windows\System32\cmd.exe".into());
         // A process that runs for a few seconds, standing in for setup.
@@ -138,17 +138,17 @@ mod on_windows {
 
     #[test]
     fn fr15_the_installed_program_version_is_read_from_its_file() {
-        let version = dsa_host_windows::setup::file_version(std::path::Path::new(env!(
-            "CARGO_BIN_EXE_dsa-hostd"
+        let version = pixel_host_windows::setup::file_version(std::path::Path::new(env!(
+            "CARGO_BIN_EXE_pixel-hostd"
         )))
-        .expect("dsa-hostd carries version information");
+        .expect("pixel-hostd carries version information");
         // The release's own text, so a development build's -dev.<n> is kept.
-        assert_eq!(version, dsa_host_windows::VERSION);
+        assert_eq!(version, pixel_host_windows::VERSION);
     }
 
     #[test]
     fn fr15_a_development_build_on_disk_is_not_taken_for_a_newer_one() {
-        use dsa_host_core::update::program_service::restart_into_files;
+        use pixel_host_core::update::program_service::restart_into_files;
         // The files' text version is compared, never the fixed numbers (0.2.4.0 here), which
         // would read as newer than the service itself and restart it again and again.
         assert!(!restart_into_files(

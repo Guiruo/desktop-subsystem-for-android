@@ -2,8 +2,8 @@
 
 [English](../install-apks.md) · [한국어](../ko/install-apks.md) · [日本語](../ja/install-apks.md) · [简体中文](../zh-CN/install-apks.md) · [繁體中文](../zh-TW/install-apks.md) · [Español](../es/install-apks.md) · [Français](../fr/install-apks.md) · [Deutsch](../de/install-apks.md) · [Português (Brasil)](../pt-BR/install-apks.md) · [Русский](../ru/install-apks.md) · [Italiano](../it/install-apks.md) · **Tiếng Việt** · [Bahasa Indonesia](../id/install-apks.md) · [Türkçe](../tr/install-apks.md)
 
-Desktop Subsystem for Android™ (DSA) không đi kèm cửa hàng ứng dụng nào. Bạn cài ứng dụng từ tệp
-APK, bằng APK Installer hoặc lệnh `dsa`. Trang này mô tả DSA trên Windows.
+Pixel for Windows (Pixel) không đi kèm cửa hàng ứng dụng nào. Bạn cài ứng dụng từ tệp
+APK, bằng APK Installer hoặc lệnh `pixel`. Trang này mô tả Pixel trên Windows.
 
 ## Cài bằng APK Installer
 
@@ -28,18 +28,18 @@ Khi Android đang chạy, cửa sổ cũng cho biết tệp là một lần cài
 bản đó lần nữa, hay thứ mà Android từ chối: một phiên bản cũ hơn, hoặc cùng ứng dụng nhưng được ký
 bằng khóa khác.
 
-Bạn cũng có thể thả tệp APK lên APK Installer, lên DSA Settings hoặc lên cửa sổ của một ứng dụng.
+Bạn cũng có thể thả tệp APK lên APK Installer, lên Pixel Settings hoặc lên cửa sổ của một ứng dụng.
 Mỗi APK mở trong một cửa sổ trình cài đặt riêng.
 
 ## Cài từ dòng lệnh
 
 ```
-dsa apk-info app.apk            # APK là gì; đọc tệp mà không khởi động Android
-dsa install app.apk             # cài đặt; khởi động Android nếu chưa chạy
-dsa install app.apk --progress  # in thêm từng bước
+pixel apk-info app.apk            # APK là gì; đọc tệp mà không khởi động Android
+pixel install app.apk             # cài đặt; khởi động Android nếu chưa chạy
+pixel install app.apk --progress  # in thêm từng bước
 ```
 
-Khi Android từ chối APK, `dsa install` thoát với mã 1, và thông báo của nó bắt đầu bằng
+Khi Android từ chối APK, `pixel install` thoát với mã 1, và thông báo của nó bắt đầu bằng
 `not installed (<reason>):`.
 
 ## Vì sao một lần cài bị từ chối
@@ -62,12 +62,12 @@ nhất.
 Dùng một trong các cách sau:
 
 - **Cài đặt** > **Ứng dụng** > **Ứng dụng đã cài đặt** của Windows.
-- Trang **Apps** của DSA Settings: **Uninstall** (gỡ cài đặt) bên cạnh ứng dụng.
-- `dsa apps uninstall <package>`.
+- Trang **Apps** của Pixel Settings: **Uninstall** (gỡ cài đặt) bên cạnh ứng dụng.
+- `pixel apps uninstall <package>`.
 
 Các ứng dụng là một phần của Android không thể gỡ cài đặt.
 
 ---
 
-Android là nhãn hiệu của Google LLC. Windows là nhãn hiệu của nhóm công ty Microsoft. DSA không
+Android là nhãn hiệu của Google LLC. Windows là nhãn hiệu của nhóm công ty Microsoft. Pixel không
 liên kết với Google hay Microsoft, và không được các công ty này xác nhận hoặc tài trợ.

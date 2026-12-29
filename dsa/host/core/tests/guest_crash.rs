@@ -1,11 +1,11 @@
 //! A crashed guest, as every host finds it on the console and tells it.
 
-use dsa_host_core::guest_crash::{
+use pixel_host_core::guest_crash::{
     crash_reason, crashed, localized_crash, notification, summary, ConsoleEvent, ConsoleWatch,
     CrashNotices, NOTICE_KEY,
 };
-use dsa_host_core::session::SessionState;
-use dsa_host_core::ui_language::UiLanguage;
+use pixel_host_core::session::SessionState;
+use pixel_host_core::ui_language::UiLanguage;
 
 /// A kernel panic in binder, then the fresh boot the VM reset into, as the macOS guest's
 /// console showed it with `panic=-1`.
@@ -67,7 +67,7 @@ fn nfr5_the_first_boot_is_not_taken_for_a_reset() {
     let mut watch = ConsoleWatch::new();
     let console = "\
 [    0.000000] Booting Linux on physical CPU 0x0
-[    0.000000] Linux version 6.18.54.1-dsa
+[    0.000000] Linux version 6.18.54.1-pixel
 [    0.100000] cma: reserved
 [    0.050000] out of order early line
 [    9.000000] init: starting service 'dsa-channeld'

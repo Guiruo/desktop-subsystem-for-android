@@ -1,0 +1,72 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The setup screens of setup.exe: a managed bootstrapper application for WiX 5's Burn
+    engine. Burn starts it as its own process and drives it through
+    WixToolset.BootstrapperApplicationApi; that interface is unchanged.
+
+    This fork's screens are a true WinUI 3 app (Windows App SDK), unpackaged and
+    self-contained: the .NET runtime and the Windows App SDK runtime are published
+    beside PixelSetup.exe and carried inside setup.exe as bootstrapper payloads
+    (bundle.wxs harvests the whole publish folder), so setup still needs nothing
+    installed first, on Windows 10 and 11 alike. The price is setup.exe's size.
+    The screens stay x64 in both packages; ARM64 Windows 11 runs them under emulation,
+    as it ran the .NET Framework screens before.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>PixelSetup</AssemblyName>
+    <RootNamespace>Pixel.Setup</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <UseWinUI>true</UseWinUI>
+    <!-- Unpackaged: Burn extracts and starts the exe; there is no MSIX identity. -->
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <!-- The bundle is x64, and mbanative.dll must match the process. -->
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <DebugType>embedded</DebugType>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>assets\logo.ico</ApplicationIcon>
+    <Product>归若的Pixel For Windows</Product>
+    <Company>归若的Pixel For Windows</Company>
+    <AssemblyTitle>归若的Pixel For Windows Setup</AssemblyTitle>
+    <Copyright>归若的Pixel For Windows. Licensed under the Apache License 2.0.</Copyright>
+    <Nullable>disable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <!-- The BA is started from the folder Burn extracted it to, and the engine talks to
+         it over a pipe; nothing here is trimmed or single-file, which WinUI's XAML and
+         the bootstrapper API do not survive. -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <PublishSingleFile>false</PublishSingleFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The same Windows App SDK as the settings app and the APK Installer, so all
+         three WinUI programs in the package are built on one version. -->
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.7.250310001" />
+    <PackageReference Include="WixToolset.BootstrapperApplicationApi" Version="5.0.2" />
+    <!-- WMI, for reading before installing whether virtualization is off. -->
+    <PackageReference Include="System.Management" Version="8.0.0" />
+  </ItemGroup>
+
+  <!-- The original author's logo, unchanged: the exe icon, the title bar, the hero and
+       the taskbar all draw it. It ships beside the exe, where the window reads it. -->
+  <ItemGroup>
+    <Content Include="assets\logo.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="assets\logo.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The settings app's choice of interface language from the display language: setup shows
+       the same one of the fourteen languages as the settings app on the same machine. It is
+       plain C# with no UI dependency, so setup compiles the one file in. -->
+  <ItemGroup>
+    <Compile Include="..\..\settings\PixelSettings.Core\UiLanguage.cs" Link="Shared\UiLanguage.cs" />
+  </ItemGroup>
+
+</Project>

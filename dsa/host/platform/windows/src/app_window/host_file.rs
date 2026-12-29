@@ -9,9 +9,9 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use dsa_host_core::files::{FileAction, FileTransfer};
-use dsa_host_core::host_api::HostApiClient;
-use dsa_transport::Connector;
+use pixel_host_core::files::{FileAction, FileTransfer};
+use pixel_host_core::host_api::HostApiClient;
+use pixel_transport::Connector;
 
 use super::argument;
 
@@ -22,7 +22,7 @@ pub const OPEN_FILE_ARGUMENT: &str = "--open-file";
 pub const SHARE_FILE_ARGUMENT: &str = "--share-file";
 
 /// The build the window host names itself by when it sends a file.
-const BUILD: &str = "dsa-app-window file";
+const BUILD: &str = "pixel-app-window file";
 
 /// The file `args` asks to open or share, and which, if they ask for one.
 pub fn file_request(args: &[String]) -> Option<(PathBuf, FileAction)> {
@@ -42,7 +42,7 @@ pub fn read(path: &Path, action: FileAction) -> Result<FileTransfer, String> {
 /// has asked the user which app takes it.
 pub fn send(api: &mut dyn Connector, file: &FileTransfer) -> Result<(), String> {
     HostApiClient::connect(api, BUILD, Duration::from_secs(5))
-        .map_err(|e| format!("the DSA service cannot be reached: {e}"))?
+        .map_err(|e| format!("the Pixel service cannot be reached: {e}"))?
         .open_file(file)
         .map_err(|e| e.to_string())
 }

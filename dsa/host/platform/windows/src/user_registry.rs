@@ -20,11 +20,11 @@ use windows_sys::Win32::System::Registry::{
 };
 use windows_sys::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
 
-use crate::compositor::notifications::{OLD_PROTOCOL, PROTOCOL};
-use crate::start_menu::{APP_ID_PREFIX, OLD_APP_ID_PREFIX};
+use crate::compositor::notifications::{OLD_PROTOCOLS, PROTOCOL};
+use crate::start_menu::{APP_ID_PREFIX, OLD_APP_ID_PREFIXES};
 
 /// Where a hive is loaded while its keys are removed.
-const MOUNT: &str = "DSA-Uninstall-Classes";
+const MOUNT: &str = "Pixel-Uninstall-Classes";
 
 fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain(std::iter::once(0)).collect()
@@ -77,17 +77,22 @@ fn delete_tree(key: HKEY, name: &str) -> Result<(), String> {
     }
 }
 
-/// Removes DSA's keys from one user's classes, opened as `classes`: those of this version and
-/// those of the names earlier versions used.
-fn remove_from(classes: HKEY) -> Vec<String> {
-    let mut problems = remove_named(
-        classes,
-        &[PROTOCOL, OLD_PROTOCOL],
-        &[APP_ID_PREFIX, OLD_APP_ID_PREFIX],
-    );
-    // "Android" in Explorer's navigation pane, with the user's key for the files door.
-    if let Err(why) = delete_tree(classes, &crate::android_files::navigation_key()) {
-        problems.push(why);
+/// Removes Pixel's keys from one user's classes, opened as `classes`: those of this version and
+/// those of the names earlier versions used. With `old_only`, only the earlier names go, as
+/// the migration from DSA cleans up after itself without touching Pixel's own keys.
+fn remove_from(classes: HKEY, old_only: bool) -> Vec<String> {
+    let mut protocols: Vec<&str> = OLD_PROTOCOLS.to_vec();
+    let mut prefixes: Vec<&str> = OLD_APP_ID_PREFIXES.to_vec();
+    if !old_only {
+        protocols.push(PROTOCOL);
+        prefixes.push(APP_ID_PREFIX);
+    }
+    let mut problems = remove_named(classes, &protocols, &prefixes);
+    if !old_only {
+        // "Android" in Explorer's navigation pane, with the user's key for the files door.
+        if let Err(why) = delete_tree(classes, &crate::android_files::navigation_key()) {
+            problems.push(why);
+        }
     }
     problems
 }
@@ -174,24 +179,33 @@ pub(crate) fn enable_privilege(name: &str) -> Result<(), String> {
 }
 
 /// Removes, from the current user's classes, the keys earlier versions wrote under names this
-/// version no longer uses: the `dsa-notification` protocol and the `DSA.<package>`
-/// AppUserModelIDs. The window manager does this each time it starts, so an upgrade leaves
+/// version no longer uses: the old DSA notification protocols and AppUserModelIDs. The window manager does this each time it starts, so an upgrade leaves
 /// nothing behind. Returns what could not be removed, to report.
 pub fn remove_old_names_for_current_user() -> Vec<String> {
     let Some(classes) = open(HKEY_CURRENT_USER, "Software\\Classes") else {
         return Vec::new();
     };
-    let problems = remove_named(classes, &[OLD_PROTOCOL], &[OLD_APP_ID_PREFIX]);
+    let problems = remove_named(classes, &OLD_PROTOCOLS, &OLD_APP_ID_PREFIXES);
     // SAFETY: opened above, closed once.
     unsafe { RegCloseKey(classes) };
     problems
 }
 
-/// Removes DSA's keys from the classes of the user `sid`, whose local application data folder
+/// Removes Pixel's keys from the classes of the user `sid`, whose local application data folder
 /// is `local_app_data`. Returns what could not be removed, to report.
 pub fn remove_user_keys(sid: &str, local_app_data: &Path) -> Vec<String> {
+    remove_user_keys_inner(sid, local_app_data, false)
+}
+
+/// Removes only the old DSA keys from the classes of the user `sid`, as the migration from
+/// DSA does once the data is copied and verified.
+pub fn remove_old_user_keys(sid: &str, local_app_data: &Path) -> Vec<String> {
+    remove_user_keys_inner(sid, local_app_data, true)
+}
+
+fn remove_user_keys_inner(sid: &str, local_app_data: &Path, old_only: bool) -> Vec<String> {
     if let Some(classes) = open(HKEY_USERS, &format!("{sid}_Classes")) {
-        let problems = remove_from(classes);
+        let problems = remove_from(classes, old_only);
         // SAFETY: opened above, closed once.
         unsafe { RegCloseKey(classes) };
         return problems;
@@ -220,7 +234,7 @@ pub fn remove_user_keys(sid: &str, local_app_data: &Path) -> Vec<String> {
     }
     let problems = match open(HKEY_USERS, MOUNT) {
         Some(classes) => {
-            let problems = remove_from(classes);
+            let problems = remove_from(classes, old_only);
             // SAFETY: opened above, closed once, before the hive is unloaded.
             unsafe { RegCloseKey(classes) };
             problems

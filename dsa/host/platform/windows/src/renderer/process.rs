@@ -1,4 +1,4 @@
-//! `dsa-gfx.exe`: the graphics renderer process on Windows.
+//! `pixel-gfx.exe`: the graphics renderer process on Windows.
 //!
 //! It dials the window manager that started it (`--window-manager <pipe>`), loads
 //! `gfxstream_backend.dll` on the GPU the window manager's `Start` asks for, and serves the
@@ -10,7 +10,7 @@
 //! A window manager that stops the renderer, or says the VM it served is gone, ends it at once.
 //! One that ends without a word (it crashed, or was ended from outside) leaves it waiting on
 //! [`adoption_pipe`](super::adoption_pipe) for the next window manager, for
-//! [`ADOPTION_WAIT`](dsa_host_core::renderer::ADOPTION_WAIT): the guest's streams and everything
+//! [`ADOPTION_WAIT`](pixel_host_core::renderer::ADOPTION_WAIT): the guest's streams and everything
 //! its processes made here stay, so Android's apps keep drawing their text, images and icons
 //! after the window manager restarts. When no window manager takes it over in that time, it
 //! ends, so a renderer is never left holding the VM's graphics ports for nobody.
@@ -19,17 +19,17 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::compositor::{GraphicsRenderer, GraphicsStreamKind};
-use dsa_host_core::loaded_modules::ModuleWatch;
-use dsa_host_core::renderer::{
+use pixel_host_core::compositor::{GraphicsRenderer, GraphicsStreamKind};
+use pixel_host_core::loaded_modules::ModuleWatch;
+use pixel_host_core::renderer::{
     address_from, adopted_started, adoption_refusal, adoption_wait, follow_device_state,
     open_renderer, HeldTargets, RendererProcessMemory, ServedVm, WindowManagerLeft,
     WindowManagerLink, WINDOW_MANAGER_ARGUMENT,
 };
-use dsa_protocol::renderer::types::{envelope::Body, FrameDone, FramePath, Note, Start, Started};
-use dsa_protocol::renderer::{decode_body, send};
-use dsa_transport::local::LocalListener;
-use dsa_transport::{Connection, Connector, Listener, TransportError};
+use pixel_protocol::renderer::types::{envelope::Body, FrameDone, FramePath, Note, Start, Started};
+use pixel_protocol::renderer::{decode_body, send};
+use pixel_transport::local::LocalListener;
+use pixel_transport::{Connection, Connector, Listener, TransportError};
 use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, HMODULE};
 use windows_sys::Win32::System::ProcessStatus::{
     K32EmptyWorkingSet, K32EnumProcessModules, K32GetModuleBaseNameW, K32GetProcessMemoryInfo,
@@ -47,7 +47,7 @@ use crate::vulkan_driver::{self, DriverOutcome};
 
 /// What the renderer calls itself in its handshake.
 pub fn build() -> String {
-    format!("dsa-gfx {}", crate::VERSION)
+    format!("pixel-gfx {}", crate::VERSION)
 }
 
 /// Ends this process at once with `code`, without running the libraries' shutdown: a driver
@@ -266,7 +266,7 @@ fn memory_by_owner(
 ) -> String {
     let floor = crate::compositor::committed::floor(held.held.private_kb);
     let guest_processes = held.counted.map_or(0, |counted| counted.guest_processes);
-    dsa_host_core::renderer::renderer_memory_line(
+    pixel_host_core::renderer::renderer_memory_line(
         adapter.counted_owners().as_ref(),
         &floor,
         guest_processes,
@@ -288,14 +288,14 @@ fn give_back(adapter: &GfxstreamAdapter) -> Option<String> {
     unsafe {
         K32EmptyWorkingSet(GetCurrentProcess());
     }
-    spare.map(|(before, after)| dsa_host_core::renderer::spare_given_back_line(before, after))
+    spare.map(|(before, after)| pixel_host_core::renderer::spare_given_back_line(before, after))
 }
 
 /// The line that names what the guest processes' Vulkan devices cost beside their allocations,
 /// when the backend can say and a guest process has a device.
 fn device_costs(adapter: &GfxstreamAdapter) -> Option<String> {
     let text = adapter.device_costs()?;
-    dsa_host_core::renderer::device_costs_line(&dsa_host_core::renderer::parse_device_costs(&text))
+    pixel_host_core::renderer::device_costs_line(&pixel_host_core::renderer::parse_device_costs(&text))
 }
 
 /// Accepts the guest's streams of `kind` on `port` of the VM `vm` names, and serves each
@@ -313,7 +313,7 @@ fn serve_port(
     });
     let mut listener = VmBoundListener::new(vm, bind);
     let _ = thread::Builder::new()
-        .name(format!("dsa-gfx-{port}"))
+        .name(format!("pixel-gfx-{port}"))
         .spawn(move || {
             let mut reported = false;
             loop {
@@ -323,7 +323,7 @@ fn serve_port(
                         let renderer = Arc::clone(&renderer);
                         let link = Arc::clone(&link);
                         let _ = thread::Builder::new()
-                            .name(format!("dsa-gfx-stream-{port}"))
+                            .name(format!("pixel-gfx-stream-{port}"))
                             .spawn(move || {
                                 if let Err(why) = renderer.serve_stream(kind, connection) {
                                     link.note(&format!("a stream on port {port} ended: {why}"));
@@ -351,7 +351,7 @@ fn serve_port(
 pub fn run(args: &[String]) -> ! {
     let Some(pipe) = address_from(args) else {
         eprintln!(
-            "dsa-gfx is the graphics renderer of Desktop Subsystem for Android; the window \
+            "pixel-gfx is the graphics renderer of 归若的Pixel For Windows; the window \
              manager starts it ({WINDOW_MANAGER_ARGUMENT} <pipe>)"
         );
         end_now(2);
@@ -360,14 +360,14 @@ pub fn run(args: &[String]) -> ! {
     let mut connection = match connector.connect(Duration::from_secs(10)) {
         Ok(connection) => connection,
         Err(error) => {
-            eprintln!("dsa-gfx: the window manager's pipe {pipe} cannot be opened: {error}");
+            eprintln!("pixel-gfx: the window manager's pipe {pipe} cannot be opened: {error}");
             end_now(3);
         }
     };
     let start = match open_renderer(&mut *connection, &build()) {
         Ok(start) => start,
         Err(why) => {
-            eprintln!("dsa-gfx: {why}");
+            eprintln!("pixel-gfx: {why}");
             end_now(4);
         }
     };

@@ -1,7 +1,7 @@
 //! Handing the guest kernel a bootconfig appended to its initrd.
 
-use dsa_host_core::bootconfig::{append, CMDLINE_FLAG};
-use dsa_protocol::auth::{bootconfig_entry, secret_from_bootconfig, BootSecret};
+use pixel_host_core::bootconfig::{append, CMDLINE_FLAG};
+use pixel_protocol::auth::{bootconfig_entry, secret_from_bootconfig, BootSecret};
 
 /// Reads the trailer the kernel looks for at the end of the initrd, the way the kernel
 /// does: magic, then the checksum and the size before it, then the data before those.
@@ -41,7 +41,7 @@ fn pr6_the_secret_reaches_the_guest_kernel_as_bootconfig() {
 #[test]
 fn pr6_padding_keeps_the_trailer_aligned_for_any_length() {
     for extra in 0..8 {
-        let text = format!("dsa.x = \"{}\"\n", "y".repeat(extra));
+        let text = format!("pixel.x = \"{}\"\n", "y".repeat(extra));
         let (_, read) = kernel_reads(&append(b"rd", &text)).expect("a trailer");
         assert_eq!(read, text);
     }
@@ -49,8 +49,8 @@ fn pr6_padding_keeps_the_trailer_aligned_for_any_length() {
 
 #[test]
 fn fr32_a_boots_bootconfig_names_the_computers_memory_and_no_add_ons_when_none_are_attached() {
-    use dsa_host_core::bootconfig::for_boot;
-    use dsa_host_core::settings::MemorySettings;
+    use pixel_host_core::bootconfig::for_boot;
+    use pixel_host_core::settings::MemorySettings;
     let store = MemorySettings::default();
     let text = for_boot(
         &store,
@@ -71,8 +71,8 @@ fn fr32_a_boots_bootconfig_names_the_computers_memory_and_no_add_ons_when_none_a
 
 #[test]
 fn fr32_a_boots_bootconfig_names_the_memory_the_computer_is_installed_with() {
-    use dsa_host_core::bootconfig::for_boot;
-    use dsa_host_core::settings::MemorySettings;
+    use pixel_host_core::bootconfig::for_boot;
+    use pixel_host_core::settings::MemorySettings;
     let store = MemorySettings::default();
     let text = for_boot(
         &store,
@@ -94,7 +94,7 @@ fn fr32_a_boots_bootconfig_names_the_memory_the_computer_is_installed_with() {
 /// A host that reads its memory both ways.
 struct Facts(Option<u64>, Option<u64>);
 
-impl dsa_host_core::host_facts::HostFacts for Facts {
+impl pixel_host_core::host_facts::HostFacts for Facts {
     fn physical_memory_kb(&self) -> Option<u64> {
         self.0
     }

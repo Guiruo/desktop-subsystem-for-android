@@ -3,12 +3,12 @@
 //! Each kind the guest can have is the computer's default sensor of that kind: its
 //! accelerometer, its gyrometer, its orientation sensor (which Windows fuses from the
 //! accelerometer, the gyrometer and the compass) and its light sensor. A kind the computer
-//! does not have, or that Windows does not let DSA read, has no default sensor and is left
+//! does not have, or that Windows does not let Pixel read, has no default sensor and is left
 //! out of the guest's list.
 //!
 //! A sensor runs only while its reading handler is attached: it is attached when the guest
 //! turns the sensor on and removed when it turns it off, so Windows can power the sensor down
-//! the rest of the time. The readings go to the core ([`dsa_host_core::sensors`]) as Windows
+//! the rest of the time. The readings go to the core ([`pixel_host_core::sensors`]) as Windows
 //! gives them, in g, degrees per second, a quaternion and lux; the core converts them.
 //!
 //! [`report_interval_ms`] is the rate rule, and is tested on every platform; the rest is
@@ -32,7 +32,7 @@ mod system {
     use std::sync::{Arc, Mutex};
     use std::time::Duration;
 
-    use dsa_host_core::sensors::{
+    use pixel_host_core::sensors::{
         HostReading, HostSensorInfo, HostSensors, ReadingSink, RunningSensor, SensorKind,
     };
     use windows::core::Result as WinResult;
@@ -58,7 +58,7 @@ mod system {
         }
     }
 
-    /// What DSA needs of each kind of Windows sensor.
+    /// What Pixel needs of each kind of Windows sensor.
     trait WindowsSensor: Sized + 'static {
         fn open() -> WinResult<Self>;
         fn minimum_ms(&self) -> WinResult<u32>;
@@ -245,7 +245,7 @@ mod system {
         Some(HostSensorInfo {
             kind,
             name: format!("Host {}", kind.name()),
-            vendor: "DSA".into(),
+            vendor: "Pixel".into(),
             min_interval: Duration::from_millis(u64::from(minimum_ms)),
         })
     }

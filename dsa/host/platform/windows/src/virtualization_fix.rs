@@ -1,8 +1,8 @@
-//! `dsa virtualization fix` on Windows: turns on what keeps the hypervisor off, for the causes
-//! the user approved in DSA Settings ([Fix and restart]) or in setup, and only those it reads as
-//! off now ([`dsa_host_core::virtualization_fix::decide`]).
+//! `pixel virtualization fix` on Windows: turns on what keeps the hypervisor off, for the causes
+//! the user approved in Pixel Settings ([Fix and restart]) or in setup, and only those it reads as
+//! off now ([`pixel_host_core::virtualization_fix::decide`]).
 //!
-//! It runs as an administrator: DSA Settings starts it through the administrator prompt
+//! It runs as an administrator: Pixel Settings starts it through the administrator prompt
 //! (`runas`), and setup runs it as the system after the user agreed. The service never runs it:
 //! the boot configuration is the whole computer's, so an ordinary user's click must not change
 //! it through a service that runs as the system.
@@ -19,16 +19,16 @@
 //!   `{current}` would be resolved apart from the reading this change is decided on.
 //!
 //! Neither takes effect before the computer restarts, and nothing here restarts it. Every line it
-//! says goes to `virtualization-fix.log` in the machine's DSA logs folder too, since a run through
+//! says goes to `virtualization-fix.log` in the machine's Pixel logs folder too, since a run through
 //! the administrator prompt has no window, and setup's has no console.
 
-use dsa_host_core::host_virtualization::VirtualizationCause;
+use pixel_host_core::host_virtualization::VirtualizationCause;
 
 use crate::host_virtualization::{
     CURRENT_BOOT_ENTRY, HYPERVISOR_FEATURES, HYPERVISOR_LAUNCH_AUTO, HYPERVISOR_LAUNCH_TYPE_ELEMENT,
 };
 
-/// The name of the log file in the machine's DSA logs folder.
+/// The name of the log file in the machine's Pixel logs folder.
 pub const LOG_FILE: &str = "virtualization-fix.log";
 
 /// One change the helper makes.
@@ -55,7 +55,7 @@ impl FixStep {
         match cause {
             VirtualizationCause::FirmwareOff => None,
             VirtualizationCause::PlatformFeatureOff => Some(FixStep::EnableFeature {
-                // Virtual Machine Platform, which DSA asks for, not Hyper-V's own hypervisor.
+                // Virtual Machine Platform, which Pixel asks for, not Hyper-V's own hypervisor.
                 name: HYPERVISOR_FEATURES[0],
                 enable_all: true,
             }),
@@ -90,7 +90,7 @@ impl FixStep {
     }
 }
 
-/// The log file in the machine's DSA folder `root`.
+/// The log file in the machine's Pixel folder `root`.
 pub fn log_file(root: &crate::paths::MachineRoot) -> std::path::PathBuf {
     root.logs().join(LOG_FILE)
 }
@@ -103,8 +103,8 @@ pub fn log_file(root: &crate::paths::MachineRoot) -> std::path::PathBuf {
 pub fn run(
     asked: &[VirtualizationCause],
     from_setup: bool,
-) -> (dsa_host_core::virtualization_fix::FixOutcome, Vec<String>) {
-    use dsa_host_core::virtualization_fix::{
+) -> (pixel_host_core::virtualization_fix::FixOutcome, Vec<String>) {
+    use pixel_host_core::virtualization_fix::{
         decide, log_line, outcome, ChangeResult, Decision, FixOutcome,
     };
     let mut lines = vec![format!(
@@ -112,7 +112,7 @@ pub fn run(
         if from_setup {
             "setup"
         } else {
-            "DSA Settings or dsa"
+            "Pixel Settings or pixel"
         },
         asked
             .iter()

@@ -8,8 +8,8 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-use dsa_protocol::control::DisplaySize;
-use dsa_protocol::control::{
+use pixel_protocol::control::DisplaySize;
+use pixel_protocol::control::{
     envelope::Body, AccessibilityAction, AccessibilityActionResult, AccessibilityAnnouncement,
     AccessibilityListening, AccessibilityNode, AccessibilityTree, AccessibilityWatch,
     AgentConnected, ApkChunk, AppInfo, AuthChallenge, AuthProof, CancelInstall, ClipboardImage,
@@ -24,34 +24,34 @@ use dsa_protocol::control::{
     ResizeTask, Role, ScreenState, SetOverlayDensity, SetTaskDensity, TaskFrames, TaskRemoved,
     TaskUpdated,
 };
-use dsa_protocol::control::{
+use pixel_protocol::control::{
     AddWidget, ListWidgetProviders, ReconfigureWidget, RemoveWidget, ResizeWidget, WidgetAdded,
     WidgetFrame, WidgetList, WidgetPointer, WidgetProvider, WidgetProviders, WidgetReconfigured,
     WidgetUpdated,
 };
-use dsa_protocol::control::{
+use pixel_protocol::control::{
     CameraDevice, CameraFacing, CameraFrame, CameraList, CameraMode, CameraOpen, CameraStill,
 };
-use dsa_protocol::control::{
+use pixel_protocol::control::{
     CollectDiagnostics, DiagnosticsDone, DiagnosticsFile, LocationAccess, LocationFix,
     LocationRequest, LocationStatus, LogBuffer, LogDump, LogRecord, LogRecords, LogStream,
     VideoCapabilities, VideoCodec, VideoCodecSupport, VideoDecoderOpen, VideoFlush, VideoFrame,
     VideoPacket,
 };
-use dsa_protocol::control::{GuestSharedMemory, VideoSlotReturned};
-use dsa_protocol::control::{NotificationButton, NotificationButtonClicked};
-use dsa_protocol::control::{
+use pixel_protocol::control::{GuestSharedMemory, VideoSlotReturned};
+use pixel_protocol::control::{NotificationButton, NotificationButtonClicked};
+use pixel_protocol::control::{
     PrintJob, PrintJobCancel, PrintJobChunk, PrintJobResult, PrintOutcome,
 };
-use dsa_protocol::control::{
+use pixel_protocol::control::{
     RecognitionEvent, RecognitionEventKind, SpeakText, SpeechAudio, SpellingMistake,
     SpellingResult, SpellingText,
 };
-use dsa_protocol::control::{
+use pixel_protocol::control::{
     SensorActivate, SensorDescription, SensorKind, SensorList, SensorReading, SensorReadings,
 };
-use dsa_protocol::control::{UninstallApp, UninstallResult, UninstallStatus};
-use dsa_protocol::{decode, encode};
+use pixel_protocol::control::{UninstallApp, UninstallResult, UninstallStatus};
+use pixel_protocol::{decode, encode};
 
 /// The key of the notification in the notification cases.
 const CHAT_KEY: &str = "0|com.example.chat|1|null|10100";
@@ -65,7 +65,7 @@ fn guest_hello() -> Hello {
         protocol_version: 1,
         schema_hash: (0u8..32).collect(),
         role: Role::Guest as i32,
-        build: "dsa-guestd 0.1.0".into(),
+        build: "pixel-guestd 0.1.0".into(),
     }
 }
 
@@ -74,7 +74,7 @@ fn host_hello() -> Hello {
         protocol_version: 1,
         schema_hash: (0xa0u8..0xc0).collect(),
         role: Role::Host as i32,
-        build: "dsa-host 0.1.0".into(),
+        build: "pixel-host 0.1.0".into(),
     }
 }
 
@@ -225,10 +225,10 @@ fn cases() -> BTreeMap<&'static str, Envelope> {
             "task_updated_overlay_density",
             wrap(Body::TaskUpdated(TaskUpdated {
                 task_id: 0x4000_0001,
-                overlay: Some(dsa_protocol::control::OverlayWindow {
+                overlay: Some(pixel_protocol::control::OverlayWindow {
                     window_type: 2038,
                     density_dpi: 262,
-                    ..dsa_protocol::control::OverlayWindow::default()
+                    ..pixel_protocol::control::OverlayWindow::default()
                 }),
                 ..TaskUpdated::default()
             })),
@@ -261,7 +261,7 @@ fn cases() -> BTreeMap<&'static str, Envelope> {
                 density_dpi: 262,
                 max_width: 3840,
                 max_height: 3840,
-                overlay: Some(dsa_protocol::control::OverlayWindow {
+                overlay: Some(pixel_protocol::control::OverlayWindow {
                     window_type: 2038,
                     focusable: false,
                     touchable: true,
@@ -940,18 +940,18 @@ fn cases() -> BTreeMap<&'static str, Envelope> {
         ),
         (
             "drag_offer",
-            wrap(Body::DragOffer(dsa_protocol::control::DragOffer {
+            wrap(Body::DragOffer(pixel_protocol::control::DragOffer {
                 request_id: 7,
                 drag_id: 2,
                 items: vec![
-                    dsa_protocol::control::DragItem {
+                    pixel_protocol::control::DragItem {
                         name: "a.txt".into(),
                         size: 5,
                         size_known: true,
                         mime_type: "text/plain".into(),
                         ..Default::default()
                     },
-                    dsa_protocol::control::DragItem {
+                    pixel_protocol::control::DragItem {
                         is_text: true,
                         text: "hi".into(),
                         ..Default::default()
@@ -962,7 +962,7 @@ fn cases() -> BTreeMap<&'static str, Envelope> {
         ),
         (
             "drag_read",
-            wrap(Body::DragRead(dsa_protocol::control::DragRead {
+            wrap(Body::DragRead(pixel_protocol::control::DragRead {
                 request_id: 7,
                 drag_id: 2,
                 item: 1,

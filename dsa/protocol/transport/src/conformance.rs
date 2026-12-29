@@ -18,7 +18,7 @@ const WAIT: Duration = Duration::from_secs(10);
 /// Generates one `#[test]` per conformance check, named after the requirement it defends.
 ///
 /// ```text
-/// dsa_transport::transport_conformance!(memory_pair());
+/// pixel_transport::transport_conformance!(memory_pair());
 /// ```
 #[macro_export]
 macro_rules! transport_conformance {

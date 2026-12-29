@@ -6,7 +6,7 @@
 # It runs on GitHub's standard runners. A full Digitalis tree is an AOSP checkout of about
 # 300 GB with its output, so the build fetches only the projects the lock lists (each at its
 # pinned commit, the large ones in part), takes the framework libraries the proxies link
-# against and the arm64 guest libraries that are plain AOSP builds from DSA's pinned images,
+# against and the arm64 guest libraries that are plain AOSP builds from Pixel's pinned images,
 # and builds only the files the package holds.
 #
 # It runs only by hand (workflow_dispatch): start it after the lock changes. Each version's compiler cache is
@@ -75,7 +75,7 @@ jobs:
         android: ${{ fromJSON(needs.versions.outputs.android) }}
     env:
       ANDROID_BRANCH: ${{ matrix.android }}
-      CCACHE_DIR: /tmp/dsa-ccache
+      CCACHE_DIR: /tmp/pixel-ccache
     steps:
       - uses: actions/checkout@v4
 
@@ -104,35 +104,35 @@ jobs:
       - name: Restore the compiler cache
         uses: actions/cache/restore@v4
         with:
-          path: /tmp/dsa-ccache
+          path: /tmp/pixel-ccache
           key: translator-ccache-${{ matrix.android }}-${{ hashFiles('dsa/guest/arm-translation/digitalis-lock.json') }}-${{ github.run_id }}
           restore-keys: |
             translator-ccache-${{ matrix.android }}-${{ hashFiles('dsa/guest/arm-translation/digitalis-lock.json') }}-
             translator-ccache-${{ matrix.android }}-
 
       # The proxies link the x86_64 image's framework libraries, and the package takes the
-      # arm64 image's ICU, BoringSSL and SQLite. Both images are the ones DSA pins for this
+      # arm64 image's ICU, BoringSSL and SQLite. Both images are the ones Pixel pins for this
       # Android version; their archives go before the source comes, to keep the peak low.
       - name: Take libraries from the pinned images
         run: |
-          inputs="$DSA_TRANSLATOR_WORK/inputs"
+          inputs="$PIXEL_TRANSLATOR_WORK/inputs"
           for arch in x86_64 arm64; do
-            DSA_AOSP_INPUTS="$inputs" dsa/guest/image/fetch.sh "${{ steps.pins.outputs.major }}" "$arch"
+            PIXEL_AOSP_INPUTS="$inputs" dsa/guest/image/fetch.sh "${{ steps.pins.outputs.major }}" "$arch"
           done
           uv run dsa/guest/arm-translation/assemble-digitalis.py framework-libs \
-            --target-files "$(ls "$inputs"/*-x86_64/*target_files*.zip)" --out "$DSA_TRANSLATOR_WORK/framework-libs"
+            --target-files "$(ls "$inputs"/*-x86_64/*target_files*.zip)" --out "$PIXEL_TRANSLATOR_WORK/framework-libs"
           uv run dsa/guest/arm-translation/assemble-digitalis.py guest-libs \
-            --target-files "$(ls "$inputs"/*-arm64/*target_files*.zip)" --out "$DSA_TRANSLATOR_WORK/guest-libs"
+            --target-files "$(ls "$inputs"/*-arm64/*target_files*.zip)" --out "$PIXEL_TRANSLATOR_WORK/guest-libs"
           rm -rf "$inputs"
-          ls -l "$DSA_TRANSLATOR_WORK/framework-libs" "$DSA_TRANSLATOR_WORK/guest-libs"
+          ls -l "$PIXEL_TRANSLATOR_WORK/framework-libs" "$PIXEL_TRANSLATOR_WORK/guest-libs"
 
       - name: Fetch the pinned source
         run: |
           start=$SECONDS
-          uv run .github/scripts/translator/fetch-source.py --android "$ANDROID_BRANCH" --top "$DSA_TRANSLATOR_WORK/aosp"
+          uv run .github/scripts/translator/fetch-source.py --android "$ANDROID_BRANCH" --top "$PIXEL_TRANSLATOR_WORK/aosp"
           echo "fetched in $(( (SECONDS - start) / 60 )) minutes"
-          du -sh "$DSA_TRANSLATOR_WORK/aosp"
-          du -sh "$DSA_TRANSLATOR_WORK"/aosp/prebuilts/* 2>/dev/null | sort -h | tail -5
+          du -sh "$PIXEL_TRANSLATOR_WORK/aosp"
+          du -sh "$PIXEL_TRANSLATOR_WORK"/aosp/prebuilts/* 2>/dev/null | sort -h | tail -5
           df -h / /mnt
 
       - name: Build the translator and its host tests
@@ -140,16 +140,16 @@ jobs:
         timeout-minutes: 290
         run: |
           start=$SECONDS
-          .github/scripts/translator/build.sh "$DSA_TRANSLATOR_WORK/aosp" "$DSA_TRANSLATOR_WORK/framework-libs"
+          .github/scripts/translator/build.sh "$PIXEL_TRANSLATOR_WORK/aosp" "$PIXEL_TRANSLATOR_WORK/framework-libs"
           echo "built in $(( (SECONDS - start) / 60 )) minutes"
-          du -sh "$DSA_TRANSLATOR_WORK/aosp/out"
+          du -sh "$PIXEL_TRANSLATOR_WORK/aosp/out"
           df -h / /mnt
 
       - name: Keep the compiler cache
         if: always() && steps.pins.outcome == 'success'
         uses: actions/cache/save@v4
         with:
-          path: /tmp/dsa-ccache
+          path: /tmp/pixel-ccache
           key: translator-ccache-${{ matrix.android }}-${{ hashFiles('dsa/guest/arm-translation/digitalis-lock.json') }}-${{ github.run_id }}
 
       # The entry just saved holds the one it was restored from and what this run added, so
@@ -165,20 +165,20 @@ jobs:
       - name: Make the package
         id: package
         run: |
-          top="$DSA_TRANSLATOR_WORK/aosp"
-          bundle="$DSA_TRANSLATOR_WORK/bundle"
-          package="$DSA_TRANSLATOR_WORK/package"
+          top="$PIXEL_TRANSLATOR_WORK/aosp"
+          bundle="$PIXEL_TRANSLATOR_WORK/bundle"
+          package="$PIXEL_TRANSLATOR_WORK/package"
           uv run dsa/guest/arm-translation/assemble-digitalis.py collect \
             --config-mk "$top/frameworks/libs/binary_translation/berberis_config.mk" \
             --product-out "$top/out/target/product/dsa_translator" \
-            --guest-libs "$DSA_TRANSLATOR_WORK/guest-libs" \
-            --license "$top/digitalis/LICENSE" --sources "$top/.dsa-sources.json" \
+            --guest-libs "$PIXEL_TRANSLATOR_WORK/guest-libs" \
+            --license "$top/digitalis/LICENSE" --sources "$top/.pixel-sources.json" \
             --out "$bundle"
           uv run dsa/guest/arm-translation/make-package.py --bundle "$bundle" \
             --name Digitalis --version "${{ steps.pins.outputs.version }}" --license Apache-2.0 \
             --out "$package"
-          cp "$top/.dsa-sources.json" "$DSA_TRANSLATOR_WORK/SOURCES.json"
-          (cd "$bundle" && find system -type f -print0 | sort -z | xargs -0 sha256sum) > "$DSA_TRANSLATOR_WORK/CONTENTS.sha256"
+          cp "$top/.pixel-sources.json" "$PIXEL_TRANSLATOR_WORK/SOURCES.json"
+          (cd "$bundle" && find system -type f -print0 | sort -z | xargs -0 sha256sum) > "$PIXEL_TRANSLATOR_WORK/CONTENTS.sha256"
           cat "$package/arm-translation.json"
           ls -l "$package"
           echo "package=$package" >> "$GITHUB_OUTPUT"
@@ -194,7 +194,7 @@ jobs:
           retention-days: 90
 
       - name: Run the translator's host tests
-        run: .github/scripts/translator/host-tests.sh "$DSA_TRANSLATOR_WORK/aosp" "$DSA_TRANSLATOR_WORK/reports"
+        run: .github/scripts/translator/host-tests.sh "$PIXEL_TRANSLATOR_WORK/aosp" "$PIXEL_TRANSLATOR_WORK/reports"
 
       - name: Keep the build's logs and test reports
         if: always()
@@ -202,18 +202,18 @@ jobs:
         with:
           name: translator-logs-${{ matrix.android }}
           path: |
-            ${{ env.DSA_TRANSLATOR_WORK }}/aosp/out/error.log
-            ${{ env.DSA_TRANSLATOR_WORK }}/aosp/out/soong.log
-            ${{ env.DSA_TRANSLATOR_WORK }}/aosp/out/missing-inputs.txt
-            ${{ env.DSA_TRANSLATOR_WORK }}/aosp/out/verbose.log*
-            ${{ env.DSA_TRANSLATOR_WORK }}/aosp/out/soong_ui.log*
-            ${{ env.DSA_TRANSLATOR_WORK }}/aosp/out/soong/soong.variables
-            ${{ env.DSA_TRANSLATOR_WORK }}/aosp/.dsa-targets
-            ${{ env.DSA_TRANSLATOR_WORK }}/aosp/.dsa-sources.json
-            ${{ env.DSA_TRANSLATOR_WORK }}/reports/
-            ${{ env.DSA_TRANSLATOR_WORK }}/CONTENTS.sha256
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/aosp/out/error.log
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/aosp/out/soong.log
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/aosp/out/missing-inputs.txt
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/aosp/out/verbose.log*
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/aosp/out/soong_ui.log*
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/aosp/out/soong/soong.variables
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/aosp/.pixel-targets
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/aosp/.pixel-sources.json
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/reports/
+            ${{ env.PIXEL_TRANSLATOR_WORK }}/CONTENTS.sha256
           if-no-files-found: ignore
-          # .dsa-targets and .dsa-sources.json start with a dot, which upload-artifact skips
+          # .pixel-targets and .pixel-sources.json start with a dot, which upload-artifact skips
           # unless told otherwise.
           include-hidden-files: true
           retention-days: 30

@@ -52,11 +52,11 @@ impl Device {
     pub fn refused(self) -> &'static str {
         match self {
             Device::Camera => {
-                "the user did not allow DSA to use the camera; it can be allowed in System \
+                "the user did not allow Pixel to use the camera; it can be allowed in System \
                  Settings, Privacy & Security, Camera"
             }
             Device::Microphone => {
-                "the user did not allow DSA to use the microphone; it can be allowed in System \
+                "the user did not allow Pixel to use the microphone; it can be allowed in System \
                  Settings, Privacy & Security, Microphone"
             }
         }

@@ -1,4 +1,4 @@
-# Builds the DSA package (dsa-<version>.msi) and setup.exe (setup-<version>.exe) into
+# Builds the Pixel package (pixel-<version>.msi) and setup.exe (setup-<version>.exe) into
 # dsa\target\installer. Needs Rust, the .NET 8 SDK (for the setup screens in setup-ui\ and
 # the settings app in ..\settings\), and WiX 5:
 #
@@ -14,7 +14,7 @@
 # it out.
 #
 # -PresetMajors builds, beside the default setup.exe, one preset setup.exe per Android major
-# (setup-a<major>-<version>.exe, with dsa-a<major>-<version>.msi inside): the same programs,
+# (setup-a<major>-<version>.exe, with pixel-a<major>-<version>.msi inside): the same programs,
 # with installer-preset.json added, which fixes the computer to that major. Its first screen
 # names that major as fixed. Only the packages are built again, not the programs.
 #
@@ -25,7 +25,7 @@
 # kernel in the package, for testing the installer before a kernel is built.
 #
 # -PlaceholderKernel makes a test package, which must never be taken for the real one: its
-# files are dsa-test-<version>.msi and setup-test-<version>.exe, its product name ends in
+# files are pixel-test-<version>.msi and setup-test-<version>.exe, its product name ends in
 # "(test package)", and its service says it is a test package each time it starts. A real
 # package needs -Kernel and -GfxstreamBackend (or the library a local graphics build left).
 #
@@ -34,11 +34,11 @@
 # (x86_64-pc-windows-msvc or aarch64-pc-windows-msvc) and the settings app for its runtime
 # (win-x64 or win-arm64). The arm64 package installs only on ARM64 Windows; its kernel is the
 # arm64 build's Image rather than bzImage. The setup screens stay x64 in both: they are a
-# .NET Framework 4.7.2 program that the engine starts as its own process, and ARM64 Windows
-# 11 runs it under emulation.
+# WinUI 3 program that the engine starts as its own process, and ARM64 Windows 11 runs it
+# under emulation.
 #
-# -ProgramListUrl names the signed program list the service updates DSA itself from (it
-# needs -ListUrl, and the same -TrustedKey signs both lists). Without it the installed DSA
+# -ProgramListUrl names the signed program list the service updates Pixel itself from (it
+# needs -ListUrl, and the same -TrustedKey signs both lists). Without it the installed Pixel
 # is updated by hand. It is the stable channel's list; -PrereleaseProgramListUrl names the
 # pre-release channel's, which a computer that takes pre-releases reads beside it.
 #
@@ -54,7 +54,7 @@
 # into addresses with. Without it this script runs build-geodata.py, which downloads its pinned
 # sources once into .scratch\geodata in the repository.
 param(
-    [string]$Version = "0.1.0",
+    [string]$Version = "1.7.71-fork",
     [string]$Kernel,
     [switch]$PlaceholderKernel,
     [string]$ImageDir,
@@ -99,10 +99,14 @@ if ($Version -match '^(\d+)\.(\d+)\.(\d+)-dev\.(\d+)$') {
     elseif ($vMajor -gt 0) { $vMajor -= 1; $vMinor = 255; $vPatch = 65534 }
     else { throw "$Version has no release before it to package it after" }
     $packageVersion = "$vMajor.$vMinor.$vPatch.$vDev"
+} elseif ($Version -match '^(\d+\.\d+\.\d+)-fork$') {
+    # This fork's builds: 1.7.71-fork packages as 1.7.71; the programs and file names
+    # keep the full version.
+    $packageVersion = $Matches[1]
 } elseif ($Version -match '^\d+(\.\d+){0,3}$') {
     $packageVersion = $Version
 } else {
-    throw "$Version is not a version of numbers (such as 0.2.4) or a development build's (such as 0.2.4-dev.7)"
+    throw "$Version is not a version of numbers (such as 1.7.71), a fork build's (such as 1.7.71-fork) or a development build's (such as 0.2.4-dev.7)"
 }
 
 $rustTarget = if ($Arch -eq "arm64") { "aarch64-pc-windows-msvc" } else { "x86_64-pc-windows-msvc" }
@@ -111,25 +115,25 @@ $kernelName = if ($Arch -eq "arm64") { "Image" } else { "bzImage" }
 $localGraphics = if ($Arch -eq "arm64") { "build-host-arm64" } else { "build-host" }
 
 $testPackage = [bool]$PlaceholderKernel
-$productName = if ($testPackage) { "Desktop Subsystem for Android (test package)" } else { "Desktop Subsystem for Android" }
+$productName = if ($testPackage) { "归若的Pixel For Windows（测试包）" } else { "归若的Pixel For Windows" }
 $fileTag = if ($testPackage) { "test-" } else { "" }
 
 $installer = $PSScriptRoot
-$dsa = Resolve-Path (Join-Path $installer "..\..\..\..")
-$out = Join-Path $dsa "target\installer"
+$pixel = Resolve-Path (Join-Path $installer "..\..\..\..")
+$out = Join-Path $pixel "target\installer"
 $stage = Join-Path $out "stage"
 Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $stage | Out-Null
 
 # The programs report this release's version, not their crates' own.
-$env:DSA_VERSION = $Version
-Push-Location $dsa
+$env:PIXEL_VERSION = $Version
+Push-Location $pixel
 try {
-    cargo build --release --target $rustTarget -p dsa-host-windows --bin dsa-hostd --bin dsa-wm --bin dsa-gfx --bin dsa-app-window -p dsa-cli --bin dsa
+    cargo build --release --target $rustTarget -p pixel-host-windows --bin pixel-hostd --bin pixel-wm --bin pixel-gfx --bin pixel-app-window -p pixel-cli --bin pixel
     if ($LASTEXITCODE -ne 0) { throw "cargo build for $rustTarget failed (rustup target add $rustTarget adds the target)" }
 } finally { Pop-Location }
-$built = Join-Path $dsa "target\$rustTarget\release"
-foreach ($program in @("dsa-hostd.exe", "dsa-wm.exe", "dsa-gfx.exe", "dsa-app-window.exe", "dsa.exe")) {
+$built = Join-Path $pixel "target\$rustTarget\release"
+foreach ($program in @("pixel-hostd.exe", "pixel-wm.exe", "pixel-gfx.exe", "pixel-app-window.exe", "pixel.exe")) {
     Copy-Item (Join-Path $built $program) $stage
 }
 
@@ -137,8 +141,8 @@ if ($GfxstreamBackend) {
     Copy-Item $GfxstreamBackend (Join-Path $stage "gfxstream_backend.dll")
 } elseif (Test-Path (Join-Path $stage "gfxstream_backend.dll")) {
     # Already staged.
-} elseif (Test-Path (Join-Path $dsa "..\..\..\.scratch\$localGraphics\dist\bin\gfxstream_backend.dll")) {
-    Copy-Item (Join-Path $dsa "..\..\..\.scratch\$localGraphics\dist\bin\gfxstream_backend.dll") (Join-Path $stage "gfxstream_backend.dll")
+} elseif (Test-Path (Join-Path $pixel "..\..\..\.scratch\$localGraphics\dist\bin\gfxstream_backend.dll")) {
+    Copy-Item (Join-Path $pixel "..\..\..\.scratch\$localGraphics\dist\bin\gfxstream_backend.dll") (Join-Path $stage "gfxstream_backend.dll")
 } elseif ($PlaceholderKernel) {
     Set-Content -Path (Join-Path $stage "gfxstream_backend.dll") -Value "" -NoNewline
 } else {
@@ -151,7 +155,7 @@ $licensesDir = Join-Path $stage "licenses"
 $masterNotice = Join-Path $stage "NOTICE.txt"
 $generateScript = Join-Path $installer "generate-licenses.py"
 $releaseTagArgs = if ($ReleaseTag) { @("--release-tag", $ReleaseTag) } else { @() }
-& $python $generateScript --workspace $dsa --out-dir $licensesDir --master-notice $masterNotice @releaseTagArgs
+& $python $generateScript --workspace $pixel --out-dir $licensesDir --master-notice $masterNotice @releaseTagArgs
 if ($LASTEXITCODE -ne 0) { throw "generating the licence bundle failed" }
 
 # The address data: the administrative boundaries the window manager answers Android's
@@ -160,7 +164,7 @@ $stageGeodata = Join-Path $stage "geodata"
 New-Item -ItemType Directory -Force $stageGeodata | Out-Null
 if (-not $GeodataDir) {
     $GeodataDir = Join-Path $out "geodata"
-    $geodataScript = Join-Path $dsa "host\core\geodata\build-geodata.py"
+    $geodataScript = Join-Path $pixel "host\core\geodata\build-geodata.py"
     $geodataArgs = @($geodataScript, "--out", (Join-Path $GeodataDir "address-boundaries.bin"))
     if (Get-Command uv -ErrorAction SilentlyContinue) {
         uv run @geodataArgs
@@ -177,8 +181,8 @@ foreach ($name in @("address-boundaries.bin", "NOTICE.txt")) {
 
 # Reject Microsoft WSA binaries or components in the payload.
 $checkNoWsaScript = Join-Path $installer "check-no-wsa.py"
-& $python $checkNoWsaScript --manifests (Join-Path $installer "dsa.wxs") (Join-Path $installer "bundle.wxs") `
-    --stage-dir $stage --image-inputs (Join-Path $dsa "guest\image\inputs.json")
+& $python $checkNoWsaScript --manifests (Join-Path $installer "pixel.wxs") (Join-Path $installer "bundle.wxs") `
+    --stage-dir $stage --image-inputs (Join-Path $pixel "guest\image\inputs.json")
 if ($LASTEXITCODE -ne 0) { throw "WSA binary check failed" }
 
 if ($Kernel) {
@@ -217,7 +221,7 @@ $config = [ordered]@{
     kernel        = "{program}\vm\$kernelName"
     images_dir    = "{data}\images"
     first_image   = $first
-    log_file      = "{data}\logs\dsa-hostd.log"
+    log_file      = "{data}\logs\pixel-hostd.log"
     settings_dir  = "{data}\settings"
 }
 if ($testPackage) { $config.test_package = $true }
@@ -241,8 +245,8 @@ if ($Channel) {
     if (-not $ProgramListUrl) { throw "-Channel needs -ProgramListUrl" }
     $config.update.channel = $Channel
 }
-$config | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8NoBOM (Join-Path $stage "dsa-hostd.json")
-# An upgrade keeps dsa-hostd.json as the user left it, so it goes on naming the first
+$config | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8NoBOM (Join-Path $stage "pixel-hostd.json")
+# An upgrade keeps pixel-hostd.json as the user left it, so it goes on naming the first
 # installation's image and release lists. This file is replaced by every installation and
 # tells the service what this package carries: the image it bundled (booted when newer than
 # the current one) and the lists it was built for.
@@ -251,25 +255,33 @@ if ($testPackage) { $package.test_package = $true }
 if ($config.Contains("update")) { $package.update = $config.update }
 $package | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8NoBOM (Join-Path $stage "installed-package.json")
 
-# The setup screens: a .NET Framework 4.7.2 program that setup.exe carries and starts.
+# The setup screens: a WinUI 3 program, published self-contained and unpackaged, that
+# setup.exe carries (the whole publish folder, as bootstrapper payloads) and starts.
+# They stay x64 in both packages; ARM64 Windows 11 runs them under emulation.
 $setupUi = Join-Path $out "setup-ui"
-dotnet build (Join-Path $installer "setup-ui\DsaSetup.csproj") -c Release -o $setupUi -p:Version=$packageVersion -p:InformationalVersion=$Version
+Remove-Item -Recurse -Force $setupUi -ErrorAction SilentlyContinue
+dotnet publish (Join-Path $installer "setup-ui\PixelSetup.csproj") -c Release -r win-x64 -p:Platform=x64 --self-contained true `
+    -p:Version=$packageVersion -p:InformationalVersion=$Version -o $setupUi
 if ($LASTEXITCODE -ne 0) { throw "building the setup screens failed" }
+foreach ($file in @("PixelSetup.exe", "mbanative.dll", "WixToolset.BootstrapperApplicationApi.dll", "Microsoft.UI.Xaml.dll")) {
+    if (-not (Test-Path (Join-Path $setupUi $file))) { throw "the setup screens have no $file" }
+}
 
-# The settings app: a self-contained WPF app (the .NET runtime in its own folder), installed
-# in the program folder's settings\ folder beside dsa.exe.
+# The settings app: a self-contained WinUI 3 app (the .NET and Windows App SDK runtimes
+# in its own folder), installed
+# in the program folder's settings\ folder beside pixel.exe.
 $settingsApp = Join-Path $out "settings-app"
 Remove-Item -Recurse -Force $settingsApp -ErrorAction SilentlyContinue
-dotnet publish (Join-Path $installer "..\settings\DsaSettings\DsaSettings.csproj") -c Release -r win-$Arch `
+dotnet publish (Join-Path $installer "..\settings\PixelSettings\PixelSettings.csproj") -c Release -r win-$Arch `
     -p:Version=$packageVersion -p:InformationalVersion=$Version -o $settingsApp
 if ($LASTEXITCODE -ne 0) { throw "building the settings app failed" }
-if (-not (Test-Path (Join-Path $settingsApp "DsaSettings.exe"))) { throw "the settings app has no DsaSettings.exe" }
+if (-not (Test-Path (Join-Path $settingsApp "PixelSettings.exe"))) { throw "the settings app has no PixelSettings.exe" }
 # The APK Installer, the program .apk files open in: published into the same folder, where it
-# shares the settings app's copy of the .NET runtime and WPF UI.
-dotnet publish (Join-Path $installer "..\settings\DsaApkInstaller\DsaApkInstaller.csproj") -c Release -r win-$Arch `
+# shares the settings app's copy of the .NET and Windows App SDK runtimes.
+dotnet publish (Join-Path $installer "..\settings\PixelApkInstaller\PixelApkInstaller.csproj") -c Release -r win-$Arch `
     -p:Version=$packageVersion -p:InformationalVersion=$Version -o $settingsApp
 if ($LASTEXITCODE -ne 0) { throw "building the APK Installer failed" }
-if (-not (Test-Path (Join-Path $settingsApp "DsaApkInstaller.exe"))) { throw "the settings folder has no DsaApkInstaller.exe" }
+if (-not (Test-Path (Join-Path $settingsApp "PixelApkInstaller.exe"))) { throw "the settings folder has no PixelApkInstaller.exe" }
 
 $balVersion = "5.0.2"
 $balDir = Join-Path $out "ext\bal-$balVersion"
@@ -293,7 +305,7 @@ if (-not (Test-Path $utilDll)) {
     if (-not (Test-Path $utilDll)) { throw "the util extension has no $utilDll" }
 }
 
-$msi = Join-Path $out "dsa-$fileTag$Version.msi"
+$msi = Join-Path $out "pixel-$fileTag$Version.msi"
 $setup = Join-Path $out "setup-$fileTag$Version.exe"
 $defines = @("-d", "Arch=$Arch", "-d", "KernelName=$kernelName", "-d", "Version=$packageVersion", "-d", "ProductName=$productName", "-d", "SourceDir=$stage", "-d", "SettingsDir=$settingsApp")
 if ($ImageDir) { $defines += @("-d", "ImageDir=$ImageDir", "-d", "ImageVersion=$ImageVersion") }
@@ -313,16 +325,17 @@ if ($imageManifest) {
 Push-Location $installer
 try {
     $msiExt = if (Test-Path $utilDll) { @("-ext", $utilDll) } else { @("-ext", "WixToolset.Util.wixext") }
-    # The package's own tables are English (the machine's package, one language); every word
-    # Windows shows each user afterwards is an indirect string into dsa-app-window.exe, in
-    # that user's display language. dsa.<culture>.wxl holds the same strings in each of the
-    # other interface languages, for a package built with that -culture.
-    $loc = @("-culture", "en-US", "-loc", "dsa.en-us.wxl")
-    foreach ($wxl in @("dsa.ko-kr.wxl", "dsa.ja-jp.wxl", "dsa.zh-cn.wxl", "dsa.zh-tw.wxl", "dsa.es-es.wxl", "dsa.fr-fr.wxl",
-            "dsa.de-de.wxl", "dsa.pt-br.wxl", "dsa.ru-ru.wxl", "dsa.it-it.wxl", "dsa.vi-vn.wxl", "dsa.id-id.wxl", "dsa.tr-tr.wxl")) {
+    # The package's own tables are Simplified Chinese (this fork's default language, one
+    # language for the machine's package); every word Windows shows each user afterwards is
+    # an indirect string into pixel-app-window.exe, in that user's display language.
+    # pixel.<culture>.wxl holds the same strings in each of the other interface languages,
+    # for a package built with that -culture.
+    $loc = @("-culture", "zh-CN", "-loc", "pixel.zh-cn.wxl")
+    foreach ($wxl in @("pixel.en-us.wxl", "pixel.ko-kr.wxl", "pixel.ja-jp.wxl", "pixel.zh-tw.wxl", "pixel.es-es.wxl", "pixel.fr-fr.wxl",
+            "pixel.de-de.wxl", "pixel.pt-br.wxl", "pixel.ru-ru.wxl", "pixel.it-it.wxl", "pixel.vi-vn.wxl", "pixel.id-id.wxl", "pixel.tr-tr.wxl")) {
         $loc += @("-loc", $wxl)
     }
-    wix build -arch $Arch @msiExt @defines @loc dsa.wxs -o $msi
+    wix build -arch $Arch @msiExt @defines @loc pixel.wxs -o $msi
     if ($LASTEXITCODE -ne 0) { throw "building the package failed" }
     $bundleDefines = @("-d", "Arch=$Arch", "-d", "Version=$packageVersion", "-d", "ProductName=$productName", "-d", "MsiPath=$msi", "-d", "SetupUiDir=$setupUi")
     if ($AndroidMajor -gt 0) { $bundleDefines += @("-d", "AndroidMajor=$AndroidMajor") }
@@ -337,9 +350,9 @@ try {
         foreach ($major in $PresetMajors) {
             if ($major -le 0) { throw "-PresetMajors names $major, which is no Android major" }
             ([ordered]@{ android_major = $major } | ConvertTo-Json) | Set-Content -Encoding utf8NoBOM $presetFile
-            $presetMsi = Join-Path $out "dsa-${fileTag}a$major-$Version.msi"
+            $presetMsi = Join-Path $out "pixel-${fileTag}a$major-$Version.msi"
             $presetSetup = Join-Path $out "setup-${fileTag}a$major-$Version.exe"
-            wix build -arch $Arch @msiExt @defines -d "PresetMajor=$major" @loc dsa.wxs -o $presetMsi
+            wix build -arch $Arch @msiExt @defines -d "PresetMajor=$major" @loc pixel.wxs -o $presetMsi
             if ($LASTEXITCODE -ne 0) { throw "building the Android $major package failed" }
             $presetDefines = @("-d", "Arch=$Arch", "-d", "Version=$packageVersion", "-d", "ProductName=$productName", "-d", "MsiPath=$presetMsi",
                 "-d", "SetupUiDir=$setupUi", "-d", "AndroidMajor=$major", "-d", "AndroidPinned=1")

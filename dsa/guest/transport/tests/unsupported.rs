@@ -4,8 +4,8 @@
 
 use std::time::Duration;
 
-use dsa_guest_transport::vsock::VsockConnector;
-use dsa_transport::Connector;
+use pixel_guest_transport::vsock::VsockConnector;
+use pixel_transport::Connector;
 
 #[test]
 fn pr1_connecting_to_a_cid_that_does_not_exist_fails_within_the_timeout() {

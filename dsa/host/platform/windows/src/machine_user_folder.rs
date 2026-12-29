@@ -1,7 +1,7 @@
-//! Each user's folder in the machine's DSA folder (`users\<SID>`), where the service keeps the
+//! Each user's folder in the machine's Pixel folder (`users\<SID>`), where the service keeps the
 //! disks it writes for that user: the add-on disk and the pstore disk.
 //!
-//! The service runs as SYSTEM. A file it writes in the user's own `%LOCALAPPDATA%\DSA` is in a
+//! The service runs as SYSTEM. A file it writes in the user's own `%LOCALAPPDATA%\Pixel` is in a
 //! folder the user can change, so these disks live where only SYSTEM and Administrators write.
 //! The user may read the folder and what is in it, and so may Hyper-V's virtual machines, which
 //! the service lets into each disk when a VM starts.
@@ -15,7 +15,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-use dsa_host_core::addon_disk::{AddonDisk, Format};
+use pixel_host_core::addon_disk::{AddonDisk, Format};
 
 use crate::paths::{MachineRoot, UserRoot};
 use crate::safe_fs;
@@ -163,7 +163,7 @@ fn move_pstore_disk(old: &Path, new: &Path) -> Option<String> {
         Err(why) => return Some(format!("the pstore disk stays where it is: {why}")),
     };
     let size = file.metadata().map(|meta| meta.len()).unwrap_or(0);
-    if !new.exists() && size == dsa_host_core::disk::pstore::FILE_BYTES {
+    if !new.exists() && size == pixel_host_core::disk::pstore::FILE_BYTES {
         let mut data = Vec::with_capacity(size as usize);
         let copied = (&mut file)
             .take(size)
@@ -191,19 +191,19 @@ fn move_pstore_disk(old: &Path, new: &Path) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_host_core::addon_disk::Addon;
+    use pixel_host_core::addon_disk::Addon;
     use std::fs;
 
     fn scratch(name: &str) -> PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("dsa-machine-user-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("pixel-machine-user-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir
     }
 
     fn erofs_image(name: &str, data: &[u8]) -> Vec<u8> {
-        let mut tree = dsa_host_core::erofs::Builder::new();
+        let mut tree = pixel_host_core::erofs::Builder::new();
         tree.file(name, 0o644, data.to_vec()).unwrap();
         let mut out = Vec::new();
         tree.write(&mut out).unwrap();
@@ -219,7 +219,7 @@ mod tests {
              (A;OICI;0x1200a9;;;S-1-5-83-0)"
         );
         let dir = scratch("sddl");
-        let machine = MachineRoot::at(dir.join("ProgramData").join("DSA"));
+        let machine = MachineRoot::at(dir.join("ProgramData").join("Pixel"));
         assert!(prepare(&machine, "not-a-sid").is_err());
         let me = crate::pipe::current_user_sid().unwrap();
         let user_dir = prepare(&machine, &me).unwrap();
@@ -232,7 +232,7 @@ mod tests {
     fn fr32_migrate_disks_moves_valid_disks_and_refuses_links_or_invalid_ones() {
         let dir = scratch("migrate");
         let sid = crate::pipe::current_user_sid().unwrap();
-        let machine = MachineRoot::at(dir.join("ProgramData").join("DSA"));
+        let machine = MachineRoot::at(dir.join("ProgramData").join("Pixel"));
         let user = UserRoot::in_local_app_data(&dir.join("Local"));
         fs::create_dir_all(user.dir()).unwrap();
 
@@ -252,7 +252,7 @@ mod tests {
             )
             .unwrap();
         fs::write(beside(&user.old_addon_disk(), ".part"), b"half").unwrap();
-        dsa_host_core::disk::pstore::ensure(&user.old_pstore_disk()).unwrap();
+        pixel_host_core::disk::pstore::ensure(&user.old_pstore_disk()).unwrap();
 
         let notes = migrate_disks(&machine, &user, &sid);
         assert_eq!(notes.len(), 3, "{notes:?}");
@@ -272,7 +272,7 @@ mod tests {
         // An invalid or hard-linked file in the user's folder is refused and never replaces
         // what is in the machine's folder.
         let other = dir.join("other");
-        let machine_two = MachineRoot::at(other.join("ProgramData").join("DSA"));
+        let machine_two = MachineRoot::at(other.join("ProgramData").join("Pixel"));
         let user_two = UserRoot::in_local_app_data(&other.join("Local"));
         fs::create_dir_all(user_two.dir()).unwrap();
         fs::write(user_two.old_addon_disk(), vec![0u8; 4096]).unwrap();

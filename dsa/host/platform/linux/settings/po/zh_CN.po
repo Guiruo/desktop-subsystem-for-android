@@ -1,25 +1,25 @@
-# Simplified Chinese translation of DSA Settings for Linux.
-# This file is distributed under the same licence as Desktop Subsystem for Android.
+# Simplified Chinese translation of Pixel Settings for Linux.
+# This file is distributed under the same licence as 归若的Pixel For Windows.
 msgid ""
 msgstr ""
-"Project-Id-Version: dsa-settings\n"
+"Project-Id-Version: pixel-settings\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "The dsa command could not be started. Reinstall DSA."
-msgstr "无法启动 dsa 命令。请重新安装 DSA。"
+msgid "The pixel command could not be started. Reinstall Pixel."
+msgstr "无法启动 pixel 命令。请重新安装 Pixel。"
 
-msgid "The DSA service is not running."
-msgstr "DSA 服务未在运行。"
+msgid "The Pixel service is not running."
+msgstr "Pixel 服务未在运行。"
 
-msgid "The DSA service could not do this."
-msgstr "DSA 服务无法完成此操作。"
+msgid "The Pixel service could not do this."
+msgstr "Pixel 服务无法完成此操作。"
 
-msgid "The answer of the dsa command could not be read. Reinstall DSA."
-msgstr "无法读取 dsa 命令的响应。请重新安装 DSA。"
+msgid "The answer of the pixel command could not be read. Reinstall Pixel."
+msgstr "无法读取 pixel 命令的响应。请重新安装 Pixel。"
 
 msgid "The setting was not changed, because an administrator's permission was not given."
 msgstr "未获得管理员权限，因此设置未更改。"
@@ -210,8 +210,8 @@ msgstr "包中的某个拆分 APK 与其基础 APK 使用不同的密钥签名�
 msgid "the bundle is not one app that Android can install."
 msgstr "该包不是 Android 可以安装的单个应用。"
 
-msgid "the app has no 64-bit code that DSA's Android runs: x86_64, or arm64-v8a through ARM translation. Get one of those builds."
-msgstr "该应用没有 DSA 的 Android 可运行的 64 位代码：x86_64，或通过 ARM 转译运行的 arm64-v8a。请获取其中一种版本。"
+msgid "the app has no 64-bit code that Pixel's Android runs: x86_64, or arm64-v8a through ARM translation. Get one of those builds."
+msgstr "该应用没有 Pixel 的 Android 可运行的 64 位代码：x86_64，或通过 ARM 转译运行的 arm64-v8a。请获取其中一种版本。"
 
 msgid "the app has only ARM code (arm64-v8a), and ARM translation is off. Turn it on under ARM apps, restart Android and install it again."
 msgstr "该应用只有 ARM 代码（arm64-v8a），而 ARM 转译已关闭。请在“ARM 应用”中开启，重启 Android 后再次安装。"
@@ -279,8 +279,8 @@ msgstr "作为独立设备连接到此计算机的网络（高级网络）。"
 msgid "Android is not running, so it has no network yet."
 msgstr "Android 未在运行，因此还没有网络。"
 
-msgid "The DSA service does not report the network. Update DSA to see it."
-msgstr "DSA 服务不报告网络信息。请更新 DSA 以查看。"
+msgid "The Pixel service does not report the network. Update Pixel to see it."
+msgstr "Pixel 服务不报告网络信息。请更新 Pixel 以查看。"
 
 msgid "None"
 msgstr "无"
@@ -579,8 +579,8 @@ msgstr "正在收集诊断信息。这需要一分钟或更长时间。"
 msgid "Saved the diagnostics to {0}."
 msgstr "诊断信息已保存到 {0}。"
 
-msgid "DSA Settings"
-msgstr "DSA 设置"
+msgid "Pixel Settings"
+msgstr "Pixel 设置"
 
 msgid "Not installed"
 msgstr "未安装"
@@ -603,8 +603,8 @@ msgstr "{0} 未能送达 Android。{1}"
 msgid "State"
 msgstr "状态"
 
-msgid "Desktop Subsystem for Android™ runs Android in its own lightweight virtual machine and shows each app in its own window."
-msgstr "Desktop Subsystem for Android™ 在自己的轻量级虚拟机中运行 Android，并在单独的窗口中显示每个应用。"
+msgid "归若的Pixel For Windows™ runs Android in its own lightweight virtual machine and shows each app in its own window."
+msgstr "归若的Pixel For Windows™ 在自己的轻量级虚拟机中运行 Android，并在单独的窗口中显示每个应用。"
 
 msgid "Android"
 msgstr "Android"
@@ -642,11 +642,11 @@ msgstr "窗口管理器和应用窗口的日志，用于报告问题。"
 msgid "Open the service's log folder (administrators)"
 msgstr "打开服务的日志文件夹（管理员）"
 
-msgid "The logs of the DSA service and of Android itself."
-msgstr "DSA 服务和 Android 本身的日志。"
+msgid "The logs of the Pixel service and of Android itself."
+msgstr "Pixel 服务和 Android 本身的日志。"
 
-msgid "Ask the DSA service for the state again."
-msgstr "再次向 DSA 服务查询状态。"
+msgid "Ask the Pixel service for the state again."
+msgstr "再次向 Pixel 服务查询状态。"
 
 msgid "Something went wrong"
 msgstr "出现问题"
@@ -750,14 +750,14 @@ msgstr "安全补丁级别"
 msgid "Changing the Android version"
 msgstr "更改 Android 版本"
 
-msgid "Every user of this computer runs the same Android version, so changing it needs an administrator.\nThe chosen version keeps getting security updates.\nWhen its support ends, DSA moves to the next version and keeps your apps."
-msgstr "此计算机的所有用户运行同一个 Android 版本，因此更改它需要管理员。\n所选版本会持续获得安全更新。\n其支持结束时，DSA 会升级到下一个版本并保留您的应用。"
+msgid "Every user of this computer runs the same Android version, so changing it needs an administrator.\nThe chosen version keeps getting security updates.\nWhen its support ends, Pixel moves to the next version and keeps your apps."
+msgstr "此计算机的所有用户运行同一个 Android 版本，因此更改它需要管理员。\n所选版本会持续获得安全更新。\n其支持结束时，Pixel 会升级到下一个版本并保留您的应用。"
 
 msgid "Version to use"
 msgstr "要使用的版本"
 
-msgid "DSA supports the latest two Android versions. Some apps run on only one of them."
-msgstr "DSA 支持最新的两个 Android 版本。某些应用只能在其中一个版本上运行。"
+msgid "Pixel supports the latest two Android versions. Some apps run on only one of them."
+msgstr "Pixel 支持最新的两个 Android 版本。某些应用只能在其中一个版本上运行。"
 
 msgid "Change"
 msgstr "更改"
@@ -777,26 +777,26 @@ msgstr "将下载 Android {0}，并在下次 Android 启动时使用。\n\n您�
 msgid "Erase Android data to move to an older version?"
 msgstr "要清除 Android 数据以改用旧版本吗？"
 
-msgid "Android {0} is older than the Android {1} that runs now. Android cannot read data a newer version wrote.\n\nMoving erases the Android data of every user of this computer:\n• every app they installed\n• the accounts they signed in to\n• the data of every app\n\nEach user's Android then starts as it was first installed. DSA's settings stay.\n\nThis cannot be undone."
-msgstr "Android {0} 比当前运行的 Android {1} 旧。Android 无法读取较新版本写入的数据。\n\n更改将清除此计算机所有用户的 Android 数据：\n• 他们安装的所有应用\n• 他们登录的账号\n• 所有应用的数据\n\n之后每个用户的 Android 都会以初次安装时的状态启动。DSA 的设置会保留。\n\n此操作无法撤消。"
+msgid "Android {0} is older than the Android {1} that runs now. Android cannot read data a newer version wrote.\n\nMoving erases the Android data of every user of this computer:\n• every app they installed\n• the accounts they signed in to\n• the data of every app\n\nEach user's Android then starts as it was first installed. Pixel's settings stay.\n\nThis cannot be undone."
+msgstr "Android {0} 比当前运行的 Android {1} 旧。Android 无法读取较新版本写入的数据。\n\n更改将清除此计算机所有用户的 Android 数据：\n• 他们安装的所有应用\n• 他们登录的账号\n• 所有应用的数据\n\n之后每个用户的 Android 都会以初次安装时的状态启动。Pixel 的设置会保留。\n\n此操作无法撤消。"
 
 msgid "Erase data and change"
 msgstr "清除数据并更改"
 
-msgid "New versions of DSA come through the system's package manager and software center, with the other updates.\nInstalling DSA added its signed package repository."
-msgstr "DSA 的新版本通过系统的软件包管理器和软件中心提供，与其他更新一起。\nDSA 安装时添加了其签名的软件包仓库。"
+msgid "New versions of Pixel come through the system's package manager and software center, with the other updates.\nInstalling Pixel added its signed package repository."
+msgstr "Pixel 的新版本通过系统的软件包管理器和软件中心提供，与其他更新一起。\nDSA 安装时添加了其签名的软件包仓库。"
 
 msgid "Open software updates"
 msgstr "打开软件更新"
 
-msgid "Shows the updates the system has for DSA and the other installed programs."
-msgstr "显示系统为 DSA 和其他已安装程序提供的更新。"
+msgid "Shows the updates the system has for Pixel and the other installed programs."
+msgstr "显示系统为 Pixel 和其他已安装程序提供的更新。"
 
 msgid "No software center was found"
 msgstr "未找到软件中心"
 
-msgid "Update DSA with the system's package manager, such as apt or dnf."
-msgstr "请使用系统的软件包管理器（如 apt 或 dnf）更新 DSA。"
+msgid "Update Pixel with the system's package manager, such as apt or dnf."
+msgstr "请使用系统的软件包管理器（如 apt 或 dnf）更新 Pixel。"
 
 msgid "Android image"
 msgstr "Android 映像"
@@ -810,8 +810,8 @@ msgstr "支持的最新版本（当前为 Android {0}）"
 msgid "Fixed to Android {0}: its security and image updates, never a newer Android on its own"
 msgstr "固定为 Android {0}：只接收其安全更新和映像更新，不会自动换成更新的 Android"
 
-msgid "No Android update is waiting. DSA checks every day, and restarts Android into an update once no app window is open."
-msgstr "没有待安装的 Android 更新。DSA 每天检查一次，并在没有打开任何应用窗口时重启 Android 以应用更新。"
+msgid "No Android update is waiting. Pixel checks every day, and restarts Android into an update once no app window is open."
+msgstr "没有待安装的 Android 更新。Pixel 每天检查一次，并在没有打开任何应用窗口时重启 Android 以应用更新。"
 
 msgid "Android {0} is downloaded. Restart Android to use it now."
 msgstr "Android {0} 已下载。重启 Android 即可立即使用。"
@@ -828,8 +828,8 @@ msgstr "Android 将重启到 Android {0}。\n\n其应用窗口会关闭。启动
 msgid "Restart Android into updates by itself"
 msgstr "自动重启 Android 以应用更新"
 
-msgid "On by default. With no app window open, Android restarts into a downloaded update at once.\nWith windows open, DSA asks first or waits until you close them.\nOff, an update is used the next time you start Android."
-msgstr "默认开启。没有打开的应用窗口时，Android 会立即重启以应用已下载的更新。\n有窗口打开时，DSA 会先询问，或等待您关闭它们。\n关闭此项时，更新将在您下次启动 Android 时应用。"
+msgid "On by default. With no app window open, Android restarts into a downloaded update at once.\nWith windows open, Pixel asks first or waits until you close them.\nOff, an update is used the next time you start Android."
+msgstr "默认开启。没有打开的应用窗口时，Android 会立即重启以应用已下载的更新。\n有窗口打开时，Pixel 会先询问，或等待您关闭它们。\n关闭此项时，更新将在您下次启动 Android 时应用。"
 
 msgid "Version it follows"
 msgstr "跟随的版本"
@@ -852,8 +852,8 @@ msgstr "未报告"
 msgid "Get pre-release versions"
 msgstr "获取预发布版本"
 
-msgid "Also install versions that are still being finished. Every release before 1.0 is a pre-release.\nThe package manager then reads DSA's pre-release repository.\nTurning this off never moves DSA back: it waits for a stable release newer than the one installed."
-msgstr "也安装仍在完善中的版本。1.0 之前的每个版本都是预发布版本。\n然后软件包管理器会读取 DSA 的预发布仓库。\n关闭此项绝不会让 DSA 降级：它会等待比已安装版本更新的稳定版本。"
+msgid "Also install versions that are still being finished. Every release before 1.0 is a pre-release.\nThe package manager then reads Pixel's pre-release repository.\nTurning this off never moves Pixel back: it waits for a stable release newer than the one installed."
+msgstr "也安装仍在完善中的版本。1.0 之前的每个版本都是预发布版本。\n然后软件包管理器会读取 Pixel 的预发布仓库。\n关闭此项绝不会让 Pixel 降级：它会等待比已安装版本更新的稳定版本。"
 
 msgid "This installation does not follow a release channel."
 msgstr "此安装不跟随发布渠道。"
@@ -867,17 +867,17 @@ msgstr "下载已签名的安全更新和新的 Android 版本。\n它们会在 
 msgid "This installation does not offer image updates."
 msgstr "此安装不提供映像更新。"
 
-msgid "Desktop Subsystem for Android™"
-msgstr "Desktop Subsystem for Android™"
+msgid "归若的Pixel For Windows™"
+msgstr "归若的Pixel For Windows™"
 
-msgid "Thisisthepy"
-msgstr "Thisisthepy"
+msgid "Guiruo"
+msgstr "Guiruo"
 
-msgid "DSA Settings version"
-msgstr "DSA 设置版本"
+msgid "Pixel Settings version"
+msgstr "Pixel 设置版本"
 
-msgid "DSA service version"
-msgstr "DSA 服务版本"
+msgid "Pixel service version"
+msgstr "Pixel 服务版本"
 
 msgid "Android image version"
 msgstr "Android 映像版本"
@@ -888,14 +888,14 @@ msgstr "下次启动时引导的 Android 映像。映像更新会更改它。"
 msgid "Licences"
 msgstr "许可证"
 
-msgid "DSA is licensed under the Apache License 2.0. Open the licences of every component it ships."
-msgstr "DSA 采用 Apache License 2.0 许可。打开它附带的所有组件的许可证。"
+msgid "Pixel is licensed under the Apache License 2.0. Open the licences of every component it ships."
+msgstr "Pixel 采用 Apache License 2.0 许可。打开它附带的所有组件的许可证。"
 
 msgid "Source code"
 msgstr "源代码"
 
-msgid "Desktop Subsystem for Android is an independent open source project.\nIt is not affiliated with, endorsed by or sponsored by Microsoft or Google."
-msgstr "Desktop Subsystem for Android 是一个独立的开源项目。\n它与 Microsoft 或 Google 无关联，也未获得其认可或赞助。"
+msgid "归若的Pixel For Windows is an independent open source project.\nIt is not affiliated with, endorsed by or sponsored by Microsoft or Google."
+msgstr "归若的Pixel For Windows 是一个独立的开源项目。\n它与 Microsoft 或 Google 无关联，也未获得其认可或赞助。"
 
 msgid "Android is a trademark of Google LLC."
 msgstr "Android 是 Google LLC 的商标。"
@@ -933,8 +933,8 @@ msgstr "已保存。重启 Android 即可立即使用。"
 msgid "Reset the device identity?"
 msgstr "要重置设备标识吗？"
 
-msgid "Every value goes back to its default: this computer's, or DSA's own where the computer does not say.\n\nIt applies from the next start of Android."
-msgstr "每个值都会恢复为默认值：此计算机的值，或在计算机未提供时使用 DSA 自己的值。\n\n从下次启动 Android 时生效。"
+msgid "Every value goes back to its default: this computer's, or Pixel's own where the computer does not say.\n\nIt applies from the next start of Android."
+msgstr "每个值都会恢复为默认值：此计算机的值，或在计算机未提供时使用 Pixel 自己的值。\n\n从下次启动 Android 时生效。"
 
 msgid "Back to the defaults. Android uses them from its next start."
 msgstr "已恢复默认值。Android 将从下次启动起使用。"
@@ -1050,8 +1050,8 @@ msgstr "取消勾选的文件夹会立即从 Android 中移除。"
 msgid "Android files"
 msgstr "Android 文件"
 
-msgid "Opens Android's shared storage in the file manager: the files Android apps saved, such as photos.\nAndroid starts if it is not running. DSA Files in the app grid does the same."
-msgstr "在文件管理器中打开 Android 的共享存储：Android 应用保存的文件，例如照片。\nAndroid 未运行时会启动它。应用网格中的“DSA 文件”也有同样作用。"
+msgid "Opens Android's shared storage in the file manager: the files Android apps saved, such as photos.\nAndroid starts if it is not running. Pixel Files in the app grid does the same."
+msgstr "在文件管理器中打开 Android 的共享存储：Android 应用保存的文件，例如照片。\nAndroid 未运行时会启动它。应用网格中的“Pixel 文件”也有同样作用。"
 
 msgid "Open web links in Android apps"
 msgstr "在 Android 应用中打开网页链接"
@@ -1065,8 +1065,8 @@ msgstr "ARM 应用"
 msgid "Run apps built only for ARM"
 msgstr "运行仅为 ARM 构建的应用"
 
-msgid "Many Android apps have code only for ARM processors. They run here only through an ARM translator.\nAndroid uses its own open source translator, unless you install another (dsa arm-translation install) or Google's.\nOff, Android uses no translator at all. Changes apply from the next start of Android.\nOnly 64-bit ARM apps (arm64-v8a) can run."
-msgstr "许多 Android 应用只有适用于 ARM 处理器的代码。它们只能通过 ARM 转译器在这里运行。\n除非您安装其他转译器（dsa arm-translation install）或 Google 的转译器，否则 Android 使用自带的开源转译器。\n关闭后，Android 不使用任何转译器。更改从下次启动 Android 时生效。\n只有 64 位 ARM 应用（arm64-v8a）可以运行。"
+msgid "Many Android apps have code only for ARM processors. They run here only through an ARM translator.\nAndroid uses its own open source translator, unless you install another (pixel arm-translation install) or Google's.\nOff, Android uses no translator at all. Changes apply from the next start of Android.\nOnly 64-bit ARM apps (arm64-v8a) can run."
+msgstr "许多 Android 应用只有适用于 ARM 处理器的代码。它们只能通过 ARM 转译器在这里运行。\n除非您安装其他转译器（pixel arm-translation install）或 Google 的转译器，否则 Android 使用自带的开源转译器。\n关闭后，Android 不使用任何转译器。更改从下次启动 Android 时生效。\n只有 64 位 ARM 应用（arm64-v8a）可以运行。"
 
 msgid "Status"
 msgstr "状态"
@@ -1137,20 +1137,20 @@ msgstr "默认关闭：空闲的 Android 会进入 Doze，仍能接收通知。\
 msgid "Diagnostics"
 msgstr "诊断"
 
-msgid "The traces make the DSA logs below grow, so turn them on only to report a problem.\nThey apply to every user of this computer, so changing them asks for an administrator's permission."
-msgstr "跟踪会使下方的 DSA 日志变大，因此只在报告问题时开启。\n它们适用于此计算机的所有用户，因此更改它们需要管理员权限。"
+msgid "The traces make the Pixel logs below grow, so turn them on only to report a problem.\nThey apply to every user of this computer, so changing them asks for an administrator's permission."
+msgstr "跟踪会使下方的 Pixel 日志变大，因此只在报告问题时开启。\n它们适用于此计算机的所有用户，因此更改它们需要管理员权限。"
 
 msgid "Input trace"
 msgstr "输入跟踪"
 
-msgid "Every DSA process records when each touch, click and key reaches it, to measure the delay to the picture.\nOff by default."
-msgstr "每个 DSA 进程都会记录每次触摸、点击和按键到达它的时间，以测量到画面显示的延迟。\n默认关闭。"
+msgid "Every Pixel process records when each touch, click and key reaches it, to measure the delay to the picture.\nOff by default."
+msgstr "每个 Pixel 进程都会记录每次触摸、点击和按键到达它的时间，以测量到画面显示的延迟。\n默认关闭。"
 
 msgid "Resize trace"
 msgstr "调整大小跟踪"
 
-msgid "Every DSA process records each stage of each window resize, to find where it is slow or flickers.\nOff by default."
-msgstr "每个 DSA 进程都会记录每次窗口调整大小的每个阶段，以找出变慢或闪烁的位置。\n默认关闭。"
+msgid "Every Pixel process records each stage of each window resize, to find where it is slow or flickers.\nOff by default."
+msgstr "每个 Pixel 进程都会记录每次窗口调整大小的每个阶段，以找出变慢或闪烁的位置。\n默认关闭。"
 
 msgid "Logs"
 msgstr "日志"
@@ -1161,17 +1161,17 @@ msgstr "您的窗口管理器和应用窗口的日志。"
 msgid "Command line"
 msgstr "命令行"
 
-msgid "The dsa command"
-msgstr "dsa 命令"
+msgid "The pixel command"
+msgstr "pixel 命令"
 
-msgid "dsa status"
-msgstr "dsa status"
+msgid "pixel status"
+msgstr "pixel status"
 
-msgid "dsa settings"
-msgstr "dsa settings"
+msgid "pixel settings"
+msgstr "pixel settings"
 
-msgid "dsa memory"
-msgstr "dsa memory"
+msgid "pixel memory"
+msgstr "pixel memory"
 
 msgid "Everything on these pages is also available from a terminal."
 msgstr "这些页面上的所有功能也都可以在终端中使用。"
@@ -1188,8 +1188,8 @@ msgstr "清除您安装的所有应用、您的账号以及所有应用的数据
 msgid "Reset Android's data?"
 msgstr "要重置 Android 的数据吗？"
 
-msgid "This erases from Android:\n• every app you installed\n• the accounts you signed in to\n• the data of every app\n\nAndroid stops now. Its next start is as it was first installed.\n\nThe Android image and DSA's settings stay.\n\nThis cannot be undone."
-msgstr "这将从 Android 中清除：\n• 您安装的所有应用\n• 您登录的账号\n• 所有应用的数据\n\nAndroid 会立即停止。下次启动时将恢复为初次安装时的状态。\n\nAndroid 映像和 DSA 的设置会保留。\n\n此操作无法撤消。"
+msgid "This erases from Android:\n• every app you installed\n• the accounts you signed in to\n• the data of every app\n\nAndroid stops now. Its next start is as it was first installed.\n\nThe Android image and Pixel's settings stay.\n\nThis cannot be undone."
+msgstr "这将从 Android 中清除：\n• 您安装的所有应用\n• 您登录的账号\n• 所有应用的数据\n\nAndroid 会立即停止。下次启动时将恢复为初次安装时的状态。\n\nAndroid 映像和 Pixel 的设置会保留。\n\n此操作无法撤消。"
 
 msgid "Android's data was reset"
 msgstr "Android 的数据已重置"
@@ -1224,8 +1224,8 @@ msgstr "复制"
 msgid "Google Play"
 msgstr "Google Play"
 
-msgid "Google Play services and the Play Store are not part of DSA.\nWhen you ask, DSA downloads LiteGapps Core, a public package of Google's apps, and installs it in your Android.\nWithout it, the rest of DSA works as before."
-msgstr "Google Play 服务和 Play 商店不属于 DSA。\n在您要求时，DSA 会下载 Google 应用的公开软件包 LiteGapps Core，并将其安装到您的 Android 中。\n没有它，DSA 的其余部分照常工作。"
+msgid "Google Play services and the Play Store are not part of Pixel.\nWhen you ask, Pixel downloads LiteGapps Core, a public package of Google's apps, and installs it in your Android.\nWithout it, the rest of Pixel works as before."
+msgstr "Google Play 服务和 Play 商店不属于 Pixel。\n在您要求时，Pixel 会下载 Google 应用的公开软件包 LiteGapps Core，并将其安装到您的 Android 中。\n没有它，Pixel 的其余部分照常工作。"
 
 msgid "LiteGapps {0} {1} for Android {2} ({3})"
 msgstr "适用于 Android {2} 的 LiteGapps {0} {1}（{3}）"
@@ -1239,8 +1239,8 @@ msgstr "已移除。在 Android 重启之前，Google 应用仍保留在 Android
 msgid "Installed: {0}."
 msgstr "已安装：{0}。"
 
-msgid "{0} was installed by an older DSA and is no longer used, so Android starts without Google's apps. Install Google Play again."
-msgstr "{0} 由旧版 DSA 安装，现已不再使用，因此 Android 启动时不带 Google 应用。请重新安装 Google Play。"
+msgid "{0} was installed by an older Pixel and is no longer used, so Android starts without Google's apps. Install Google Play again."
+msgstr "{0} 由旧版 Pixel 安装，现已不再使用，因此 Android 启动时不带 Google 应用。请重新安装 Google Play。"
 
 msgid "Not installed."
 msgstr "未安装。"
@@ -1281,8 +1281,8 @@ msgstr "Google 的条款"
 msgid "Google's ARM translator"
 msgstr "Google 的 ARM 转译器"
 
-msgid "Installs the ARM translator from the Android emulator image Google offers for this Android version.\nDownloads about 2 GB from Google, under Google's Android SDK License, and keeps only the translator.\nNothing is downloaded until you agree. DSA does not include or pass on Google's translator.\nA package built from another translator, such as Digitalis, does the same job."
-msgstr "从 Google 为此 Android 版本提供的 Android 模拟器映像中安装 ARM 转译器。\n根据 Google 的 Android SDK 许可协议，从 Google 下载约 2 GB，只保留转译器。\n在您同意之前不会下载任何内容。DSA 不包含也不再分发 Google 的转译器。\n用其他转译器（例如 Digitalis）构建的包也能完成同样的工作。"
+msgid "Installs the ARM translator from the Android emulator image Google offers for this Android version.\nDownloads about 2 GB from Google, under Google's Android SDK License, and keeps only the translator.\nNothing is downloaded until you agree. Pixel does not include or pass on Google's translator.\nA package built from another translator, such as Digitalis, does the same job."
+msgstr "从 Google 为此 Android 版本提供的 Android 模拟器映像中安装 ARM 转译器。\n根据 Google 的 Android SDK 许可协议，从 Google 下载约 2 GB，只保留转译器。\n在您同意之前不会下载任何内容。Pixel 不包含也不再分发 Google 的转译器。\n用其他转译器（例如 Digitalis）构建的包也能完成同样的工作。"
 
 msgid "Get"
 msgstr "获取"
@@ -1299,8 +1299,8 @@ msgstr "要获取 Google 的 ARM 转译器吗？"
 msgid "Accept and download"
 msgstr "接受并下载"
 
-msgid "DSA downloads Google's Android emulator image for this Android version and takes out only its ARM translator.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nThe translator is Google's software. DSA does not ship or pass it on.\n\nThe translator works from the next start of Android."
-msgstr "DSA 会下载 Google 为此 Android 版本提供的 Android 模拟器映像，并只取出其中的 ARM 转译器。\n\n• 来源：Google 的 SDK 仓库（{0}）\n• 大小：约 2 GB，用完后删除\n• 许可：Android SDK 许可协议（{1}）。下载即表示您接受其条款。\n\n该转译器是 Google 的软件。DSA 不附带也不再分发它。\n\n转译器从下次启动 Android 时起生效。"
+msgid "Pixel downloads Google's Android emulator image for this Android version and takes out only its ARM translator.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nThe translator is Google's software. Pixel does not ship or pass it on.\n\nThe translator works from the next start of Android."
+msgstr "Pixel 会下载 Google 为此 Android 版本提供的 Android 模拟器映像，并只取出其中的 ARM 转译器。\n\n• 来源：Google 的 SDK 仓库（{0}）\n• 大小：约 2 GB，用完后删除\n• 许可：Android SDK 许可协议（{1}）。下载即表示您接受其条款。\n\n该转译器是 Google 的软件。Pixel 不附带也不再分发它。\n\n转译器从下次启动 Android 时起生效。"
 
 msgid "Downloading about 2 GB from Google and taking out the translator. It takes minutes."
 msgstr "正在从 Google 下载约 2 GB 并取出转译器。这需要几分钟。"
@@ -1344,8 +1344,8 @@ msgstr "ARM 转译未开启。请在“ARM 应用”中开启，然后重启 And
 msgid "This app has only ARM code, so it always runs as ARM."
 msgstr "此应用只有 ARM 代码，因此始终以 ARM 方式运行。"
 
-msgid "This version of DSA cannot say whether the app can run as ARM."
-msgstr "此版本的 DSA 无法判断该应用能否以 ARM 方式运行。"
+msgid "This version of Pixel cannot say whether the app can run as ARM."
+msgstr "此版本的 Pixel 无法判断该应用能否以 ARM 方式运行。"
 
 msgid "{0} runs as ARM now."
 msgstr "{0} 现在以 ARM 方式运行。"
@@ -1383,8 +1383,8 @@ msgstr "未重新安装"
 msgid "Default: from this computer"
 msgstr "默认：来自此计算机"
 
-msgid "Default: DSA's value"
-msgstr "默认：DSA 的值"
+msgid "Default: Pixel's value"
+msgstr "默认：Pixel 的值"
 
 msgid "This computer does not say; Android keeps its own."
 msgstr "此计算机未提供；Android 保留自己的值。"
@@ -1434,8 +1434,8 @@ msgstr "与 {0} 共用用户 ID，因此 Android 无法区分它们。\n它们�
 msgid "Root access is off for this computer. An administrator turns it on under Advanced."
 msgstr "此计算机已关闭 root 访问权限。管理员可在“高级”中开启。"
 
-msgid "This version of DSA cannot say how far the app may use root."
-msgstr "此版本的 DSA 无法判断该应用可以在多大程度上使用 root。"
+msgid "This version of Pixel cannot say how far the app may use root."
+msgstr "此版本的 Pixel 无法判断该应用可以在多大程度上使用 root。"
 
 msgid "The root level of {0} was not changed: {1}"
 msgstr "{0} 的 root 级别未更改：{1}"
@@ -1533,47 +1533,47 @@ msgstr "“系统（强制）”会在不重启的情况下向应用提供新的
 msgid "System (recommended for this app)"
 msgstr "系统（推荐用于此应用）"
 
-msgid "App: the app takes the new monitor's scale as soon as the window reaches it, and redraws at that scale, so text stays sharp.\nAn app that does not say it handles this is recreated with its state kept, so it may redraw briefly.\nSystem: DSA scales the window to the same physical size. Text can look a little blurry.\nAutomatic picks System for apps that break when their scale changes while they run, such as YouTube;\nfor any other app it picks App if the app says it handles this, and System if not.\nAutomatic and System never restart the app."
-msgstr "应用：窗口到达新显示器时，应用立即采用该显示器的缩放比例并按此比例重绘，文字保持清晰。\n没有声明自行处理缩放变化的应用会在保留状态的情况下重新创建，因此可能会短暂重绘。\n系统：DSA 将窗口缩放到相同的物理尺寸。文字可能略显模糊。\n“自动”会为运行中缩放比例变化就会出问题的应用（例如 YouTube）选择“系统”；\n对其他应用，若其声明自行处理则选择“应用”，否则选择“系统”。\n“自动”和“系统”不会重启应用。"
+msgid "App: the app takes the new monitor's scale as soon as the window reaches it, and redraws at that scale, so text stays sharp.\nAn app that does not say it handles this is recreated with its state kept, so it may redraw briefly.\nSystem: Pixel scales the window to the same physical size. Text can look a little blurry.\nAutomatic picks System for apps that break when their scale changes while they run, such as YouTube;\nfor any other app it picks App if the app says it handles this, and System if not.\nAutomatic and System never restart the app."
+msgstr "应用：窗口到达新显示器时，应用立即采用该显示器的缩放比例并按此比例重绘，文字保持清晰。\n没有声明自行处理缩放变化的应用会在保留状态的情况下重新创建，因此可能会短暂重绘。\n系统：Pixel 将窗口缩放到相同的物理尺寸。文字可能略显模糊。\n“自动”会为运行中缩放比例变化就会出问题的应用（例如 YouTube）选择“系统”；\n对其他应用，若其声明自行处理则选择“应用”，否则选择“系统”。\n“自动”和“系统”不会重启应用。"
 
 msgid "Getting the update ready"
 msgstr "正在准备更新"
 
-msgid "Downloading DSA {0}"
-msgstr "正在下载 DSA {0}"
+msgid "Downloading Pixel {0}"
+msgstr "正在下载 Pixel {0}"
 
-msgid "Stopping Android to install DSA {0}"
-msgstr "正在停止 Android 以安装 DSA {0}"
+msgid "Stopping Android to install Pixel {0}"
+msgstr "正在停止 Android 以安装 Pixel {0}"
 
-msgid "Installing DSA {0}"
-msgstr "正在安装 DSA {0}"
+msgid "Installing Pixel {0}"
+msgstr "正在安装 Pixel {0}"
 
-msgid "DSA is restarting to finish the update"
-msgstr "DSA 正在重启以完成更新"
+msgid "Pixel is restarting to finish the update"
+msgstr "Pixel 正在重启以完成更新"
 
-msgid "Do not close DSA or start Android apps until the update is done."
-msgstr "更新完成之前，请不要关闭 DSA 或启动 Android 应用。"
+msgid "Do not close Pixel or start Android apps until the update is done."
+msgstr "更新完成之前，请不要关闭 Pixel 或启动 Android 应用。"
 
 msgid "Updated to {0}"
 msgstr "已更新到 {0}"
 
-msgid "DSA has not come back after the update to {0}. If it does not start soon, restart the computer."
-msgstr "更新到 {0} 后 DSA 未恢复运行。如果它没有很快启动，请重启计算机。"
+msgid "Pixel has not come back after the update to {0}. If it does not start soon, restart the computer."
+msgstr "更新到 {0} 后 Pixel 未恢复运行。如果它没有很快启动，请重启计算机。"
 
 msgid "Updating to {0} failed. The version before it is still installed."
 msgstr "更新到 {0} 失败。之前的版本仍处于安装状态。"
 
-msgid "Updating DSA"
-msgstr "正在更新 DSA"
+msgid "Updating Pixel"
+msgstr "正在更新 Pixel"
 
-msgid "Update of DSA"
-msgstr "DSA 更新"
+msgid "Update of Pixel"
+msgstr "Pixel 更新"
 
 msgid "Backup"
 msgstr "备份"
 
-msgid "DSA keeps an encrypted backup of your Android apps' data in a folder of your home folder.\nThe apps and their data can come back after Android's data is reset, or on another computer.\nThe key that opens it is kept in your keyring."
-msgstr "DSA 会将您的 Android 应用数据加密备份到主文件夹中的一个文件夹里。\n在 Android 数据重置后或在其他计算机上，都可以恢复应用及其数据。\n用于打开备份的密钥保存在您的密钥环中。"
+msgid "Pixel keeps an encrypted backup of your Android apps' data in a folder of your home folder.\nThe apps and their data can come back after Android's data is reset, or on another computer.\nThe key that opens it is kept in your keyring."
+msgstr "Pixel 会将您的 Android 应用数据加密备份到主文件夹中的一个文件夹里。\n在 Android 数据重置后或在其他计算机上，都可以恢复应用及其数据。\n用于打开备份的密钥保存在您的密钥环中。"
 
 msgid "Folder"
 msgstr "文件夹"
@@ -1695,8 +1695,8 @@ msgstr "未使用该密钥：{0}"
 msgid "Keeps an encrypted second copy of your Android apps' user data on this computer.\nIt can be restored after a data reset or on another computer. Off until you turn it on."
 msgstr "在此计算机上保留一份加密的 Android 应用用户数据副本。\n可在数据重置后或在其他计算机上恢复。在您开启之前保持关闭。"
 
-msgid "Earlier backups of {0} apps ({1}) are still kept in your DSA Backup folder."
-msgstr "之前 {0} 个应用的备份（{1}）仍保留在您的 DSA Backup 文件夹中。"
+msgid "Earlier backups of {0} apps ({1}) are still kept in your Pixel Backup folder."
+msgstr "之前 {0} 个应用的备份（{1}）仍保留在您的 Pixel Backup 文件夹中。"
 
 msgid "The backups of {0} apps ({1}) are still kept on this computer.\n\nDelete them and their key as well, or keep them for a later restore?"
 msgstr "{0} 个应用的备份（{1}）仍保留在此计算机上。\n\n要同时删除这些备份及其密钥，还是保留它们以便以后恢复？"
@@ -1716,8 +1716,8 @@ msgstr "Android 的密钥在 Android 首次启动时获得保护。"
 msgid "Sealed by this computer's TPM.\nA copy of Android's disk cannot open the apps' keys or Android's encrypted storage anywhere else."
 msgstr "由此计算机的 TPM 密封。\nAndroid 磁盘的副本无法在其他任何地方打开应用的密钥或 Android 的加密存储。"
 
-msgid "Kept by your keyring only, because this computer has no TPM 2.0 that can be used.\nOnce one works, DSA seals the keys with it."
-msgstr "仅由您的密钥环保存，因为此计算机没有可用的 TPM 2.0。\n一旦有可用的 TPM，DSA 就会用它密封密钥。"
+msgid "Kept by your keyring only, because this computer has no TPM 2.0 that can be used.\nOnce one works, Pixel seals the keys with it."
+msgstr "仅由您的密钥环保存，因为此计算机没有可用的 TPM 2.0。\n一旦有可用的 TPM，Pixel 就会用它密封密钥。"
 
 msgid "Protected by {0}."
 msgstr "由 {0} 保护。"
@@ -1782,8 +1782,8 @@ msgstr "移除 Widevine"
 msgid "Removes the module and the device certificates it kept, from the next start of Android."
 msgstr "从下次启动 Android 起，移除该模块及其保存的设备证书。"
 
-msgid "Widevine is Google's software and follows Google's terms. DSA does not distribute it."
-msgstr "Widevine 是 Google 的软件，遵循 Google 的条款。DSA 不分发它。"
+msgid "Widevine is Google's software and follows Google's terms. Pixel does not distribute it."
+msgstr "Widevine 是 Google 的软件，遵循 Google 的条款。Pixel 不分发它。"
 
 msgid "Get Widevine from Google?"
 msgstr "要从 Google 获取 Widevine 吗？"
@@ -1803,8 +1803,8 @@ msgstr "适用于 Android {1}（{2}）的 Google 映像 {0}"
 msgid "Removed. Widevine stays in Android until it restarts."
 msgstr "已移除。在 Android 重启之前，Widevine 仍保留在 Android 中。"
 
-msgid "DSA downloads Google's Android emulator image for this Android version and takes out only its Widevine module, unchanged.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nWidevine is Google's software. DSA does not ship or pass it on.\n\nWidevine here is security level L3, so streaming services send standard definition (SD) at most.\n\nWidevine works from the next start of Android."
-msgstr "DSA 会下载 Google 为此 Android 版本提供的 Android 模拟器映像，并只原样取出其中的 Widevine 模块。\n\n• 来源：Google 的 SDK 仓库（{0}）\n• 大小：约 2 GB，用完后删除\n• 许可：Android SDK 许可协议（{1}）。下载即表示您接受其条款。\n\nWidevine 是 Google 的软件。DSA 不附带也不再分发它。\n\n此处的 Widevine 安全级别为 L3，因此流媒体服务最多只提供标清（SD）画质。\n\nWidevine 从下次启动 Android 时起生效。"
+msgid "Pixel downloads Google's Android emulator image for this Android version and takes out only its Widevine module, unchanged.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nWidevine is Google's software. Pixel does not ship or pass it on.\n\nWidevine here is security level L3, so streaming services send standard definition (SD) at most.\n\nWidevine works from the next start of Android."
+msgstr "Pixel 会下载 Google 为此 Android 版本提供的 Android 模拟器映像，并只原样取出其中的 Widevine 模块。\n\n• 来源：Google 的 SDK 仓库（{0}）\n• 大小：约 2 GB，用完后删除\n• 许可：Android SDK 许可协议（{1}）。下载即表示您接受其条款。\n\nWidevine 是 Google 的软件。Pixel 不附带也不再分发它。\n\n此处的 Widevine 安全级别为 L3，因此流媒体服务最多只提供标清（SD）画质。\n\nWidevine 从下次启动 Android 时起生效。"
 
 msgid "Downloading about 2 GB from Google and taking out Widevine. It takes minutes."
 msgstr "正在从 Google 下载约 2 GB 并取出 Widevine。这需要几分钟。"
@@ -1848,8 +1848,8 @@ msgstr "Android 会停止并重新启动。\n\n它的应用窗口会关闭。启
 msgid "Alternative stores"
 msgstr "其他应用商店"
 
-msgid "DSA downloads a store from its official site, checks who signed it, and installs it like any other app. DSA does not ship these stores, and each name is a trademark of its owner. Installed stores appear in the app list like any other app, and you uninstall them there."
-msgstr "DSA 从官方网站下载应用商店，确认签名者后，像其他应用一样安装。DSA 不附带这些应用商店，各名称是其所有者的商标。已安装的应用商店会像其他应用一样显示在应用列表中，卸载也在应用列表中进行。"
+msgid "Pixel downloads a store from its official site, checks who signed it, and installs it like any other app. Pixel does not ship these stores, and each name is a trademark of its owner. Installed stores appear in the app list like any other app, and you uninstall them there."
+msgstr "Pixel 从官方网站下载应用商店，确认签名者后，像其他应用一样安装。Pixel 不附带这些应用商店，各名称是其所有者的商标。已安装的应用商店会像其他应用一样显示在应用列表中，卸载也在应用列表中进行。"
 
 msgid "Installed, version {0}"
 msgstr "已安装，版本 {0}"

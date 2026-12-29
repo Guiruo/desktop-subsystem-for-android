@@ -2,9 +2,9 @@
 
 [English](../files.md) · [한국어](../ko/files.md) · [日本語](../ja/files.md) · [简体中文](../zh-CN/files.md) · [繁體中文](../zh-TW/files.md) · [Español](../es/files.md) · **Français** · [Deutsch](../de/files.md) · [Português (Brasil)](../pt-BR/files.md) · [Русский](../ru/files.md) · [Italiano](../it/files.md) · [Tiếng Việt](../vi/files.md) · [Bahasa Indonesia](../id/files.md) · [Türkçe](../tr/files.md)
 
-Desktop Subsystem for Android™ (DSA) vous permet d'ouvrir les fichiers d'Android dans
+Pixel for Windows (Pixel) vous permet d'ouvrir les fichiers d'Android dans
 l'Explorateur de fichiers, de partager vos dossiers Windows avec les applications Android et
-d'envoyer un fichier à une application Android. Cette page décrit DSA sous Windows.
+d'envoyer un fichier à une application Android. Cette page décrit Pixel sous Windows.
 
 ## Ouvrir les fichiers Android dans l'Explorateur de fichiers
 
@@ -12,13 +12,13 @@ Utilisez l'une de ces méthodes. Chacune démarre Android s'il ne tourne pas.
 
 - **Android** dans le volet de navigation de l'Explorateur de fichiers, juste sous **Linux**
   de WSL.
-- **Android files** (fichiers Android) sur la page **Advanced** (avancé) de DSA Settings.
-- `dsa files open`. `dsa files` indique où se trouve le stockage, sans l'ouvrir.
+- **Android files** (fichiers Android) sur la page **Advanced** (avancé) de Pixel Settings.
+- `pixel files open`. `pixel files` indique où se trouve le stockage, sans l'ouvrir.
 
 Vous voyez le stockage partagé d'Android : les fichiers que les applications Android ont
 enregistrés, comme les photos et les téléchargements. Vous pouvez y copier des fichiers et en
 extraire, comme dans n'importe quel dossier. L'Explorateur de fichiers accède au stockage via le
-client WebDAV de Windows. Si le stockage ne répond pas, DSA affiche une erreur avec la raison.
+client WebDAV de Windows. Si le stockage ne répond pas, Pixel affiche une erreur avec la raison.
 
 ## Partager vos dossiers Windows avec les applications Android
 
@@ -28,7 +28,7 @@ Android peuvent y ouvrir et y enregistrer des fichiers. Une application a d'abor
 l'autorisation de stockage d'Android, et Windows ne lui permet que ce que votre propre compte
 peut faire.
 
-Le partage est activé par défaut. Pour le modifier, ouvrez la page **Advanced** de DSA
+Le partage est activé par défaut. Pour le modifier, ouvrez la page **Advanced** de Pixel
 Settings :
 
 - Désactivez **Share Windows folders with Android** pour ne partager aucun dossier.
@@ -38,8 +38,8 @@ Settings :
 Depuis la ligne de commande :
 
 ```
-dsa settings set shared-folders Documents,Pictures   # uniquement ceux-ci ; aussi all ou none
-dsa settings set file-sharing off                     # ne partager aucun dossier
+pixel settings set shared-folders Documents,Pictures   # uniquement ceux-ci ; aussi all ou none
+pixel settings set file-sharing off                     # ne partager aucun dossier
 ```
 
 Les versions précédentes utilisaient un dossier nommé `Windows` au lieu de `Host`. Android
@@ -55,7 +55,7 @@ enregistrés restent.
   Android app** (ouvrir dans une application Android) ou **Share with an Android app**
   (partager avec une application Android). Sous Windows 11, ils se trouvent sous **Afficher
   d'autres options**. Android demande ensuite quelle application reçoit le fichier.
-- **Ligne de commande.** `dsa open <file>` et `dsa share <file>`.
+- **Ligne de commande.** `pixel open <file>` et `pixel share <file>`.
 
 Ces méthodes envoient des fichiers jusqu'à 64 Mio. Un fichier plus volumineux est refusé
 avant tout envoi. Pour donner un fichier plus volumineux à une application, placez-le plutôt
@@ -70,4 +70,4 @@ dans un dossier partagé.
 ---
 
 Android est une marque de Google LLC. Windows est une marque du groupe de sociétés Microsoft.
-DSA n'est ni affilié à Google ou à Microsoft, ni approuvé ou parrainé par eux.
+Pixel n'est ni affilié à Google ou à Microsoft, ni approuvé ou parrainé par eux.

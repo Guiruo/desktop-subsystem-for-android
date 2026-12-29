@@ -9,7 +9,7 @@ Instead of repo, each project is fetched at its pinned commit alone: one commit 
 a project the lock fetches in part, with blobs left on the server until git's sparse checkout
 asks for the ones it keeps. That is what keeps the tree to a few gigabytes. The manifest's
 linkfile and copyfile entries are then made as repo makes them, and each project's .git is
-dropped, since the build reads none of them; <tree>/.dsa-sources.json says what was fetched.
+dropped, since the build reads none of them; <tree>/.pixel-sources.json says what was fetched.
 """
 
 import argparse
@@ -144,7 +144,7 @@ def main():
         "rust": rust,
         "projects": {p["path"]: {"url": p["url"], "commit": p["commit"]} for p in projects},
     }
-    (top / ".dsa-sources.json").write_text(json.dumps(sources, indent=2) + "\n")
+    (top / ".pixel-sources.json").write_text(json.dumps(sources, indent=2) + "\n")
 
 
 if __name__ == "__main__":

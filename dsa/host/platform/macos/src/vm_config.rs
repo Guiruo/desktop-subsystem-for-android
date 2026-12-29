@@ -14,8 +14,8 @@
 
 use std::path::{Path, PathBuf};
 
-pub use dsa_host_core::image_files::GuestArch;
-use dsa_host_core::image_files::{ImageFiles, ImageRulesOwned};
+pub use pixel_host_core::image_files::GuestArch;
+use pixel_host_core::image_files::{ImageFiles, ImageRulesOwned};
 
 /// Whether `kernel` starts like a kernel the framework boots on `arch`: an arm64 `Image`
 /// (its magic `ARM\x64` at offset 56; a compressed kernel has none) or an x86 `bzImage`

@@ -1,25 +1,25 @@
-# Vietnamese translation of DSA Settings for Linux.
-# This file is distributed under the same licence as Desktop Subsystem for Android.
+# Vietnamese translation of Pixel Settings for Linux.
+# This file is distributed under the same licence as 归若的Pixel For Windows.
 msgid ""
 msgstr ""
-"Project-Id-Version: dsa-settings\n"
+"Project-Id-Version: pixel-settings\n"
 "Language: vi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "The dsa command could not be started. Reinstall DSA."
-msgstr "Không thể khởi chạy lệnh dsa. Hãy cài đặt lại DSA."
+msgid "The pixel command could not be started. Reinstall Pixel."
+msgstr "Không thể khởi chạy lệnh pixel. Hãy cài đặt lại Pixel."
 
-msgid "The DSA service is not running."
-msgstr "Dịch vụ DSA không chạy."
+msgid "The Pixel service is not running."
+msgstr "Dịch vụ Pixel không chạy."
 
-msgid "The DSA service could not do this."
-msgstr "Dịch vụ DSA không thể thực hiện việc này."
+msgid "The Pixel service could not do this."
+msgstr "Dịch vụ Pixel không thể thực hiện việc này."
 
-msgid "The answer of the dsa command could not be read. Reinstall DSA."
-msgstr "Không thể đọc phản hồi của lệnh dsa. Hãy cài đặt lại DSA."
+msgid "The answer of the pixel command could not be read. Reinstall Pixel."
+msgstr "Không thể đọc phản hồi của lệnh pixel. Hãy cài đặt lại Pixel."
 
 msgid "The setting was not changed, because an administrator's permission was not given."
 msgstr "Cài đặt chưa được thay đổi vì không có quyền của quản trị viên."
@@ -210,8 +210,8 @@ msgstr "một APK tách của gói được ký bằng khóa khác với APK g�
 msgid "the bundle is not one app that Android can install."
 msgstr "gói này không phải một ứng dụng mà Android có thể cài đặt."
 
-msgid "the app has no 64-bit code that DSA's Android runs: x86_64, or arm64-v8a through ARM translation. Get one of those builds."
-msgstr "ứng dụng không có mã 64-bit mà Android của DSA chạy được: x86_64, hoặc arm64-v8a qua dịch ARM. Hãy lấy một trong các bản dựng đó."
+msgid "the app has no 64-bit code that Pixel's Android runs: x86_64, or arm64-v8a through ARM translation. Get one of those builds."
+msgstr "ứng dụng không có mã 64-bit mà Android của Pixel chạy được: x86_64, hoặc arm64-v8a qua dịch ARM. Hãy lấy một trong các bản dựng đó."
 
 msgid "the app has only ARM code (arm64-v8a), and ARM translation is off. Turn it on under ARM apps, restart Android and install it again."
 msgstr "ứng dụng chỉ có mã ARM (arm64-v8a) và dịch ARM đang tắt. Hãy bật nó trong Ứng dụng ARM, khởi động lại Android rồi cài lại."
@@ -279,8 +279,8 @@ msgstr "Kết nối với mạng của máy tính này như một thiết bị r
 msgid "Android is not running, so it has no network yet."
 msgstr "Android không chạy nên chưa có mạng."
 
-msgid "The DSA service does not report the network. Update DSA to see it."
-msgstr "Dịch vụ DSA không báo cáo mạng. Hãy cập nhật DSA để xem."
+msgid "The Pixel service does not report the network. Update Pixel to see it."
+msgstr "Dịch vụ Pixel không báo cáo mạng. Hãy cập nhật Pixel để xem."
 
 msgid "None"
 msgstr "Không có"
@@ -579,8 +579,8 @@ msgstr "Đang thu thập chẩn đoán. Việc này mất một phút hoặc lâ
 msgid "Saved the diagnostics to {0}."
 msgstr "Đã lưu chẩn đoán vào {0}."
 
-msgid "DSA Settings"
-msgstr "Cài đặt DSA"
+msgid "Pixel Settings"
+msgstr "Cài đặt Pixel"
 
 msgid "Not installed"
 msgstr "Chưa cài đặt"
@@ -603,8 +603,8 @@ msgstr "{0} không đến được Android. {1}"
 msgid "State"
 msgstr "Trạng thái"
 
-msgid "Desktop Subsystem for Android™ runs Android in its own lightweight virtual machine and shows each app in its own window."
-msgstr "Desktop Subsystem for Android™ chạy Android trong máy ảo nhẹ riêng và hiển thị mỗi ứng dụng trong cửa sổ riêng."
+msgid "归若的Pixel For Windows™ runs Android in its own lightweight virtual machine and shows each app in its own window."
+msgstr "归若的Pixel For Windows™ chạy Android trong máy ảo nhẹ riêng và hiển thị mỗi ứng dụng trong cửa sổ riêng."
 
 msgid "Android"
 msgstr "Android"
@@ -642,11 +642,11 @@ msgstr "Nhật ký của trình quản lý cửa sổ và các cửa sổ ứng 
 msgid "Open the service's log folder (administrators)"
 msgstr "Mở thư mục nhật ký của dịch vụ (quản trị viên)"
 
-msgid "The logs of the DSA service and of Android itself."
-msgstr "Nhật ký của dịch vụ DSA và của chính Android."
+msgid "The logs of the Pixel service and of Android itself."
+msgstr "Nhật ký của dịch vụ Pixel và của chính Android."
 
-msgid "Ask the DSA service for the state again."
-msgstr "Hỏi lại dịch vụ DSA về trạng thái."
+msgid "Ask the Pixel service for the state again."
+msgstr "Hỏi lại dịch vụ Pixel về trạng thái."
 
 msgid "Something went wrong"
 msgstr "Đã xảy ra lỗi"
@@ -750,14 +750,14 @@ msgstr "Cấp bản vá bảo mật"
 msgid "Changing the Android version"
 msgstr "Thay đổi phiên bản Android"
 
-msgid "Every user of this computer runs the same Android version, so changing it needs an administrator.\nThe chosen version keeps getting security updates.\nWhen its support ends, DSA moves to the next version and keeps your apps."
-msgstr "Mọi người dùng máy tính này chạy cùng phiên bản Android, nên việc thay đổi cần quản trị viên.\nPhiên bản đã chọn tiếp tục nhận bản cập nhật bảo mật.\nKhi phiên bản hết được hỗ trợ, DSA chuyển sang phiên bản kế tiếp và giữ các ứng dụng của bạn."
+msgid "Every user of this computer runs the same Android version, so changing it needs an administrator.\nThe chosen version keeps getting security updates.\nWhen its support ends, Pixel moves to the next version and keeps your apps."
+msgstr "Mọi người dùng máy tính này chạy cùng phiên bản Android, nên việc thay đổi cần quản trị viên.\nPhiên bản đã chọn tiếp tục nhận bản cập nhật bảo mật.\nKhi phiên bản hết được hỗ trợ, Pixel chuyển sang phiên bản kế tiếp và giữ các ứng dụng của bạn."
 
 msgid "Version to use"
 msgstr "Phiên bản sử dụng"
 
-msgid "DSA supports the latest two Android versions. Some apps run on only one of them."
-msgstr "DSA hỗ trợ hai phiên bản Android mới nhất. Một số ứng dụng chỉ chạy trên một trong hai."
+msgid "Pixel supports the latest two Android versions. Some apps run on only one of them."
+msgstr "Pixel hỗ trợ hai phiên bản Android mới nhất. Một số ứng dụng chỉ chạy trên một trong hai."
 
 msgid "Change"
 msgstr "Thay đổi"
@@ -777,26 +777,26 @@ msgstr "Android {0} sẽ được tải xuống và dùng ở lần khởi độ
 msgid "Erase Android data to move to an older version?"
 msgstr "Xóa dữ liệu Android để chuyển sang phiên bản cũ hơn?"
 
-msgid "Android {0} is older than the Android {1} that runs now. Android cannot read data a newer version wrote.\n\nMoving erases the Android data of every user of this computer:\n• every app they installed\n• the accounts they signed in to\n• the data of every app\n\nEach user's Android then starts as it was first installed. DSA's settings stay.\n\nThis cannot be undone."
-msgstr "Android {0} cũ hơn Android {1} đang chạy. Android không đọc được dữ liệu do phiên bản mới hơn ghi.\n\nViệc chuyển sẽ xóa dữ liệu Android của mọi người dùng máy tính này:\n• mọi ứng dụng họ đã cài\n• các tài khoản họ đã đăng nhập\n• dữ liệu của mọi ứng dụng\n\nSau đó Android của mỗi người dùng khởi động như lúc mới cài. Cài đặt của DSA được giữ nguyên.\n\nKhông thể hoàn tác thao tác này."
+msgid "Android {0} is older than the Android {1} that runs now. Android cannot read data a newer version wrote.\n\nMoving erases the Android data of every user of this computer:\n• every app they installed\n• the accounts they signed in to\n• the data of every app\n\nEach user's Android then starts as it was first installed. Pixel's settings stay.\n\nThis cannot be undone."
+msgstr "Android {0} cũ hơn Android {1} đang chạy. Android không đọc được dữ liệu do phiên bản mới hơn ghi.\n\nViệc chuyển sẽ xóa dữ liệu Android của mọi người dùng máy tính này:\n• mọi ứng dụng họ đã cài\n• các tài khoản họ đã đăng nhập\n• dữ liệu của mọi ứng dụng\n\nSau đó Android của mỗi người dùng khởi động như lúc mới cài. Cài đặt của Pixel được giữ nguyên.\n\nKhông thể hoàn tác thao tác này."
 
 msgid "Erase data and change"
 msgstr "Xóa dữ liệu và thay đổi"
 
-msgid "New versions of DSA come through the system's package manager and software center, with the other updates.\nInstalling DSA added its signed package repository."
-msgstr "Phiên bản mới của DSA đến qua trình quản lý gói và trung tâm phần mềm của hệ thống, cùng các bản cập nhật khác.\nKhi cài, DSA đã thêm kho gói có chữ ký của nó."
+msgid "New versions of Pixel come through the system's package manager and software center, with the other updates.\nInstalling Pixel added its signed package repository."
+msgstr "Phiên bản mới của Pixel đến qua trình quản lý gói và trung tâm phần mềm của hệ thống, cùng các bản cập nhật khác.\nKhi cài, Pixel đã thêm kho gói có chữ ký của nó."
 
 msgid "Open software updates"
 msgstr "Mở cập nhật phần mềm"
 
-msgid "Shows the updates the system has for DSA and the other installed programs."
-msgstr "Hiển thị các bản cập nhật mà hệ thống có cho DSA và các chương trình đã cài khác."
+msgid "Shows the updates the system has for Pixel and the other installed programs."
+msgstr "Hiển thị các bản cập nhật mà hệ thống có cho Pixel và các chương trình đã cài khác."
 
 msgid "No software center was found"
 msgstr "Không tìm thấy trung tâm phần mềm"
 
-msgid "Update DSA with the system's package manager, such as apt or dnf."
-msgstr "Hãy cập nhật DSA bằng trình quản lý gói của hệ thống, chẳng hạn apt hoặc dnf."
+msgid "Update Pixel with the system's package manager, such as apt or dnf."
+msgstr "Hãy cập nhật Pixel bằng trình quản lý gói của hệ thống, chẳng hạn apt hoặc dnf."
 
 msgid "Android image"
 msgstr "Ảnh Android"
@@ -810,8 +810,8 @@ msgstr "Phiên bản được hỗ trợ mới nhất (hiện là Android {0})"
 msgid "Fixed to Android {0}: its security and image updates, never a newer Android on its own"
 msgstr "Cố định ở Android {0}: chỉ nhận các bản cập nhật bảo mật và ảnh hệ thống của nó, không tự chuyển sang Android mới hơn"
 
-msgid "No Android update is waiting. DSA checks every day, and restarts Android into an update once no app window is open."
-msgstr "Không có cập nhật Android đang chờ. DSA kiểm tra hằng ngày và khởi động lại Android để cập nhật khi không mở cửa sổ ứng dụng nào."
+msgid "No Android update is waiting. Pixel checks every day, and restarts Android into an update once no app window is open."
+msgstr "Không có cập nhật Android đang chờ. Pixel kiểm tra hằng ngày và khởi động lại Android để cập nhật khi không mở cửa sổ ứng dụng nào."
 
 msgid "Android {0} is downloaded. Restart Android to use it now."
 msgstr "Đã tải Android {0}. Hãy khởi động lại Android để dùng ngay."
@@ -828,8 +828,8 @@ msgstr "Android sẽ khởi động lại vào Android {0}.\n\nCác cửa sổ �
 msgid "Restart Android into updates by itself"
 msgstr "Tự khởi động lại Android vào bản cập nhật"
 
-msgid "On by default. With no app window open, Android restarts into a downloaded update at once.\nWith windows open, DSA asks first or waits until you close them.\nOff, an update is used the next time you start Android."
-msgstr "Bật theo mặc định. Khi không có cửa sổ ứng dụng nào mở, Android khởi động lại vào bản cập nhật đã tải ngay lập tức.\nKhi có cửa sổ đang mở, DSA hỏi trước hoặc chờ đến khi bạn đóng chúng.\nKhi tắt, bản cập nhật được dùng ở lần khởi động Android tiếp theo."
+msgid "On by default. With no app window open, Android restarts into a downloaded update at once.\nWith windows open, Pixel asks first or waits until you close them.\nOff, an update is used the next time you start Android."
+msgstr "Bật theo mặc định. Khi không có cửa sổ ứng dụng nào mở, Android khởi động lại vào bản cập nhật đã tải ngay lập tức.\nKhi có cửa sổ đang mở, Pixel hỏi trước hoặc chờ đến khi bạn đóng chúng.\nKhi tắt, bản cập nhật được dùng ở lần khởi động Android tiếp theo."
 
 msgid "Version it follows"
 msgstr "Phiên bản đang theo"
@@ -852,8 +852,8 @@ msgstr "Không được báo cáo"
 msgid "Get pre-release versions"
 msgstr "Nhận phiên bản phát hành trước"
 
-msgid "Also install versions that are still being finished. Every release before 1.0 is a pre-release.\nThe package manager then reads DSA's pre-release repository.\nTurning this off never moves DSA back: it waits for a stable release newer than the one installed."
-msgstr "Cài cả các phiên bản vẫn đang được hoàn thiện. Mọi bản phát hành trước 1.0 đều là bản phát hành trước.\nKhi đó trình quản lý gói đọc kho phát hành trước của DSA.\nTắt mục này không bao giờ đưa DSA lùi lại: nó chờ một bản ổn định mới hơn bản đang cài."
+msgid "Also install versions that are still being finished. Every release before 1.0 is a pre-release.\nThe package manager then reads Pixel's pre-release repository.\nTurning this off never moves Pixel back: it waits for a stable release newer than the one installed."
+msgstr "Cài cả các phiên bản vẫn đang được hoàn thiện. Mọi bản phát hành trước 1.0 đều là bản phát hành trước.\nKhi đó trình quản lý gói đọc kho phát hành trước của Pixel.\nTắt mục này không bao giờ đưa Pixel lùi lại: nó chờ một bản ổn định mới hơn bản đang cài."
 
 msgid "This installation does not follow a release channel."
 msgstr "Bản cài đặt này không theo kênh phát hành nào."
@@ -867,17 +867,17 @@ msgstr "Tải các bản cập nhật bảo mật có chữ ký và phiên bản
 msgid "This installation does not offer image updates."
 msgstr "Bản cài đặt này không cung cấp cập nhật ảnh."
 
-msgid "Desktop Subsystem for Android™"
-msgstr "Desktop Subsystem for Android™"
+msgid "归若的Pixel For Windows™"
+msgstr "归若的Pixel For Windows™"
 
-msgid "Thisisthepy"
-msgstr "Thisisthepy"
+msgid "Guiruo"
+msgstr "Guiruo"
 
-msgid "DSA Settings version"
-msgstr "Phiên bản Cài đặt DSA"
+msgid "Pixel Settings version"
+msgstr "Phiên bản Cài đặt Pixel"
 
-msgid "DSA service version"
-msgstr "Phiên bản dịch vụ DSA"
+msgid "Pixel service version"
+msgstr "Phiên bản dịch vụ Pixel"
 
 msgid "Android image version"
 msgstr "Phiên bản ảnh Android"
@@ -888,14 +888,14 @@ msgstr "Ảnh Android mà lần khởi động tới sẽ dùng. Cập nhật �
 msgid "Licences"
 msgstr "Giấy phép"
 
-msgid "DSA is licensed under the Apache License 2.0. Open the licences of every component it ships."
-msgstr "DSA được cấp phép theo Apache License 2.0. Mở giấy phép của mọi thành phần đi kèm."
+msgid "Pixel is licensed under the Apache License 2.0. Open the licences of every component it ships."
+msgstr "Pixel được cấp phép theo Apache License 2.0. Mở giấy phép của mọi thành phần đi kèm."
 
 msgid "Source code"
 msgstr "Mã nguồn"
 
-msgid "Desktop Subsystem for Android is an independent open source project.\nIt is not affiliated with, endorsed by or sponsored by Microsoft or Google."
-msgstr "Desktop Subsystem for Android là một dự án mã nguồn mở độc lập.\nDự án không liên kết với Microsoft hay Google, và không được hai công ty này xác nhận hoặc tài trợ."
+msgid "归若的Pixel For Windows is an independent open source project.\nIt is not affiliated with, endorsed by or sponsored by Microsoft or Google."
+msgstr "归若的Pixel For Windows là một dự án mã nguồn mở độc lập.\nDự án không liên kết với Microsoft hay Google, và không được hai công ty này xác nhận hoặc tài trợ."
 
 msgid "Android is a trademark of Google LLC."
 msgstr "Android là nhãn hiệu của Google LLC."
@@ -933,8 +933,8 @@ msgstr "Đã lưu. Hãy khởi động lại Android để dùng ngay."
 msgid "Reset the device identity?"
 msgstr "Đặt lại danh tính thiết bị?"
 
-msgid "Every value goes back to its default: this computer's, or DSA's own where the computer does not say.\n\nIt applies from the next start of Android."
-msgstr "Mọi giá trị trở về mặc định: giá trị của máy tính này, hoặc của DSA khi máy tính không cho biết.\n\nThay đổi có hiệu lực từ lần khởi động Android tiếp theo."
+msgid "Every value goes back to its default: this computer's, or Pixel's own where the computer does not say.\n\nIt applies from the next start of Android."
+msgstr "Mọi giá trị trở về mặc định: giá trị của máy tính này, hoặc của Pixel khi máy tính không cho biết.\n\nThay đổi có hiệu lực từ lần khởi động Android tiếp theo."
 
 msgid "Back to the defaults. Android uses them from its next start."
 msgstr "Đã trở về mặc định. Android dùng các giá trị này từ lần khởi động tiếp theo."
@@ -1050,8 +1050,8 @@ msgstr "Thư mục bạn bỏ chọn sẽ bị gỡ khỏi Android ngay lập t�
 msgid "Android files"
 msgstr "Tệp Android"
 
-msgid "Opens Android's shared storage in the file manager: the files Android apps saved, such as photos.\nAndroid starts if it is not running. DSA Files in the app grid does the same."
-msgstr "Mở vùng lưu trữ dùng chung của Android trong trình quản lý tệp: các tệp ứng dụng Android đã lưu, chẳng hạn ảnh.\nAndroid khởi động nếu chưa chạy. DSA Files trong lưới ứng dụng cũng làm như vậy."
+msgid "Opens Android's shared storage in the file manager: the files Android apps saved, such as photos.\nAndroid starts if it is not running. Pixel Files in the app grid does the same."
+msgstr "Mở vùng lưu trữ dùng chung của Android trong trình quản lý tệp: các tệp ứng dụng Android đã lưu, chẳng hạn ảnh.\nAndroid khởi động nếu chưa chạy. Pixel Files trong lưới ứng dụng cũng làm như vậy."
 
 msgid "Open web links in Android apps"
 msgstr "Mở liên kết web trong ứng dụng Android"
@@ -1065,8 +1065,8 @@ msgstr "Ứng dụng ARM"
 msgid "Run apps built only for ARM"
 msgstr "Chạy ứng dụng chỉ được xây dựng cho ARM"
 
-msgid "Many Android apps have code only for ARM processors. They run here only through an ARM translator.\nAndroid uses its own open source translator, unless you install another (dsa arm-translation install) or Google's.\nOff, Android uses no translator at all. Changes apply from the next start of Android.\nOnly 64-bit ARM apps (arm64-v8a) can run."
-msgstr "Nhiều ứng dụng Android chỉ có mã cho bộ xử lý ARM. Ở đây chúng chỉ chạy được qua một trình dịch ARM.\nAndroid dùng trình dịch mã nguồn mở riêng, trừ khi bạn cài trình dịch khác (dsa arm-translation install) hoặc của Google.\nKhi tắt, Android không dùng trình dịch nào. Thay đổi có hiệu lực từ lần khởi động Android tiếp theo.\nChỉ ứng dụng ARM 64-bit (arm64-v8a) chạy được."
+msgid "Many Android apps have code only for ARM processors. They run here only through an ARM translator.\nAndroid uses its own open source translator, unless you install another (pixel arm-translation install) or Google's.\nOff, Android uses no translator at all. Changes apply from the next start of Android.\nOnly 64-bit ARM apps (arm64-v8a) can run."
+msgstr "Nhiều ứng dụng Android chỉ có mã cho bộ xử lý ARM. Ở đây chúng chỉ chạy được qua một trình dịch ARM.\nAndroid dùng trình dịch mã nguồn mở riêng, trừ khi bạn cài trình dịch khác (pixel arm-translation install) hoặc của Google.\nKhi tắt, Android không dùng trình dịch nào. Thay đổi có hiệu lực từ lần khởi động Android tiếp theo.\nChỉ ứng dụng ARM 64-bit (arm64-v8a) chạy được."
 
 msgid "Status"
 msgstr "Trạng thái"
@@ -1137,20 +1137,20 @@ msgstr "Tắt theo mặc định: Android khi rảnh sẽ vào Doze và vẫn nh
 msgid "Diagnostics"
 msgstr "Chẩn đoán"
 
-msgid "The traces make the DSA logs below grow, so turn them on only to report a problem.\nThey apply to every user of this computer, so changing them asks for an administrator's permission."
-msgstr "Các bản theo dõi làm nhật ký DSA bên dưới lớn lên, nên chỉ bật khi cần báo cáo sự cố.\nChúng áp dụng cho mọi người dùng máy tính này, nên việc thay đổi sẽ yêu cầu quyền của quản trị viên."
+msgid "The traces make the Pixel logs below grow, so turn them on only to report a problem.\nThey apply to every user of this computer, so changing them asks for an administrator's permission."
+msgstr "Các bản theo dõi làm nhật ký Pixel bên dưới lớn lên, nên chỉ bật khi cần báo cáo sự cố.\nChúng áp dụng cho mọi người dùng máy tính này, nên việc thay đổi sẽ yêu cầu quyền của quản trị viên."
 
 msgid "Input trace"
 msgstr "Theo dõi nhập liệu"
 
-msgid "Every DSA process records when each touch, click and key reaches it, to measure the delay to the picture.\nOff by default."
-msgstr "Mọi tiến trình DSA ghi lại thời điểm mỗi lần chạm, nhấp và phím đến nơi, để đo độ trễ tới hình ảnh.\nTắt theo mặc định."
+msgid "Every Pixel process records when each touch, click and key reaches it, to measure the delay to the picture.\nOff by default."
+msgstr "Mọi tiến trình Pixel ghi lại thời điểm mỗi lần chạm, nhấp và phím đến nơi, để đo độ trễ tới hình ảnh.\nTắt theo mặc định."
 
 msgid "Resize trace"
 msgstr "Theo dõi đổi kích thước"
 
-msgid "Every DSA process records each stage of each window resize, to find where it is slow or flickers.\nOff by default."
-msgstr "Mọi tiến trình DSA ghi lại từng giai đoạn của mỗi lần đổi kích thước cửa sổ, để tìm chỗ chậm hoặc nhấp nháy.\nTắt theo mặc định."
+msgid "Every Pixel process records each stage of each window resize, to find where it is slow or flickers.\nOff by default."
+msgstr "Mọi tiến trình Pixel ghi lại từng giai đoạn của mỗi lần đổi kích thước cửa sổ, để tìm chỗ chậm hoặc nhấp nháy.\nTắt theo mặc định."
 
 msgid "Logs"
 msgstr "Nhật ký"
@@ -1161,17 +1161,17 @@ msgstr "Nhật ký của trình quản lý cửa sổ và các cửa sổ ứng 
 msgid "Command line"
 msgstr "Dòng lệnh"
 
-msgid "The dsa command"
-msgstr "Lệnh dsa"
+msgid "The pixel command"
+msgstr "Lệnh pixel"
 
-msgid "dsa status"
-msgstr "dsa status"
+msgid "pixel status"
+msgstr "pixel status"
 
-msgid "dsa settings"
-msgstr "dsa settings"
+msgid "pixel settings"
+msgstr "pixel settings"
 
-msgid "dsa memory"
-msgstr "dsa memory"
+msgid "pixel memory"
+msgstr "pixel memory"
 
 msgid "Everything on these pages is also available from a terminal."
 msgstr "Mọi thứ trên các trang này cũng dùng được từ terminal."
@@ -1188,8 +1188,8 @@ msgstr "Xóa mọi ứng dụng bạn đã cài, tài khoản của bạn và d�
 msgid "Reset Android's data?"
 msgstr "Đặt lại dữ liệu Android?"
 
-msgid "This erases from Android:\n• every app you installed\n• the accounts you signed in to\n• the data of every app\n\nAndroid stops now. Its next start is as it was first installed.\n\nThe Android image and DSA's settings stay.\n\nThis cannot be undone."
-msgstr "Thao tác này xóa khỏi Android:\n• mọi ứng dụng bạn đã cài\n• các tài khoản bạn đã đăng nhập\n• dữ liệu của mọi ứng dụng\n\nAndroid dừng ngay bây giờ. Lần khởi động tới sẽ như lúc mới cài.\n\nẢnh Android và cài đặt của DSA được giữ nguyên.\n\nKhông thể hoàn tác thao tác này."
+msgid "This erases from Android:\n• every app you installed\n• the accounts you signed in to\n• the data of every app\n\nAndroid stops now. Its next start is as it was first installed.\n\nThe Android image and Pixel's settings stay.\n\nThis cannot be undone."
+msgstr "Thao tác này xóa khỏi Android:\n• mọi ứng dụng bạn đã cài\n• các tài khoản bạn đã đăng nhập\n• dữ liệu của mọi ứng dụng\n\nAndroid dừng ngay bây giờ. Lần khởi động tới sẽ như lúc mới cài.\n\nẢnh Android và cài đặt của Pixel được giữ nguyên.\n\nKhông thể hoàn tác thao tác này."
 
 msgid "Android's data was reset"
 msgstr "Đã đặt lại dữ liệu Android"
@@ -1224,8 +1224,8 @@ msgstr "Sao chép"
 msgid "Google Play"
 msgstr "Google Play"
 
-msgid "Google Play services and the Play Store are not part of DSA.\nWhen you ask, DSA downloads LiteGapps Core, a public package of Google's apps, and installs it in your Android.\nWithout it, the rest of DSA works as before."
-msgstr "Google Play services và Play Store không phải là một phần của DSA.\nKhi bạn yêu cầu, DSA tải LiteGapps Core, một gói công khai các ứng dụng của Google, và cài vào Android của bạn.\nKhông có nó, phần còn lại của DSA vẫn hoạt động như trước."
+msgid "Google Play services and the Play Store are not part of Pixel.\nWhen you ask, Pixel downloads LiteGapps Core, a public package of Google's apps, and installs it in your Android.\nWithout it, the rest of Pixel works as before."
+msgstr "Google Play services và Play Store không phải là một phần của Pixel.\nKhi bạn yêu cầu, Pixel tải LiteGapps Core, một gói công khai các ứng dụng của Google, và cài vào Android của bạn.\nKhông có nó, phần còn lại của Pixel vẫn hoạt động như trước."
 
 msgid "LiteGapps {0} {1} for Android {2} ({3})"
 msgstr "LiteGapps {0} {1} cho Android {2} ({3})"
@@ -1239,8 +1239,8 @@ msgstr "Đã gỡ bỏ. Các ứng dụng Google vẫn ở trong Android cho đ�
 msgid "Installed: {0}."
 msgstr "Đã cài: {0}."
 
-msgid "{0} was installed by an older DSA and is no longer used, so Android starts without Google's apps. Install Google Play again."
-msgstr "{0} do DSA cũ cài và không còn được dùng, nên Android khởi động không có ứng dụng Google. Hãy cài lại Google Play."
+msgid "{0} was installed by an older Pixel and is no longer used, so Android starts without Google's apps. Install Google Play again."
+msgstr "{0} do Pixel cũ cài và không còn được dùng, nên Android khởi động không có ứng dụng Google. Hãy cài lại Google Play."
 
 msgid "Not installed."
 msgstr "Chưa cài đặt."
@@ -1281,8 +1281,8 @@ msgstr "Điều khoản của Google"
 msgid "Google's ARM translator"
 msgstr "Trình dịch ARM của Google"
 
-msgid "Installs the ARM translator from the Android emulator image Google offers for this Android version.\nDownloads about 2 GB from Google, under Google's Android SDK License, and keeps only the translator.\nNothing is downloaded until you agree. DSA does not include or pass on Google's translator.\nA package built from another translator, such as Digitalis, does the same job."
-msgstr "Cài trình dịch ARM từ ảnh trình giả lập Android mà Google cung cấp cho phiên bản Android này.\nTải khoảng 2 GB từ Google, theo Android SDK License của Google, và chỉ giữ lại trình dịch.\nKhông tải gì cho đến khi bạn đồng ý. DSA không kèm theo hay phân phối lại trình dịch của Google.\nMột gói dựng từ trình dịch khác, chẳng hạn Digitalis, cũng làm được việc này."
+msgid "Installs the ARM translator from the Android emulator image Google offers for this Android version.\nDownloads about 2 GB from Google, under Google's Android SDK License, and keeps only the translator.\nNothing is downloaded until you agree. Pixel does not include or pass on Google's translator.\nA package built from another translator, such as Digitalis, does the same job."
+msgstr "Cài trình dịch ARM từ ảnh trình giả lập Android mà Google cung cấp cho phiên bản Android này.\nTải khoảng 2 GB từ Google, theo Android SDK License của Google, và chỉ giữ lại trình dịch.\nKhông tải gì cho đến khi bạn đồng ý. Pixel không kèm theo hay phân phối lại trình dịch của Google.\nMột gói dựng từ trình dịch khác, chẳng hạn Digitalis, cũng làm được việc này."
 
 msgid "Get"
 msgstr "Tải về"
@@ -1299,14 +1299,14 @@ msgstr "Tải trình dịch ARM của Google?"
 msgid "Accept and download"
 msgstr "Chấp nhận và tải xuống"
 
-msgid "DSA downloads Google's Android emulator image for this Android version and takes out only its ARM translator.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nThe translator is Google's software. DSA does not ship or pass it on.\n\nThe translator works from the next start of Android."
-msgstr "DSA tải ảnh trình giả lập Android của Google cho phiên bản Android này và chỉ lấy ra trình dịch ARM của nó.\n\n• Nguồn: kho SDK của Google ({0})\n• Kích thước: khoảng 2 GB, xóa sau khi xong\n• Giấy phép: Android SDK License ({1}). Khi tải xuống, bạn chấp nhận các điều khoản của nó.\n\nTrình dịch là phần mềm của Google. DSA không đi kèm hay phân phối lại nó.\n\nTrình dịch hoạt động từ lần khởi động Android tiếp theo."
+msgid "Pixel downloads Google's Android emulator image for this Android version and takes out only its ARM translator.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nThe translator is Google's software. Pixel does not ship or pass it on.\n\nThe translator works from the next start of Android."
+msgstr "Pixel tải ảnh trình giả lập Android của Google cho phiên bản Android này và chỉ lấy ra trình dịch ARM của nó.\n\n• Nguồn: kho SDK của Google ({0})\n• Kích thước: khoảng 2 GB, xóa sau khi xong\n• Giấy phép: Android SDK License ({1}). Khi tải xuống, bạn chấp nhận các điều khoản của nó.\n\nTrình dịch là phần mềm của Google. Pixel không đi kèm hay phân phối lại nó.\n\nTrình dịch hoạt động từ lần khởi động Android tiếp theo."
 
 msgid "Downloading about 2 GB from Google and taking out the translator. It takes minutes."
 msgstr "Đang tải khoảng 2 GB từ Google và lấy ra trình dịch. Việc này mất vài phút."
 
 msgid "Google's apps belong to Google and follow Google's terms.\nDSA does not distribute them: it downloads the public LiteGapps package when you ask."
-msgstr "Các ứng dụng của Google thuộc về Google và tuân theo điều khoản của Google.\nDSA không phân phối chúng: DSA tải gói LiteGapps công khai khi bạn yêu cầu."
+msgstr "Các ứng dụng của Google thuộc về Google và tuân theo điều khoản của Google.\nDSA không phân phối chúng: Pixel tải gói LiteGapps công khai khi bạn yêu cầu."
 
 msgid "Register this device with Google"
 msgstr "Đăng ký thiết bị này với Google"
@@ -1344,8 +1344,8 @@ msgstr "Dịch ARM chưa bật. Hãy bật nó trong Ứng dụng ARM và khởi
 msgid "This app has only ARM code, so it always runs as ARM."
 msgstr "Ứng dụng này chỉ có mã ARM, nên luôn chạy dưới dạng ARM."
 
-msgid "This version of DSA cannot say whether the app can run as ARM."
-msgstr "Phiên bản DSA này không biết ứng dụng có thể chạy dưới dạng ARM hay không."
+msgid "This version of Pixel cannot say whether the app can run as ARM."
+msgstr "Phiên bản Pixel này không biết ứng dụng có thể chạy dưới dạng ARM hay không."
 
 msgid "{0} runs as ARM now."
 msgstr "{0} hiện chạy dưới dạng ARM."
@@ -1383,8 +1383,8 @@ msgstr "Chưa cài lại"
 msgid "Default: from this computer"
 msgstr "Mặc định: từ máy tính này"
 
-msgid "Default: DSA's value"
-msgstr "Mặc định: giá trị của DSA"
+msgid "Default: Pixel's value"
+msgstr "Mặc định: giá trị của Pixel"
 
 msgid "This computer does not say; Android keeps its own."
 msgstr "Máy tính này không cho biết; Android giữ giá trị riêng."
@@ -1434,8 +1434,8 @@ msgstr "Dùng chung ID người dùng với {0}, nên Android không phân biệ
 msgid "Root access is off for this computer. An administrator turns it on under Advanced."
 msgstr "Quyền root đang tắt trên máy tính này. Quản trị viên bật nó trong Nâng cao."
 
-msgid "This version of DSA cannot say how far the app may use root."
-msgstr "Phiên bản DSA này không biết ứng dụng được dùng root đến mức nào."
+msgid "This version of Pixel cannot say how far the app may use root."
+msgstr "Phiên bản Pixel này không biết ứng dụng được dùng root đến mức nào."
 
 msgid "The root level of {0} was not changed: {1}"
 msgstr "Chưa thay đổi được mức root của {0}: {1}"
@@ -1533,47 +1533,47 @@ msgstr "Hệ thống (bắt buộc) đưa tỷ lệ mới cho ứng dụng mà k
 msgid "System (recommended for this app)"
 msgstr "Hệ thống (khuyên dùng cho ứng dụng này)"
 
-msgid "App: the app takes the new monitor's scale as soon as the window reaches it, and redraws at that scale, so text stays sharp.\nAn app that does not say it handles this is recreated with its state kept, so it may redraw briefly.\nSystem: DSA scales the window to the same physical size. Text can look a little blurry.\nAutomatic picks System for apps that break when their scale changes while they run, such as YouTube;\nfor any other app it picks App if the app says it handles this, and System if not.\nAutomatic and System never restart the app."
-msgstr "Ứng dụng: ứng dụng dùng ngay tỷ lệ của màn hình mới khi cửa sổ chạm tới đó và vẽ lại ở tỷ lệ ấy, nên chữ vẫn sắc nét.\nỨng dụng không cho biết tự xử lý việc này sẽ được tạo lại, giữ nguyên trạng thái, nên có thể vẽ lại trong chốc lát.\nHệ thống: DSA co giãn cửa sổ về cùng kích thước vật lý. Chữ có thể hơi mờ.\nTự động chọn Hệ thống cho ứng dụng bị lỗi khi tỷ lệ thay đổi lúc đang chạy, như YouTube;\nvới ứng dụng khác, chọn Ứng dụng nếu nó cho biết tự xử lý việc này, và Hệ thống nếu không.\nTự động và Hệ thống không bao giờ khởi động lại ứng dụng."
+msgid "App: the app takes the new monitor's scale as soon as the window reaches it, and redraws at that scale, so text stays sharp.\nAn app that does not say it handles this is recreated with its state kept, so it may redraw briefly.\nSystem: Pixel scales the window to the same physical size. Text can look a little blurry.\nAutomatic picks System for apps that break when their scale changes while they run, such as YouTube;\nfor any other app it picks App if the app says it handles this, and System if not.\nAutomatic and System never restart the app."
+msgstr "Ứng dụng: ứng dụng dùng ngay tỷ lệ của màn hình mới khi cửa sổ chạm tới đó và vẽ lại ở tỷ lệ ấy, nên chữ vẫn sắc nét.\nỨng dụng không cho biết tự xử lý việc này sẽ được tạo lại, giữ nguyên trạng thái, nên có thể vẽ lại trong chốc lát.\nHệ thống: Pixel co giãn cửa sổ về cùng kích thước vật lý. Chữ có thể hơi mờ.\nTự động chọn Hệ thống cho ứng dụng bị lỗi khi tỷ lệ thay đổi lúc đang chạy, như YouTube;\nvới ứng dụng khác, chọn Ứng dụng nếu nó cho biết tự xử lý việc này, và Hệ thống nếu không.\nTự động và Hệ thống không bao giờ khởi động lại ứng dụng."
 
 msgid "Getting the update ready"
 msgstr "Đang chuẩn bị bản cập nhật"
 
-msgid "Downloading DSA {0}"
-msgstr "Đang tải DSA {0}"
+msgid "Downloading Pixel {0}"
+msgstr "Đang tải Pixel {0}"
 
-msgid "Stopping Android to install DSA {0}"
-msgstr "Đang dừng Android để cài DSA {0}"
+msgid "Stopping Android to install Pixel {0}"
+msgstr "Đang dừng Android để cài Pixel {0}"
 
-msgid "Installing DSA {0}"
-msgstr "Đang cài DSA {0}"
+msgid "Installing Pixel {0}"
+msgstr "Đang cài Pixel {0}"
 
-msgid "DSA is restarting to finish the update"
-msgstr "DSA đang khởi động lại để hoàn tất cập nhật"
+msgid "Pixel is restarting to finish the update"
+msgstr "Pixel đang khởi động lại để hoàn tất cập nhật"
 
-msgid "Do not close DSA or start Android apps until the update is done."
-msgstr "Đừng đóng DSA hay mở ứng dụng Android cho đến khi cập nhật xong."
+msgid "Do not close Pixel or start Android apps until the update is done."
+msgstr "Đừng đóng Pixel hay mở ứng dụng Android cho đến khi cập nhật xong."
 
 msgid "Updated to {0}"
 msgstr "Đã cập nhật lên {0}"
 
-msgid "DSA has not come back after the update to {0}. If it does not start soon, restart the computer."
-msgstr "DSA chưa hoạt động trở lại sau khi cập nhật lên {0}. Nếu DSA không sớm khởi động, hãy khởi động lại máy tính."
+msgid "Pixel has not come back after the update to {0}. If it does not start soon, restart the computer."
+msgstr "Pixel chưa hoạt động trở lại sau khi cập nhật lên {0}. Nếu Pixel không sớm khởi động, hãy khởi động lại máy tính."
 
 msgid "Updating to {0} failed. The version before it is still installed."
 msgstr "Cập nhật lên {0} không thành công. Phiên bản trước đó vẫn được cài."
 
-msgid "Updating DSA"
-msgstr "Đang cập nhật DSA"
+msgid "Updating Pixel"
+msgstr "Đang cập nhật Pixel"
 
-msgid "Update of DSA"
-msgstr "Bản cập nhật DSA"
+msgid "Update of Pixel"
+msgstr "Bản cập nhật Pixel"
 
 msgid "Backup"
 msgstr "Sao lưu"
 
-msgid "DSA keeps an encrypted backup of your Android apps' data in a folder of your home folder.\nThe apps and their data can come back after Android's data is reset, or on another computer.\nThe key that opens it is kept in your keyring."
-msgstr "DSA giữ một bản sao lưu được mã hóa của dữ liệu ứng dụng Android trong một thư mục thuộc thư mục chính của bạn.\nỨng dụng và dữ liệu có thể được khôi phục sau khi đặt lại dữ liệu Android, hoặc trên máy tính khác.\nKhóa để mở bản sao lưu được giữ trong chùm khóa của bạn."
+msgid "Pixel keeps an encrypted backup of your Android apps' data in a folder of your home folder.\nThe apps and their data can come back after Android's data is reset, or on another computer.\nThe key that opens it is kept in your keyring."
+msgstr "Pixel giữ một bản sao lưu được mã hóa của dữ liệu ứng dụng Android trong một thư mục thuộc thư mục chính của bạn.\nỨng dụng và dữ liệu có thể được khôi phục sau khi đặt lại dữ liệu Android, hoặc trên máy tính khác.\nKhóa để mở bản sao lưu được giữ trong chùm khóa của bạn."
 
 msgid "Folder"
 msgstr "Thư mục"
@@ -1695,8 +1695,8 @@ msgstr "Khóa chưa được dùng: {0}"
 msgid "Keeps an encrypted second copy of your Android apps' user data on this computer.\nIt can be restored after a data reset or on another computer. Off until you turn it on."
 msgstr "Giữ một bản sao thứ hai được mã hóa của dữ liệu người dùng của ứng dụng Android trên máy tính này.\nCó thể khôi phục sau khi đặt lại dữ liệu hoặc trên máy tính khác. Tắt cho đến khi bạn bật."
 
-msgid "Earlier backups of {0} apps ({1}) are still kept in your DSA Backup folder."
-msgstr "Các bản sao lưu trước của {0} ứng dụng ({1}) vẫn được giữ trong thư mục DSA Backup của bạn."
+msgid "Earlier backups of {0} apps ({1}) are still kept in your Pixel Backup folder."
+msgstr "Các bản sao lưu trước của {0} ứng dụng ({1}) vẫn được giữ trong thư mục Pixel Backup của bạn."
 
 msgid "The backups of {0} apps ({1}) are still kept on this computer.\n\nDelete them and their key as well, or keep them for a later restore?"
 msgstr "Các bản sao lưu của {0} ứng dụng ({1}) vẫn được giữ trên máy tính này.\n\nXóa cả chúng và khóa của chúng, hay giữ lại để khôi phục sau?"
@@ -1716,8 +1716,8 @@ msgstr "Khóa của Android được bảo vệ ở lần đầu Android khởi 
 msgid "Sealed by this computer's TPM.\nA copy of Android's disk cannot open the apps' keys or Android's encrypted storage anywhere else."
 msgstr "Được niêm phong bằng TPM của máy tính này.\nBản sao đĩa Android không thể mở khóa của ứng dụng hay vùng lưu trữ mã hóa của Android ở nơi khác."
 
-msgid "Kept by your keyring only, because this computer has no TPM 2.0 that can be used.\nOnce one works, DSA seals the keys with it."
-msgstr "Chỉ được giữ trong chùm khóa của bạn, vì máy tính này không có TPM 2.0 dùng được.\nKhi có TPM hoạt động, DSA sẽ niêm phong khóa bằng nó."
+msgid "Kept by your keyring only, because this computer has no TPM 2.0 that can be used.\nOnce one works, Pixel seals the keys with it."
+msgstr "Chỉ được giữ trong chùm khóa của bạn, vì máy tính này không có TPM 2.0 dùng được.\nKhi có TPM hoạt động, Pixel sẽ niêm phong khóa bằng nó."
 
 msgid "Protected by {0}."
 msgstr "Được bảo vệ bởi {0}."
@@ -1782,8 +1782,8 @@ msgstr "Gỡ bỏ Widevine"
 msgid "Removes the module and the device certificates it kept, from the next start of Android."
 msgstr "Gỡ mô-đun và các chứng chỉ thiết bị mà nó đã lưu, từ lần khởi động Android tiếp theo."
 
-msgid "Widevine is Google's software and follows Google's terms. DSA does not distribute it."
-msgstr "Widevine là phần mềm của Google và tuân theo điều khoản của Google. DSA không phân phối nó."
+msgid "Widevine is Google's software and follows Google's terms. Pixel does not distribute it."
+msgstr "Widevine là phần mềm của Google và tuân theo điều khoản của Google. Pixel không phân phối nó."
 
 msgid "Get Widevine from Google?"
 msgstr "Tải Widevine từ Google?"
@@ -1803,8 +1803,8 @@ msgstr "Ảnh {0} của Google cho Android {1} ({2})"
 msgid "Removed. Widevine stays in Android until it restarts."
 msgstr "Đã gỡ bỏ. Widevine vẫn ở trong Android cho đến khi Android khởi động lại."
 
-msgid "DSA downloads Google's Android emulator image for this Android version and takes out only its Widevine module, unchanged.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nWidevine is Google's software. DSA does not ship or pass it on.\n\nWidevine here is security level L3, so streaming services send standard definition (SD) at most.\n\nWidevine works from the next start of Android."
-msgstr "DSA tải ảnh trình giả lập Android của Google cho phiên bản Android này và chỉ lấy ra mô-đun Widevine, không chỉnh sửa.\n\n• Nguồn: kho SDK của Google ({0})\n• Kích thước: khoảng 2 GB, xóa sau khi xong\n• Giấy phép: Android SDK License ({1}). Khi tải xuống, bạn chấp nhận các điều khoản của nó.\n\nWidevine là phần mềm của Google. DSA không đi kèm hay phân phối lại nó.\n\nWidevine ở đây có cấp bảo mật L3, nên dịch vụ phát trực tuyến gửi tối đa độ nét tiêu chuẩn (SD).\n\nWidevine hoạt động từ lần khởi động Android tiếp theo."
+msgid "Pixel downloads Google's Android emulator image for this Android version and takes out only its Widevine module, unchanged.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nWidevine is Google's software. Pixel does not ship or pass it on.\n\nWidevine here is security level L3, so streaming services send standard definition (SD) at most.\n\nWidevine works from the next start of Android."
+msgstr "Pixel tải ảnh trình giả lập Android của Google cho phiên bản Android này và chỉ lấy ra mô-đun Widevine, không chỉnh sửa.\n\n• Nguồn: kho SDK của Google ({0})\n• Kích thước: khoảng 2 GB, xóa sau khi xong\n• Giấy phép: Android SDK License ({1}). Khi tải xuống, bạn chấp nhận các điều khoản của nó.\n\nWidevine là phần mềm của Google. Pixel không đi kèm hay phân phối lại nó.\n\nWidevine ở đây có cấp bảo mật L3, nên dịch vụ phát trực tuyến gửi tối đa độ nét tiêu chuẩn (SD).\n\nWidevine hoạt động từ lần khởi động Android tiếp theo."
 
 msgid "Downloading about 2 GB from Google and taking out Widevine. It takes minutes."
 msgstr "Đang tải khoảng 2 GB từ Google và lấy ra Widevine. Việc này mất vài phút."
@@ -1848,8 +1848,8 @@ msgstr "Android dừng rồi khởi động lại.\n\nCác cửa sổ ứng dụ
 msgid "Alternative stores"
 msgstr "Cửa hàng thay thế"
 
-msgid "DSA downloads a store from its official site, checks who signed it, and installs it like any other app. DSA does not ship these stores, and each name is a trademark of its owner. Installed stores appear in the app list like any other app, and you uninstall them there."
-msgstr "DSA tải cửa hàng từ trang chính thức, kiểm tra ai đã ký và cài đặt như mọi ứng dụng khác. DSA không đi kèm các cửa hàng này, và mỗi tên là nhãn hiệu của chủ sở hữu. Các cửa hàng đã cài xuất hiện trong danh sách ứng dụng như mọi ứng dụng khác, và bạn gỡ chúng ngay tại đó."
+msgid "Pixel downloads a store from its official site, checks who signed it, and installs it like any other app. Pixel does not ship these stores, and each name is a trademark of its owner. Installed stores appear in the app list like any other app, and you uninstall them there."
+msgstr "Pixel tải cửa hàng từ trang chính thức, kiểm tra ai đã ký và cài đặt như mọi ứng dụng khác. Pixel không đi kèm các cửa hàng này, và mỗi tên là nhãn hiệu của chủ sở hữu. Các cửa hàng đã cài xuất hiện trong danh sách ứng dụng như mọi ứng dụng khác, và bạn gỡ chúng ngay tại đó."
 
 msgid "Installed, version {0}"
 msgstr "Đã cài đặt, phiên bản {0}"

@@ -4,19 +4,19 @@
 
 Ogni attività di un'app Android si apre come una finestra del desktop a sé, con un proprio
 pulsante sulla barra delle applicazioni. Non c'è una cornice da emulatore intorno a uno schermo
-di telefono. Questa pagina descrive Desktop Subsystem for Android™ (DSA) su Windows.
+di telefono. Questa pagina descrive Pixel for Windows (Pixel) su Windows.
 
 ## Aprire un'app
 
 - **Menu Start.** Ogni app installata ha una voce nel menu Start con il proprio nome e la
   propria icona, quindi la ricerca di Windows la trova. Aprirla avvia prima Android, se non è
   in esecuzione.
-- **DSA Settings.** Nella pagina **Apps** (App), selezioni **Open** accanto all'app.
-- **Riga di comando.** `dsa apps list` elenca le app installate con i relativi pacchetti.
-  `dsa launch <package>` ne apre una, per esempio `dsa launch com.android.settings`.
+- **Pixel Settings.** Nella pagina **Apps** (App), selezioni **Open** accanto all'app.
+- **Riga di comando.** `pixel apps list` elenca le app installate con i relativi pacchetti.
+  `pixel launch <package>` ne apre una, per esempio `pixel launch com.android.settings`.
 
-Quando la voce del menu Start di un altro programma ha già il nome dell'app, DSA aggiunge il
-pacchetto al nome, come `Clock (com.example.clock)`. DSA modifica o rimuove solo le voci che ha
+Quando la voce del menu Start di un altro programma ha già il nome dell'app, Pixel aggiunge il
+pacchetto al nome, come `Clock (com.example.clock)`. Pixel modifica o rimuove solo le voci che ha
 creato.
 
 ## Collegamenti sul desktop e jump list
@@ -24,19 +24,19 @@ creato.
 Le icone delle app funzionano come quelle delle app Windows, non come quelle di una schermata
 Home di Android.
 
-- **Collegamento sul desktop.** Nella pagina **Apps** di DSA Settings, selezioni **Create
+- **Collegamento sul desktop.** Nella pagina **Apps** di Pixel Settings, selezioni **Create
   desktop shortcut** accanto all'app. Può anche fare clic con il pulsante destro sul pulsante
   dell'app nella barra delle applicazioni e selezionare **Create desktop shortcut**. Dalla riga
-  di comando: `dsa apps desktop-shortcut <package>`. Il collegamento apre l'app come la sua
+  di comando: `pixel apps desktop-shortcut <package>`. Il collegamento apre l'app come la sua
   voce nel menu Start.
 - **Scorciatoie dell'app.** Le scorciatoie offerte da un'app Android, come una nuova chat in
   un'app di messaggistica, compaiono quando fa clic con il pulsante destro sul pulsante
   dell'app nella barra delle applicazioni o sulla sua voce nel menu Start. Selezionarne una
   apre quella schermata dell'app in una finestra, avviando prima Android se non è in
   esecuzione. Quando l'app cambia le proprie scorciatoie, l'elenco si aggiorna. Dalla riga di
-  comando: `dsa apps shortcut <package> <id>`; `dsa apps info <package> --json` elenca gli ID.
+  comando: `pixel apps shortcut <package> <id>`; `pixel apps info <package> --json` elenca gli ID.
 - **Scorciatoie richieste da un'app.** Quando un'app chiede di aggiungere una delle sue
-  scorciatoie al desktop, DSA chiede prima a Lei e la aggiunge solo se è d'accordo.
+  scorciatoie al desktop, Pixel chiede prima a Lei e la aggiunge solo se è d'accordo.
 
 Quando un'app cambia nome, per esempio dopo un aggiornamento, la sua voce nel menu Start, i
 suoi collegamenti sul desktop e la sua aggiunta alla barra delle applicazioni seguono il nuovo
@@ -82,7 +82,7 @@ prema Alt+Spazio. Dopo le voci consuete di Windows, il menu contiene:
 - **Aspect ratio**: apre l'impostazione di Android per le proporzioni dell'app, per le app che
   appaiono stirate in una finestra grande.
 - **Open by default**: sceglie se i link supportati dall'app si aprono nell'app o nel browser.
-- **App info**: apre la voce dell'app nella pagina **Apps** di DSA Settings.
+- **App info**: apre la voce dell'app nella pagina **Apps** di Pixel Settings.
 
 ## Schermo intero
 
@@ -102,7 +102,7 @@ Le app lo chiedono in due tipi di modi, e ciascun tipo ha il proprio valore pred
 | Solo nascondere le barre | Un feed di video brevi | All'interno della finestra |
 
 Cambi i valori predefiniti in **App full screen** e **Apps that hide their bars** nella pagina
-**Display & GPU** (Schermo e GPU) di DSA Settings, oppure per una singola app in **Full
+**Display & GPU** (Schermo e GPU) di Pixel Settings, oppure per una singola app in **Full
 screen request** e **When only the bars hide** nella pagina **Apps**. La scelta dell'app stessa ha la precedenza.
 F11 e **Full screen** nel menu della finestra attivano o disattivano in qualsiasi momento lo
 schermo intero sull'intero schermo, qualunque sia l'impostazione.
@@ -110,15 +110,15 @@ schermo intero sull'intero schermo, qualunque sia l'impostazione.
 Dalla riga di comando:
 
 ```
-dsa settings set app-fullscreen screen|window           # predefinito per le richieste esplicite
-dsa settings set app-immersive screen|window            # predefinito per le barre nascoste
-dsa app-window <package> --fullscreen screen|window|default
-dsa app-window <package> --immersive screen|window|default
+pixel settings set app-fullscreen screen|window           # predefinito per le richieste esplicite
+pixel settings set app-immersive screen|window            # predefinito per le barre nascoste
+pixel app-window <package> --fullscreen screen|window|default
+pixel app-window <package> --immersive screen|window|default
 ```
 
 ## Impostare le dimensioni della finestra di un'app
 
-Nella pagina **Apps** di DSA Settings:
+Nella pagina **Apps** di Pixel Settings:
 
 - Disattivi **Resizable** per mantenere le finestre dell'app alle dimensioni con cui si aprono.
 - Scelga le dimensioni con cui si aprono le finestre dell'app: quelle scelte da Android,
@@ -127,10 +127,10 @@ Nella pagina **Apps** di DSA Settings:
 La modifica si applica alla finestra successiva che l'app apre. Dalla riga di comando:
 
 ```
-dsa app-window <package> --fixed-size on        # non può essere ridimensionata né ingrandita
-dsa app-window <package> --start-size 1280x800  # si apre a queste dimensioni; auto lascia scegliere Android
-dsa app-window <package> --dpi-scaling system   # come si scala su un altro monitor; vedere sotto
-dsa app-window <package> reset                  # torna ai valori predefiniti
+pixel app-window <package> --fixed-size on        # non può essere ridimensionata né ingrandita
+pixel app-window <package> --start-size 1280x800  # si apre a queste dimensioni; auto lascia scegliere Android
+pixel app-window <package> --dpi-scaling system   # come si scala su un altro monitor; vedere sotto
+pixel app-window <package> reset                  # torna ai valori predefiniti
 ```
 
 ## Far iniziare un'app sotto la barra del titolo
@@ -138,12 +138,12 @@ dsa app-window <package> reset                  # torna ai valori predefiniti
 Un'app disegna fino al bordo superiore della sua finestra, sotto la barra del titolo. Alcune
 app schiacciano allora la loro barra superiore o ne nascondono una parte sotto la barra del
 titolo. Per un'app così, attivi **Start below the title bar** (inizia sotto la barra del titolo) nella pagina **Apps** di
-DSA Settings. Il contenuto dell'app inizia allora sotto la barra del titolo, e la barra del
+Pixel Settings. Il contenuto dell'app inizia allora sotto la barra del titolo, e la barra del
 titolo prende il colore che l'app mostra in quel punto. È disattivato per impostazione
 predefinita e si applica alla prossima apertura della finestra dell'app. Dalla riga di comando:
 
 ```
-dsa app-window <package> --below-title-bar on   # off torna al valore predefinito
+pixel app-window <package> --below-title-bar on   # off torna al valore predefinito
 ```
 
 ## Spostare un'app su un monitor con un'altra scala
@@ -152,10 +152,10 @@ Android si avvia con la scala del monitor principale, quindi le app si aprono l�
 dimensioni giuste. Quando sposta una finestra su un
 monitor con un'altra scala, l'app mantiene le sue dimensioni sullo schermo, e con **Automatic** e **System** non viene mai riavviata. Ogni app lo fa in
 uno di questi modi, che sceglie in **Scaling** nella pagina **Apps**, oppure
-con `dsa app-window <package> --dpi-scaling`:
+con `pixel app-window <package> --dpi-scaling`:
 
 - **Automatic** (`auto`, il predefinito): **System** per le app presenti nell'elenco integrato
-  di DSA delle app che si guastano quando la scala cambia mentre sono in esecuzione. Per
+  di Pixel delle app che si guastano quando la scala cambia mentre sono in esecuzione. Per
   ogni altra app, **App** se dichiara di gestire da sola un cambio di scala, **System** in
   caso contrario. L'elenco contiene YouTube: mantiene il layout per la scala con cui si è
   avviato, quindi dopo uno spostamento le schede in basso e il miniplayer resterebbero guasti
@@ -166,7 +166,7 @@ con `dsa app-window <package> --dpi-scaling`:
   scala, Android ricrea la schermata e ne ripristina lo stato (posizione di scorrimento, testo
   digitato), quindi può ridisegnarsi brevemente quando la sposta, come fa un programma Windows
   con il ridimensionamento "Applicazione".
-- **System** (`system`): l'app mantiene la sua scala, e DSA scala la finestra per il nuovo
+- **System** (`system`): l'app mantiene la sua scala, e Pixel scala la finestra per il nuovo
   monitor. Quando la scala aumenta, il testo può apparire un po' sfocato.
 - **System (forced)** (`system-forced`): all'app viene data la nuova scala senza riavvio, anche
   se non dichiara di gestirla. Non ancora disponibile: richiede una modifica ad Android che
@@ -193,13 +193,13 @@ compare come icona nell'area di notifica. La sua descrizione comando è la notif
 - **Stop** chiede prima conferma. Selezioni **Do not ask again** per saltare la domanda da quel
   momento in poi. Per ricevere di nuovo la domanda, attivi **Ask before stopping an app from
   the notification area** nella pagina **Running in the background** (In esecuzione in
-  background) di DSA Settings.
+  background) di Pixel Settings.
 - Un'app che riproduce contenuti multimediali funziona anche con i tasti multimediali e con i
   controlli multimediali di Windows.
 
-La pagina **Running in the background** di DSA Settings elenca queste app, con **Open** e
-**Stop** per ciascuna. Dalla riga di comando: `dsa background`, `dsa background open <package>`
-e `dsa background stop <package>`.
+La pagina **Running in the background** di Pixel Settings elenca queste app, con **Open** e
+**Stop** per ciascuna. Dalla riga di comando: `pixel background`, `pixel background open <package>`
+e `pixel background stop <package>`.
 
 ## Widget sul desktop
 
@@ -207,7 +207,7 @@ Un widget Android può stare sul desktop in una propria finestra. Resta sotto le
 finestre, resta visibile quando mostra il desktop, e non compare nella barra delle
 applicazioni né in Alt+Tab.
 
-1. Apra la pagina **Widgets** (Widget) di DSA Settings.
+1. Apra la pagina **Widgets** (Widget) di Pixel Settings.
 2. In **Widgets your apps offer**, selezioni **Add to desktop** accanto a un widget. Se l'app
    chiede di configurare il widget, la sua configurazione si apre in una finestra.
 3. Per spostare un widget, lo prema in un punto qualsiasi e resti fermo per mezzo secondo. Il
@@ -215,7 +215,7 @@ applicazioni né in Alt+Tab.
    ridimensionare. Lo trascini per spostarlo, oppure trascini una maniglia per
    ridimensionarlo. Un trascinamento rapido resta al widget, quindi i suoi elenchi continuano a
    scorrere. Può anche trascinare un bordo del widget per ridimensionarlo senza sollevarlo
-   prima; lo fanno solo i bordi lungo i quali si può ridimensionare. DSA ricorda dove lo ha
+   prima; lo fanno solo i bordi lungo i quali si può ridimensionare. Pixel ricorda dove lo ha
    messo e quanto è grande.
 4. Faccia clic con il pulsante destro sul widget, oppure rilasci dopo la pressione prolungata,
    per **Widget settings** (quando il widget si può configurare di nuovo), **Resize**, per
@@ -223,40 +223,40 @@ applicazioni né in Alt+Tab.
    aprono. In questo menu funzionano i tasti freccia, Invio ed Esc, e una lettera sceglie una
    voce: R per **Resize** e M per **Remove**.
 
-Dalla riga di comando: `dsa widgets list`, `dsa widgets add <provider>` e
-`dsa widgets remove <id>`.
+Dalla riga di comando: `pixel widgets list`, `pixel widgets add <provider>` e
+`pixel widgets remove <id>`.
 
 ## Link e appunti
 
 - Un link web toccato in un'app Android si apre nel browser predefinito. Un link che un'app
   installata ha verificato come proprio si apre in quell'app.
 - Per aprire invece tutti i link web nelle app Android, attivi **Open web links in Android
-  apps** nella pagina **Advanced** (Avanzate) di DSA Settings
-  (`dsa settings set links-in-android on`).
+  apps** nella pagina **Advanced** (Avanzate) di Pixel Settings
+  (`pixel settings set links-in-android on`).
 - Il testo copiato è condiviso in entrambe le direzioni tra Windows e Android. Per
   interrompere la condivisione, disattivi **Share the clipboard with Android** nella pagina
-  **Advanced** (`dsa settings set clipboard off`).
+  **Advanced** (`pixel settings set clipboard off`).
 
 ## Google Play e video protetti
 
-DSA non include software Google. Se lo desidera, DSA lo scarica per Lei dalla sua fonte, dopo
+Pixel non include software Google. Se lo desidera, Pixel lo scarica per Lei dalla sua fonte, dopo
 averLe mostrato la fonte e le condizioni. Entrambi si applicano dal successivo avvio di
 Android, ed entrambi si possono rimuovere di nuovo.
 
-- **Google Play.** Nella pagina **Advanced** di DSA Settings, selezioni **Install** sotto
-  **Google Play**, oppure esegua `dsa gapps install`. DSA scarica il pacchetto pubblico
+- **Google Play.** Nella pagina **Advanced** di Pixel Settings, selezioni **Install** sotto
+  **Google Play**, oppure esegua `pixel gapps install`. Pixel scarica il pacchetto pubblico
   LiteGapps Core (Google Play services, il Play Store e la sincronizzazione dell'account) per
   la Sua versione di Android. Questo Android non è certificato da Google, quindi Google
   potrebbe rifiutare l'accesso finché non registra il dispositivo: **Register this device with
-  Google** mostra l'ID Android e apre la pagina di registrazione. `dsa gapps status` mostra lo
-  stato, e `dsa gapps remove` rimuove le app di Google, anche mentre Android è fermo.
+  Google** mostra l'ID Android e apre la pagina di registrazione. `pixel gapps status` mostra lo
+  stato, e `pixel gapps remove` rimuove le app di Google, anche mentre Android è fermo.
 - **Widevine.** Le app di streaming hanno bisogno del modulo Widevine di Google per riprodurre
   video protetti. Nella pagina **Advanced**, selezioni **Get** sotto **Protected content**,
-  oppure esegua `dsa drm widevine install`. DSA scarica l'immagine dell'emulatore Android di
+  oppure esegua `pixel drm widevine install`. Pixel scarica l'immagine dell'emulatore Android di
   Google per la Sua versione di Android (circa 2 GB), conserva solo il modulo Widevine, senza
   modifiche, ed elimina il resto. Qui Widevine ha il livello di sicurezza L3, quindi i servizi
   di streaming inviano al massimo la definizione standard; per l'alta definizione, usi un
-  browser o un'app di Windows. `dsa drm widevine remove` lo rimuove.
+  browser o un'app di Windows. `pixel drm widevine remove` lo rimuove.
 
 ## App create solo per ARM
 
@@ -265,37 +265,37 @@ Android su un PC x64 ne include uno, il traduttore open source Digitalis, e lo u
 avvio. Può usarne un altro al suo posto:
 
 - **Il traduttore ARM di Google.** Nella pagina **Advanced**, selezioni **Get** accanto a
-  **Google's ARM translator**, oppure esegua `dsa arm-translation fetch google`. DSA mostra
+  **Google's ARM translator**, oppure esegua `pixel arm-translation fetch google`. Pixel mostra
   prima da dove proviene e le condizioni di Google (la
   [Android SDK License](https://developer.android.com/studio/terms)), e non scarica nulla
   finché non le accetta. Il PC scarica quindi l'immagine dell'emulatore Android che Google
   offre per la Sua versione di Android (circa 2 GB), conserva solo il traduttore ed elimina il
-  resto. DSA non include né ridistribuisce il traduttore di Google.
+  resto. Pixel non include né ridistribuisce il traduttore di Google.
 - **Un pacchetto che compila o che ottiene altrove**, come uno creato a partire dal traduttore
-  open source Digitalis: `dsa arm-translation install <folder>`.
+  open source Digitalis: `pixel arm-translation install <folder>`.
 
-Poi riavvii Android: lo fermi nella pagina **General** (Generale) di DSA Settings, poi apra
+Poi riavvii Android: lo fermi nella pagina **General** (Generale) di Pixel Settings, poi apra
 un'app.
 
 Per tornare al traduttore incluso in Android, selezioni **Use** accanto a **Use the default
-translator** nella pagina **Advanced**, oppure esegua `dsa arm-translation use-default`. In
+translator** nella pagina **Advanced**, oppure esegua `pixel arm-translation use-default`. In
 questo modo viene rimosso il pacchetto che aveva installato, dal successivo avvio di Android.
 
-`dsa arm-translation status` indica quale traduttore usa Android. L'interruttore **Run apps
+`pixel arm-translation status` indica quale traduttore usa Android. L'interruttore **Run apps
 built only for ARM** nella pagina **Advanced** attiva o disattiva la traduzione senza rimuovere
 nulla. Per un'app che ha codice sia ARM sia x64, **Run as ARM** nella pagina **Apps**
-(`dsa apps run-as-arm <package> on`) esegue invece il suo codice ARM. Possono funzionare solo
+(`pixel apps run-as-arm <package> on`) esegue invece il suo codice ARM. Possono funzionare solo
 le app ARM a 64 bit (`arm64-v8a`). Su un PC ARM64, Android esegue le app ARM direttamente e non
 ha bisogno di un traduttore.
 
 ## Accesso root
 
-Alcune app, come gli strumenti di backup, hanno bisogno di root. DSA lo concede come fa `sudo`
+Alcune app, come gli strumenti di backup, hanno bisogno di root. Pixel lo concede come fa `sudo`
 su un PC Linux: solo quando un amministratore del PC approva, una richiesta alla volta. È
 disattivato per impostazione predefinita, e le app non autorizzate non vedono affatto `su`.
 
 1. Un amministratore attiva **Let Android apps ask for root** sotto **Root access** nella
-   pagina **Advanced** di DSA Settings (`dsa settings set root-elevation on`). Si applica dal
+   pagina **Advanced** di Pixel Settings (`pixel settings set root-elevation on`). Si applica dal
    successivo avvio di Android.
 2. Nella pagina **Apps**, imposti per l'app **Root access** (accesso root):
    - **Root: not allowed** (il predefinito): l'app non ha `su`.
@@ -305,11 +305,11 @@ disattivato per impostazione predefinita, e le app non autorizzate non vedono af
    - **Root: remember (no asking)**: l'app usa `su` senza chiedere. Questa scelta richiede
      l'approvazione di un amministratore.
 
-   Dalla riga di comando: `dsa apps root <package> off|ask|remember`.
+   Dalla riga di comando: `pixel apps root <package> off|ask|remember`.
 
 Con la modalità sviluppatore attiva, anche `adb shell` può usare `su`. Ha una propria riga
 nella pagina **Apps**, **adb shell**, e per impostazione predefinita chiede ogni volta
-(`dsa apps root adb ask`). La sua richiesta si chiama **adb shell** e mostra il comando.
+(`pixel apps root adb ask`). La sua richiesta si chiama **adb shell** e mostra il comando.
 
 Quando a chiedere è una parte di Android stesso, la richiesta la nomina: **Android system**,
 **Android phone services**, **Android Bluetooth**, **Android NFC** o **Android system
@@ -322,5 +322,5 @@ riavvio.
 
 ---
 
-Android è un marchio di Google LLC. Windows è un marchio del gruppo di società Microsoft. DSA
+Android è un marchio di Google LLC. Windows è un marchio del gruppo di società Microsoft. Pixel
 non è affiliato a Google o Microsoft, né approvato o sponsorizzato da loro.

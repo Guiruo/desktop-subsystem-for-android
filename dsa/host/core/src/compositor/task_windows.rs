@@ -840,7 +840,7 @@ impl TaskWindows {
     }
 
     /// How `task`'s window follows a monitor of another scale: as the user chose for its app,
-    /// else as DSA's built-in list says for it, as its top activity says it handles a change
+    /// else as Pixel's built-in list says for it, as its top activity says it handles a change
     /// of density, and as the guest can give it one without a relaunch.
     fn scaling_of(&self, task: &Task) -> ScalingMode {
         self.dpi_scaling_of(task).mode_on(
@@ -858,7 +858,7 @@ impl TaskWindows {
     }
 
     /// Whether the density `task` takes before its window opens goes out forced: its app is
-    /// set to System (forced) scaling and DSA's image carries the framework change for it.
+    /// set to System (forced) scaling and Pixel's image carries the framework change for it.
     ///
     /// The window decides once, on the task's first report, whether it waits for its
     /// monitor's density, and that report may not say yet that the guest can give one without

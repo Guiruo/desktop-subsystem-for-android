@@ -1,17 +1,17 @@
 //! The menu of a widget window, with no Wayland or X11 in it: what the platform-neutral menu
-//! offers (`dsa_host_core::widget_windows::menu`), laid out and drawn as the task windows'
+//! offers (`pixel_host_core::widget_windows::menu`), laid out and drawn as the task windows'
 //! menu is ([`super::window_menu`]).
 //!
-//! The desktop's own menus cannot be opened for a surface of DSA's, so the menu is a popup
-//! DSA draws, in the look of the window menu. GNOME's menus show a submenu as a section with
+//! The desktop's own menus cannot be opened for a surface of Pixel's, so the menu is a popup
+//! Pixel draws, in the look of the window menu. GNOME's menus show a submenu as a section with
 //! its name over its items rather than as a menu beside the menu, and so does this one:
 //! Widget settings (for a widget that can be set up again), then Resize with its sizes under
 //! it, the current size checked, Move and Size (which move and resize the widget with the arrow
 //! keys), a separator, and Remove. The arrow keys move through the items, Enter or Space
 //! chooses, and Escape or a click elsewhere closes it.
 
-use dsa_host_core::compositor::caption::scaled;
-use dsa_host_core::widget_windows::menu::Entry;
+use pixel_host_core::compositor::caption::scaled;
+use pixel_host_core::widget_windows::menu::Entry;
 
 use super::title_bar::Coverage;
 use super::window_menu::{
@@ -335,12 +335,12 @@ pub const CHECK: &str = "✓";
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dsa_host_core::ui_language::UiLanguage;
-    use dsa_host_core::widget_windows::menu::{entries, menu_text, REMOVE, SETTINGS};
+    use pixel_host_core::ui_language::UiLanguage;
+    use pixel_host_core::widget_windows::menu::{entries, menu_text, REMOVE, SETTINGS};
 
     const EN: UiLanguage = UiLanguage::English;
     const KO: UiLanguage = UiLanguage::Korean;
-    use dsa_host_core::widgets::{Placement, WidgetProvider};
+    use pixel_host_core::widgets::{Placement, WidgetProvider};
 
     fn clock(reconfigurable: bool) -> WidgetProvider {
         WidgetProvider {
@@ -405,7 +405,7 @@ mod tests {
 
     #[test]
     fn fr18_widget_menu_lists_move_and_size_in_both_languages() {
-        use dsa_host_core::widget_windows::menu::{MOVE, SIZE};
+        use pixel_host_core::widget_windows::menu::{MOVE, SIZE};
         for (lang, words) in [(EN, ["Move", "Size"]), (KO, ["이동", "크기 조정"])] {
             let menu = rows(&entries(&menu_text(lang), &clock(false), &at_default()));
             let keyboard: Vec<(u32, &str)> = menu

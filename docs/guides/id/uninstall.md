@@ -4,29 +4,28 @@
 
 ## Windows
 
-Copot Desktop Subsystem for Android™ (DSA) dengan salah satu cara berikut:
+Copot Pixel for Windows (Pixel) dengan salah satu cara berikut:
 
-- **Pengaturan** Windows > **Aplikasi** > **Aplikasi yang diinstal**: cari Desktop Subsystem
-  for Android, lalu pilih **Copot instalan**.
+- **Pengaturan** Windows > **Aplikasi** > **Aplikasi yang diinstal**: cari Pixel for Windows, lalu pilih **Copot instalan**.
 - Jalankan penyiapan lagi dan pilih **Uninstall**.
 
 Pencopotan menghapus hal-hal berikut, untuk setiap pengguna PC, baik yang sedang masuk maupun
 tidak:
 
-- program, layanan `DsaHost`, perintah `dsa`, DSA Settings, dan APK Installer;
+- program, layanan `PixelHost`, perintah `pixel`, Pixel Settings, dan APK Installer;
 - image Android dan pembaruan yang telah diunduh;
 - entri menu Mulai aplikasi Android dan entrinya di **Aplikasi yang diinstal**;
 - **Android** di File Explorer, asosiasi file `.apk`, dan entri menu konteks;
-- pengaturan dan log DSA.
+- pengaturan dan log Pixel.
 
-Pencopotan **mempertahankan** disk Android setiap pengguna, `%LOCALAPPDATA%\DSA\android.vhdx`,
+Pencopotan **mempertahankan** disk Android setiap pengguna, `%LOCALAPPDATA%\Pixel\android.vhdx`,
 sehingga instalasi berikutnya menemukan aplikasi dan data Anda lagi. Untuk menghapus data Anda
-juga, jalankan `dsa reset-data --yes` sebelum mencopot, atau hapus file itu sesudahnya.
+juga, jalankan `pixel reset-data --yes` sebelum mencopot, atau hapus file itu sesudahnya.
 
 Jika pengalihan folder memindahkan menu Mulai seorang pengguna, entri aplikasi Android milik
 pengguna itu tetap ada, karena pencopot hanya mencari di lokasi bawaan. Hapuslah secara manual.
 
-Penyiapan WSL Anda tidak tersentuh, karena DSA tidak pernah mengubahnya.
+Penyiapan WSL Anda tidak tersentuh, karena Pixel tidak pernah mengubahnya.
 
 ## Linux (belum dirilis)
 
@@ -40,5 +39,5 @@ Menghapus paket juga menghapus entri repositori paket yang ditambahkannya.
 ---
 
 Android adalah merek dagang Google LLC. Windows adalah merek dagang grup perusahaan Microsoft.
-DSA tidak berafiliasi dengan, tidak didukung oleh, dan tidak disponsori oleh Google maupun
+Pixel tidak berafiliasi dengan, tidak didukung oleh, dan tidak disponsori oleh Google maupun
 Microsoft.

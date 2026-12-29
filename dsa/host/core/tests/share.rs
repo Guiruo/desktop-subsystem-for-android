@@ -3,9 +3,9 @@
 
 use std::path::PathBuf;
 
-use dsa_host_core::drag::{DragChunk, DragRead};
-use dsa_host_core::share::{self, ShareContent, ShareOutcome, ShareRequest, ShareUi};
-use dsa_protocol::control;
+use pixel_host_core::drag::{DragChunk, DragRead};
+use pixel_host_core::share::{self, ShareContent, ShareOutcome, ShareRequest, ShareUi};
+use pixel_protocol::control;
 
 fn text(text: &str) -> control::DragItem {
     control::DragItem {
@@ -39,7 +39,7 @@ fn request(items: Vec<control::DragItem>) -> ShareRequest {
 
 /// A folder of its own for one test, empty.
 fn scratch(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("dsa-share-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("pixel-share-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir

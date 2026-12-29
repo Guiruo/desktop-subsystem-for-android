@@ -1,22 +1,22 @@
 [package]
-name = "dsa-settings-linux"
+name = "pixel-settings-linux"
 version = "0.1.0"
-description = "DSA Settings for Linux: a GTK 4 and libadwaita client of the local API, in the style of GNOME Settings"
+description = "Pixel Settings for Linux: a GTK 4 and libadwaita client of the local API, in the style of GNOME Settings"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
 [[bin]]
-name = "dsa-settings"
+name = "pixel-settings"
 path = "src/main.rs"
 
 [dependencies]
-# The local API through the same client the dsa command is: it parses the same arguments,
+# The local API through the same client the pixel command is: it parses the same arguments,
 # reaches the service over its Unix socket and prints the same JSON the other settings apps
 # read. Nothing about a setting is checked, stored or worked out here.
-dsa-cli = { path = "../../../cli" }
-dsa-host-core.workspace = true
+pixel-cli = { path = "../../../cli" }
+pixel-host-core.workspace = true
 serde_json = "1"
 
 [target.'cfg(unix)'.dependencies]

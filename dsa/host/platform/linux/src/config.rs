@@ -1,8 +1,8 @@
-//! The Linux service's configuration file, `/etc/dsa/dsa-hostd.json` by default.
+//! The Linux service's configuration file, `/etc/pixel/pixel-hostd.json` by default.
 //!
 //! ```json
 //! {
-//!   "images_dir": "/var/lib/dsa",
+//!   "images_dir": "/var/lib/pixel",
 //!   "first_image": { "version": "16.0.0-1", "android_major": 16, "build": 1234500 },
 //!   "update": { "list_url": "https://.../releases.json", "trusted_keys": ["..."] }
 //! }
@@ -15,21 +15,21 @@
 
 use std::path::{Path, PathBuf};
 
-use dsa_host_core::host_config::{
+use pixel_host_core::host_config::{
     default_connect_timeout_secs, default_control_port, default_data_disk_size_gb,
     default_doze_delay_secs, default_log_port, default_processors, default_ready_timeout_secs,
     default_stop_timeout_secs, default_true, HostConfigFile, UpdateSettings,
 };
-use dsa_host_core::root_approval::FolderApprover;
-use dsa_host_core::update::policy::InstalledImage;
+use pixel_host_core::root_approval::FolderApprover;
+use pixel_host_core::update::policy::InstalledImage;
 use serde::Deserialize;
 
-/// Where the configuration file is, unless `dsa-hostd` is told otherwise.
-pub const DEFAULT_CONFIG: &str = "/etc/dsa/dsa-hostd.json";
-/// Where the local API is served, which is where `dsa` looks.
-pub const DEFAULT_SOCKET: &str = "/run/dsa/host.sock";
-/// The machine's DSA folder.
-pub const DEFAULT_MACHINE_DIR: &str = "/var/lib/dsa";
+/// Where the configuration file is, unless `pixel-hostd` is told otherwise.
+pub const DEFAULT_CONFIG: &str = "/etc/pixel/pixel-hostd.json";
+/// Where the local API is served, which is where `pixel` looks.
+pub const DEFAULT_SOCKET: &str = "/run/pixel/host.sock";
+/// The machine's Pixel folder.
+pub const DEFAULT_MACHINE_DIR: &str = "/var/lib/pixel";
 
 fn default_socket() -> PathBuf {
     DEFAULT_SOCKET.into()
@@ -59,7 +59,7 @@ where
 #[serde(deny_unknown_fields)]
 pub struct HostConfig {
     /// The name each user's VM starts with, followed by their user ID.
-    #[serde(default = "dsa_host_core::host_config::default_vm_name")]
+    #[serde(default = "pixel_host_core::host_config::default_vm_name")]
     pub vm_name: String,
     /// One image folder, booted as it is, without updates.
     #[serde(default, deserialize_with = "optional_path")]
@@ -81,7 +81,7 @@ pub struct HostConfig {
     /// More kernel command line, after the image's.
     #[serde(default)]
     pub kernel_cmdline: String,
-    /// The crosvm program; by default the one DSA's package installs beside the service.
+    /// The crosvm program; by default the one Pixel's package installs beside the service.
     #[serde(default, deserialize_with = "optional_path")]
     pub crosvm: Option<PathBuf>,
     /// Whether crosvm runs each of the VM's devices in its sandbox (minijail).
@@ -121,14 +121,14 @@ pub struct HostConfig {
     /// The direct-mapped mode: each boot attaches the image's system disk and the user's
     /// add-on disk as virtio-pmem instead of virtio-blk, so the guest maps the read-only
     /// partitions' files from the host's page cache rather than keeping a cache of its own
-    /// (`dsa_host_core::direct_mapped`). Off until its saving is measured; only for images
+    /// (`pixel_host_core::direct_mapped`). Off until its saving is measured; only for images
     /// that carry the mode's mount table.
     #[serde(default)]
     pub direct_mapped_images: bool,
     /// Where the local API is served.
     #[serde(default = "default_socket")]
     pub socket: PathBuf,
-    /// The machine's DSA folder: settings, logs, and the update store unless `images_dir`
+    /// The machine's Pixel folder: settings, logs, and the update store unless `images_dir`
     /// says otherwise.
     #[serde(default = "default_machine_dir")]
     pub machine_dir: PathBuf,
@@ -306,12 +306,12 @@ mod tests {
     fn fr14_an_update_store_configuration_is_read_with_the_defaults() {
         let config = HostConfig::parse(
             r#"{
-                "images_dir": "/var/lib/dsa",
+                "images_dir": "/var/lib/pixel",
                 "first_image": { "version": "16.0.0-1", "android_major": 16, "build": 1 }
             }"#,
         )
         .unwrap();
-        assert_eq!(config.socket, PathBuf::from("/run/dsa/host.sock"));
+        assert_eq!(config.socket, PathBuf::from("/run/pixel/host.sock"));
         assert_eq!(config.control_port, 5000);
         assert_eq!(config.log_port, 5001);
         assert!(config.grow_memory && config.network && config.sandbox);
@@ -319,7 +319,7 @@ mod tests {
         assert_eq!(config.page_reporting_order, 0);
         assert_eq!(
             config.settings_dir(),
-            PathBuf::from("/var/lib/dsa/settings")
+            PathBuf::from("/var/lib/pixel/settings")
         );
         assert_eq!(
             config.session_config().stop_timeout,
@@ -331,15 +331,15 @@ mod tests {
     fn fr15_the_update_store_is_the_files_own_and_bundles_no_image() {
         let config = HostConfig::parse(
             r#"{
-                "images_dir": "/var/lib/dsa",
+                "images_dir": "/var/lib/pixel",
                 "first_image": { "version": "16.0.0-1", "android_major": 16, "build": 1 },
                 "update": { "list_url": "https://example.invalid/images.json",
                             "trusted_keys": [], "boot_timeout_secs": 90 }
             }"#,
         )
         .unwrap();
-        let store = dsa_host_core::host_config::updates_config(&config);
-        assert_eq!(store.images_dir, Some(Path::new("/var/lib/dsa")));
+        let store = pixel_host_core::host_config::updates_config(&config);
+        assert_eq!(store.images_dir, Some(Path::new("/var/lib/pixel")));
         assert_eq!(store.first_image.map(|i| i.build), Some(1));
         assert!(store.bundled_image.is_none());
         assert_eq!(store.boot_timeout_secs, Some(90));
@@ -377,12 +377,12 @@ mod tests {
         // As the Linux package writes it: empty paths for what it does not ship.
         let config = HostConfig::parse(
             r#"{
-              "vm_name": "dsa-android",
-              "kernel": "/usr/lib/dsa/vm/bzImage",
-              "system_image": "/usr/lib/dsa/vm/image/system.vhdx",
+              "vm_name": "pixel-android",
+              "kernel": "/usr/lib/pixel/vm/bzImage",
+              "system_image": "/usr/lib/pixel/vm/image/system.vhdx",
               "image_dir": "",
-              "images_dir": "/var/lib/dsa/images",
-              "socket": "/run/dsa/host.sock",
+              "images_dir": "/var/lib/pixel/images",
+              "socket": "/run/pixel/host.sock",
               "data_disk_size_gb": 64,
               "kernel_cmdline": "",
               "processors": 4,
@@ -396,13 +396,13 @@ mod tests {
         .unwrap();
         assert_eq!(
             config.image_dir,
-            Some(PathBuf::from("/usr/lib/dsa/vm/image"))
+            Some(PathBuf::from("/usr/lib/pixel/vm/image"))
         );
         assert_eq!(
             config.kernel,
-            Some(PathBuf::from("/usr/lib/dsa/vm/bzImage"))
+            Some(PathBuf::from("/usr/lib/pixel/vm/bzImage"))
         );
-        assert_eq!(config.vm_name, "dsa-android");
+        assert_eq!(config.vm_name, "pixel-android");
         assert!(config.first_image.is_none());
         assert!(config.gapps_project.is_none());
     }
@@ -427,15 +427,15 @@ mod tests {
             .nth(4)
             .unwrap()
             .join(".scratch")
-            .join(format!("dsa-test-approver-{}", std::process::id()));
+            .join(format!("pixel-test-approver-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let json = |approver: &Path| {
-            serde_json::json!({ "image_dir": "/var/lib/dsa/image", "test_root_approver": approver })
+            serde_json::json!({ "image_dir": "/var/lib/pixel/image", "test_root_approver": approver })
                 .to_string()
         };
         // None named: the administrator's prompt.
-        let none = HostConfig::parse(r#"{ "image_dir": "/var/lib/dsa/image" }"#).unwrap();
+        let none = HostConfig::parse(r#"{ "image_dir": "/var/lib/pixel/image" }"#).unwrap();
         assert!(none.test_root_approver().unwrap().is_none());
 
         std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700)).unwrap();

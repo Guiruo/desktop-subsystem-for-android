@@ -12,17 +12,17 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::app_windows::AppWindows;
-use dsa_host_core::compositor::frame_stall::{restart_in_background, Stall};
-use dsa_host_core::compositor::resize_queue::{DrawnFrames, ResizeQueue};
-use dsa_host_core::compositor::task_watch::{follow_tasks, next_batch, send_request, TaskFeed};
-use dsa_host_core::compositor::window_hosts::{to_wire, HostId, ToHost};
-use dsa_host_core::compositor::GraphicsStreamKind;
-use dsa_host_core::guest_display::display_or_smallest;
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_core::notifications::Notification;
-use dsa_host_core::tasks::{AppInfo, PinShortcutRequest, TaskRequest};
-use dsa_host_unix::socket::UnixLocalConnector;
+use pixel_host_core::app_windows::AppWindows;
+use pixel_host_core::compositor::frame_stall::{restart_in_background, Stall};
+use pixel_host_core::compositor::resize_queue::{DrawnFrames, ResizeQueue};
+use pixel_host_core::compositor::task_watch::{follow_tasks, next_batch, send_request, TaskFeed};
+use pixel_host_core::compositor::window_hosts::{to_wire, HostId, ToHost};
+use pixel_host_core::compositor::GraphicsStreamKind;
+use pixel_host_core::guest_display::display_or_smallest;
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_core::notifications::Notification;
+use pixel_host_core::tasks::{AppInfo, PinShortcutRequest, TaskRequest};
+use pixel_host_unix::socket::UnixLocalConnector;
 
 use super::hosts::{self, connect, Links, BUILD};
 use super::launch::{installed_window_host, AppLauncher};
@@ -36,10 +36,10 @@ use crate::host_config::{user_root_in, MacHostConfig, UserFolders};
 use crate::launchd::WM_LABEL;
 use crate::service::relay_socket;
 use crate::shell::app_stubs;
-use dsa_host_core::android_presence::{follow_in_background as follow_presence, SharedPresence};
-use dsa_host_core::compositor::window_sizing::{MANAGER_TICK, PRESENT_WAIT};
-use dsa_host_core::renderer::{spawn_supervisor_for, RendererHandler};
-use dsa_host_unix::renderer_launch::{CurrentFds, UnixLauncher};
+use pixel_host_core::android_presence::{follow_in_background as follow_presence, SharedPresence};
+use pixel_host_core::compositor::window_sizing::{MANAGER_TICK, PRESENT_WAIT};
+use pixel_host_core::renderer::{spawn_supervisor_for, RendererHandler};
+use pixel_host_unix::renderer_launch::{CurrentFds, UnixLauncher};
 
 /// How long to wait for the service before trying again.
 const RETRY: Duration = Duration::from_secs(2);
@@ -58,9 +58,9 @@ pub struct Places {
     pub window_manager: PathBuf,
     /// The service's local API.
     pub host_api: PathBuf,
-    /// The user's DSA folder, which holds the relay sockets.
+    /// The user's Pixel folder, which holds the relay sockets.
     pub user: UserFolders,
-    /// `~/Applications/DSA Apps`.
+    /// `~/Applications/Pixel Apps`.
     pub apps: PathBuf,
     /// The renderer library.
     pub renderer: PathBuf,
@@ -97,10 +97,10 @@ impl Places {
     }
 }
 
-/// The renderer library: `DSA_RENDERER` when set, else `libgfxstream_backend.dylib` in the
-/// `Frameworks` folder of DSA.app, which this program runs in (from its helper bundle).
+/// The renderer library: `PIXEL_RENDERER` when set, else `libgfxstream_backend.dylib` in the
+/// `Frameworks` folder of Pixel.app, which this program runs in (from its helper bundle).
 pub fn renderer_path() -> PathBuf {
-    if let Some(path) = std::env::var_os("DSA_RENDERER") {
+    if let Some(path) = std::env::var_os("PIXEL_RENDERER") {
         return PathBuf::from(path);
     }
     let exe = std::env::current_exe().unwrap_or_default();
@@ -108,16 +108,16 @@ pub fn renderer_path() -> PathBuf {
     contents.join("Frameworks/libgfxstream_backend.dylib")
 }
 
-/// The graphics renderer program (`dsa-gfx`): in DSA.app's `Contents/MacOS`, which this
+/// The graphics renderer program (`pixel-gfx`): in Pixel.app's `Contents/MacOS`, which this
 /// program finds from its own helper bundle, else beside this program (a development build).
 pub fn renderer_program() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
     let program =
-        crate::app_layout::programs_dir(&exe)?.join(dsa_host_core::renderer::RENDERER_PROGRAM);
+        crate::app_layout::programs_dir(&exe)?.join(pixel_host_core::renderer::RENDERER_PROGRAM);
     program.is_file().then_some(program)
 }
 
-/// The Vulkan driver description (MoltenVK's) DSA.app carries beside the renderer, for the
+/// The Vulkan driver description (MoltenVK's) Pixel.app carries beside the renderer, for the
 /// Vulkan loader to find, when this program is in the bundle.
 pub fn bundled_vulkan_driver() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
@@ -138,7 +138,7 @@ struct MacPlatform {
     pins: Sender<PinShortcutRequest>,
     /// The service's local API, which restarts Android when its graphics did not recover.
     host_api: PathBuf,
-    /// DSA's own news for the Notification Center.
+    /// Pixel's own news for the Notification Center.
     news: Sender<Notification>,
 }
 
@@ -184,7 +184,7 @@ impl Platform for MacPlatform {
             apps.to_vec(),
         );
         let _ = thread::Builder::new()
-            .name("dsa-wm-app-bundles".into())
+            .name("pixel-wm-app-bundles".into())
             .spawn(move || {
                 let _held = syncing.lock().unwrap_or_else(|e| e.into_inner());
                 if let Err(why) = launcher.sync(&apps) {
@@ -214,7 +214,7 @@ impl Platform for MacPlatform {
             .map_err(|e| format!("could not open {url}: {e}"))?;
         // Waited for apart from the manager, so it leaves no zombie and holds nothing up.
         let _ = thread::Builder::new()
-            .name("dsa-wm-app-page".into())
+            .name("pixel-wm-app-page".into())
             .spawn(move || {
                 let _ = child.wait();
             });
@@ -255,7 +255,7 @@ impl Platform for MacPlatform {
 /// Follows the guest's tasks, reconnecting whenever the watch ends.
 fn watch_tasks(host_api: PathBuf, events: Sender<ManagerEvent>) {
     let _ = thread::Builder::new()
-        .name("dsa-wm-tasks".into())
+        .name("pixel-wm-tasks".into())
         .spawn(move || {
             follow_tasks(
                 || {
@@ -289,7 +289,7 @@ fn app_windows(host_api: &Path) -> Result<AppWindows, String> {
 /// Reads the user's window settings for each app now and then.
 fn watch_app_windows(host_api: PathBuf, events: Sender<ManagerEvent>, stop: Arc<AtomicBool>) {
     let _ = thread::Builder::new()
-        .name("dsa-wm-app-windows".into())
+        .name("pixel-wm-app-windows".into())
         .spawn(move || {
             while !stop.load(Ordering::Relaxed) {
                 if let Ok(apps) = app_windows(&host_api) {
@@ -311,7 +311,7 @@ fn serve_requests(
     drawn: DrawnFrames,
 ) {
     let _ = thread::Builder::new()
-        .name("dsa-wm-requests".into())
+        .name("pixel-wm-requests".into())
         .spawn(move || {
             let mut client: Option<HostApiClient> = None;
             let mut queue = ResizeQueue::new(drawn);
@@ -343,7 +343,7 @@ pub fn run(places: Places, stop: Arc<AtomicBool>) -> Result<(), String> {
         log("another window manager is running for this user; this one ends");
         return Ok(());
     }
-    log(&format!("dsa-wm starting (version {})", crate::VERSION));
+    log(&format!("pixel-wm starting (version {})", crate::VERSION));
     // The renderer's Vulkan loader finds MoltenVK through the bundle's driver description,
     // unless the environment names another. Set before any other thread runs.
     if std::env::var_os("VK_ICD_FILENAMES").is_none() {
@@ -356,7 +356,7 @@ pub fn run(places: Places, stop: Arc<AtomicBool>) -> Result<(), String> {
     let manager = {
         let (stop, done) = (Arc::clone(&stop), Arc::clone(&done));
         thread::Builder::new()
-            .name("dsa-wm-manager".into())
+            .name("pixel-wm-manager".into())
             .spawn(move || {
                 let served = serve(places, stop);
                 done.store(true, Ordering::Relaxed);
@@ -385,7 +385,7 @@ fn serve(places: Places, stop: Arc<AtomicBool>) -> Result<(), String> {
     let links: Links = Arc::default();
     let drawn = DrawnFrames::new();
     let presenter = Arc::new(Presenter::new(Arc::clone(&links), ports, drawn.clone()));
-    // The renderer runs in a process of its own, dsa-gfx, which this process starts while
+    // The renderer runs in a process of its own, pixel-gfx, which this process starts while
     // Android runs (none runs while it is stopped) and starts again whenever it ends: a crash in the renderer or MoltenVK then ends only that
     // process, and the app windows keep their last frame. It serves the guest's streams on the
     // relay sockets.
@@ -399,10 +399,10 @@ fn serve(places: Places, stop: Arc<AtomicBool>) -> Result<(), String> {
     if let Some(program) = renderer_program() {
         launcher.program = program;
     }
-    if std::env::var_os("DSA_RENDERER").is_none() {
+    if std::env::var_os("PIXEL_RENDERER").is_none() {
         launcher
             .env
-            .push(("DSA_RENDERER".into(), places.renderer.display().to_string()));
+            .push(("PIXEL_RENDERER".into(), places.renderer.display().to_string()));
     }
     let presence = SharedPresence::new();
     {
@@ -468,7 +468,7 @@ fn serve(places: Places, stop: Arc<AtomicBool>) -> Result<(), String> {
         Arc::clone(&launcher),
     );
     super::clipboard::share(places.host_api.clone(), Arc::clone(&stop));
-    // Android that crashes is said in the Notification Center, as DSA's own news.
+    // Android that crashes is said in the Notification Center, as Pixel's own news.
     {
         let news = Mutex::new(news.clone());
         let tell: Arc<dyn Fn(Notification) + Send + Sync> = Arc::new(move |notice| {
@@ -477,7 +477,7 @@ fn serve(places: Places, stop: Arc<AtomicBool>) -> Result<(), String> {
                 log("the notifications have ended; the user is not told that Android crashed");
             }
         });
-        if let Err(why) = dsa_host_core::guest_crash::watch_in_background(
+        if let Err(why) = pixel_host_core::guest_crash::watch_in_background(
             Box::new(UnixLocalConnector {
                 path: places.host_api.clone(),
             }),
@@ -535,13 +535,13 @@ fn serve(places: Places, stop: Arc<AtomicBool>) -> Result<(), String> {
     for link in links.lock().unwrap_or_else(|e| e.into_inner()).values() {
         link.close();
     }
-    log("dsa-wm stopped");
+    log("pixel-wm stopped");
     Ok(())
 }
 
 #[cfg(test)]
 mod tests {
-    use dsa_host_core::compositor::window_sizing::vectors::TIMING;
+    use pixel_host_core::compositor::window_sizing::vectors::TIMING;
 
     #[test]
     fn nfr8_the_macos_manager_keeps_the_shared_timing() {

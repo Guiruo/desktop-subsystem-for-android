@@ -1,7 +1,7 @@
-//! The DSA Window Manager (`dsa-wm`): the user-session compositor for Windows.
+//! The Pixel Window Manager (`pixel-wm`): the user-session compositor for Windows.
 //!
 //! Runs in the user session. The graphics renderer runs in a process of its own
-//! (`dsa-gfx.exe`, see `crate::renderer`), which the window manager starts and starts again
+//! (`pixel-gfx.exe`, see `crate::renderer`), which the window manager starts and starts again
 //! when it ends: it takes the guest's graphics streams (ports 5566 and 5567) on the VM's Hyper-V
 //! sockets, which the window manager tells it of. A compositor can also serve the streams
 //! itself through a [`GraphicsRenderer`], as the tests do.
@@ -76,21 +76,21 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::android_presence::SharedPresence;
-use dsa_host_core::app_audio::{self, AppStream, AppVolumes};
-use dsa_host_core::audio::{serve_port as serve_audio_port, AudioDevice, AUDIO_PORT};
-use dsa_host_core::compositor::frame_stall::{restart_in_background, SharedConnector, Stall};
-use dsa_host_core::compositor::idle_device::IdleDevice;
-use dsa_host_core::compositor::resize_queue::DrawnFrames;
-use dsa_host_core::compositor::{
+use pixel_host_core::android_presence::SharedPresence;
+use pixel_host_core::app_audio::{self, AppStream, AppVolumes};
+use pixel_host_core::audio::{serve_port as serve_audio_port, AudioDevice, AUDIO_PORT};
+use pixel_host_core::compositor::frame_stall::{restart_in_background, SharedConnector, Stall};
+use pixel_host_core::compositor::idle_device::IdleDevice;
+use pixel_host_core::compositor::resize_queue::DrawnFrames;
+use pixel_host_core::compositor::{
     GraphicsRenderer, GraphicsStreamKind, StreamTracker, GRAPHICS_COMMAND_PORT,
     GRAPHICS_PROCESS_PIPE_PORT,
 };
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_core::memory::{IdleTrim, IDLE_TRIM_DELAY};
-use dsa_host_core::session::SessionState;
-use dsa_transport::local::PeerIgnoringListener;
-use dsa_transport::{Connector, Listener, TransportError};
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_core::memory::{IdleTrim, IDLE_TRIM_DELAY};
+use pixel_host_core::session::SessionState;
+use pixel_transport::local::PeerIgnoringListener;
+use pixel_transport::{Connector, Listener, TransportError};
 
 use self::adapter::{DisplayPresenter, DisplaySink};
 use self::frames::FrameRouter;
@@ -103,7 +103,7 @@ use crate::hvsocket::{HvSocketListener, RawHvSocketListener};
 use crate::pipe::{current_user_only_sddl, NamedPipeConnector, NamedPipeListener};
 use crate::start_menu::StartMenuSetup;
 use crate::vm_listener::{BindFn, VmBoundListener, VmIdSlot};
-use dsa_host_core::tasks::{AppInfo, TaskEvent};
+use pixel_host_core::tasks::{AppInfo, TaskEvent};
 
 /// How often the window manager reads the input trace setting again while it runs: a trace
 /// turned off lets go of what it keeps within this.
@@ -120,7 +120,7 @@ pub struct CompositorConfig {
     pub process_pipe_port: u32,
     /// Named mutex for single-instance per session enforcement.
     pub mutex_name: String,
-    /// Optional log folder (defaults to `%LOCALAPPDATA%\DSA\logs`).
+    /// Optional log folder (defaults to `%LOCALAPPDATA%\Pixel\logs`).
     pub log_dir: Option<PathBuf>,
     /// How often to poll the local API for VM state updates.
     pub status_poll_interval: Duration,
@@ -203,8 +203,8 @@ pub struct Compositor {
     /// What joins the media sessions the tray follows to the media buttons in the taskbar
     /// previews of the task windows.
     media_windows: MediaWindows,
-    /// DSA's own news the window manager raises, which the notifications' thread shows.
-    dsa_news: notifications::DsaNews,
+    /// Pixel's own news the window manager raises, which the notifications' thread shows.
+    pixel_news: notifications::PixelNews,
 }
 
 /// The way between the media sessions the tray follows and the media buttons in the task
@@ -222,7 +222,7 @@ struct MediaWindows {
 
 /// A media button pressed in a task window's taskbar preview: the app's package and what the
 /// button asks of its media session.
-type MediaPress = (String, dsa_host_core::background::MediaCommand);
+type MediaPress = (String, pixel_host_core::background::MediaCommand);
 
 impl MediaWindows {
     fn new() -> MediaWindows {
@@ -252,7 +252,7 @@ pub fn installed_in(event: &ManagerEvent) -> Option<Vec<AppInfo>> {
 
 /// The request to pin a shortcut an event from the watch of the tasks carries, if it carries
 /// one. Only a live event does: a request is never part of the tasks a watch starts from.
-pub fn pin_request_in(event: &ManagerEvent) -> Option<dsa_host_core::tasks::PinShortcutRequest> {
+pub fn pin_request_in(event: &ManagerEvent) -> Option<pixel_host_core::tasks::PinShortcutRequest> {
     match event {
         ManagerEvent::Task(event) => match &**event {
             TaskEvent::PinShortcut(request) => Some(request.clone()),
@@ -315,16 +315,16 @@ impl Compositor {
         });
 
         let bind_video: BindFn = Box::new(move |vm_id| {
-            let service_id = Guid::vsock_service(dsa_host_core::video::VIDEO_PORT);
+            let service_id = Guid::vsock_service(pixel_host_core::video::VIDEO_PORT);
             HvSocketListener::bind(vm_id, service_id).map(|l| Box::new(l) as Box<dyn Listener>)
         });
 
         let bind_sensors: BindFn = Box::new(move |vm_id| {
-            let service_id = Guid::vsock_service(dsa_host_core::sensors::SENSOR_PORT);
+            let service_id = Guid::vsock_service(pixel_host_core::sensors::SENSOR_PORT);
             HvSocketListener::bind(vm_id, service_id).map(|l| Box::new(l) as Box<dyn Listener>)
         });
         let bind_camera: BindFn = Box::new(move |vm_id| {
-            let service_id = Guid::vsock_service(dsa_host_core::camera::CAMERA_PORT);
+            let service_id = Guid::vsock_service(pixel_host_core::camera::CAMERA_PORT);
             HvSocketListener::bind(vm_id, service_id).map(|l| Box::new(l) as Box<dyn Listener>)
         });
 
@@ -360,7 +360,7 @@ impl Compositor {
             show_background: true,
             touch_gestures: touch_gestures::TouchGestureSetup::for_this_user(),
             media_windows: MediaWindows::new(),
-            dsa_news: notifications::DsaNews::default(),
+            pixel_news: notifications::PixelNews::default(),
         }
     }
 
@@ -404,11 +404,11 @@ impl Compositor {
             show_background: false,
             touch_gestures: None,
             media_windows: MediaWindows::new(),
-            dsa_news: notifications::DsaNews::default(),
+            pixel_news: notifications::PixelNews::default(),
         }
     }
 
-    /// Leaves the guest's graphics streams to the renderer process (`dsa-gfx.exe`), which
+    /// Leaves the guest's graphics streams to the renderer process (`pixel-gfx.exe`), which
     /// binds the VM's graphics ports itself: this process then never listens on them. The
     /// compositor still follows the VM's ID ([`Compositor::vm_id_slot`]), which the renderer is
     /// told of.
@@ -418,10 +418,10 @@ impl Compositor {
         self
     }
 
-    /// Shows `news` as DSA's own toasts, so another part of the window manager (the
+    /// Shows `news` as Pixel's own toasts, so another part of the window manager (the
     /// renderer's client, with what the renderer runs on) raises them on the same thread.
-    pub fn with_dsa_news(mut self, news: notifications::DsaNews) -> Compositor {
-        self.dsa_news = news;
+    pub fn with_pixel_news(mut self, news: notifications::PixelNews) -> Compositor {
+        self.pixel_news = news;
         self
     }
 
@@ -448,7 +448,7 @@ impl Compositor {
         let logger = self.logger.clone();
         let failed = self.logger.clone();
         thread::Builder::new()
-            .name("dsa-wm-links".into())
+            .name("pixel-wm-links".into())
             .spawn(move || links::follow(connector, &mut *opener, stop, logger))
             .map_err(|e| {
                 note(
@@ -520,7 +520,7 @@ impl Compositor {
     /// Runs the compositor until `stop` is set.
     pub fn run(mut self, stop: Arc<AtomicBool>) {
         if let Some(logger) = &self.logger {
-            logger.log("dsa-wm starting");
+            logger.log("pixel-wm starting");
         }
 
         // The guest's graphics streams, when this process serves them itself. The window
@@ -569,7 +569,7 @@ impl Compositor {
         };
 
         let monitor_thread = thread::Builder::new()
-            .name("dsa-wm-monitor".into())
+            .name("pixel-wm-monitor".into())
             .spawn(move || {
                 let mut connector = monitor_connector_factory;
                 let mut client_opt: Option<HostApiClient> = None;
@@ -588,7 +588,7 @@ impl Compositor {
                         None => {
                             match HostApiClient::connect(
                                 &mut *connector,
-                                "dsa-wm",
+                                "pixel-wm",
                                 Duration::from_secs(1),
                             ) {
                                 Ok(c) => {
@@ -630,7 +630,7 @@ impl Compositor {
 
                             let mut slot = monitor_slot.lock().unwrap_or_else(|e| e.into_inner());
                             let new_id =
-                                dsa_host_core::renderer::vm_after_asking(*slot, Some(new_id));
+                                pixel_host_core::renderer::vm_after_asking(*slot, Some(new_id));
                             if *slot != new_id {
                                 if let Some(logger) = &monitor_logger {
                                     logger.log(&format!(
@@ -645,7 +645,7 @@ impl Compositor {
                             client_opt = None;
                             // No answer is no word about the VM: it stays as it was.
                             let mut slot = monitor_slot.lock().unwrap_or_else(|e| e.into_inner());
-                            *slot = dsa_host_core::renderer::vm_after_asking(*slot, None);
+                            *slot = pixel_host_core::renderer::vm_after_asking(*slot, None);
                             drop(slot);
                             observe(None);
                         }
@@ -678,7 +678,7 @@ impl Compositor {
         let cmd_logger = self.logger.clone();
 
         let cmd_thread = thread::Builder::new()
-            .name("dsa-wm-cmd".into())
+            .name("pixel-wm-cmd".into())
             .spawn(move || {
                 let Some(mut cmd_listener) = cmd_listener else {
                     return;
@@ -690,7 +690,7 @@ impl Compositor {
                             let tracker = Arc::clone(&cmd_tracker);
                             let logger = cmd_logger.clone();
 
-                            let _ = thread::Builder::new().name("dsa-stream-cmd".into()).spawn(
+                            let _ = thread::Builder::new().name("pixel-stream-cmd".into()).spawn(
                                 move || {
                                     tracker.stream_started(GraphicsStreamKind::Command);
                                     if let Err(e) =
@@ -723,7 +723,7 @@ impl Compositor {
         let proc_logger = self.logger.clone();
 
         let proc_thread = thread::Builder::new()
-            .name("dsa-wm-pipe".into())
+            .name("pixel-wm-pipe".into())
             .spawn(move || {
                 let Some(mut proc_listener) = proc_listener else {
                     return;
@@ -735,7 +735,7 @@ impl Compositor {
                             let tracker = Arc::clone(&proc_tracker);
                             let logger = proc_logger.clone();
 
-                            let _ = thread::Builder::new().name("dsa-stream-pipe".into()).spawn(
+                            let _ = thread::Builder::new().name("pixel-stream-pipe".into()).spawn(
                                 move || {
                                     tracker.stream_started(GraphicsStreamKind::ProcessPipe);
                                     if let Err(e) =
@@ -823,7 +823,7 @@ impl Compositor {
         }
 
         if let Some(logger) = &self.logger {
-            logger.log("dsa-wm stopped cleanly");
+            logger.log("pixel-wm stopped cleanly");
         }
     }
 
@@ -837,7 +837,7 @@ impl Compositor {
         let logger = self.logger.clone();
         let let_go = Arc::clone(&self.video_let_go);
         thread::Builder::new()
-            .name("dsa-wm-video".into())
+            .name("pixel-wm-video".into())
             .spawn(move || {
                 let log: Arc<dyn Fn(&str) + Send + Sync> = Arc::new(move |line: &str| {
                     if let Some(logger) = &logger {
@@ -850,8 +850,8 @@ impl Compositor {
                     // The trim gives back what the decoders freed a few seconds later.
                     Box::new(move || let_go.store(true, Ordering::SeqCst)),
                 );
-                let build = format!("dsa-wm {}", crate::VERSION);
-                dsa_host_core::video::serve(
+                let build = format!("pixel-wm {}", crate::VERSION);
+                pixel_host_core::video::serve(
                     Box::new(listener),
                     Arc::new(decoders),
                     build,
@@ -876,11 +876,11 @@ impl Compositor {
         let logger = self.logger.clone();
         let failed = self.logger.clone();
         thread::Builder::new()
-            .name("dsa-wm-audio".into())
+            .name("pixel-wm-audio".into())
             .spawn(move || {
                 let log: Arc<dyn Fn(&str) + Send + Sync> =
                     Arc::new(move |line: &str| note(logger.as_deref(), line));
-                let build = format!("dsa-wm {}", crate::VERSION);
+                let build = format!("pixel-wm {}", crate::VERSION);
                 let volumes = AppVolumes::new();
                 let follower = {
                     let (volumes, stop, log, build) = (
@@ -890,7 +890,7 @@ impl Compositor {
                         build.clone(),
                     );
                     thread::Builder::new()
-                        .name("dsa-wm-app-audio".into())
+                        .name("pixel-wm-app-audio".into())
                         .spawn(move || {
                             app_audio::follow(
                                 &mut *connector,
@@ -935,15 +935,15 @@ impl Compositor {
         let stop = Arc::clone(stop);
         let logger = self.logger.clone();
         thread::Builder::new()
-            .name("dsa-wm-sensors".into())
+            .name("pixel-wm-sensors".into())
             .spawn(move || {
                 let log: Arc<dyn Fn(&str) + Send + Sync> = Arc::new(move |line: &str| {
                     if let Some(logger) = &logger {
                         logger.log(line);
                     }
                 });
-                let build = format!("dsa-wm {}", crate::VERSION);
-                dsa_host_core::sensors::serve(
+                let build = format!("pixel-wm {}", crate::VERSION);
+                pixel_host_core::sensors::serve(
                     Box::new(listener),
                     Arc::new(crate::sensors::WindowsSensors),
                     build,
@@ -958,14 +958,14 @@ impl Compositor {
     /// that ends with `stop`: the guest's camera HAL connects to the camera port to list them
     /// and for each camera an app opens. A camera is opened only while an app uses it, in
     /// this user's session, so Windows applies this user's privacy settings and shows its
-    /// in-use indicator for DSA.
+    /// in-use indicator for Pixel.
     fn start_camera(&mut self, stop: &Arc<AtomicBool>) -> Option<thread::JoinHandle<()>> {
         let bind = self.bind_camera.take()?;
         let listener = VmBoundListener::new(Arc::clone(&self.vm_id_slot), bind);
         let stop = Arc::clone(stop);
         let logger = self.logger.clone();
         thread::Builder::new()
-            .name("dsa-wm-camera".into())
+            .name("pixel-wm-camera".into())
             .spawn(move || {
                 let log: Arc<dyn Fn(&str) + Send + Sync> = Arc::new(move |line: &str| {
                     if let Some(logger) = &logger {
@@ -976,8 +976,8 @@ impl Compositor {
                 let cameras = crate::camera_capture::MediaFoundationCameras::new(Box::new(
                     move |line: &str| camera_log(line),
                 ));
-                let build = format!("dsa-wm {}", crate::VERSION);
-                dsa_host_core::camera::serve(
+                let build = format!("pixel-wm {}", crate::VERSION);
+                pixel_host_core::camera::serve(
                     Box::new(listener),
                     Arc::new(cameras),
                     build,
@@ -1000,7 +1000,7 @@ impl Compositor {
         let logger = self.logger.clone();
         let failed = self.logger.clone();
         thread::Builder::new()
-            .name("dsa-wm-clipboard".into())
+            .name("pixel-wm-clipboard".into())
             .spawn(move || {
                 let (window, changes) = match clipboard::ClipboardWindow::open() {
                     Ok(opened) => opened,
@@ -1033,7 +1033,7 @@ impl Compositor {
         let logger = self.logger.clone();
         let failed = self.logger.clone();
         thread::Builder::new()
-            .name("dsa-wm-system-settings".into())
+            .name("pixel-wm-system-settings".into())
             .spawn(move || system_settings::follow(connector, stop, logger))
             .map_err(|e| {
                 note(
@@ -1052,7 +1052,7 @@ impl Compositor {
         let logger = self.logger.clone();
         let failed = self.logger.clone();
         thread::Builder::new()
-            .name("dsa-wm-gamepads".into())
+            .name("pixel-wm-gamepads".into())
             .spawn(move || gamepads::follow(connector, stop, logger))
             .map_err(|e| {
                 note(
@@ -1074,7 +1074,7 @@ impl Compositor {
         let logger = self.logger.clone();
         let failed = self.logger.clone();
         thread::Builder::new()
-            .name("dsa-wm-location".into())
+            .name("pixel-wm-location".into())
             .spawn(move || location::follow(connector, stop, logger))
             .map_err(|e| {
                 note(
@@ -1097,7 +1097,7 @@ impl Compositor {
         let logger = self.logger.clone();
         let failed = self.logger.clone();
         thread::Builder::new()
-            .name("dsa-wm-language".into())
+            .name("pixel-wm-language".into())
             .spawn(move || language::serve(connector, stop, logger))
             .map_err(|e| {
                 note(
@@ -1124,7 +1124,7 @@ impl Compositor {
         let logger = self.logger.clone();
         let failed = self.logger.clone();
         thread::Builder::new()
-            .name("dsa-wm-widgets".into())
+            .name("pixel-wm-widgets".into())
             .spawn(move || {
                 let opened = widgets::WindowsWidgetWindows::open(logger.clone(), Some(trees));
                 let mut windows = match opened {
@@ -1167,7 +1167,7 @@ impl Compositor {
             .unwrap_or_else(|e| e.into_inner())
             .take();
         thread::Builder::new()
-            .name("dsa-wm-background".into())
+            .name("pixel-wm-background".into())
             .spawn(move || {
                 let mut tray = match background::WindowsTray::open(logger.clone()) {
                     Ok(tray) => tray,
@@ -1220,7 +1220,7 @@ impl Compositor {
         let logger = self.logger.clone();
         let failed = self.logger.clone();
         thread::Builder::new()
-            .name("dsa-wm-geocode".into())
+            .name("pixel-wm-geocode".into())
             .spawn(move || geocode::serve(connector, stop, logger))
             .map_err(|e| {
                 note(
@@ -1242,7 +1242,7 @@ impl Compositor {
         let logger = self.logger.clone();
         let failed = self.logger.clone();
         thread::Builder::new()
-            .name("dsa-wm-share".into())
+            .name("pixel-wm-share".into())
             .spawn(move || share::serve(connector, stop, logger))
             .map_err(|e| {
                 note(
@@ -1264,7 +1264,7 @@ impl Compositor {
         let logger = self.logger.clone();
         let failed = self.logger.clone();
         thread::Builder::new()
-            .name("dsa-wm-print-jobs".into())
+            .name("pixel-wm-print-jobs".into())
             .spawn(move || {
                 let printer = Arc::new(print::WindowsPrinter);
                 let spool = print::default_spool_dir();
@@ -1291,7 +1291,7 @@ impl Compositor {
         let logger = self.logger.clone();
         let failed = self.logger.clone();
         thread::Builder::new()
-            .name("dsa-wm-passkeys".into())
+            .name("pixel-wm-passkeys".into())
             .spawn(move || {
                 let hello = Arc::new(passkeys::WindowsHello);
                 passkeys::serve(connector, hello, stop, logger);
@@ -1344,9 +1344,9 @@ impl Compositor {
         let stop = Arc::clone(stop);
         let logger = self.logger.clone();
         let failed = self.logger.clone();
-        let news = Arc::clone(&self.dsa_news);
+        let news = Arc::clone(&self.pixel_news);
         thread::Builder::new()
-            .name("dsa-wm-notifications".into())
+            .name("pixel-wm-notifications".into())
             .spawn(move || {
                 // WinRT, which shows the toasts, needs COM on this thread.
                 let _com = crate::start_menu::ComApartment::enter();
@@ -1370,11 +1370,11 @@ impl Compositor {
     }
 
     /// What the manager does when the guest's compositor did not recover from a GPU reset:
-    /// tells the user, as DSA's own news, and restarts Android through the service on a
+    /// tells the user, as Pixel's own news, and restarts Android through the service on a
     /// thread of its own, opening the apps that had windows again.
     fn recovery(&self) -> hosts::Recovery {
         let connector = Arc::new(Mutex::new((self.local_api_connector)()));
-        let news = Arc::clone(&self.dsa_news);
+        let news = Arc::clone(&self.pixel_news);
         let logger = self.logger.clone();
         Box::new(move |stall: &Stall, packages: Vec<String>| {
             news.lock()
@@ -1388,7 +1388,7 @@ impl Compositor {
                 Arc::new(move |line: &str| note(said.as_deref(), line));
             if let Err(why) = restart_in_background(
                 Box::new(SharedConnector(Arc::clone(&connector))),
-                "dsa-wm restart after a GPU reset".into(),
+                "pixel-wm restart after a GPU reset".into(),
                 packages,
                 Arc::clone(&log),
             ) {
@@ -1507,7 +1507,7 @@ impl Compositor {
             let stop = Arc::clone(&manager_stop);
             let logger = self.logger.clone();
             thread::Builder::new()
-                .name("dsa-wm-touch-gestures".into())
+                .name("pixel-wm-touch-gestures".into())
                 .spawn(move || touch_gestures::follow(connector, fronts_rx, gestures, stop, logger))
                 .map_err(|e| log(&format!("could not start the touch gestures' thread: {e}")))
                 .ok()
@@ -1550,7 +1550,7 @@ impl Compositor {
             .lock()
             .unwrap_or_else(|e| e.into_inner()) = Some(events_tx.clone());
         let manager = thread::Builder::new()
-            .name("dsa-wm-manager".into())
+            .name("pixel-wm-manager".into())
             .spawn(move || hosts::manage(setup))
             .map_err(|e| log(&format!("could not start the window manager's thread: {e}")))
             .ok();
@@ -1560,7 +1560,7 @@ impl Compositor {
         let accept_logger = self.logger.clone();
         let accept_gpu = gpu_for_hosts.clone();
         let acceptor = thread::Builder::new()
-            .name("dsa-wm-hosts".into())
+            .name("pixel-wm-hosts".into())
             .spawn(move || {
                 hosts::accept_hosts(
                     listener,
@@ -1586,7 +1586,7 @@ impl Compositor {
             let pin_connector = (self.local_api_connector)();
             let pin_logger = self.logger.clone();
             if thread::Builder::new()
-                .name("dsa-wm-pin-shortcuts".into())
+                .name("pixel-wm-pin-shortcuts".into())
                 .spawn(move || pin_shortcuts::serve(rx, pin_connector, pin_logger))
                 .map_err(|e| log(&format!("could not start the pin requests' thread: {e}")))
                 .is_ok()
@@ -1598,7 +1598,7 @@ impl Compositor {
             let (tx, rx) = mpsc::channel();
             let menu_logger = self.logger.clone();
             start_menu = thread::Builder::new()
-                .name("dsa-wm-start-menu".into())
+                .name("pixel-wm-start-menu".into())
                 .spawn(move || crate::start_menu::keep(rx, setup, menu_logger))
                 .map_err(|e| log(&format!("could not start the Start menu's thread: {e}")))
                 .ok();
@@ -1610,7 +1610,7 @@ impl Compositor {
         let trim_logger = self.logger.clone();
         let trim_presence = self.presence.clone();
         let trimmer = thread::Builder::new()
-            .name("dsa-wm-trim".into())
+            .name("pixel-wm-trim".into())
             .spawn(move || {
                 let quiet_for = Box::new(move || quiet_router.quiet_for());
                 trim::run(
@@ -1635,7 +1635,7 @@ impl Compositor {
         let watch_stop = Arc::clone(stop);
         let watch_logger = self.logger.clone();
         let watcher = thread::Builder::new()
-            .name("dsa-wm-tasks".into())
+            .name("pixel-wm-tasks".into())
             .spawn(move || {
                 tasks::watch(
                     watch_connector,
@@ -1661,7 +1661,7 @@ impl Compositor {
         let settings_stop = Arc::clone(&manager_stop);
         let settings_logger = self.logger.clone();
         let app_windows = thread::Builder::new()
-            .name("dsa-wm-app-windows".into())
+            .name("pixel-wm-app-windows".into())
             .spawn(move || {
                 tasks::follow_app_windows(
                     settings_connector,
@@ -1681,7 +1681,7 @@ impl Compositor {
         let request_connector = (self.local_api_connector)();
         let request_logger = self.logger.clone();
         let requester = thread::Builder::new()
-            .name("dsa-wm-requests".into())
+            .name("pixel-wm-requests".into())
             .spawn(move || {
                 tasks::serve_requests(
                     request_connector,

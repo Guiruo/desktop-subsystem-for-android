@@ -1,4 +1,4 @@
-//! What the service reports, read from the JSON the `dsa` client prints, and the requests
+//! What the service reports, read from the JSON the `pixel` client prints, and the requests
 //! that change it. [`Client`] is the one place that knows the command lines; they are the
 //! same ones the Windows and macOS settings apps run.
 
@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
-use crate::api::{Dsa, Failure, Problem};
+use crate::api::{Pixel, Failure, Problem};
 
 fn text(json: &Value, name: &str) -> String {
     json[name].as_str().unwrap_or_default().to_string()
@@ -47,7 +47,7 @@ fn items<'a>(json: &'a Value, name: &str) -> &'a [Value] {
     json[name].as_array().map(Vec::as_slice).unwrap_or_default()
 }
 
-/// Decodes base64, as `dsa` prints icons and previews; nothing for anything else.
+/// Decodes base64, as `pixel` prints icons and previews; nothing for anything else.
 pub fn base64_decode(input: &str) -> Vec<u8> {
     fn value(c: u8) -> Option<u32> {
         match c {
@@ -113,7 +113,7 @@ pub struct Status {
     pub last_reason: Option<String>,
     pub update_notice: Option<String>,
     pub problem: Option<String>,
-    /// Where an update of DSA itself stands, when one is under way or has just ended.
+    /// Where an update of Pixel itself stands, when one is under way or has just ended.
     pub program_update: Option<ProgramUpdate>,
 }
 
@@ -129,10 +129,10 @@ impl Status {
     }
 }
 
-/// How far an update of DSA itself has got, as the service and the settings app see it.
+/// How far an update of Pixel itself has got, as the service and the settings app see it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ProgramUpdatePhase {
-    /// No update of DSA is under way.
+    /// No update of Pixel is under way.
     None,
     /// The app asked the service to install now and waits for its first word.
     Starting,
@@ -149,7 +149,7 @@ pub enum ProgramUpdatePhase {
 }
 
 impl ProgramUpdatePhase {
-    /// The phase a name of `dsa status --json` stands for. An unknown name, as a newer service
+    /// The phase a name of `pixel status --json` stands for. An unknown name, as a newer service
     /// may give, is none.
     pub fn parse(name: &str) -> ProgramUpdatePhase {
         match name {
@@ -163,7 +163,7 @@ impl ProgramUpdatePhase {
         }
     }
 
-    /// Whether the update is still under way, so the user should leave DSA alone.
+    /// Whether the update is still under way, so the user should leave Pixel alone.
     pub fn in_progress(self) -> bool {
         matches!(
             self,
@@ -176,7 +176,7 @@ impl ProgramUpdatePhase {
     }
 }
 
-/// Where an update of DSA stands: its phase and the version it installs.
+/// Where an update of Pixel stands: its phase and the version it installs.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProgramUpdate {
     pub phase: ProgramUpdatePhase,
@@ -193,7 +193,7 @@ impl ProgramUpdate {
     }
 }
 
-/// What the service answered when asked to install the newest version of DSA now: the version
+/// What the service answered when asked to install the newest version of Pixel now: the version
 /// it installs, or none when there is nothing to install, and its own words.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProgramUpdateAnswer {
@@ -298,7 +298,7 @@ pub struct Settings {
     pub adb_auto_connect: bool,
     /// Where that stands, as the service last said.
     pub adb_auto_connect_state: AdbAutoConnectState,
-    /// Whether DSA takes pre-releases as well as stable releases: the pre-release channel.
+    /// Whether Pixel takes pre-releases as well as stable releases: the pre-release channel.
     /// The machine's; it starts from the package that was installed.
     pub prerelease_updates: bool,
     /// Whether this installation follows a release channel at all.
@@ -453,7 +453,7 @@ impl Settings {
 pub enum HostRole {
     Vm,
     WindowManager,
-    /// The graphics renderer (`dsa-gfx`), which the window manager starts.
+    /// The graphics renderer (`pixel-gfx`), which the window manager starts.
     Renderer,
     AppWindow,
 }
@@ -652,14 +652,14 @@ pub struct App {
     /// The app's "Run as ARM" switch.
     pub run_as_arm: RunAsArm,
     /// How far the app may use root: `off`, `ask` or `remember`, or `unavailable` while root
-    /// elevation is off for the computer. Empty from a `dsa` that does not say.
+    /// elevation is off for the computer. Empty from a `pixel` that does not say.
     pub root: String,
     /// The user ID the app shares with other apps (`android:sharedUserId`); empty for an app
-    /// with a user ID of its own, and from a `dsa` that does not say.
+    /// with a user ID of its own, and from a `pixel` that does not say.
     pub shared_user_id: String,
 }
 
-/// The "Run as ARM" switch of an app, as `dsa apps list` reports it.
+/// The "Run as ARM" switch of an app, as `pixel apps list` reports it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RunAsArm {
     /// The app runs its ARM code through the translator now.
@@ -667,7 +667,7 @@ pub struct RunAsArm {
     /// The switch can be changed.
     pub available: bool,
     /// Why it cannot: `system-app`, `no-arm-libraries`, `translation-off` or `arm-only`;
-    /// `unknown` from a `dsa` that says nothing of the switch.
+    /// `unknown` from a `pixel` that says nothing of the switch.
     pub reason: String,
 }
 
@@ -710,7 +710,7 @@ impl App {
 /// restart the app.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum DpiScaling {
-    /// System for the apps on DSA's built-in list that break when their scale changes while they
+    /// System for the apps on Pixel's built-in list that break when their scale changes while they
     /// run; for any other app, App if it says it handles a change of density itself, System if
     /// not.
     #[default]
@@ -736,7 +736,7 @@ impl DpiScaling {
         DpiScaling::SystemForced,
     ];
 
-    /// The word `dsa app-window --dpi-scaling` takes.
+    /// The word `pixel app-window --dpi-scaling` takes.
     pub fn code(self) -> &'static str {
         match self {
             DpiScaling::Auto => "auto",
@@ -746,7 +746,7 @@ impl DpiScaling {
         }
     }
 
-    /// The choice `dsa` names; anything else, or nothing, is [`DpiScaling::Auto`].
+    /// The choice `pixel` names; anything else, or nothing, is [`DpiScaling::Auto`].
     pub fn read(code: &str) -> DpiScaling {
         DpiScaling::ALL
             .into_iter()
@@ -758,7 +758,7 @@ impl DpiScaling {
 /// Where a window shows an app that asks to fill the screen.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum FullScreenPlace {
-    /// For one app, as the choice for every app says; for every app, DSA's own default.
+    /// For one app, as the choice for every app says; for every app, Pixel's own default.
     #[default]
     Default,
     /// On the whole screen: the window fills its monitor, and its title bar shows at the top
@@ -776,7 +776,7 @@ impl FullScreenPlace {
         FullScreenPlace::Window,
     ];
 
-    /// The word `dsa` takes and prints.
+    /// The word `pixel` takes and prints.
     pub fn code(self) -> &'static str {
         match self {
             FullScreenPlace::Default => "default",
@@ -785,7 +785,7 @@ impl FullScreenPlace {
         }
     }
 
-    /// The choice `dsa` names; anything else, or nothing, is `missing`.
+    /// The choice `pixel` names; anything else, or nothing, is `missing`.
     pub fn read_or(code: &str, missing: FullScreenPlace) -> FullScreenPlace {
         FullScreenPlace::ALL
             .into_iter()
@@ -793,7 +793,7 @@ impl FullScreenPlace {
             .unwrap_or(missing)
     }
 
-    /// This place as the choice for every app, which is a place itself: `builtin`, DSA's own
+    /// This place as the choice for every app, which is a place itself: `builtin`, Pixel's own
     /// default, for [`FullScreenPlace::Default`].
     pub fn or_builtin(self, builtin: FullScreenPlace) -> FullScreenPlace {
         match self {
@@ -819,7 +819,7 @@ pub struct AppWindow {
     pub fullscreen: FullScreenPlace,
     pub immersive: FullScreenPlace,
     /// Whether the app starts below the title bar instead of drawing behind it. Off from a
-    /// `dsa` that does not name it.
+    /// `pixel` that does not name it.
     pub below_title_bar: bool,
 }
 
@@ -830,14 +830,14 @@ pub struct AppWindow {
 pub struct AppWindows {
     pub apps: Vec<AppWindow>,
     pub system_forced_available: bool,
-    /// DSA's built-in list of apps that break when their density changes while they run, so
-    /// that their automatic choice is System. Empty from a `dsa` that does not name it.
+    /// Pixel's built-in list of apps that break when their density changes while they run, so
+    /// that their automatic choice is System. Empty from a `pixel` that does not name it.
     pub system_scaled_by_default: Vec<String>,
-    /// DSA's built-in list of apps that start below the title bar unless the user chose
-    /// otherwise. Empty from a `dsa` that does not name it.
+    /// Pixel's built-in list of apps that start below the title bar unless the user chose
+    /// otherwise. Empty from a `pixel` that does not name it.
     pub below_title_bar_by_default: Vec<String>,
     /// Where every app without its own choice shows a clear full screen request, and its bars
-    /// hidden alone: DSA's own defaults (the whole screen, inside the window) from a `dsa` that
+    /// hidden alone: Pixel's own defaults (the whole screen, inside the window) from a `pixel` that
     /// does not name them.
     pub default_fullscreen: FullScreenPlace,
     pub default_immersive: FullScreenPlace,
@@ -950,7 +950,7 @@ impl Widgets {
         }
     }
 
-    /// Applies a change `dsa widgets watch` reported to the placed widgets. The widgets on
+    /// Applies a change `pixel widgets watch` reported to the placed widgets. The widgets on
     /// offer stay as they were read.
     pub fn apply(&mut self, change: WidgetChange) {
         match change {
@@ -969,8 +969,8 @@ impl Widgets {
     }
 }
 
-/// A change to the placed widgets, as `dsa widgets watch --json` reports it: from this page,
-/// a widget's own menu on the desktop, or `dsa`.
+/// A change to the placed widgets, as `pixel widgets watch --json` reports it: from this page,
+/// a widget's own menu on the desktop, or `pixel`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum WidgetChange {
     /// The widgets placed now, all of them.
@@ -981,7 +981,7 @@ pub enum WidgetChange {
 }
 
 impl WidgetChange {
-    /// The change one line of `dsa widgets watch --json` reports; `None` for any other line.
+    /// The change one line of `pixel widgets watch --json` reports; `None` for any other line.
     pub fn read(line: &str) -> Option<WidgetChange> {
         let json: Value = serde_json::from_str(line).ok()?;
         match json["event"].as_str()? {
@@ -1001,9 +1001,9 @@ impl WidgetChange {
 }
 
 /// The name an app's icon has in the desktop's icon theme, where the compositor keeps it
-/// beside the app's launcher entry: `dsa-` and its package.
+/// beside the app's launcher entry: `pixel-` and its package.
 pub fn app_icon_name(package: &str) -> String {
-    format!("dsa-{package}")
+    format!("pixel-{package}")
 }
 
 /// The arguments of the watch of the placed widgets.
@@ -1160,7 +1160,7 @@ impl ArmTranslation {
                 })
             }
             Some(_) => None,
-            // A dsa from before the default translator: the installed package, while on.
+            // A pixel from before the default translator: the installed package, while on.
             None => package
                 .clone()
                 .filter(|_| enabled)
@@ -1193,10 +1193,10 @@ pub const GOOGLE_ARM_TERMS_URL: &str = "https://developer.android.com/studio/ter
 /// Where the emulator image Google's ARM translator comes from is downloaded.
 pub const GOOGLE_ARM_SOURCE: &str = "https://dl.google.com/android/repository/sys-img/google_apis/";
 
-/// One alternative store, as `dsa stores` describes it.
+/// One alternative store, as `pixel stores` describes it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AltStore {
-    /// The name `dsa stores install` takes: `onestore`, `aurora` or `fdroid`.
+    /// The name `pixel stores install` takes: `onestore`, `aurora` or `fdroid`.
     pub id: String,
     /// The store's plain name, a trademark of its owner.
     pub name: String,
@@ -1208,7 +1208,7 @@ pub struct AltStore {
 }
 
 impl AltStore {
-    /// The stores, as a service from before `dsa stores` would have listed them, so the item
+    /// The stores, as a service from before `pixel stores` would have listed them, so the item
     /// still shows its buttons when the service cannot say where they stand.
     pub fn defaults() -> Vec<AltStore> {
         [
@@ -1243,7 +1243,7 @@ impl AltStore {
         .collect()
     }
 
-    /// Reads what `dsa stores ... --json` printed.
+    /// Reads what `pixel stores ... --json` printed.
     pub fn read_all(json: &Value) -> Vec<AltStore> {
         let Some(stores) = json.get("stores").and_then(Value::as_array) else {
             return AltStore::defaults();
@@ -1284,7 +1284,7 @@ pub const GAPPS_TERMS_URL: &str = "https://policies.google.com/terms";
 /// name it.
 pub const GAPPS_REGISTRATION_URL: &str = "https://www.google.com/android/uncertified/";
 
-/// The package of Google's apps DSA installed for the user, as LiteGapps names it.
+/// The package of Google's apps Pixel installed for the user, as LiteGapps names it.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct GappsPackage {
     /// LiteGapps' variant, such as `core`.
@@ -1310,7 +1310,7 @@ pub enum GappsState {
     /// What is installed differs from what the running Android booted with: a new package
     /// waits for a restart, or a removed one is still in use until then.
     RestartPending,
-    /// The installed package's image was made by an older DSA, which this one no longer
+    /// The installed package's image was made by an older Pixel, which this one no longer
     /// uses: Android starts without Google's apps until Google Play is installed again.
     ReinstallNeeded,
 }
@@ -1390,7 +1390,7 @@ pub const WIDEVINE_TERMS_URL: &str = "https://developer.android.com/studio/terms
 /// Where the emulator image Widevine is taken from is downloaded.
 pub const WIDEVINE_SOURCE: &str = "https://dl.google.com/android/repository/sys-img/google_apis/";
 
-/// The Widevine module DSA installed for the user, as dsa describes it.
+/// The Widevine module Pixel installed for the user, as pixel describes it.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct WidevinePackage {
     /// The APEX's file name, `com.google.android.widevine.apex`.
@@ -1469,7 +1469,7 @@ impl Widevine {
     }
 }
 
-/// Where the user's app data backup stands, as `dsa backup --json` reports it. The backup is
+/// Where the user's app data backup stands, as `pixel backup --json` reports it. The backup is
 /// encrypted, in a folder of the user's home; the key that opens it is kept in the desktop's
 /// credential store, and its recovery key opens it anywhere else.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -1502,7 +1502,7 @@ pub struct Backup {
     pub keymint_key: Option<KeyProtection>,
 }
 
-/// How the root key of Android's KeyMint is sealed on this computer, as `dsa backup --json`
+/// How the root key of Android's KeyMint is sealed on this computer, as `pixel backup --json`
 /// reports it under `keymint_key`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct KeyProtection {
@@ -1667,7 +1667,7 @@ pub fn backup_actions(backup: Option<&Backup>, running: Option<BackupJob>) -> Ba
     }
 }
 
-/// The words of a recovery key as the user typed or pasted it, as `dsa backup key import`
+/// The words of a recovery key as the user typed or pasted it, as `pixel backup key import`
 /// takes them: split at spaces, with dashes at the ends of a word dropped (they only group
 /// the letters), so nothing reads as an option.
 pub fn backup_key_words(text: &str) -> Vec<String> {
@@ -1696,14 +1696,14 @@ impl KeyImport {
             return None;
         }
         let detail = failure.detail.lines().next().unwrap_or_default().trim();
-        let detail = detail.strip_prefix("the DSA service: ").unwrap_or(detail);
+        let detail = detail.strip_prefix("the Pixel service: ").unwrap_or(detail);
         Some(KeyImport::Refused(detail.to_string()))
     }
 }
 
 /// The device identity: what the user chose (empty where they chose nothing), what Android
-/// reports, and where each default came from (`computer` or `dsa`), keyed by the names
-/// `dsa settings set device.<name>` takes. `computer` holds the values that follow the
+/// reports, and where each default came from (`computer` or `pixel`), keyed by the names
+/// `pixel settings set device.<name>` takes. `computer` holds the values that follow the
 /// computer and are not chosen: the model name, the device name and the chip.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Identity {
@@ -1729,7 +1729,7 @@ pub const ABOUT_KEYS: [&str; 6] = [
 impl Identity {
     pub fn read(json: &Value) -> Identity {
         let fields = || {
-            dsa_host_core::device_identity::Field::ALL
+            pixel_host_core::device_identity::Field::ALL
                 .iter()
                 .map(|field| field.key())
         };
@@ -1738,21 +1738,21 @@ impl Identity {
                 .map(|key| (key.to_string(), text(side, &key.replace('.', "_"))))
                 .collect()
         };
-        let all = fields().chain(dsa_host_core::device_identity::COMPUTER_KEYS);
+        let all = fields().chain(pixel_host_core::device_identity::COMPUTER_KEYS);
         Identity {
             chosen: read(&json["chosen"]),
             effective: read(&json["effective"]),
-            // A service from before the computer's identity names no source: DSA's.
+            // A service from before the computer's identity names no source: Pixel's.
             sources: all
                 .map(|key| {
                     let origin = match text(&json["sources"], &key.replace('.', "_")).as_str() {
                         "computer" => "computer",
-                        _ => "dsa",
+                        _ => "pixel",
                     };
                     (key.to_string(), origin.to_string())
                 })
                 .collect(),
-            computer: dsa_host_core::device_identity::COMPUTER_KEYS
+            computer: pixel_host_core::device_identity::COMPUTER_KEYS
                 .iter()
                 .map(|key| (key.to_string(), text(&json["effective"], key)))
                 .collect(),
@@ -1760,21 +1760,21 @@ impl Identity {
         }
     }
 
-    /// This computer's own value of `key`, as the firmware and the system report it: one of
-    /// the values that follow the computer, or for the manufacturer and the model the default,
-    /// when it came from the computer. A value chosen for Android is not the computer's, and
-    /// empty means the computer does not say.
+    /// The value of `key` the About page lists: one of the values that follow the computer,
+    /// or for the manufacturer and the model Pixel's own default identity (Google, Pixel 10
+    /// Pro), which no longer follows the firmware. A value chosen for Android is not listed,
+    /// and empty means nothing says it.
     pub fn of_computer(&self, key: &str) -> &str {
-        if dsa_host_core::device_identity::COMPUTER_KEYS.contains(&key) {
+        if pixel_host_core::device_identity::COMPUTER_KEYS.contains(&key) {
             self.computer(key)
-        } else if self.origin(key) == "computer" {
+        } else if matches!(key, "manufacturer" | "model") || self.origin(key) == "computer" {
             Self::find(&self.defaults, key)
         } else {
             ""
         }
     }
 
-    /// This computer's manufacturer and model, as the page shows them under its name.
+    /// The manufacturer and model, as the page shows them under the device name.
     pub fn computer_make_model(&self) -> String {
         [self.of_computer("manufacturer"), self.of_computer("model")]
             .into_iter()
@@ -1808,10 +1808,10 @@ impl Identity {
         Self::find(&self.effective, key)
     }
 
-    /// Where the default of `key` came from: `computer` or `dsa`.
+    /// Where the default of `key` came from: `computer` or `pixel`.
     pub fn origin(&self, key: &str) -> &str {
         match Self::find(&self.sources, key) {
-            "" => "dsa",
+            "" => "pixel",
             origin => origin,
         }
     }
@@ -1829,7 +1829,7 @@ impl Identity {
     }
 }
 
-/// How installing an APK or uninstalling an app ended: done, or the stable reason `dsa`
+/// How installing an APK or uninstalling an app ended: done, or the stable reason `pixel`
 /// gives and what it said.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Outcome {
@@ -1841,7 +1841,7 @@ pub struct Outcome {
 
 impl Outcome {
     /// Reads `not installed (<reason>): <detail>`, `not uninstalled (<reason>): <detail>` or
-    /// `not changed (<reason>): <detail>`, as `dsa` says a refusal; `None` for any other
+    /// `not changed (<reason>): <detail>`, as `pixel` says a refusal; `None` for any other
     /// failure.
     pub fn refusal(failure: &Failure) -> Option<Outcome> {
         let rest = failure
@@ -1861,7 +1861,7 @@ impl Outcome {
     }
 }
 
-/// One record of Android's log, as `dsa logcat --json` prints it.
+/// One record of Android's log, as `pixel logcat --json` prints it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LogLine {
     pub time: String,
@@ -1941,18 +1941,18 @@ fn on_off(on: bool) -> &'static str {
 /// settings file of its own.
 #[derive(Clone)]
 pub struct Client {
-    dsa: Arc<dyn Dsa>,
-    elevated: Arc<dyn Dsa>,
+    pixel: Arc<dyn Pixel>,
+    elevated: Arc<dyn Pixel>,
     /// Whether the machine's settings are changed through [`Client::elevated`].
     elevate: bool,
 }
 
 impl Client {
-    /// A client that makes every request through `dsa`, and those only an administrator may
+    /// A client that makes every request through `pixel`, and those only an administrator may
     /// make through `elevated` unless `elevate` is false (the app runs as the administrator).
-    pub fn new(dsa: Arc<dyn Dsa>, elevated: Arc<dyn Dsa>, elevate: bool) -> Client {
+    pub fn new(pixel: Arc<dyn Pixel>, elevated: Arc<dyn Pixel>, elevate: bool) -> Client {
         Client {
-            dsa,
+            pixel,
             elevated,
             elevate,
         }
@@ -1961,23 +1961,23 @@ impl Client {
     /// Runs `args` and gives what it printed.
     pub fn raw(&self, args: &[&str]) -> Result<String, Failure> {
         let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
-        self.dsa.run(&args)
+        self.pixel.run(&args)
     }
 
-    fn json_with(&self, dsa: &dyn Dsa, args: &[&str]) -> Result<Value, Failure> {
+    fn json_with(&self, pixel: &dyn Pixel, args: &[&str]) -> Result<Value, Failure> {
         let mut all: Vec<String> = args.iter().map(|a| a.to_string()).collect();
         all.push("--json".into());
-        let out = dsa.run(&all)?;
+        let out = pixel.run(&all)?;
         serde_json::from_str(&out).map_err(|e| {
             Failure::new(
                 Problem::Unreadable,
-                format!("dsa printed something other than JSON: {e}"),
+                format!("pixel printed something other than JSON: {e}"),
             )
         })
     }
 
     fn json(&self, args: &[&str]) -> Result<Value, Failure> {
-        self.json_with(&*self.dsa, args)
+        self.json_with(&*self.pixel, args)
     }
 
     fn machine_json(&self, args: &[&str]) -> Result<Value, Failure> {
@@ -1998,7 +1998,7 @@ impl Client {
         Ok(Status::read(&self.json(&["status", "--no-start"])?))
     }
 
-    /// Asks the service to install the newest version of DSA now.
+    /// Asks the service to install the newest version of Pixel now.
     pub fn update_now(&self) -> Result<ProgramUpdateAnswer, Failure> {
         let json = self.json(&["update"])?;
         Ok(ProgramUpdateAnswer {
@@ -2017,7 +2017,7 @@ impl Client {
         ])?))
     }
 
-    /// Restarts Android, as `dsa android restart` does, and waits until it runs again: into a
+    /// Restarts Android, as `pixel android restart` does, and waits until it runs again: into a
     /// downloaded image if one waits, and otherwise by stopping and starting it. Its app
     /// windows close.
     pub fn restart(&self) -> Result<Status, Failure> {
@@ -2158,7 +2158,7 @@ impl Client {
 
     /// Downloads Google's emulator image for this Android from Google, takes its ARM
     /// translator out and installs it, starting Android first when it is not running. The user
-    /// agreed to Google's terms in the app first, so dsa does not ask again. It takes minutes.
+    /// agreed to Google's terms in the app first, so pixel does not ask again. It takes minutes.
     pub fn fetch_google_arm_translator(&self) -> Result<ArmTranslation, Failure> {
         let args = ["arm-translation", "fetch", "google", "--yes"];
         Ok(ArmTranslation::read(&self.json(&args)?))
@@ -2198,7 +2198,7 @@ impl Client {
     }
 
     /// Downloads Google's emulator image for this Android, takes Widevine out of it unchanged
-    /// and installs it. The user agreed to Google's terms in the app first, so dsa does not ask
+    /// and installs it. The user agreed to Google's terms in the app first, so pixel does not ask
     /// again. It takes minutes; Android uses the module from its next start.
     pub fn install_widevine(&self) -> Result<Widevine, Failure> {
         let args = ["drm", "widevine", "install", "--yes"];
@@ -2359,7 +2359,7 @@ impl Client {
     }
 
     /// Every app's window settings, and whether Android scales the System (forced) way yet.
-    /// A `dsa` that does not say counts as one whose Android cannot.
+    /// A `pixel` that does not say counts as one whose Android cannot.
     pub fn app_window_list(&self) -> Result<AppWindows, Failure> {
         let json = self.json(&["app-window"])?;
         let packages = |name: &str| -> Vec<String> {
@@ -2524,7 +2524,7 @@ impl Client {
         ))
     }
 
-    /// Saves the diagnostics of Android and of DSA to `path`, as one zip archive.
+    /// Saves the diagnostics of Android and of Pixel to `path`, as one zip archive.
     pub fn collect_diagnostics(&self, path: &str) -> Result<String, Failure> {
         self.raw(&["logs", "collect", "-o", path])
     }

@@ -2,8 +2,8 @@
 
 use std::path::PathBuf;
 
-use dsa_host_windows::guid::Guid;
-use dsa_host_windows::vm::{
+use pixel_host_windows::guid::Guid;
+use pixel_host_windows::vm::{
     fine_grained_memory_supported, hosting_process_name_suffix_supported, memory_resize_request,
     runtime_id_from_properties, shared_memory_regions_supported, sparse_files_setting_supported,
     AndroidVmConfig, GuestArch, HOSTING_PROCESS_NAME_SUFFIX,
@@ -11,7 +11,7 @@ use dsa_host_windows::vm::{
 
 #[test]
 fn fr28_the_hcs_document_has_a_network_adapter_on_the_vms_endpoint() {
-    use dsa_host_windows::vm::NetworkAdapter;
+    use pixel_host_windows::vm::NetworkAdapter;
     let mut vm = config();
     // Without an endpoint the VM has no network adapter at all.
     assert!(document(&vm)["VirtualMachine"]["Devices"]
@@ -54,20 +54,20 @@ const USER_SID: &str = "S-1-5-21-1004336348-1177238915-682003330-1001";
 
 fn config() -> AndroidVmConfig {
     AndroidVmConfig {
-        owner: "DSA".into(),
-        kernel: PathBuf::from(r"C:\Program Files\DSA\vm\kernel"),
+        owner: "Pixel".into(),
+        kernel: PathBuf::from(r"C:\Program Files\Pixel\vm\kernel"),
         initrd: None,
         kernel_cmdline: "androidboot.hardware=dsa".into(),
         memory_mb: 4097,
         processors: 4,
-        system_image: Some(PathBuf::from(r"C:\Program Files\DSA\vm\system.vhdx")),
-        data_disk: PathBuf::from(r"C:\Users\me\AppData\Local\DSA\data.vhdx"),
-        pstore_disk: Some(PathBuf::from(r"C:\Users\me\AppData\Local\DSA\pstore.vhd")),
+        system_image: Some(PathBuf::from(r"C:\Program Files\Pixel\vm\system.vhdx")),
+        data_disk: PathBuf::from(r"C:\Users\me\AppData\Local\Pixel\data.vhdx"),
+        pstore_disk: Some(PathBuf::from(r"C:\Users\me\AppData\Local\Pixel\pstore.vhd")),
         addon_disk: None,
         zram_disk: None,
         socket_sids: vec![USER_SID.into()],
         page_reporting_order: 5,
-        console_pipe: Some(r"\\.\pipe\dsa-console-dsa-android-S-1-5-21-1".into()),
+        console_pipe: Some(r"\\.\pipe\pixel-console-pixel-android-S-1-5-21-1".into()),
         image_version: Some("17.0.0-1".into()),
         hosting_process_name_suffix: None,
         fine_grained_memory: false,
@@ -82,7 +82,7 @@ fn config() -> AndroidVmConfig {
 
 #[test]
 fn pr7_the_hcs_document_shares_the_picture_section_read_only_with_the_guest() {
-    use dsa_host_windows::picture_region::{
+    use pixel_host_windows::picture_region::{
         hcs_section_name, picture_region, section_name, section_sddl,
     };
     let mut vm = config();
@@ -105,7 +105,7 @@ fn pr7_the_hcs_document_shares_the_picture_section_read_only_with_the_guest() {
     );
     assert_eq!(
         regions[0]["SectionName"],
-        format!(r"\BaseNamedObjects\DSA-VideoPictures-{USER_SID}")
+        format!(r"\BaseNamedObjects\Pixel-VideoPictures-{USER_SID}")
     );
     assert_eq!(regions[0]["StartOffset"], 0);
     assert_eq!(regions[0]["Length"], 64u64 << 20);
@@ -129,10 +129,10 @@ fn pr7_the_hcs_document_shares_the_picture_section_read_only_with_the_guest() {
 
 #[test]
 fn pr7_the_hcs_document_shares_the_graphics_memory_and_its_read_only_grants() {
-    use dsa_host_windows::graphics_region::{
+    use pixel_host_windows::graphics_region::{
         data_section_name, grants_section_name, graphics_region,
     };
-    use dsa_host_windows::picture_region::{hcs_section_name, picture_region};
+    use pixel_host_windows::picture_region::{hcs_section_name, picture_region};
     let mut vm = config();
     vm.graphics_region = graphics_region(Some(USER_SID), None);
     let region = vm.graphics_region.clone().expect("on by default");
@@ -153,11 +153,11 @@ fn pr7_the_hcs_document_shares_the_graphics_memory_and_its_read_only_grants() {
     // start the VM.
     assert_eq!(
         regions[0]["SectionName"],
-        format!(r"\BaseNamedObjects\DSA-GraphicsMemory-{USER_SID}")
+        format!(r"\BaseNamedObjects\Pixel-GraphicsMemory-{USER_SID}")
     );
     assert_eq!(
         regions[1]["SectionName"],
-        format!(r"\BaseNamedObjects\DSA-GraphicsGrants-{USER_SID}")
+        format!(r"\BaseNamedObjects\Pixel-GraphicsGrants-{USER_SID}")
     );
     // With the pictures' region too: all three, the pictures' first.
     vm.picture_region = picture_region(Some(USER_SID), None);
@@ -183,12 +183,12 @@ fn pr7_the_hcs_document_shares_the_graphics_memory_and_its_read_only_grants() {
 
 #[test]
 fn pr7_the_guest_address_of_the_picture_section_is_read_from_the_vms_properties() {
-    use dsa_host_windows::picture_region::{guest_address_from_properties, properties_query};
+    use pixel_host_windows::picture_region::{guest_address_from_properties, properties_query};
     let query: Value = serde_json::from_str(&properties_query()).unwrap();
     assert_eq!(query["PropertyTypes"][0], "SharedMemoryRegion");
-    let name = r"Global\DSA-VideoPictures-S-1-5-21-1";
+    let name = r"Global\Pixel-VideoPictures-S-1-5-21-1";
     let properties = format!(
-        r#"{{"Id":"dsa","SharedMemoryRegionInfo":[{{"SectionName":"Global\\other","GuestPhysicalAddress":1}},{{"SectionName":"{}","GuestPhysicalAddress":4429185024}}]}}"#,
+        r#"{{"Id":"pixel","SharedMemoryRegionInfo":[{{"SectionName":"Global\\other","GuestPhysicalAddress":1}},{{"SectionName":"{}","GuestPhysicalAddress":4429185024}}]}}"#,
         name.replace('\\', "\\\\")
     );
     assert_eq!(
@@ -200,7 +200,7 @@ fn pr7_the_guest_address_of_the_picture_section_is_read_from_the_vms_properties(
         None
     );
     // HCS reports the section under the kernel path the document named it by.
-    let reported = r#"{"SharedMemoryRegionInfo":[{"SectionName":"\\BaseNamedObjects\\DSA-VideoPictures-S-1-5-21-1","GuestPhysicalAddress":131072}]}"#;
+    let reported = r#"{"SharedMemoryRegionInfo":[{"SectionName":"\\BaseNamedObjects\\Pixel-VideoPictures-S-1-5-21-1","GuestPhysicalAddress":131072}]}"#;
     assert_eq!(guest_address_from_properties(reported, name), Some(131072));
     assert_eq!(guest_address_from_properties("not json", name), None);
     assert_eq!(guest_address_from_properties("{}", name), None);
@@ -208,12 +208,12 @@ fn pr7_the_guest_address_of_the_picture_section_is_read_from_the_vms_properties(
 
 #[test]
 fn pr7_the_graphics_sections_are_found_under_the_kernel_paths_hcs_reports() {
-    use dsa_host_windows::graphics_region::{data_section_name, grants_section_name};
-    use dsa_host_windows::picture_region::guest_address_from_properties;
+    use pixel_host_windows::graphics_region::{data_section_name, grants_section_name};
+    use pixel_host_windows::picture_region::guest_address_from_properties;
     let data = data_section_name(USER_SID);
     let grants = grants_section_name(USER_SID);
     let properties = format!(
-        r#"{{"SharedMemoryRegionInfo":[{{"SectionName":"\\BaseNamedObjects\\DSA-GraphicsMemory-{USER_SID}","GuestPhysicalAddress":131072}},{{"SectionName":"\\BaseNamedObjects\\DSA-GraphicsGrants-{USER_SID}","GuestPhysicalAddress":196608}}]}}"#
+        r#"{{"SharedMemoryRegionInfo":[{{"SectionName":"\\BaseNamedObjects\\Pixel-GraphicsMemory-{USER_SID}","GuestPhysicalAddress":131072}},{{"SectionName":"\\BaseNamedObjects\\Pixel-GraphicsGrants-{USER_SID}","GuestPhysicalAddress":196608}}]}}"#
     );
     assert_eq!(
         guest_address_from_properties(&properties, &data),
@@ -231,7 +231,7 @@ fn document(config: &AndroidVmConfig) -> Value {
         .expect("a valid configuration")
 }
 
-const BOOT_FOLDER: &str = r"C:\ProgramData\DSA\tmp\dsa-android-7-0";
+const BOOT_FOLDER: &str = r"C:\ProgramData\Pixel\tmp\pixel-android-7-0";
 
 /// An ARM64 VM's configuration: the kernel and the initrd in one boot folder, as the launcher
 /// lays them out.
@@ -325,7 +325,7 @@ fn fr27_an_arm64_vm_keeps_the_same_devices_memory_and_console_pipe() {
     }
     assert_eq!(
         arm["VirtualMachine"]["Devices"]["ComPorts"]["0"]["NamedPipe"],
-        r"\\.\pipe\dsa-console-dsa-android-S-1-5-21-1"
+        r"\\.\pipe\pixel-console-pixel-android-S-1-5-21-1"
     );
     assert_eq!(arm["VirtualMachine"]["StopOnReset"], true);
     assert_eq!(arm["SchemaVersion"]["Minor"], 3);
@@ -346,7 +346,7 @@ fn fr27_an_arm64_vm_without_an_initrd_names_none() {
 fn fr27_an_arm64_initrd_outside_the_kernels_folder_is_refused() {
     // The firmware reads only the boot folder, so it could not load the initrd.
     let mut outside = config();
-    outside.initrd = Some(PathBuf::from(r"C:\ProgramData\DSA\initrd.img"));
+    outside.initrd = Some(PathBuf::from(r"C:\ProgramData\Pixel\initrd.img"));
     let error = outside
         .to_hcs_document_for(GuestArch::Arm64)
         .unwrap_err()
@@ -360,7 +360,7 @@ fn fr27_an_arm64_initrd_outside_the_kernels_folder_is_refused() {
 fn fr2_the_vm_boots_its_kernel_directly_with_the_android_command_line() {
     let doc = document(&config());
     let kernel = &doc["VirtualMachine"]["Chipset"]["LinuxKernelDirect"];
-    assert_eq!(kernel["KernelFilePath"], r"C:\Program Files\DSA\vm\kernel");
+    assert_eq!(kernel["KernelFilePath"], r"C:\Program Files\Pixel\vm\kernel");
     assert!(
         kernel.get("InitRdPath").is_none(),
         "no initrd was configured"
@@ -488,11 +488,11 @@ fn nfr2_the_vm_memory_is_set_up_to_return_to_the_host() {
 fn fr2_the_system_image_is_read_only_and_the_data_disk_writable_and_sparse() {
     let doc = document(&config());
     let disks = &doc["VirtualMachine"]["Devices"]["Scsi"]["0"]["Attachments"];
-    assert_eq!(disks["0"]["Path"], r"C:\Program Files\DSA\vm\system.vhdx");
+    assert_eq!(disks["0"]["Path"], r"C:\Program Files\Pixel\vm\system.vhdx");
     assert_eq!(disks["0"]["ReadOnly"], true);
     assert_eq!(
         disks["1"]["Path"],
-        r"C:\Users\me\AppData\Local\DSA\data.vhdx"
+        r"C:\Users\me\AppData\Local\Pixel\data.vhdx"
     );
     assert_eq!(disks["1"]["ReadOnly"], false);
     assert_eq!(disks["1"]["AlwaysAllowSparseFiles"], true);
@@ -504,7 +504,7 @@ fn fr21_the_pstore_disk_is_attached_writable_after_the_other_disks() {
     let disks = &doc["VirtualMachine"]["Devices"]["Scsi"]["0"]["Attachments"];
     assert_eq!(
         disks["2"]["Path"],
-        r"C:\Users\me\AppData\Local\DSA\pstore.vhd"
+        r"C:\Users\me\AppData\Local\Pixel\pstore.vhd"
     );
     assert_eq!(disks["2"]["ReadOnly"], false);
     assert_eq!(disks["2"]["Type"], "VirtualDisk");
@@ -515,26 +515,26 @@ fn fr21_the_pstore_disk_is_attached_writable_after_the_other_disks() {
     let disks = &doc["VirtualMachine"]["Devices"]["Scsi"]["0"]["Attachments"];
     assert_eq!(
         disks["0"]["Path"],
-        r"C:\Users\me\AppData\Local\DSA\data.vhdx"
+        r"C:\Users\me\AppData\Local\Pixel\data.vhdx"
     );
     assert_eq!(
         disks["1"]["Path"],
-        r"C:\Users\me\AppData\Local\DSA\pstore.vhd"
+        r"C:\Users\me\AppData\Local\Pixel\pstore.vhd"
     );
 }
 
 #[test]
 fn nfr1_the_zram_backing_disk_is_attached_writable_after_every_other_disk() {
-    let zram = r"C:\ProgramData\DSA\users\S-1-5-21-1\zram-backing.vhd";
+    let zram = r"C:\ProgramData\Pixel\users\S-1-5-21-1\zram-backing.vhd";
     let mut vm = config();
-    vm.addon_disk = Some(PathBuf::from(r"C:\Users\me\AppData\Local\DSA\addons.vhd"));
+    vm.addon_disk = Some(PathBuf::from(r"C:\Users\me\AppData\Local\Pixel\addons.vhd"));
     vm.zram_disk = Some(PathBuf::from(zram));
     let doc = document(&vm);
     let disks = &doc["VirtualMachine"]["Devices"]["Scsi"]["0"]["Attachments"];
     // The disks before it keep their places: system, data, pstore, add-ons.
     assert_eq!(
         disks["3"]["Path"],
-        r"C:\Users\me\AppData\Local\DSA\addons.vhd"
+        r"C:\Users\me\AppData\Local\Pixel\addons.vhd"
     );
     assert_eq!(disks["4"]["Path"], zram);
     assert_eq!(disks["4"]["ReadOnly"], false);
@@ -552,22 +552,22 @@ fn nfr1_the_zram_backing_disk_is_attached_writable_after_every_other_disk() {
     vm.zram_disk = Some(PathBuf::from("zram-backing.vhd"));
     assert!(vm.to_hcs_document_for(GuestArch::X86_64).is_err());
     assert_eq!(
-        dsa_host_windows::paths::zram_disk_beside(std::path::Path::new(
-            r"D:\DSA\users\S-1\android.vhdx"
+        pixel_host_windows::paths::zram_disk_beside(std::path::Path::new(
+            r"D:\Pixel\users\S-1\android.vhdx"
         )),
-        PathBuf::from(r"D:\DSA\users\S-1\zram-backing.vhd")
+        PathBuf::from(r"D:\Pixel\users\S-1\zram-backing.vhd")
     );
 }
 
 #[test]
 fn fr32_the_addon_disk_is_attached_read_only_after_the_pstore_disk() {
     let mut with_addons = config();
-    with_addons.addon_disk = Some(PathBuf::from(r"C:\Users\me\AppData\Local\DSA\addons.vhd"));
+    with_addons.addon_disk = Some(PathBuf::from(r"C:\Users\me\AppData\Local\Pixel\addons.vhd"));
     let doc = document(&with_addons);
     let disks = &doc["VirtualMachine"]["Devices"]["Scsi"]["0"]["Attachments"];
     assert_eq!(
         disks["3"]["Path"],
-        r"C:\Users\me\AppData\Local\DSA\addons.vhd"
+        r"C:\Users\me\AppData\Local\Pixel\addons.vhd"
     );
     assert_eq!(disks["3"]["ReadOnly"], true);
     assert_eq!(disks["3"]["Type"], "VirtualDisk");
@@ -575,10 +575,10 @@ fn fr32_the_addon_disk_is_attached_read_only_after_the_pstore_disk() {
     let doc = document(&config());
     assert!(doc["VirtualMachine"]["Devices"]["Scsi"]["0"]["Attachments"]["3"].is_null());
     assert_eq!(
-        dsa_host_windows::paths::addon_disk_beside(std::path::Path::new(
-            r"C:\Users\me\AppData\Local\DSA\android.vhdx"
+        pixel_host_windows::paths::addon_disk_beside(std::path::Path::new(
+            r"C:\Users\me\AppData\Local\Pixel\android.vhdx"
         )),
-        PathBuf::from(r"C:\Users\me\AppData\Local\DSA\addons.vhd")
+        PathBuf::from(r"C:\Users\me\AppData\Local\Pixel\addons.vhd")
     );
 }
 
@@ -591,7 +591,7 @@ fn fr21_the_kernel_keeps_its_last_log_on_the_pstore_disk_not_in_ram() {
     assert!(
         cmdline.contains(&format!(
             "pstore_blk.blkdev=PARTUUID={}",
-            dsa_host_core::disk::pstore::PARTITION_UUID
+            pixel_host_core::disk::pstore::PARTITION_UUID
         )),
         "{cmdline}"
     );
@@ -642,11 +642,11 @@ fn fr3_default_bind_security_descriptor_grants_user_sid_bind_access() {
 #[test]
 fn fr2_an_initrd_is_passed_when_configured() {
     let mut with_initrd = config();
-    with_initrd.initrd = Some(PathBuf::from(r"C:\Program Files\DSA\vm\initrd.img"));
+    with_initrd.initrd = Some(PathBuf::from(r"C:\Program Files\Pixel\vm\initrd.img"));
     let doc = document(&with_initrd);
     assert_eq!(
         doc["VirtualMachine"]["Chipset"]["LinuxKernelDirect"]["InitRdPath"],
-        r"C:\Program Files\DSA\vm\initrd.img"
+        r"C:\Program Files\Pixel\vm\initrd.img"
     );
 }
 
@@ -691,7 +691,7 @@ fn fr2_the_runtime_id_is_read_from_the_vm_properties() {
     let id = "1c4f0e0a-6b2d-4a7e-9f3b-2d5c8e7a9b10";
     let expected: Guid = id.parse().unwrap();
     for document in [
-        format!(r#"{{"Id":"dsa","RuntimeId":"{id}","State":"Running"}}"#),
+        format!(r#"{{"Id":"pixel","RuntimeId":"{id}","State":"Running"}}"#),
         format!(r#"{{"RuntimeID":"{{{id}}}"}}"#),
     ] {
         assert_eq!(
@@ -710,7 +710,7 @@ fn fr2_the_guest_console_goes_to_a_named_pipe_on_the_first_serial_port() {
     let ports = &doc["VirtualMachine"]["Devices"]["ComPorts"];
     assert_eq!(
         ports,
-        &serde_json::json!({ "0": { "NamedPipe": r"\\.\pipe\dsa-console-dsa-android-S-1-5-21-1" } })
+        &serde_json::json!({ "0": { "NamedPipe": r"\\.\pipe\pixel-console-pixel-android-S-1-5-21-1" } })
     );
     let cmdline = doc["VirtualMachine"]["Chipset"]["LinuxKernelDirect"]["KernelCmdLine"]
         .as_str()
@@ -727,10 +727,10 @@ fn fr2_the_guest_console_goes_to_a_named_pipe_on_the_first_serial_port() {
 
 #[test]
 fn fr2_each_vm_has_its_own_console_pipe() {
-    use dsa_host_windows::vm::console_pipe_path;
+    use pixel_host_windows::vm::console_pipe_path;
     assert_eq!(
-        console_pipe_path("dsa-android-S-1-5-21-1-2-3-1001"),
-        r"\\.\pipe\dsa-console-dsa-android-S-1-5-21-1-2-3-1001"
+        console_pipe_path("pixel-android-S-1-5-21-1-2-3-1001"),
+        r"\\.\pipe\pixel-console-pixel-android-S-1-5-21-1-2-3-1001"
     );
     assert_ne!(console_pipe_path("a"), console_pipe_path("b"));
 }
@@ -762,12 +762,12 @@ fn fr2_a_console_pipe_that_is_not_a_local_pipe_is_refused() {
 }
 
 #[test]
-fn the_memory_process_is_named_vmmem_dsa_when_a_suffix_is_set() {
+fn the_memory_process_is_named_vmmem_pixel_when_a_suffix_is_set() {
     let mut config = config();
     config.hosting_process_name_suffix = Some(HOSTING_PROCESS_NAME_SUFFIX.into());
     let doc = document(&config);
     let memory = &doc["VirtualMachine"]["ComputeTopology"]["Memory"];
-    assert_eq!(memory["HostingProcessNameSuffix"], "DSA");
+    assert_eq!(memory["HostingProcessNameSuffix"], "Pixel");
 }
 
 #[test]
@@ -829,15 +829,15 @@ fn nfr2_the_guest_kernel_sets_little_memory_aside_at_boot() {
     }
 }
 
-fn direct_mapped(addon_bytes: Option<u64>) -> dsa_host_windows::vm::DirectMapped {
-    dsa_host_windows::vm::DirectMapped {
-        system_disk: PathBuf::from(r"C:\ProgramData\DSA\direct-mapped\17.0.0-1.vhd"),
+fn direct_mapped(addon_bytes: Option<u64>) -> pixel_host_windows::vm::DirectMapped {
+    pixel_host_windows::vm::DirectMapped {
+        system_disk: PathBuf::from(r"C:\ProgramData\Pixel\direct-mapped\17.0.0-1.vhd"),
         system_bytes: 1800 << 20,
         addon_bytes,
-        support: dsa_host_core::direct_mapped::ImageSupport {
+        support: pixel_host_core::direct_mapped::ImageSupport {
             fstab_suffix: "dsa_dax".into(),
-            system_disk: dsa_host_core::direct_mapped_disk::SystemDisk {
-                format: dsa_host_core::direct_mapped_disk::FORMAT,
+            system_disk: pixel_host_core::direct_mapped_disk::SystemDisk {
+                format: pixel_host_core::direct_mapped_disk::FORMAT,
                 bytes: 1800 << 20,
                 sha256: "ab".repeat(32),
                 super_bytes: 1600 << 20,
@@ -850,9 +850,9 @@ fn direct_mapped(addon_bytes: Option<u64>) -> dsa_host_windows::vm::DirectMapped
 #[test]
 fn nfr1_a_direct_mapped_vm_maps_its_read_only_disks_as_persistent_memory() {
     let mut vm = config();
-    vm.addon_disk = Some(PathBuf::from(r"C:\Users\me\AppData\Local\DSA\addons.vhd"));
+    vm.addon_disk = Some(PathBuf::from(r"C:\Users\me\AppData\Local\Pixel\addons.vhd"));
     vm.kernel_cmdline =
-        "androidboot.boot_devices=vmbus androidboot.fstab_suffix=dsa androidboot.hardware=dsa"
+        "androidboot.boot_devices=vmbus androidboot.fstab_suffix=pixel androidboot.hardware=dsa"
             .into();
     vm.direct_mapped = Some(direct_mapped(Some(300 << 20)));
     let doc = document(&vm);
@@ -862,11 +862,11 @@ fn nfr1_a_direct_mapped_vm_maps_its_read_only_disks_as_persistent_memory() {
     let pmem = &devices["VirtualPMem"];
     assert_eq!(
         pmem["Devices"]["0"]["HostPath"],
-        r"C:\ProgramData\DSA\direct-mapped\17.0.0-1.vhd"
+        r"C:\ProgramData\Pixel\direct-mapped\17.0.0-1.vhd"
     );
     assert_eq!(
         pmem["Devices"]["1"]["HostPath"],
-        r"C:\Users\me\AppData\Local\DSA\addons.vhd"
+        r"C:\Users\me\AppData\Local\Pixel\addons.vhd"
     );
     for device in ["0", "1"] {
         assert_eq!(pmem["Devices"][device]["ReadOnly"], true, "{device}");
@@ -886,8 +886,8 @@ fn nfr1_a_direct_mapped_vm_maps_its_read_only_disks_as_persistent_memory() {
     assert_eq!(
         paths,
         [
-            r"C:\Users\me\AppData\Local\DSA\data.vhdx",
-            r"C:\Users\me\AppData\Local\DSA\pstore.vhd"
+            r"C:\Users\me\AppData\Local\Pixel\data.vhdx",
+            r"C:\Users\me\AppData\Local\Pixel\pstore.vhd"
         ]
     );
     assert_eq!(disks["0"]["ReadOnly"], false);
@@ -909,16 +909,16 @@ fn nfr1_a_direct_mapped_vm_maps_its_read_only_disks_as_persistent_memory() {
 #[test]
 fn nfr1_without_the_direct_mapped_mode_the_disks_stay_on_scsi() {
     let mut vm = config();
-    vm.addon_disk = Some(PathBuf::from(r"C:\Users\me\AppData\Local\DSA\addons.vhd"));
+    vm.addon_disk = Some(PathBuf::from(r"C:\Users\me\AppData\Local\Pixel\addons.vhd"));
     let doc = document(&vm);
     assert!(doc["VirtualMachine"]["Devices"]
         .get("VirtualPMem")
         .is_none());
     let disks = &doc["VirtualMachine"]["Devices"]["Scsi"]["0"]["Attachments"];
-    assert_eq!(disks["0"]["Path"], r"C:\Program Files\DSA\vm\system.vhdx");
+    assert_eq!(disks["0"]["Path"], r"C:\Program Files\Pixel\vm\system.vhdx");
     assert_eq!(
         disks["3"]["Path"],
-        r"C:\Users\me\AppData\Local\DSA\addons.vhd"
+        r"C:\Users\me\AppData\Local\Pixel\addons.vhd"
     );
     assert!(!vm
         .full_kernel_cmdline_for(GuestArch::X86_64)
@@ -932,7 +932,7 @@ fn nfr1_without_the_direct_mapped_mode_the_disks_stay_on_scsi() {
     let disks = &doc["VirtualMachine"]["Devices"]["Scsi"]["0"]["Attachments"];
     assert_eq!(
         disks["2"]["Path"],
-        r"C:\Users\me\AppData\Local\DSA\addons.vhd"
+        r"C:\Users\me\AppData\Local\Pixel\addons.vhd"
     );
 }
 
@@ -958,27 +958,27 @@ fn nfr1_a_direct_mapped_vm_that_could_not_map_its_disks_is_refused() {
 
 #[test]
 fn nfr1_the_mapped_disks_views_are_named_as_windows_names_them() {
-    use dsa_host_windows::mapped_pages::{device_path, drive_of};
+    use pixel_host_windows::mapped_pages::{device_path, drive_of};
     let volume = r"\Device\HarddiskVolume3";
     assert_eq!(
-        device_path(r"C:\ProgramData\DSA\direct-mapped", volume).as_deref(),
-        Some(r"\Device\HarddiskVolume3\ProgramData\DSA\direct-mapped")
+        device_path(r"C:\ProgramData\Pixel\direct-mapped", volume).as_deref(),
+        Some(r"\Device\HarddiskVolume3\ProgramData\Pixel\direct-mapped")
     );
     assert_eq!(
         device_path(
-            r"\\?\C:\ProgramData\DSA\users\S-1-5-21-1\addons.vhd\",
+            r"\\?\C:\ProgramData\Pixel\users\S-1-5-21-1\addons.vhd\",
             volume
         )
         .as_deref(),
-        Some(r"\Device\HarddiskVolume3\ProgramData\DSA\users\S-1-5-21-1\addons.vhd")
+        Some(r"\Device\HarddiskVolume3\ProgramData\Pixel\users\S-1-5-21-1\addons.vhd")
     );
     assert_eq!(
-        device_path("C:/ProgramData/DSA", volume).as_deref(),
-        Some(r"\Device\HarddiskVolume3\ProgramData\DSA")
+        device_path("C:/ProgramData/Pixel", volume).as_deref(),
+        Some(r"\Device\HarddiskVolume3\ProgramData\Pixel")
     );
     assert_eq!(device_path(r"\\server\share\x.vhd", volume), None);
     assert_eq!(
-        drive_of(std::path::Path::new(r"c:\ProgramData\DSA")).as_deref(),
+        drive_of(std::path::Path::new(r"c:\ProgramData\Pixel")).as_deref(),
         Some("C:")
     );
     assert_eq!(drive_of(std::path::Path::new(r"\\server\share")), None);
@@ -986,26 +986,26 @@ fn nfr1_the_mapped_disks_views_are_named_as_windows_names_them() {
 
 #[test]
 fn nfr1_only_the_views_of_the_mapped_disks_are_given_back() {
-    use dsa_host_windows::mapped_pages::is_within;
-    let folder = r"\Device\HarddiskVolume3\ProgramData\DSA\direct-mapped";
-    let addons = r"\Device\HarddiskVolume3\ProgramData\DSA\users\S-1-5-21-1\addons.vhd";
+    use pixel_host_windows::mapped_pages::is_within;
+    let folder = r"\Device\HarddiskVolume3\ProgramData\Pixel\direct-mapped";
+    let addons = r"\Device\HarddiskVolume3\ProgramData\Pixel\users\S-1-5-21-1\addons.vhd";
     // As the VM's memory process names its view of the system disk.
     let system =
-        r"\Device\HarddiskVolume3\ProgramData\DSA\direct-mapped\17.0.0-16373615-15-dev.14.vhd";
+        r"\Device\HarddiskVolume3\ProgramData\Pixel\direct-mapped\17.0.0-16373615-15-dev.14.vhd";
     assert!(is_within(system, folder));
     assert!(is_within(&system.to_ascii_uppercase(), folder));
     assert!(is_within(addons, addons));
     // A folder that starts with the same name, another user's disk, another volume.
     assert!(!is_within(
-        r"\Device\HarddiskVolume3\ProgramData\DSA\direct-mapped-old\a.vhd",
+        r"\Device\HarddiskVolume3\ProgramData\Pixel\direct-mapped-old\a.vhd",
         folder
     ));
     assert!(!is_within(
-        r"\Device\HarddiskVolume3\ProgramData\DSA\users\S-1-5-21-2\addons.vhd",
+        r"\Device\HarddiskVolume3\ProgramData\Pixel\users\S-1-5-21-2\addons.vhd",
         addons
     ));
     assert!(!is_within(
-        r"\Device\HarddiskVolume4\ProgramData\DSA\direct-mapped\a.vhd",
+        r"\Device\HarddiskVolume4\ProgramData\Pixel\direct-mapped\a.vhd",
         folder
     ));
 }
@@ -1014,9 +1014,9 @@ fn nfr1_only_the_views_of_the_mapped_disks_are_given_back() {
 fn fr2_a_windows_10_host_gets_a_document_with_schema_2_3_settings_only() {
     let mut config = config();
     config.picture_region =
-        dsa_host_windows::picture_region::picture_region(Some("S-1-5-21-1-2-3-1001"), None);
+        pixel_host_windows::picture_region::picture_region(Some("S-1-5-21-1-2-3-1001"), None);
     config.graphics_region =
-        dsa_host_windows::graphics_region::graphics_region(Some("S-1-5-21-1-2-3-1001"), None);
+        pixel_host_windows::graphics_region::graphics_region(Some("S-1-5-21-1-2-3-1001"), None);
     for (build, ubr) in [(19041, 1), (19044, 6456), (19045, 3392)] {
         let mut fitted = config.clone();
         assert!(fitted.fit_to_build(build, ubr));
@@ -1053,7 +1053,7 @@ fn pr3_without_gpu_paravirtualization_the_vm_has_no_gpu_settings() {
 fn fr2_a_newer_host_keeps_sparse_disks_and_shared_memory() {
     let mut config = config();
     config.graphics_region =
-        dsa_host_windows::graphics_region::graphics_region(Some("S-1-5-21-1-2-3-1001"), None);
+        pixel_host_windows::graphics_region::graphics_region(Some("S-1-5-21-1-2-3-1001"), None);
     assert!(!config.fit_to_build(26100, 1));
     let doc = document(&config);
     let vm = &doc["VirtualMachine"];
@@ -1070,7 +1070,7 @@ fn fr2_a_newer_host_keeps_sparse_disks_and_shared_memory() {
 
 #[test]
 fn pr3_gpu_paravirtualization_widens_the_high_mmio_window_and_tells_the_guest() {
-    use dsa_host_windows::vm::{GPU_HIGH_MMIO_GAP_MB, GPU_PARAVIRTUALIZATION_CMDLINE};
+    use pixel_host_windows::vm::{GPU_HIGH_MMIO_GAP_MB, GPU_PARAVIRTUALIZATION_CMDLINE};
     for (arch, mut config) in [
         (GuestArch::X86_64, config()),
         (GuestArch::Arm64, arm64_config()),
@@ -1138,7 +1138,7 @@ fn fr2_the_sparse_disk_setting_and_shared_memory_follow_the_build() {
 
 #[test]
 fn pr3_the_gpu_assignment_request_gives_the_vm_every_host_gpu() {
-    use dsa_host_windows::vm::{gpu_assignment_request, GPU_RESOURCE_PATH};
+    use pixel_host_windows::vm::{gpu_assignment_request, GPU_RESOURCE_PATH};
     let request: Value = serde_json::from_str(&gpu_assignment_request()).unwrap();
     assert_eq!(
         request["ResourcePath"],
@@ -1158,7 +1158,7 @@ fn pr3_the_gpu_assignment_request_gives_the_vm_every_host_gpu() {
 const HYPER_V_NOT_INSTALLED: &str = "HcsCreateComputeSystem failed (HRESULT 0x80370102): \
     {\"Error\":-2143878910,\"ErrorMessage\":\"The virtual machine could not be started because \
     a required feature is not installed.\",\"ErrorEvents\":[{\"Message\":\"Cannot create system \
-    'dsa-android' since Hyper-V is not installed on the host.\"}]}";
+    'pixel-android' since Hyper-V is not installed on the host.\"}]}";
 
 /// Runs [`start_dropping_shared_memory`] with the regions given, on a host that answers each
 /// attempt from `answers` in turn. Returns the attempts made, the log, and the result.
@@ -1167,15 +1167,15 @@ fn start_against(
     pictures: bool,
     answers: &[Result<(), &str>],
 ) -> (
-    Vec<dsa_host_windows::vm::StartAttempt>,
+    Vec<pixel_host_windows::vm::StartAttempt>,
     Vec<String>,
     Result<(), String>,
 ) {
-    use dsa_host_windows::vm::start_dropping_shared_memory;
+    use pixel_host_windows::vm::start_dropping_shared_memory;
     let mut attempts = Vec::new();
     let mut log = Vec::new();
     let result = start_dropping_shared_memory(
-        "dsa-android-test",
+        "pixel-android-test",
         graphics,
         pictures,
         &mut |attempt| {
@@ -1190,8 +1190,8 @@ fn start_against(
 
 #[test]
 fn fr14_a_vm_the_host_refuses_on_every_attempt_is_logged_and_keeps_its_first_and_last_reason() {
-    use dsa_host_core::start_failure::virtualization_off;
-    use dsa_host_windows::vm::StartAttempt;
+    use pixel_host_core::start_failure::virtualization_off;
+    use pixel_host_windows::vm::StartAttempt;
     // #1065: refused with the memory shared for graphics, without it, and without the memory
     // for decoded video pictures. 1.0.0 logged only the first two.
     let refused = Err(HYPER_V_NOT_INSTALLED);
@@ -1213,7 +1213,7 @@ fn fr14_a_vm_the_host_refuses_on_every_attempt_is_logged_and_keeps_its_first_and
     assert!(log[1].contains("decoded video pictures") && log[1].contains("0x80370102"));
     assert_eq!(
         log[2],
-        format!("dsa-android-test: Android did not start ({HYPER_V_NOT_INSTALLED})")
+        format!("pixel-android-test: Android did not start ({HYPER_V_NOT_INSTALLED})")
     );
     let why = result.unwrap_err();
     assert!(why.starts_with(HYPER_V_NOT_INSTALLED), "{why}");

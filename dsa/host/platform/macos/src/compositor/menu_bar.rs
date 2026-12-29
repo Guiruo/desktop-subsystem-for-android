@@ -70,7 +70,7 @@ fn target_class() -> Result<&'static AnyClass, String> {
     CLASS
         .get_or_init(|| unsafe {
             let superclass = class(c"NSObject")?;
-            let mut builder = ClassBuilder::new(c"DSAWindowMenuTarget", superclass)
+            let mut builder = ClassBuilder::new(c"PixelWindowMenuTarget", superclass)
                 .ok_or("the window menu's target class is already defined")?;
             builder.add_method(
                 sel!(chooseAndroidItem:),
@@ -267,7 +267,7 @@ pub fn set_new_window(new_window: bool) {
                     let _: () = msg_send![menu, insertItem: &*item, atIndex: at];
                 }
                 Ok(_) => {}
-                Err(why) => eprintln!("dsa-app-window: {why}"),
+                Err(why) => eprintln!("pixel-app-window: {why}"),
             }
         }
     });
@@ -312,7 +312,7 @@ pub fn pop_up(view: &AnyObject, event: *mut AnyObject) {
                 forView: view
             ];
         },
-        Some(Err(why)) => eprintln!("dsa-app-window: the window's menu did not open: {why}"),
+        Some(Err(why)) => eprintln!("pixel-app-window: the window's menu did not open: {why}"),
         None => {}
     }
 }

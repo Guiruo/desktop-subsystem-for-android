@@ -27,7 +27,7 @@ use std::time::{Duration, Instant, SystemTime};
 pub const TAG: &str = "resize-trace";
 
 /// The environment variable that turns on the per-stage lines: any value but empty or `0`.
-pub const DETAIL_ENV: &str = "DSA_RESIZE_TRACE";
+pub const DETAIL_ENV: &str = "PIXEL_RESIZE_TRACE";
 
 /// The shortest gap between two summary lines of one task.
 pub const SUMMARY_INTERVAL: Duration = Duration::from_millis(500);

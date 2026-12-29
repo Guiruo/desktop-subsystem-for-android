@@ -5,7 +5,7 @@
 
 Usage: uv run .github/scripts/readme/android-timeline.py [--today YYYY-MM-DD]
 
-Each Android major gets a row: a thin line from its release, and a solid band while DSA
+Each Android major gets a row: a thin line from its release, and a solid band while Pixel
 supports it, which ends when the second newer major ships. The picture follows GitHub's
 light or dark theme through prefers-color-scheme inside the SVG.
 """
@@ -36,14 +36,14 @@ def load(today_override):
     by_major = {r["major"]: r for r in rows}
     for r in rows:
         later = by_major.get(r["major"] + 2)
-        r["dsa_end"] = later["released"] if later else None
+        r["pixel_end"] = later["released"] if later else None
         r["end_expected"] = bool(later and later.get("expected"))
     return today, rows
 
 
 def svg(today, rows):
     start = dt.date(min(r["released"] for r in rows).year, 1, 1)
-    last = max([r["dsa_end"] or r["released"] for r in rows] + [today])
+    last = max([r["pixel_end"] or r["released"] for r in rows] + [today])
     end = dt.date(last.year + 1, 1, 1)
     span = (end - start).days
     plot = WIDTH - LEFT - RIGHT
@@ -55,7 +55,7 @@ def svg(today, rows):
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" '
         f'viewBox="0 0 {WIDTH} {height}" role="img" aria-labelledby="t">',
-        "<title id=\"t\">Android versions DSA supports, by date</title>",
+        "<title id=\"t\">Android versions Pixel supports, by date</title>",
         "<style>",
         ":root{--fg:#0b2e40;--muted:#5b7380;--grid:#d5e3e8;--band:#2fbf71;"
         "--band-x:#a8e8c4;--line:#1a5873;--today:#e5484d;--bg:#ffffff}",
@@ -85,12 +85,12 @@ def svg(today, rows):
                    f'stroke="var(--grid)" stroke-width="2"{dash}/>')
         out.append(f'<circle cx="{rx:.1f}" cy="{cy:.1f}" r="5" fill="var(--bg)" '
                    f'stroke="var(--line)" stroke-width="2"{dash}/>')
-        if "dsa_start" in r:
-            sx = x(r["dsa_start"])
-            ex = x(r["dsa_end"] or end)
+        if "pixel_start" in r:
+            sx = x(r["pixel_start"])
+            ex = x(r["pixel_end"] or end)
             out.append(f'<rect x="{sx:.1f}" y="{cy - BAR / 2:.1f}" width="{ex - sx:.1f}" '
                        f'height="{BAR}" rx="{BAR / 2}" fill="var(--band)"/>')
-            if r["end_expected"] or r["dsa_end"] is None:
+            if r["end_expected"] or r["pixel_end"] is None:
                 fade = min(60.0, ex - sx)
                 out.append(f'<rect x="{ex - fade:.1f}" y="{cy - BAR / 2:.1f}" '
                            f'width="{fade:.1f}" height="{BAR}" rx="{BAR / 2}" '
@@ -113,7 +113,7 @@ def svg(today, rows):
         f'<circle cx="{LEFT + 6}" cy="{ly - 4}" r="5" fill="none" stroke="var(--line)" stroke-width="2"/>',
         f'<text x="{LEFT + 16}" y="{ly}" class="m">Android release</text>',
         f'<rect x="{LEFT + 130}" y="{ly - 10}" width="28" height="12" rx="6" fill="var(--band)"/>',
-        f'<text x="{LEFT + 164}" y="{ly}" class="m">supported by DSA</text>',
+        f'<text x="{LEFT + 164}" y="{ly}" class="m">supported by Pixel</text>',
         f'<line x1="{LEFT + 290}" y1="{ly - 4}" x2="{LEFT + 318}" y2="{ly - 4}" '
         f'stroke="var(--grid)" stroke-width="2" stroke-dasharray="4 4"/>',
         f'<text x="{LEFT + 324}" y="{ly}" class="m">expected date</text>',

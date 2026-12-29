@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Pixel @VERSION@ -->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>io.github.guiruo.pixel.wm</string>
+	<key>AssociatedBundleIdentifiers</key>
+	<array>
+		<string>org.guiruo.pixel</string>
+	</array>
+	<key>BundleProgram</key>
+	<string>Contents/Helpers/Pixel Window Manager.app/Contents/MacOS/pixel-wm</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>pixel-wm</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<dict>
+		<key>SuccessfulExit</key>
+		<false/>
+	</dict>
+	<key>LimitLoadToSessionType</key>
+	<string>Aqua</string>
+	<key>ProcessType</key>
+	<string>Interactive</string>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PIXEL_AGENT_LOG</key>
+		<string>pixel-wm.log</string>
+	</dict>
+	<key>MachServices</key>
+	<dict>
+		<key>io.github.guiruo.pixel.wm</key>
+		<true/>
+	</dict>
+</dict>
+</plist>

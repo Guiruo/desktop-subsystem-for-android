@@ -8,9 +8,9 @@ use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use dsa_transport::local::{LocalListener, Peer};
-use dsa_transport::stream::{accept_with_timeout, FramedConnection, StreamSocket};
-use dsa_transport::{Connection, Connector, TransportError};
+use pixel_transport::local::{LocalListener, Peer};
+use pixel_transport::stream::{accept_with_timeout, FramedConnection, StreamSocket};
+use pixel_transport::{Connection, Connector, TransportError};
 
 struct Socket(UnixStream);
 

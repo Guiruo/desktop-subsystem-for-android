@@ -55,7 +55,7 @@ use crate::erofs::Stream;
 
 /// The partition's name in the partition table, which the guest finds it by
 /// (`/dev/block/by-name/dsa_addons`). Android makes a by-name link for the partitions of every
-/// disk, so the name is DSA's own and never one of Android's.
+/// disk, so the name is Pixel's own and never one of Android's.
 pub const PARTITION_NAME: &str = "dsa_addons";
 /// The partition's UUID.
 pub const PARTITION_UUID: &str = "8d1c4e7a-3b52-4f19-a6e0-5c2b9d7f4e13";
@@ -139,7 +139,7 @@ fn records_path(disk: &Path) -> PathBuf {
 }
 
 /// The digests recorded for the disk file `disk`: `None` when it has no record, as a disk an
-/// earlier DSA wrote has not. One line per image, `<file name> <hex digest>`.
+/// earlier Pixel wrote has not. One line per image, `<file name> <hex digest>`.
 fn read_records(disk: &Path) -> io::Result<Option<BTreeMap<Addon, Sha256>>> {
     let text = match fs::read_to_string(records_path(disk)) {
         Ok(text) => text,
@@ -264,7 +264,7 @@ pub enum Format {
 }
 
 /// The `androidboot.dsa.<key>` line that says where an add-on's image is for one boot: on the
-/// add-on disk (`disk`), or, until the host has moved it there, where a DSA from before the
+/// add-on disk (`disk`), or, until the host has moved it there, where a Pixel from before the
 /// add-on disk kept it in `/data` (`data`).
 pub fn image_bootconfig(key: &str, on_disk: bool) -> String {
     let place = if on_disk { "disk" } else { "data" };
@@ -547,10 +547,10 @@ impl AddonDisk {
         })
     }
 
-    /// Takes over a disk an earlier DSA kept elsewhere, read from `source`, as this disk
+    /// Takes over a disk an earlier Pixel kept elsewhere, read from `source`, as this disk
     /// (`pending` false) or as the pending one. The copy is checked as every disk is read, so
     /// one that is not an add-on disk this host would write is refused, and nothing is put in
-    /// place. An earlier DSA kept no digests, so the digests of the images as they are now are
+    /// place. An earlier Pixel kept no digests, so the digests of the images as they are now are
     /// recorded. A disk already at the place is never replaced. Returns the add-ons it holds.
     pub fn take_over(&self, source: &mut dyn Read, pending: bool) -> Result<Vec<Addon>, String> {
         let _change = lock();
@@ -594,7 +594,7 @@ impl AddonDisk {
     }
 
     /// Checks the images on the disk in place against their digests, once for each version of
-    /// the file. A disk an earlier DSA wrote has no digests: those of its images as they are
+    /// the file. A disk an earlier Pixel wrote has no digests: those of its images as they are
     /// now are recorded. Returns the add-ons whose images are intact, and those that are not,
     /// with why.
     fn check(&self, entries: &[Entry]) -> (Vec<Addon>, Vec<(Addon, String)>) {
@@ -663,7 +663,7 @@ impl AddonDisk {
         if records.is_none() {
             match write_records(&self.path, &found) {
                 Ok(()) => eprintln!(
-                    "add-ons: the add-on disk {} came from an earlier DSA without digests; the \
+                    "add-ons: the add-on disk {} came from an earlier Pixel without digests; the \
                      digests of its images are recorded now",
                     self.path.display()
                 ),
@@ -790,7 +790,7 @@ impl AddonDisk {
 
     /// Whether the disk in place can be persistent memory in the host's direct-mapped mode: a
     /// whole number of 2 MiB, with a partition over each image it holds. A disk written by a
-    /// DSA from before the mode has neither.
+    /// Pixel from before the mode has neither.
     pub fn is_mappable(&self) -> bool {
         let _change = lock();
         is_mappable(&self.path, self.format)
@@ -822,7 +822,7 @@ impl AddonDisk {
     }
 
     /// Removes the disk, the pending one and any half-written one, with their digests, as
-    /// removing DSA does.
+    /// removing Pixel does.
     pub fn delete(&self) {
         let _change = lock();
         for path in [self.path.clone(), self.pending_path(), self.partial_path()] {
@@ -926,7 +926,7 @@ fn write_disk(
 
 /// Copies the image `entry` from the disk at `from` into `stream`. With `records`, the digests
 /// recorded for that disk, the image must have the one recorded for it, so an image that
-/// changed since it was installed is not carried onto a new disk; a disk an earlier DSA wrote
+/// changed since it was installed is not carried onto a new disk; a disk an earlier Pixel wrote
 /// has no record.
 fn copy_kept<W: Write + Seek>(
     stream: &mut Stream<W>,
@@ -1129,7 +1129,7 @@ fn vhd_footer(disk_bytes: u64) -> [u8; FOOTER_BYTES as usize] {
     f[8..12].copy_from_slice(&2u32.to_be_bytes());
     f[12..16].copy_from_slice(&0x0001_0000u32.to_be_bytes());
     f[16..24].copy_from_slice(&u64::MAX.to_be_bytes());
-    f[28..32].copy_from_slice(b"dsa ");
+    f[28..32].copy_from_slice(b"pixel ");
     f[32..36].copy_from_slice(&0x0001_0000u32.to_be_bytes());
     f[36..40].copy_from_slice(b"Wi2k");
     f[40..48].copy_from_slice(&disk_bytes.to_be_bytes());
@@ -1442,7 +1442,7 @@ mod tests {
 
     fn scratch(name: &str) -> PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("dsa-addon-disk-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("pixel-addon-disk-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir
@@ -1859,7 +1859,7 @@ mod tests {
         install(&disk, Addon::Gapps, &gapps).unwrap();
         disk.prepare_for_boot();
         assert!(disk.is_mappable());
-        // As an older DSA wrote it: no partition over the image.
+        // As an older Pixel wrote it: no partition over the image.
         let mut bytes = fs::read(disk.path()).unwrap();
         let sectors = bytes.len() as u64 / SECTOR;
         let (first, last, _) = partition(&bytes, 0);

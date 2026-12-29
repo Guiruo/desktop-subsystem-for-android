@@ -2,9 +2,9 @@
 //! Core Graphics on the splash background of the user's appearance, until the app's own window
 //! opens; then it fades out over it.
 //!
-//! What each frame shows, and when one is due, is `dsa_host_core::compositor::boot_animation`,
+//! What each frame shows, and when one is due, is `pixel_host_core::compositor::boot_animation`,
 //! shared with every host; the fade and the window's size are
-//! `dsa_host_core::compositor::boot_splash`. This only draws core's commands: a flipped view
+//! `pixel_host_core::compositor::boot_splash`. This only draws core's commands: a flipped view
 //! (y downwards, as core's commands are) whose `drawRect:` draws the frame for now, and a
 //! timer on the main run loop that asks for the next one while the window can be seen. With
 //! "Reduce motion" on, the first frame stands still, no timer runs and the window goes at once.
@@ -14,9 +14,9 @@ use std::cell::RefCell;
 use std::sync::OnceLock;
 use std::time::Instant;
 
-use dsa_host_core::compositor::boot_animation::{self, BootAnimation, Frame, FrameStats};
-use dsa_host_core::compositor::boot_splash;
-use dsa_host_core::compositor::splash;
+use pixel_host_core::compositor::boot_animation::{self, BootAnimation, Frame, FrameStats};
+use pixel_host_core::compositor::boot_splash;
+use pixel_host_core::compositor::splash;
 use objc2::encode::{Encoding, RefEncode};
 use objc2::msg_send;
 use objc2::rc::{Allocated, Retained};
@@ -114,7 +114,7 @@ fn view_class() -> Result<&'static AnyClass, String> {
     static CLASS: OnceLock<Result<&'static AnyClass, String>> = OnceLock::new();
     CLASS
         .get_or_init(|| unsafe {
-            let mut builder = ClassBuilder::new(c"DSABootAnimationView", class(c"NSView")?)
+            let mut builder = ClassBuilder::new(c"PixelBootAnimationView", class(c"NSView")?)
                 .ok_or("the boot animation's view class is already defined")?;
             builder.add_method(
                 sel!(drawRect:),
@@ -318,7 +318,7 @@ unsafe fn paint(c: CGContextRef, scale: f64, frame: &Frame) {
 pub fn show(title: &str) {
     // SAFETY: AppKit calls on the main thread, on objects this keeps alive.
     if let Err(why) = unsafe { open(title) } {
-        eprintln!("dsa-app-window: the starting window could not be shown: {why}");
+        eprintln!("pixel-app-window: the starting window could not be shown: {why}");
     }
 }
 
@@ -351,7 +351,7 @@ unsafe fn open(title: &str) -> Result<(), String> {
     let view = view.ok_or("AppKit could not make the starting window's view")?;
     let _: () = msg_send![&*window, setContentView: &*view];
     // Screen readers hear what the window waits for; nothing of it is drawn.
-    let label = ns_string(dsa_host_core::ui_text::caption::starting_android(
+    let label = ns_string(pixel_host_core::ui_text::caption::starting_android(
         crate::ui_language::current(),
     ));
     let _: () = msg_send![&*view, setAccessibilityLabel: &*label];
@@ -361,7 +361,7 @@ unsafe fn open(title: &str) -> Result<(), String> {
         Ok(animation) => Some(animation),
         Err(why) => {
             eprintln!(
-                "dsa-app-window: boot animation: not shown, the embedded file is wrong: {why}"
+                "pixel-app-window: boot animation: not shown, the embedded file is wrong: {why}"
             );
             None
         }
@@ -386,7 +386,7 @@ unsafe fn open(title: &str) -> Result<(), String> {
         None => std::ptr::null_mut(),
     };
     eprintln!(
-        "dsa-app-window: {}",
+        "pixel-app-window: {}",
         FrameStats::shown_line(size, dpi, dark, reduce, interval)
     );
     // Kept before the window is ordered in, so its first drawRect: finds it.
@@ -420,7 +420,7 @@ pub fn dismiss() {
         return;
     };
     eprintln!(
-        "dsa-app-window: {}",
+        "pixel-app-window: {}",
         shown
             .stats
             .faded_line(shown.size, shown.dpi, shown.started.elapsed())

@@ -1,7 +1,7 @@
 //! The users the service acts for: their accounts, and running programs and making files as
 //! them.
 //!
-//! The service runs as root, as the one system service every user's `dsa` talks to, so it can
+//! The service runs as root, as the one system service every user's `pixel` talks to, so it can
 //! serve the vsock ports every guest shares and make each user's network. Everything that
 //! belongs to a user runs as that user: their VM's crosvm and passt, with only the rights the
 //! user has, and the files in their home are theirs.

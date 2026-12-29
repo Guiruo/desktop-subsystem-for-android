@@ -1,11 +1,11 @@
-//! Where an app's full screen shows, on the Apps page of DSA Settings for Linux, without a
-//! display: the choice for every app and each app's own, as read from and sent to `dsa`.
+//! Where an app's full screen shows, on the Apps page of Pixel Settings for Linux, without a
+//! display: the choice for every app and each app's own, as read from and sent to `pixel`.
 
 use std::sync::{Arc, Mutex};
 
-use dsa_settings_linux::api::{Dsa, Failure, Problem};
-use dsa_settings_linux::model::{Client, FullScreenPlace};
-use dsa_settings_linux::view;
+use pixel_settings_linux::api::{Pixel, Failure, Problem};
+use pixel_settings_linux::model::{Client, FullScreenPlace};
+use pixel_settings_linux::view;
 use serde_json::json;
 
 /// A stand-in for the service: it records each command line and gives the answer the test
@@ -31,7 +31,7 @@ impl Fake {
     }
 }
 
-impl Dsa for Fake {
+impl Pixel for Fake {
     fn run(&self, args: &[String]) -> Result<String, Failure> {
         let line = args.join(" ");
         self.calls.lock().unwrap().push(line.clone());
@@ -124,7 +124,7 @@ fn fr30_follow_the_default_says_where_the_default_shows_now() {
     assert_eq!(full[1].0, "On the whole screen");
     assert_eq!(full[2].0, "Inside the window");
 
-    // A dsa that names no defaults has DSA's own: the whole screen, and inside the window.
+    // A pixel that names no defaults has Pixel's own: the whole screen, and inside the window.
     let fake = Fake::new(&[("app-window --json", json!({"apps": []}))]);
     let list = client(fake).app_window_list().unwrap();
     assert_eq!(list.default_fullscreen, FullScreenPlace::Screen);
@@ -156,7 +156,7 @@ fn fr30_each_kind_of_full_screen_request_follows_its_setting() {
     assert_eq!(settings.app_fullscreen, FullScreenPlace::Screen);
     assert_eq!(settings.app_immersive, FullScreenPlace::Screen);
     // The choice for every app offers the two places, and a service that names neither reads as
-    // DSA's defaults.
+    // Pixel's defaults.
     assert_eq!(
         view::DEFAULT_FULL_SCREEN_PLACES,
         [FullScreenPlace::Screen, FullScreenPlace::Window]

@@ -7,33 +7,33 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use dsa_host_core::apk::{self, InstallPart, InstallStatus};
-use dsa_host_core::apps::UninstallStatus;
-use dsa_host_core::background::{BackgroundCommand, BackgroundEvent, MediaCommand, Playback};
-use dsa_host_core::handshake::ControlHandshake;
-use dsa_host_core::ime::{ImeCursor, ImeEvent};
-use dsa_host_core::input::{buttons, PointerAction, PointerEvent, PointerTool};
-use dsa_host_core::keys::{keycode, meta, KeyAction, KeyEvent};
-use dsa_host_core::location::{Fix, LocationEvent, Wanted};
-use dsa_host_core::notifications::{
+use pixel_host_core::apk::{self, InstallPart, InstallStatus};
+use pixel_host_core::apps::UninstallStatus;
+use pixel_host_core::background::{BackgroundCommand, BackgroundEvent, MediaCommand, Playback};
+use pixel_host_core::handshake::ControlHandshake;
+use pixel_host_core::ime::{ImeCursor, ImeEvent};
+use pixel_host_core::input::{buttons, PointerAction, PointerEvent, PointerTool};
+use pixel_host_core::keys::{keycode, meta, KeyAction, KeyEvent};
+use pixel_host_core::location::{Fix, LocationEvent, Wanted};
+use pixel_host_core::notifications::{
     Notification, NotificationAction, NotificationButton, NotificationEvent,
 };
-use dsa_host_core::power::{PowerHub, PowerState};
-use dsa_host_core::power_hints::{mode, PowerHint};
-use dsa_host_core::print::{PrintEvent, PrintJob, PrintOutcome};
-use dsa_host_core::session::{
+use pixel_host_core::power::{PowerHub, PowerState};
+use pixel_host_core::power_hints::{mode, PowerHint};
+use pixel_host_core::print::{PrintEvent, PrintJob, PrintOutcome};
+use pixel_host_core::session::{
     BackgroundRequest, BootProblem, GuestLauncher, GuestPower, GuestStall, MemoryResizer, Session,
     SessionConfig, SessionError, SessionEvent, SessionState, StopReason,
 };
-use dsa_host_core::tasks::{Bounds, StatusBarAppearance, Task, TaskEvent, TaskRequest};
-use dsa_host_core::widgets::{self, Placement, Widget, WidgetEvent, WidgetSize};
-use dsa_protocol::auth::BootSecret;
-use dsa_protocol::control::{envelope::Body, Envelope, RejectReason, Role};
-use dsa_protocol::encode;
-use dsa_protocol::handshake::{guest_connect, local_hello, HandshakeError};
-use dsa_transport::memory::{self, MemoryConnector};
-use dsa_transport::stream::{accept_with_timeout, FramedConnection, StreamSocket};
-use dsa_transport::{Connection, Connector, TransportError};
+use pixel_host_core::tasks::{Bounds, StatusBarAppearance, Task, TaskEvent, TaskRequest};
+use pixel_host_core::widgets::{self, Placement, Widget, WidgetEvent, WidgetSize};
+use pixel_protocol::auth::BootSecret;
+use pixel_protocol::control::{envelope::Body, Envelope, RejectReason, Role};
+use pixel_protocol::encode;
+use pixel_protocol::handshake::{guest_connect, local_hello, HandshakeError};
+use pixel_transport::memory::{self, MemoryConnector};
+use pixel_transport::stream::{accept_with_timeout, FramedConnection, StreamSocket};
+use pixel_transport::{Connection, Connector, TransportError};
 
 const WAIT: Duration = Duration::from_secs(10);
 
@@ -229,7 +229,7 @@ impl MemoryResizer for BlockingResizer {
 
 /// A session that checks the agent with the real control protocol handshake.
 fn session_with(launcher: FakeLauncher, connect_timeout: Duration) -> (Session, MemoryConnector) {
-    let handshake = ControlHandshake::new("dsa-host test", WAIT);
+    let handshake = ControlHandshake::new("pixel-host test", WAIT);
     let (listener, connector) = memory::pair();
     let config = SessionConfig {
         connect_timeout,
@@ -264,7 +264,7 @@ fn connect_agent(connector: &mut MemoryConnector, launcher: &FakeLauncher) -> Bo
 fn report_boot(daemon: &mut Box<dyn Connection>, boot_completed: bool, agent_connected: bool) {
     send_body(
         daemon,
-        Body::GuestBoot(dsa_protocol::control::GuestBoot {
+        Body::GuestBoot(pixel_protocol::control::GuestBoot {
             boot_completed,
             agent_connected,
         }),
@@ -336,7 +336,7 @@ fn timed_session(launcher: FakeLauncher, config: SessionConfig) -> (Session, Mem
         Session::new(
             launcher,
             Box::new(listener),
-            ControlHandshake::new("dsa-host test", WAIT),
+            ControlHandshake::new("pixel-host test", WAIT),
             config,
         ),
         connector,
@@ -584,8 +584,8 @@ fn pr4_the_guests_power_hints_reach_the_host_and_end_when_the_guest_stops() {
     let hints = session.watch_power_hints();
     send_body(
         &mut daemon,
-        Body::PowerHint(dsa_protocol::control::PowerHint {
-            kind: dsa_protocol::control::PowerHintKind::Mode as i32,
+        Body::PowerHint(pixel_protocol::control::PowerHint {
+            kind: pixel_protocol::control::PowerHintKind::Mode as i32,
             id: mode::LAUNCH,
             enabled: true,
             duration_ms: 0,
@@ -641,7 +641,7 @@ fn fr26_the_guests_location_request_reaches_the_host_and_its_fixes_reach_the_gue
 
     send_body(
         &mut daemon,
-        Body::LocationRequest(dsa_protocol::control::LocationRequest {
+        Body::LocationRequest(pixel_protocol::control::LocationRequest {
             active: true,
             interval_ms: 2000,
         }),
@@ -808,10 +808,10 @@ fn fr2_an_agent_from_another_release_is_told_as_an_image_to_update() {
     let mut lines = reason.lines();
     let first = lines.next().unwrap_or_default();
     assert!(
-        first.starts_with("Android's image was made for another release of DSA"),
+        first.starts_with("Android's image was made for another release of Pixel"),
         "{reason}"
     );
-    assert!(first.contains("`dsa update`"), "{reason}");
+    assert!(first.contains("`pixel update`"), "{reason}");
     assert!(!first.contains("control.proto"), "{reason}");
     let details = lines.next().unwrap_or_default();
     assert!(details.starts_with("details: "), "{reason}");
@@ -1067,7 +1067,7 @@ fn nfr5_a_guest_whose_kernel_panics_while_active_is_reported_crashed() {
         "{reason}"
     );
     assert_eq!(
-        dsa_host_core::guest_crash::crash_reason(&reason),
+        pixel_host_core::guest_crash::crash_reason(&reason),
         Some(why.as_str())
     );
     // The orphaned boot is stopped, the host stays up, and Android starts again.
@@ -1165,7 +1165,7 @@ fn fr2_dropping_an_active_session_stops_the_guest() {
 
 #[test]
 fn pr5_a_start_through_the_local_api_answers_after_the_session_has_moved() {
-    use dsa_host_core::host_api::UserAndroid;
+    use pixel_host_core::host_api::UserAndroid;
     let launcher = FakeLauncher::default();
     launcher.0.lock().unwrap().fail_start = Some("no kernel".into());
     let (session, _connector) = session_with(launcher, WAIT);
@@ -1366,9 +1366,9 @@ fn send_body(agent: &mut Box<dyn Connection>, body: Body) {
 }
 
 fn task_updated(task_id: i32, label: &str) -> Body {
-    Body::TaskUpdated(dsa_protocol::control::TaskUpdated {
+    Body::TaskUpdated(pixel_protocol::control::TaskUpdated {
         task_id,
-        bounds: Some(dsa_protocol::control::Rect {
+        bounds: Some(pixel_protocol::control::Rect {
             left: 10,
             top: 20,
             right: 410,
@@ -1382,7 +1382,7 @@ fn task_updated(task_id: i32, label: &str) -> Body {
         max_height: 1080,
         min_width: 700,
         min_height: 500,
-        status_bar_appearance: dsa_protocol::control::StatusBarAppearance::Light as i32,
+        status_bar_appearance: pixel_protocol::control::StatusBarAppearance::Light as i32,
         status_bar_color: 0xFFFA_FAFA,
         ..Default::default()
     })
@@ -1431,7 +1431,7 @@ fn nfr2_the_guest_memory_grows_when_its_daemon_says_it_is_short() {
     // Short, with its tasks waiting on memory 12% of the time.
     send_body(
         &mut agent,
-        Body::GuestMemoryPressure(dsa_protocol::control::GuestMemoryPressure {
+        Body::GuestMemoryPressure(pixel_protocol::control::GuestMemoryPressure {
             mem_total_kb: 2900 * 1024,
             mem_available_kb: 200 * 1024,
             stall_centipercent: 1200,
@@ -1452,7 +1452,7 @@ fn nfr2_a_guest_short_without_stalls_keeps_the_vm_at_its_size() {
     assert!(session.wait_for(SessionState::Active, WAIT));
     // dev.39's first growth at boot: 435 MiB available of 1474 MiB, nothing stalled.
     let short = |stall_centipercent| {
-        Body::GuestMemoryPressure(dsa_protocol::control::GuestMemoryPressure {
+        Body::GuestMemoryPressure(pixel_protocol::control::GuestMemoryPressure {
             mem_total_kb: 1474 * 1024,
             mem_available_kb: 435 * 1024,
             stall_centipercent,
@@ -1478,7 +1478,7 @@ fn nfr2_memory_ballooned_back_to_the_host_is_not_counted_as_reserved_by_the_kern
     let mut agent = connect_agent(&mut connector, &launcher);
     assert!(session.wait_for(SessionState::Active, WAIT));
     let pressure = |total_mb: u64, available_mb: u64, stall_centipercent: u32| {
-        Body::GuestMemoryPressure(dsa_protocol::control::GuestMemoryPressure {
+        Body::GuestMemoryPressure(pixel_protocol::control::GuestMemoryPressure {
             mem_total_kb: total_mb * 1024,
             mem_available_kb: available_mb * 1024,
             stall_centipercent,
@@ -1500,7 +1500,7 @@ fn nfr2_memory_ballooned_back_to_the_host_is_not_counted_as_reserved_by_the_kern
     // 98 MiB of the 2048 MiB the VM has now, and the host has the rest back.
     send_body(
         &mut agent,
-        Body::GuestMemory(dsa_protocol::control::GuestMemory {
+        Body::GuestMemory(pixel_protocol::control::GuestMemory {
             mem_total_kb: 1950 * 1024,
             mem_free_kb: 1000 * 1024,
             mem_available_kb: 1500 * 1024,
@@ -1527,7 +1527,7 @@ fn nfr2_a_resize_that_times_out_is_tried_again_smaller_and_later_resizes_still_h
     let mut agent = connect_agent(&mut connector, &launcher);
     assert!(session.wait_for(SessionState::Active, WAIT));
     let short = || {
-        Body::GuestMemoryPressure(dsa_protocol::control::GuestMemoryPressure {
+        Body::GuestMemoryPressure(pixel_protocol::control::GuestMemoryPressure {
             mem_total_kb: 2900 * 1024,
             mem_available_kb: 200 * 1024,
             stall_centipercent: 1200,
@@ -1566,7 +1566,7 @@ fn nfr2_a_slow_resize_runs_beside_the_session_which_keeps_serving_and_asks_for_n
     let mut agent = connect_agent(&mut connector, &launcher);
     assert!(session.wait_for(SessionState::Active, WAIT));
     let short = || {
-        Body::GuestMemoryPressure(dsa_protocol::control::GuestMemoryPressure {
+        Body::GuestMemoryPressure(pixel_protocol::control::GuestMemoryPressure {
             mem_total_kb: 2900 * 1024,
             mem_available_kb: 200 * 1024,
             stall_centipercent: 1200,
@@ -1578,8 +1578,8 @@ fn nfr2_a_slow_resize_runs_beside_the_session_which_keeps_serving_and_asks_for_n
     let asking = Arc::clone(&session);
     let (answered, answer) = std::sync::mpsc::channel();
     thread::spawn(move || {
-        let _ = answered.send(asking.widget_pointer(dsa_protocol::control::WidgetPointer {
-            action: dsa_protocol::control::PointerAction::Down as i32,
+        let _ = answered.send(asking.widget_pointer(pixel_protocol::control::WidgetPointer {
+            action: pixel_protocol::control::PointerAction::Down as i32,
             ..Default::default()
         }));
     });
@@ -1615,14 +1615,14 @@ fn fr3_task_messages_from_the_guest_reach_a_watcher() {
     send_body(&mut agent, task_updated(7, "Clock"));
     send_body(
         &mut agent,
-        Body::TaskFrames(dsa_protocol::control::TaskFrames {
+        Body::TaskFrames(pixel_protocol::control::TaskFrames {
             task_id: 7,
             display_id: 2,
         }),
     );
     send_body(
         &mut agent,
-        Body::TaskRemoved(dsa_protocol::control::TaskRemoved { task_id: 7 }),
+        Body::TaskRemoved(pixel_protocol::control::TaskRemoved { task_id: 7 }),
     );
 
     let events: Vec<TaskEvent> = (0..3)
@@ -1650,7 +1650,7 @@ fn fr3_a_late_watcher_starts_from_the_tasks_that_exist_now() {
     send_body(&mut agent, task_updated(3, "Alarm"));
     send_body(
         &mut agent,
-        Body::TaskFrames(dsa_protocol::control::TaskFrames {
+        Body::TaskFrames(pixel_protocol::control::TaskFrames {
             task_id: 3,
             display_id: 5,
         }),
@@ -1685,17 +1685,17 @@ fn fr3_closing_a_task_and_launching_an_app_reach_the_guest() {
         })
         .expect("the launch is sent");
 
-    let first = dsa_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
+    let first = pixel_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
     assert_eq!(
         first.body,
-        Some(Body::CloseTask(dsa_protocol::control::CloseTask {
+        Some(Body::CloseTask(pixel_protocol::control::CloseTask {
             task_id: 7
         }))
     );
-    let second = dsa_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
+    let second = pixel_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
     assert_eq!(
         second.body,
-        Some(Body::LaunchApp(dsa_protocol::control::LaunchApp {
+        Some(Body::LaunchApp(pixel_protocol::control::LaunchApp {
             package_name: "com.example.clock".into(),
             ..Default::default()
         }))
@@ -1713,11 +1713,11 @@ fn fr22_a_windows_caption_height_reaches_the_guest() {
             end_width: 138,
         })
         .expect("the caption height is sent");
-    let sent = dsa_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
+    let sent = pixel_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
     assert_eq!(
         sent.body,
         Some(Body::SetTaskCaption(
-            dsa_protocol::control::SetTaskCaption {
+            pixel_protocol::control::SetTaskCaption {
                 task_id: 7,
                 height: 62,
                 start_width: 48,
@@ -1746,11 +1746,11 @@ fn fr4_resizing_and_rescaling_a_task_reach_the_guest() {
         })
         .expect("the resize is sent");
 
-    let first = dsa_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
+    let first = pixel_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
     assert_eq!(
         first.body,
         Some(Body::SetTaskDensity(
-            dsa_protocol::control::SetTaskDensity {
+            pixel_protocol::control::SetTaskDensity {
                 task_id: 7,
                 density_dpi: 320,
                 recreate: false,
@@ -1758,10 +1758,10 @@ fn fr4_resizing_and_rescaling_a_task_reach_the_guest() {
             }
         ))
     );
-    let second = dsa_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
+    let second = pixel_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
     assert_eq!(
         second.body,
-        Some(Body::ResizeTask(dsa_protocol::control::ResizeTask {
+        Some(Body::ResizeTask(pixel_protocol::control::ResizeTask {
             task_id: 7,
             width: 1096,
             height: 1948,
@@ -1781,11 +1781,11 @@ fn fr4_a_forced_density_reaches_the_guest_forced() {
         })
         .expect("the density is sent");
 
-    let sent = dsa_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
+    let sent = pixel_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
     assert_eq!(
         sent.body,
         Some(Body::SetTaskDensity(
-            dsa_protocol::control::SetTaskDensity {
+            pixel_protocol::control::SetTaskDensity {
                 task_id: 7,
                 density_dpi: 262,
                 recreate: false,
@@ -1809,10 +1809,10 @@ fn fr4_a_resize_while_the_window_is_dragged_reaches_the_guest_as_live() {
             .expect("the resize is sent");
     }
     for (width, live) in [(900, true), (960, true), (960, false)] {
-        let sent = dsa_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
+        let sent = pixel_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
         assert_eq!(
             sent.body,
-            Some(Body::ResizeTask(dsa_protocol::control::ResizeTask {
+            Some(Body::ResizeTask(pixel_protocol::control::ResizeTask {
                 task_id: 7,
                 width,
                 height: 700,
@@ -1903,7 +1903,7 @@ fn fr5_pointer_input_reaches_the_guest_as_one_message_per_event() {
     session.pointer(&down).expect("the down is sent");
     session.pointer(&up).expect("the up is sent");
     for expected in [down, up] {
-        let message = dsa_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
+        let message = pixel_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
         assert_eq!(
             message.body,
             Some(Body::PointerEvent(expected.to_control()))
@@ -1955,7 +1955,7 @@ fn fr16_key_input_reaches_the_guest_as_one_message_per_event() {
     session.key(&down).expect("the down is sent");
     session.key(&up).expect("the up is sent");
     for expected in [down, up] {
-        let message = dsa_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
+        let message = pixel_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
         assert_eq!(message.body, Some(Body::KeyEvent(expected.to_control())));
     }
 }
@@ -1984,7 +1984,7 @@ fn fr6_text_input_reaches_the_guest_as_one_message_per_change() {
     session.ime(&composing).expect("the composition is sent");
     session.ime(&commit).expect("the commit is sent");
     for expected in [composing, commit] {
-        let message = dsa_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
+        let message = pixel_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
         assert_eq!(message.body, Some(expected.to_control()));
     }
 }
@@ -1995,7 +1995,7 @@ fn fr6_every_composition_update_reaches_the_guest_in_order_then_its_commit_or_it
     let compose = |text: &str| ImeEvent::Composition {
         task_id: 7,
         text: text.into(),
-        cursor: dsa_host_core::ime::utf16_len(text) as u32,
+        cursor: pixel_host_core::ime::utf16_len(text) as u32,
     };
     let commit = |text: &str| ImeEvent::Commit {
         task_id: 7,
@@ -2018,10 +2018,10 @@ fn fr6_every_composition_update_reaches_the_guest_in_order_then_its_commit_or_it
         .key(&enter(7, KeyAction::Down))
         .expect("the key is sent");
     for expected in &typed {
-        let message = dsa_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
+        let message = pixel_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
         assert_eq!(message.body, Some(expected.to_control()));
     }
-    let message = dsa_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
+    let message = pixel_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
     assert!(
         matches!(message.body, Some(Body::KeyEvent(_))),
         "the key comes after the text typed before it"
@@ -2045,9 +2045,9 @@ fn fr6_the_cursor_of_a_tasks_editor_reaches_a_watcher() {
     let (session, mut agent, _launcher) = active_session();
     let watch = session.watch_tasks();
     send_body(&mut agent, task_updated(7, "Clock"));
-    let cursor = Body::ImeCursor(dsa_protocol::control::ImeCursor {
+    let cursor = Body::ImeCursor(pixel_protocol::control::ImeCursor {
         task_id: 7,
-        cursor: Some(dsa_protocol::control::Rect {
+        cursor: Some(pixel_protocol::control::Rect {
             left: 12,
             top: 30,
             right: 14,
@@ -2059,7 +2059,7 @@ fn fr6_the_cursor_of_a_tasks_editor_reaches_a_watcher() {
     send_body(&mut agent, cursor);
     send_body(
         &mut agent,
-        Body::TaskRemoved(dsa_protocol::control::TaskRemoved { task_id: 7 }),
+        Body::TaskRemoved(pixel_protocol::control::TaskRemoved { task_id: 7 }),
     );
     let events: Vec<TaskEvent> = (0..3)
         .map(|_| watch.events.recv_timeout(WAIT).expect("a task event"))
@@ -2088,9 +2088,9 @@ fn fr6_the_editor_of_a_task_reaches_a_watcher_and_a_description_that_makes_no_se
     let watch = session.watch_tasks();
     send_body(&mut agent, task_updated(7, "Clock"));
     let described = |selection_end| {
-        Body::ImeEditor(dsa_protocol::control::ImeEditor {
+        Body::ImeEditor(pixel_protocol::control::ImeEditor {
             task_id: 7,
-            kind: dsa_protocol::control::ImeInputKind::Password as i32,
+            kind: pixel_protocol::control::ImeInputKind::Password as i32,
             text: "ab".into(),
             text_start: 10,
             selection_start: 12,
@@ -2104,7 +2104,7 @@ fn fr6_the_editor_of_a_task_reaches_a_watcher_and_a_description_that_makes_no_se
     send_body(&mut agent, described(11));
     send_body(
         &mut agent,
-        Body::TaskRemoved(dsa_protocol::control::TaskRemoved { task_id: 7 }),
+        Body::TaskRemoved(pixel_protocol::control::TaskRemoved { task_id: 7 }),
     );
     let events: Vec<TaskEvent> = (0..3)
         .map(|_| watch.events.recv_timeout(WAIT).expect("a task event"))
@@ -2115,8 +2115,8 @@ fn fr6_the_editor_of_a_task_reaches_a_watcher_and_a_description_that_makes_no_se
             TaskEvent::Updated(clock(7, "Clock")),
             TaskEvent::ImeEditor {
                 task_id: 7,
-                editor: dsa_host_core::ime::ImeEditor {
-                    kind: dsa_host_core::ime::InputKind::Password,
+                editor: pixel_host_core::ime::ImeEditor {
+                    kind: pixel_host_core::ime::InputKind::Password,
                     text: "ab".into(),
                     text_start: 10,
                     selection: (12, 11),
@@ -2161,7 +2161,7 @@ impl StreamSocket for Tcp {
 
 struct TcpListener(std::net::TcpListener);
 
-impl dsa_transport::Listener for TcpListener {
+impl pixel_transport::Listener for TcpListener {
     fn accept(&mut self, timeout: Duration) -> Result<Box<dyn Connection>, TransportError> {
         let (stream, _) = accept_with_timeout(timeout, || self.0.accept())?;
         stream.set_nonblocking(false)?;
@@ -2178,7 +2178,7 @@ fn fr5_pointer_input_does_not_wait_for_the_session_to_stop_reading_the_channel()
     let session = Session::new(
         launcher.clone(),
         Box::new(TcpListener(listener)),
-        ControlHandshake::new("dsa-host test", WAIT),
+        ControlHandshake::new("pixel-host test", WAIT),
         SessionConfig {
             connect_timeout: WAIT,
             stop_timeout: WAIT,
@@ -2209,7 +2209,7 @@ fn fr5_pointer_input_does_not_wait_for_the_session_to_stop_reading_the_channel()
     }
     let took = started.elapsed();
     for _ in 0..100 {
-        let message = dsa_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
+        let message = pixel_protocol::decode(&agent.recv(Some(WAIT)).unwrap()).unwrap();
         assert_eq!(
             message.body,
             Some(Body::PointerEvent(pointer_down(7).to_control()))
@@ -2233,7 +2233,7 @@ fn lifecycle_session(
     let session = Session::new(
         launcher.clone(),
         Box::new(listener),
-        ControlHandshake::new("dsa-host test", WAIT),
+        ControlHandshake::new("pixel-host test", WAIT),
         SessionConfig {
             connect_timeout: WAIT,
             stop_timeout: WAIT,
@@ -2250,18 +2250,18 @@ fn lifecycle_session(
 
 fn next_body(agent: &mut Box<dyn Connection>) -> Body {
     let frame = agent.recv(Some(WAIT)).expect("a message for the guest");
-    dsa_protocol::decode(&frame)
+    pixel_protocol::decode(&frame)
         .expect("a well-formed message")
         .body
         .expect("a message with a body")
 }
 
 fn screen(on: bool) -> Body {
-    Body::ScreenState(dsa_protocol::control::ScreenState { on })
+    Body::ScreenState(pixel_protocol::control::ScreenState { on })
 }
 
 fn device_idle(idle: bool) -> Body {
-    Body::DeviceIdle(dsa_protocol::control::DeviceIdle { idle })
+    Body::DeviceIdle(pixel_protocol::control::DeviceIdle { idle })
 }
 
 /// Takes the session into Doze as the guest would: the screen goes off, and the agent says
@@ -2326,7 +2326,7 @@ fn fr10_the_word_on_shown_windows_is_kept_while_the_guest_is_stopped() {
     let session = Session::new(
         launcher.clone(),
         Box::new(listener),
-        ControlHandshake::new("dsa-host test", WAIT),
+        ControlHandshake::new("pixel-host test", WAIT),
         SessionConfig {
             connect_timeout: WAIT,
             stop_timeout: WAIT,
@@ -2405,7 +2405,7 @@ fn fr10_the_hosts_power_reaches_the_guest_when_it_connects_and_when_it_changes()
 }
 
 fn display_refresh(hz: u32) -> Body {
-    Body::DisplayRefresh(dsa_protocol::control::DisplayRefresh { hz })
+    Body::DisplayRefresh(pixel_protocol::control::DisplayRefresh { hz })
 }
 
 #[test]
@@ -2451,7 +2451,7 @@ fn fr10_battery_saver_caps_the_guest_refresh_rate_at_once_and_lifts_it_when_off(
 /// A task the agent reports on a display of `side` by `side` guest pixels.
 fn task_on_display(task_id: i32, side: u32) -> Body {
     match task_updated(task_id, "Clock") {
-        Body::TaskUpdated(update) => Body::TaskUpdated(dsa_protocol::control::TaskUpdated {
+        Body::TaskUpdated(update) => Body::TaskUpdated(pixel_protocol::control::TaskUpdated {
             max_width: side,
             max_height: side,
             ..update
@@ -2464,7 +2464,7 @@ fn task_on_display(task_id: i32, side: u32) -> Body {
 fn display_sizes_asked(agent: &mut Box<dyn Connection>) -> Vec<(u32, u32)> {
     let mut sizes = Vec::new();
     while let Ok(frame) = agent.recv(Some(Duration::from_millis(400))) {
-        if let Some(Body::DisplaySize(size)) = dsa_protocol::decode(&frame).unwrap().body {
+        if let Some(Body::DisplaySize(size)) = pixel_protocol::decode(&frame).unwrap().body {
             sizes.push((size.width, size.height));
         }
     }
@@ -2473,7 +2473,7 @@ fn display_sizes_asked(agent: &mut Box<dyn Connection>) -> Vec<(u32, u32)> {
 
 #[test]
 fn fr4_a_window_that_opens_grows_the_guest_display_for_the_monitors_connected_then() {
-    use dsa_host_core::guest_display::Monitor;
+    use pixel_host_core::guest_display::Monitor;
     let (session, mut agent, _launcher) = active_session();
     let monitors = Arc::new(Mutex::new(vec![Monitor::at_dpi(2880, 1800, 192).as_main()]));
     let read = Arc::clone(&monitors);
@@ -2537,7 +2537,7 @@ fn resize(task_id: i32, width: u32, live: bool) -> TaskRequest {
 }
 
 fn resize_body(task_id: i32, width: u32, live: bool) -> Body {
-    Body::ResizeTask(dsa_protocol::control::ResizeTask {
+    Body::ResizeTask(pixel_protocol::control::ResizeTask {
         task_id,
         width,
         height: 600,
@@ -2646,14 +2646,14 @@ fn fr10_the_power_hub_tells_every_session_and_each_new_one() {
 }
 
 fn host_sleep(asleep: bool, host_unix_time_ms: u64) -> Body {
-    Body::HostSleep(dsa_protocol::control::HostSleep {
+    Body::HostSleep(pixel_protocol::control::HostSleep {
         asleep,
         host_unix_time_ms,
     })
 }
 
 fn sleep_ready() -> Body {
-    Body::GuestSleepReady(dsa_protocol::control::GuestSleepReady {})
+    Body::GuestSleepReady(pixel_protocol::control::GuestSleepReady {})
 }
 
 /// The wall clock in a `HostSleep` the guest got on waking, checked to be within a second of
@@ -2724,7 +2724,7 @@ fn fr10_the_wait_before_the_host_sleeps_ends_in_time_without_an_answer() {
 
 #[test]
 fn fr10_every_hosts_sleep_notification_waits_at_most_two_seconds_for_the_guest() {
-    use dsa_host_core::power::{SleepEvent, SLEEP_WAIT};
+    use pixel_host_core::power::{SleepEvent, SLEEP_WAIT};
     assert_eq!(SLEEP_WAIT, Duration::from_secs(2));
     let hub = Arc::new(PowerHub::new());
     let launcher = FakeLauncher::default();
@@ -2823,7 +2823,7 @@ fn fr10_an_agent_that_reconnects_after_the_host_woke_is_told_the_clock() {
 }
 
 fn host_memory(low: bool) -> Body {
-    Body::HostMemory(dsa_protocol::control::HostMemory { low })
+    Body::HostMemory(pixel_protocol::control::HostMemory { low })
 }
 
 #[test]
@@ -2861,7 +2861,7 @@ fn host_memory_words(agent: &mut Box<dyn Connection>, within: Duration) -> Vec<B
         let Ok(frame) = agent.recv(Some(left)) else {
             return words;
         };
-        if let Some(body @ Body::HostMemory(_)) = dsa_protocol::decode(&frame).unwrap().body {
+        if let Some(body @ Body::HostMemory(_)) = pixel_protocol::decode(&frame).unwrap().body {
             words.push(body);
         }
     }
@@ -2896,7 +2896,7 @@ fn nfr2_a_host_short_of_memory_asks_nothing_while_the_agent_is_gone_and_tells_it
 }
 
 fn tasks_shown(task_ids: &[i32]) -> Body {
-    Body::TasksShown(dsa_protocol::control::TasksShown {
+    Body::TasksShown(pixel_protocol::control::TasksShown {
         task_ids: task_ids.to_vec(),
     })
 }
@@ -2943,7 +2943,7 @@ fn next_caption_compat(daemon: &mut Box<dyn Connection>) -> Body {
 fn fr22_the_guest_is_told_which_apps_start_below_the_title_bar_when_it_connects_and_on_each_change()
 {
     let compat = |packages: &[&str]| {
-        Body::CaptionCompat(dsa_protocol::control::CaptionCompat {
+        Body::CaptionCompat(pixel_protocol::control::CaptionCompat {
             below_title_bar: packages.iter().map(|package| package.to_string()).collect(),
             keep_focus: Vec::new(),
         })
@@ -2976,7 +2976,7 @@ fn fr22_the_guest_is_told_which_apps_start_below_the_title_bar_when_it_connects_
 #[test]
 fn fr44_the_guest_is_told_which_apps_keep_their_focus_when_it_connects_and_on_each_change() {
     let compat = |keep_focus: &[&str]| {
-        Body::CaptionCompat(dsa_protocol::control::CaptionCompat {
+        Body::CaptionCompat(pixel_protocol::control::CaptionCompat {
             below_title_bar: Vec::new(),
             keep_focus: keep_focus
                 .iter()
@@ -3010,7 +3010,7 @@ fn fr44_the_guest_is_told_which_apps_keep_their_focus_when_it_connects_and_on_ea
 
 #[test]
 fn nfr2_the_host_is_short_of_memory_below_a_tenth_free_and_recovers_above_a_fifth() {
-    use dsa_host_core::power::MemoryPressure;
+    use pixel_host_core::power::MemoryPressure;
     let total = 16 * 1024 * 1024;
     let mut pressure = MemoryPressure::new();
     assert!(!pressure.update(total, total / 2));
@@ -3242,7 +3242,7 @@ fn fr10_stopping_a_frozen_guest_thaws_it_first_and_stops_it() {
 }
 
 fn open_link(url: &str) -> Body {
-    Body::OpenLink(dsa_protocol::control::OpenLink { url: url.into() })
+    Body::OpenLink(pixel_protocol::control::OpenLink { url: url.into() })
 }
 
 #[test]
@@ -3275,7 +3275,7 @@ fn fr9_a_flood_of_links_from_the_guest_is_cut_off() {
     while links.recv_timeout(Duration::from_millis(300)).is_ok() {
         arrived += 1;
     }
-    assert_eq!(arrived, dsa_host_core::links::LINKS_PER_WINDOW);
+    assert_eq!(arrived, pixel_host_core::links::LINKS_PER_WINDOW);
 }
 
 #[test]
@@ -3285,7 +3285,7 @@ fn fr9_links_kept_in_android_are_not_sent_to_the_host_and_the_agent_is_told() {
     session.links_in_android(true);
     assert_eq!(
         next_body(&mut agent),
-        Body::LinkHandling(dsa_protocol::control::LinkHandling { in_guest: true })
+        Body::LinkHandling(pixel_protocol::control::LinkHandling { in_guest: true })
     );
     send_body(&mut agent, open_link("https://example.com/"));
     assert!(links.recv_timeout(Duration::from_millis(200)).is_err());
@@ -3295,19 +3295,19 @@ fn fr9_links_kept_in_android_are_not_sent_to_the_host_and_the_agent_is_told() {
     report_boot(&mut agent, true, true);
     assert_eq!(
         next_body(&mut agent),
-        Body::LinkHandling(dsa_protocol::control::LinkHandling { in_guest: true })
+        Body::LinkHandling(pixel_protocol::control::LinkHandling { in_guest: true })
     );
     session.links_in_android(false);
     assert_eq!(
         next_body(&mut agent),
-        Body::LinkHandling(dsa_protocol::control::LinkHandling { in_guest: false })
+        Body::LinkHandling(pixel_protocol::control::LinkHandling { in_guest: false })
     );
     send_body(&mut agent, open_link("https://example.com/"));
     assert_eq!(links.recv_timeout(WAIT).unwrap(), "https://example.com/");
 }
 
 fn progress(transfer_id: u32, received: u64, error: &str) -> Body {
-    Body::FileProgress(dsa_protocol::control::FileProgress {
+    Body::FileProgress(pixel_protocol::control::FileProgress {
         transfer_id,
         received,
         error: error.into(),
@@ -3316,7 +3316,7 @@ fn progress(transfer_id: u32, received: u64, error: &str) -> Body {
 
 #[test]
 fn fr9_a_host_file_reaches_the_guest_in_chunks_paced_by_the_agent() {
-    use dsa_host_core::files::{FileAction, FileTransfer, CHUNKS_IN_FLIGHT, CHUNK_BYTES};
+    use pixel_host_core::files::{FileAction, FileTransfer, CHUNKS_IN_FLIGHT, CHUNK_BYTES};
     let (session, mut agent, _launcher) = active_session();
     let content: Vec<u8> = (0..(3 * CHUNK_BYTES + 77))
         .map(|i| (i % 253) as u8)
@@ -3334,13 +3334,13 @@ fn fr9_a_host_file_reaches_the_guest_in_chunks_paced_by_the_agent() {
         };
         assert_eq!(open.name, "report.pdf");
         assert_eq!(open.size, content.len() as u64);
-        assert_eq!(open.action, dsa_protocol::control::FileAction::View as i32);
+        assert_eq!(open.action, pixel_protocol::control::FileAction::View as i32);
         let mut received = Vec::new();
         loop {
             // The host sends no more than the window ahead of what the agent has stored.
             let mut batch = 0u64;
             while let Ok(frame) = agent.recv(Some(Duration::from_millis(200))) {
-                let Some(Body::FileChunk(chunk)) = dsa_protocol::decode(&frame).unwrap().body
+                let Some(Body::FileChunk(chunk)) = pixel_protocol::decode(&frame).unwrap().body
                 else {
                     panic!("expected a chunk");
                 };
@@ -3366,7 +3366,7 @@ fn fr9_a_host_file_reaches_the_guest_in_chunks_paced_by_the_agent() {
 
 #[test]
 fn fr29_a_file_dropped_on_a_window_reaches_that_app_whole() {
-    use dsa_host_core::files::{FileAction, FileTransfer, CHUNK_BYTES};
+    use pixel_host_core::files::{FileAction, FileTransfer, CHUNK_BYTES};
     let (session, mut agent, _launcher) = active_session();
     let content: Vec<u8> = (0..(CHUNK_BYTES + 5)).map(|i| (i % 251) as u8).collect();
     let file = FileTransfer {
@@ -3380,7 +3380,7 @@ fn fr29_a_file_dropped_on_a_window_reaches_that_app_whole() {
         let Body::OpenFile(open) = next_body(&mut agent) else {
             panic!("expected the file's announcement");
         };
-        assert_eq!(open.action, dsa_protocol::control::FileAction::Send as i32);
+        assert_eq!(open.action, pixel_protocol::control::FileAction::Send as i32);
         assert_eq!(open.package, "com.example.gallery");
         let mut received = Vec::new();
         while received.len() < content.len() {
@@ -3401,20 +3401,20 @@ fn fr29_a_file_dropped_on_a_window_reaches_that_app_whole() {
     });
 }
 
-fn drag_out_here() -> dsa_host_core::drag::DragOut {
-    dsa_host_core::drag::DragOut {
+fn drag_out_here() -> pixel_host_core::drag::DragOut {
+    pixel_host_core::drag::DragOut {
         task_id: 7,
         x: 300.0,
         y: 2.0,
-        tool: dsa_protocol::control::PointerTool::Mouse as i32,
+        tool: pixel_protocol::control::PointerTool::Mouse as i32,
         pointer_id: 0,
     }
 }
 
 #[test]
 fn fr29_a_file_dragged_out_of_a_window_reaches_the_host_whole_with_its_name() {
-    use dsa_host_core::drag::{DragContent, DragRead};
-    use dsa_protocol::control::{DragData, DragItem, DragOffer};
+    use pixel_host_core::drag::{DragContent, DragRead};
+    use pixel_protocol::control::{DragData, DragItem, DragOffer};
     use std::io::Read;
     let (session, mut agent, _launcher) = active_session();
     let session = Arc::new(session);
@@ -3496,7 +3496,7 @@ fn fr29_a_file_dragged_out_of_a_window_reaches_the_host_whole_with_its_name() {
 
 #[test]
 fn fr29_nothing_dragged_is_no_drag_and_a_cancelled_one_is_ended() {
-    use dsa_protocol::control::DragOffer;
+    use pixel_protocol::control::DragOffer;
     let (session, mut agent, _launcher) = active_session();
     let session = Arc::new(session);
     let asking = {
@@ -3523,7 +3523,7 @@ fn fr29_nothing_dragged_is_no_drag_and_a_cancelled_one_is_ended() {
         Body::DragOffer(DragOffer {
             request_id: 999,
             drag_id: 8,
-            items: vec![dsa_protocol::control::DragItem {
+            items: vec![pixel_protocol::control::DragItem {
                 is_text: true,
                 text: "hi".into(),
                 ..Default::default()
@@ -3540,9 +3540,9 @@ fn fr29_nothing_dragged_is_no_drag_and_a_cancelled_one_is_ended() {
 }
 
 fn file_sharing(on: bool, folders: &[&str]) -> Body {
-    Body::FileSharing(dsa_protocol::control::FileSharing {
+    Body::FileSharing(pixel_protocol::control::FileSharing {
         on,
-        port: dsa_host_core::file_share::SHARE_PORT,
+        port: pixel_host_core::file_share::SHARE_PORT,
         location: "Host".into(),
         folders: folders.iter().map(|f| f.to_string()).collect(),
     })
@@ -3550,7 +3550,7 @@ fn file_sharing(on: bool, folders: &[&str]) -> Body {
 
 #[test]
 fn fr29_the_guest_is_told_to_mount_the_shared_folders_and_to_take_them_away() {
-    use dsa_host_core::file_share::PlainShareHost;
+    use pixel_host_core::file_share::PlainShareHost;
     let (session, mut agent, _launcher) = active_session();
     let (listener, _connector) = memory::pair();
     session.serve_file_shares(
@@ -3600,7 +3600,7 @@ fn fr29_android_files_open_a_loopback_address_and_have_the_guest_serve_them() {
     let Body::AndroidFiles(files) = next_body(&mut agent) else {
         panic!("expected the guest to be told to serve its files");
     };
-    assert_eq!(files.port, dsa_host_core::file_share::ANDROID_FILES_PORT);
+    assert_eq!(files.port, pixel_host_core::file_share::ANDROID_FILES_PORT);
     assert_eq!(files.token.len(), 64);
     let rest = url.strip_prefix("http://127.0.0.1:").expect(&url);
     let (port, path) = rest.split_once('/').unwrap();
@@ -3646,7 +3646,7 @@ fn fr29_android_files_can_be_served_under_the_users_own_key() {
 
 #[test]
 fn fr9_a_file_the_agent_cannot_take_is_refused_with_its_reason() {
-    use dsa_host_core::files::{FileAction, FileTransfer};
+    use pixel_host_core::files::{FileAction, FileTransfer};
     let (session, mut agent, _launcher) = active_session();
     let file = FileTransfer {
         name: "a.bin".into(),
@@ -3659,7 +3659,7 @@ fn fr9_a_file_the_agent_cannot_take_is_refused_with_its_reason() {
         let Body::OpenFile(open) = next_body(&mut agent) else {
             panic!("expected the file's announcement");
         };
-        assert_eq!(open.action, dsa_protocol::control::FileAction::Send as i32);
+        assert_eq!(open.action, pixel_protocol::control::FileAction::Send as i32);
         let _chunk = next_body(&mut agent);
         // Progress on a transfer that is not under way is dropped.
         send_body(&mut agent, progress(open.transfer_id + 100, 3, ""));
@@ -3679,7 +3679,7 @@ fn fr9_a_file_the_agent_cannot_take_is_refused_with_its_reason() {
 
 #[test]
 fn fr9_a_file_is_refused_before_sending_when_too_large_or_badly_named() {
-    use dsa_host_core::files::{FileAction, FileTransfer, MAX_FILE_BYTES};
+    use pixel_host_core::files::{FileAction, FileTransfer, MAX_FILE_BYTES};
     let (session, mut agent, _launcher) = active_session();
     let large = FileTransfer {
         name: "big.iso".into(),
@@ -3706,7 +3706,7 @@ fn fr9_a_file_is_refused_before_sending_when_too_large_or_badly_named() {
 
 #[test]
 fn fr9_a_file_for_a_stopped_guest_is_refused() {
-    use dsa_host_core::files::{FileAction, FileTransfer};
+    use pixel_host_core::files::{FileAction, FileTransfer};
     let launcher = FakeLauncher::default();
     let (session, _connector) = session_with(launcher, WAIT);
     let file = FileTransfer {
@@ -3722,11 +3722,11 @@ fn fr9_a_file_for_a_stopped_guest_is_refused() {
 }
 
 fn clipboard_text(text: &str) -> Body {
-    Body::ClipboardText(dsa_protocol::control::ClipboardText { text: text.into() })
+    Body::ClipboardText(pixel_protocol::control::ClipboardText { text: text.into() })
 }
 
 fn clipboard_sharing(on: bool) -> Body {
-    Body::ClipboardSharing(dsa_protocol::control::ClipboardSharing { on })
+    Body::ClipboardSharing(pixel_protocol::control::ClipboardSharing { on })
 }
 
 /// Asserts that the guest is sent nothing for a while.
@@ -3735,7 +3735,7 @@ fn nothing_for_the_guest(agent: &mut Box<dyn Connection>) {
         Err(TransportError::Timeout) => {}
         Ok(frame) => panic!(
             "the guest was sent {:?}",
-            dsa_protocol::decode(&frame).map(|envelope| envelope.body)
+            pixel_protocol::decode(&frame).map(|envelope| envelope.body)
         ),
         Err(error) => panic!("the channel broke: {error}"),
     }
@@ -3837,7 +3837,7 @@ fn fr13_an_agent_that_connects_while_sharing_is_off_is_told() {
 
 #[test]
 fn fr13_text_longer_than_the_limit_does_not_cross_either_way() {
-    use dsa_host_core::clipboard::MAX_CLIPBOARD_BYTES;
+    use pixel_host_core::clipboard::MAX_CLIPBOARD_BYTES;
     let (session, mut agent, _launcher) = active_session();
     let watch = session.watch_clipboard();
     let long = "x".repeat(MAX_CLIPBOARD_BYTES + 1);
@@ -3870,8 +3870,8 @@ fn large_png() -> Vec<u8> {
         seed ^= seed << 5;
         dib.push(seed as u8);
     }
-    let png = dsa_host_core::clipboard::dib_to_png(&dib).expect("a PNG");
-    assert!(png.len() > 2 * dsa_host_core::clipboard::IMAGE_PIECE_BYTES);
+    let png = pixel_host_core::clipboard::dib_to_png(&dib).expect("a PNG");
+    assert!(png.len() > 2 * pixel_host_core::clipboard::IMAGE_PIECE_BYTES);
     png
 }
 
@@ -3884,18 +3884,18 @@ fn small_png(red: u8) -> Vec<u8> {
     dib[12] = 1;
     dib[14] = 24;
     dib.extend_from_slice(&[0, 0, red, 0]);
-    dsa_host_core::clipboard::dib_to_png(&dib).expect("a PNG")
+    pixel_host_core::clipboard::dib_to_png(&dib).expect("a PNG")
 }
 
 /// Reads the pieces of one image the guest is sent, checking each one's length, and puts
 /// them together.
 fn image_for_the_guest(agent: &mut Box<dyn Connection>) -> (Vec<u8>, usize) {
-    let mut assembler = dsa_host_core::clipboard::ImageAssembler::default();
+    let mut assembler = pixel_host_core::clipboard::ImageAssembler::default();
     let mut pieces = 0;
     loop {
         match next_body(agent) {
             Body::ClipboardImage(piece) => {
-                assert!(piece.data.len() <= dsa_host_core::clipboard::IMAGE_PIECE_BYTES);
+                assert!(piece.data.len() <= pixel_host_core::clipboard::IMAGE_PIECE_BYTES);
                 pieces += 1;
                 if let Some(png) = assembler.take(piece).expect("pieces in order") {
                     return (png, pieces);
@@ -3907,12 +3907,12 @@ fn image_for_the_guest(agent: &mut Box<dyn Connection>) -> (Vec<u8>, usize) {
 }
 
 fn send_image(agent: &mut Box<dyn Connection>, clip_id: u32, png: &[u8]) {
-    for piece in dsa_host_core::clipboard::image_pieces(clip_id, png) {
+    for piece in pixel_host_core::clipboard::image_pieces(clip_id, png) {
         send_body(agent, Body::ClipboardImage(piece));
     }
 }
 
-fn nothing_for_the_host_clips(watch: &Receiver<dsa_host_core::clipboard::Clip>) {
+fn nothing_for_the_host_clips(watch: &Receiver<pixel_host_core::clipboard::Clip>) {
     if let Ok(clip) = watch.recv_timeout(Duration::from_millis(300)) {
         panic!("the host was given {clip:?}");
     }
@@ -3938,7 +3938,7 @@ fn fr13_an_image_copied_in_android_pastes_on_the_host() {
     send_image(&mut agent, 1, &png);
     assert_eq!(
         clips.recv_timeout(WAIT).expect("the guest's image"),
-        dsa_host_core::clipboard::Clip::Image(png.into())
+        pixel_host_core::clipboard::Clip::Image(png.into())
     );
     // A watcher of text only is not given images.
     nothing_for_the_host(&texts);
@@ -3947,7 +3947,7 @@ fn fr13_an_image_copied_in_android_pastes_on_the_host() {
     assert_eq!(texts.recv_timeout(WAIT).unwrap(), "then text");
     assert_eq!(
         clips.recv_timeout(WAIT).unwrap(),
-        dsa_host_core::clipboard::Clip::Text("then text".into())
+        pixel_host_core::clipboard::Clip::Text("then text".into())
     );
 }
 
@@ -3973,7 +3973,7 @@ fn fr13_an_image_that_crossed_is_not_sent_back() {
 
 #[test]
 fn fr13_an_image_larger_than_the_cap_does_not_cross() {
-    use dsa_host_core::clipboard::MAX_IMAGE_BYTES;
+    use pixel_host_core::clipboard::MAX_IMAGE_BYTES;
     let (session, mut agent, _launcher) = active_session();
     let clips = session.watch_clips();
     let mut huge = small_png(30);
@@ -3984,7 +3984,7 @@ fn fr13_an_image_larger_than_the_cap_does_not_cross() {
     // The guest says its image is longer than the cap: none of its pieces are kept.
     send_body(
         &mut agent,
-        Body::ClipboardImage(dsa_protocol::control::ClipboardImage {
+        Body::ClipboardImage(pixel_protocol::control::ClipboardImage {
             clip_id: 9,
             size: MAX_IMAGE_BYTES as u64 + 1,
             offset: 0,
@@ -4020,7 +4020,7 @@ fn nfr5_an_image_whose_pieces_do_not_follow_is_dropped() {
     let (session, mut agent, _launcher) = active_session();
     let clips = session.watch_clips();
     let png = large_png();
-    let mut pieces: Vec<_> = dsa_host_core::clipboard::image_pieces(1, &png).collect();
+    let mut pieces: Vec<_> = pixel_host_core::clipboard::image_pieces(1, &png).collect();
     pieces.swap(0, 1);
     for piece in pieces {
         send_body(&mut agent, Body::ClipboardImage(piece));
@@ -4043,8 +4043,8 @@ fn nfr5_a_clipboard_sharing_message_from_the_guest_is_dropped() {
     assert_eq!(next_body(&mut agent), clipboard_text("still shared"));
 }
 
-fn guest_notification(key: &str, title: &str) -> dsa_protocol::control::GuestNotification {
-    dsa_protocol::control::GuestNotification {
+fn guest_notification(key: &str, title: &str) -> pixel_protocol::control::GuestNotification {
+    pixel_protocol::control::GuestNotification {
         key: key.into(),
         package_name: "com.example.chat".into(),
         app_label: "Chat".into(),
@@ -4078,7 +4078,7 @@ fn posted(key: &str, title: &str) -> NotificationEvent {
 const CHAT: &str = "0|com.example.chat|1|null|10100";
 
 fn clicked(key: &str) -> Body {
-    Body::NotificationClicked(dsa_protocol::control::NotificationClicked { key: key.into() })
+    Body::NotificationClicked(pixel_protocol::control::NotificationClicked { key: key.into() })
 }
 
 fn nothing_for_the_watcher(watch: &Receiver<NotificationEvent>) {
@@ -4112,7 +4112,7 @@ fn fr8_a_notification_posted_updated_and_removed_in_the_guest_reaches_the_watche
     );
     send_body(
         &mut agent,
-        Body::NotificationRemoved(dsa_protocol::control::NotificationRemoved { key: CHAT.into() }),
+        Body::NotificationRemoved(pixel_protocol::control::NotificationRemoved { key: CHAT.into() }),
     );
     assert_eq!(
         watch.recv_timeout(WAIT).unwrap(),
@@ -4190,7 +4190,7 @@ fn fr8_dismissing_a_notification_on_the_host_cancels_it_in_the_guest_unless_it_i
     let kept = "0|com.example.music|1|null|10101";
     send_body(
         &mut agent,
-        Body::Notification(dsa_protocol::control::GuestNotification {
+        Body::Notification(pixel_protocol::control::GuestNotification {
             clearable: false,
             ..guest_notification(kept, "Playing")
         }),
@@ -4205,17 +4205,17 @@ fn fr8_dismissing_a_notification_on_the_host_cancels_it_in_the_guest_unless_it_i
         .expect("taken");
     assert_eq!(
         next_body(&mut agent),
-        Body::NotificationDismissed(dsa_protocol::control::NotificationDismissed {
+        Body::NotificationDismissed(pixel_protocol::control::NotificationDismissed {
             key: CHAT.into()
         })
     );
     nothing_for_the_guest(&mut agent);
 }
 
-fn chat_with_buttons() -> dsa_protocol::control::GuestNotification {
-    dsa_protocol::control::GuestNotification {
+fn chat_with_buttons() -> pixel_protocol::control::GuestNotification {
+    pixel_protocol::control::GuestNotification {
         buttons: vec![
-            dsa_protocol::control::NotificationButton {
+            pixel_protocol::control::NotificationButton {
                 title: "Reply".into(),
                 reply: true,
                 reply_label: "Reply to Ann".into(),
@@ -4223,7 +4223,7 @@ fn chat_with_buttons() -> dsa_protocol::control::GuestNotification {
                 reply_choices_only: false,
                 semantic_action: 1,
             },
-            dsa_protocol::control::NotificationButton {
+            pixel_protocol::control::NotificationButton {
                 title: "Mark as read".into(),
                 semantic_action: 2,
                 ..Default::default()
@@ -4277,7 +4277,7 @@ fn fr18_running_an_action_reaches_the_agent() {
         .expect("taken");
     assert_eq!(
         next_body(&mut agent),
-        Body::NotificationButtonClicked(dsa_protocol::control::NotificationButtonClicked {
+        Body::NotificationButtonClicked(pixel_protocol::control::NotificationButtonClicked {
             key: CHAT.into(),
             button: 0,
             title: "Reply".into(),
@@ -4294,7 +4294,7 @@ fn fr18_running_an_action_reaches_the_agent() {
         .expect("taken");
     assert_eq!(
         next_body(&mut agent),
-        Body::NotificationButtonClicked(dsa_protocol::control::NotificationButtonClicked {
+        Body::NotificationButtonClicked(pixel_protocol::control::NotificationButtonClicked {
             key: CHAT.into(),
             button: 1,
             title: "Mark as read".into(),
@@ -4381,7 +4381,7 @@ fn fr8_the_notifications_of_a_guest_that_stops_are_removed() {
 
 #[test]
 fn fr8_a_flood_of_notifications_is_limited_and_the_rest_follow_in_their_latest_form() {
-    use dsa_host_core::notifications::{BURST, REFILL};
+    use pixel_host_core::notifications::{BURST, REFILL};
     let (session, mut agent, _launcher) = active_session();
     let watch = session.watch_notifications();
     for i in 0..BURST {
@@ -4436,7 +4436,7 @@ fn next_install_body(agent: &mut Box<dyn Connection>) -> Body {
 }
 
 fn install_progress(transfer_id: u32, received: u64) -> Body {
-    Body::InstallProgress(dsa_protocol::control::InstallProgress {
+    Body::InstallProgress(pixel_protocol::control::InstallProgress {
         transfer_id,
         received,
     })
@@ -4444,11 +4444,11 @@ fn install_progress(transfer_id: u32, received: u64) -> Body {
 
 fn install_result(
     transfer_id: u32,
-    status: dsa_protocol::control::InstallStatus,
+    status: pixel_protocol::control::InstallStatus,
     package_name: &str,
     message: &str,
 ) -> Body {
-    Body::InstallResult(dsa_protocol::control::InstallResult {
+    Body::InstallResult(pixel_protocol::control::InstallResult {
         transfer_id,
         status: status as i32,
         package_name: package_name.into(),
@@ -4529,7 +4529,7 @@ fn fr11_an_apk_reaches_the_agent_in_paced_chunks_and_its_result_comes_back() {
         &mut agent,
         install_result(
             transfer_id,
-            dsa_protocol::control::InstallStatus::Success,
+            pixel_protocol::control::InstallStatus::Success,
             "com.example.notes",
             "",
         ),
@@ -4557,7 +4557,7 @@ fn fr11_an_installed_app_reaches_the_start_menu_through_the_installed_apps_repor
         &mut agent,
         install_result(
             transfer_id,
-            dsa_protocol::control::InstallStatus::Success,
+            pixel_protocol::control::InstallStatus::Success,
             "com.example.notes",
             "",
         ),
@@ -4567,7 +4567,7 @@ fn fr11_an_installed_app_reaches_the_start_menu_through_the_installed_apps_repor
     // window manager makes Start menu entries from this list.
     send_body(
         &mut agent,
-        Body::InstalledApp(dsa_protocol::control::InstalledApp {
+        Body::InstalledApp(pixel_protocol::control::InstalledApp {
             package_name: "com.example.notes".into(),
             label: "Notes".into(),
             icon_png: vec![0x89, b'P', b'N', b'G'],
@@ -4576,7 +4576,7 @@ fn fr11_an_installed_app_reaches_the_start_menu_through_the_installed_apps_repor
     );
     send_body(
         &mut agent,
-        Body::InstalledApps(dsa_protocol::control::InstalledApps {
+        Body::InstalledApps(pixel_protocol::control::InstalledApps {
             package_names: vec!["com.example.notes".into()],
         }),
     );
@@ -4590,8 +4590,8 @@ fn fr11_an_installed_app_reaches_the_start_menu_through_the_installed_apps_repor
     }
 }
 
-fn shortcut(id: &str, label: &str, rank: u32) -> dsa_protocol::control::AppShortcut {
-    dsa_protocol::control::AppShortcut {
+fn shortcut(id: &str, label: &str, rank: u32) -> pixel_protocol::control::AppShortcut {
+    pixel_protocol::control::AppShortcut {
         id: id.into(),
         short_label: label.into(),
         icon_png: vec![0x89, b'P', b'N', b'G', rank as u8],
@@ -4602,7 +4602,7 @@ fn shortcut(id: &str, label: &str, rank: u32) -> dsa_protocol::control::AppShort
 }
 
 /// The installed apps the watcher hears of next.
-fn next_installed(watch: &dsa_host_core::tasks::TaskWatch) -> Vec<dsa_host_core::tasks::AppInfo> {
+fn next_installed(watch: &pixel_host_core::tasks::TaskWatch) -> Vec<pixel_host_core::tasks::AppInfo> {
     loop {
         if let TaskEvent::Installed(apps) = watch.events.recv_timeout(WAIT).expect("the apps") {
             return apps;
@@ -4616,7 +4616,7 @@ fn fr7_app_shortcuts_are_jump_list_tasks_and_desktop_shortcuts() {
     let watch = session.watch_tasks();
     send_body(
         &mut agent,
-        Body::InstalledApp(dsa_protocol::control::InstalledApp {
+        Body::InstalledApp(pixel_protocol::control::InstalledApp {
             package_name: "com.example.chat".into(),
             label: "Chat".into(),
             ..Default::default()
@@ -4624,7 +4624,7 @@ fn fr7_app_shortcuts_are_jump_list_tasks_and_desktop_shortcuts() {
     );
     send_body(
         &mut agent,
-        Body::InstalledApps(dsa_protocol::control::InstalledApps {
+        Body::InstalledApps(pixel_protocol::control::InstalledApps {
             package_names: vec!["com.example.chat".into()],
         }),
     );
@@ -4634,7 +4634,7 @@ fn fr7_app_shortcuts_are_jump_list_tasks_and_desktop_shortcuts() {
     // manager builds the jump list from, carries them with their names and icons.
     send_body(
         &mut agent,
-        Body::AppShortcuts(dsa_protocol::control::AppShortcuts {
+        Body::AppShortcuts(pixel_protocol::control::AppShortcuts {
             package_name: "com.example.chat".into(),
             shortcuts: vec![
                 shortcut("new-chat", "New chat", 0),
@@ -4643,7 +4643,7 @@ fn fr7_app_shortcuts_are_jump_list_tasks_and_desktop_shortcuts() {
         }),
     );
     let apps = next_installed(&watch);
-    let tasks = dsa_host_core::tasks::jump_list_shortcuts(&apps[0].shortcuts);
+    let tasks = pixel_host_core::tasks::jump_list_shortcuts(&apps[0].shortcuts);
     assert_eq!(
         tasks
             .iter()
@@ -4656,7 +4656,7 @@ fn fr7_app_shortcuts_are_jump_list_tasks_and_desktop_shortcuts() {
     // The app changes them; the jump list follows.
     send_body(
         &mut agent,
-        Body::AppShortcuts(dsa_protocol::control::AppShortcuts {
+        Body::AppShortcuts(pixel_protocol::control::AppShortcuts {
             package_name: "com.example.chat".into(),
             shortcuts: vec![shortcut("new-chat", "New chat", 0)],
         }),
@@ -4682,7 +4682,7 @@ fn fr7_app_shortcuts_are_jump_list_tasks_and_desktop_shortcuts() {
     // answer reaches the agent.
     send_body(
         &mut agent,
-        Body::PinShortcutRequest(dsa_protocol::control::PinShortcutRequest {
+        Body::PinShortcutRequest(pixel_protocol::control::PinShortcutRequest {
             request_id: 7,
             package_name: "com.example.chat".into(),
             app_label: "Chat".into(),
@@ -4715,7 +4715,7 @@ fn fr7_app_shortcuts_are_jump_list_tasks_and_desktop_shortcuts() {
     // list and desktop shortcuts.
     send_body(
         &mut agent,
-        Body::InstalledApps(dsa_protocol::control::InstalledApps {
+        Body::InstalledApps(pixel_protocol::control::InstalledApps {
             package_names: vec![],
         }),
     );
@@ -4738,7 +4738,7 @@ fn fr11_the_install_window_learns_the_installed_version_and_signer_from_the_agen
     };
     send_body(
         &mut agent,
-        Body::PackageState(dsa_protocol::control::PackageState {
+        Body::PackageState(pixel_protocol::control::PackageState {
             request_id,
             installed: true,
             version_code: 41,
@@ -4767,7 +4767,7 @@ fn fr11_the_install_window_learns_the_installed_version_and_signer_from_the_agen
     };
     send_body(
         &mut agent,
-        Body::PackageState(dsa_protocol::control::PackageState {
+        Body::PackageState(pixel_protocol::control::PackageState {
             request_id,
             ..Default::default()
         }),
@@ -4775,18 +4775,18 @@ fn fr11_the_install_window_learns_the_installed_version_and_signer_from_the_agen
     assert_eq!(asking.join().unwrap().expect("an answer"), None);
 }
 
-fn game_libraries(abi: &str, names: &[&str]) -> dsa_protocol::control::NativeLibraries {
-    dsa_protocol::control::NativeLibraries {
+fn game_libraries(abi: &str, names: &[&str]) -> pixel_protocol::control::NativeLibraries {
+    pixel_protocol::control::NativeLibraries {
         abi: abi.into(),
         names: names.iter().map(|name| name.to_string()).collect(),
     }
 }
 
 /// Lists one app, `com.example.game`, whose x86_64 libraries leave out one of its arm64 ones.
-fn list_game(agent: &mut Box<dyn Connection>, watch: &dsa_host_core::tasks::TaskWatch) {
+fn list_game(agent: &mut Box<dyn Connection>, watch: &pixel_host_core::tasks::TaskWatch) {
     send_body(
         agent,
-        Body::InstalledApp(dsa_protocol::control::InstalledApp {
+        Body::InstalledApp(pixel_protocol::control::InstalledApp {
             package_name: "com.example.game".into(),
             label: "Game".into(),
             primary_abi: "x86_64".into(),
@@ -4799,7 +4799,7 @@ fn list_game(agent: &mut Box<dyn Connection>, watch: &dsa_host_core::tasks::Task
     );
     send_body(
         agent,
-        Body::InstalledApps(dsa_protocol::control::InstalledApps {
+        Body::InstalledApps(pixel_protocol::control::InstalledApps {
             package_names: vec!["com.example.game".into()],
         }),
     );
@@ -4813,7 +4813,7 @@ fn list_game(agent: &mut Box<dyn Connection>, watch: &dsa_host_core::tasks::Task
 }
 
 fn game_crash(arm64_supported: bool) -> Body {
-    Body::NativeLibraryCrash(dsa_protocol::control::NativeLibraryCrash {
+    Body::NativeLibraryCrash(pixel_protocol::control::NativeLibraryCrash {
         package_name: "com.example.game".into(),
         detail: "java.lang.UnsatisfiedLinkError: dlopen failed: library \"libunity.so\" not found"
             .into(),
@@ -4823,7 +4823,7 @@ fn game_crash(arm64_supported: bool) -> Body {
 
 #[test]
 fn fr25_a_native_library_crash_offers_to_run_the_app_as_arm_and_a_click_reinstalls_it() {
-    use dsa_host_core::native_abi::Notice;
+    use pixel_host_core::native_abi::Notice;
     let (session, mut agent, _launcher) = active_session();
     let watch = session.watch_notifications();
     let tasks = session.watch_tasks();
@@ -4860,10 +4860,10 @@ fn fr25_a_native_library_crash_offers_to_run_the_app_as_arm_and_a_click_reinstal
     );
     send_body(
         &mut agent,
-        Body::ReinstallResult(dsa_protocol::control::ReinstallResult {
+        Body::ReinstallResult(pixel_protocol::control::ReinstallResult {
             request_id: reinstall.request_id,
             package_name: "com.example.game".into(),
-            status: dsa_protocol::control::ReinstallStatus::Success as i32,
+            status: pixel_protocol::control::ReinstallStatus::Success as i32,
             message: String::new(),
             primary_abi: "arm64-v8a".into(),
         }),
@@ -4885,7 +4885,7 @@ fn fr25_an_app_that_runs_as_arm_or_has_no_arm_code_is_offered_nothing() {
     // A package that is not installed, and one with no ARM code, are offered nothing.
     send_body(
         &mut agent,
-        Body::NativeLibraryCrash(dsa_protocol::control::NativeLibraryCrash {
+        Body::NativeLibraryCrash(pixel_protocol::control::NativeLibraryCrash {
             package_name: "com.example.missing".into(),
             detail: "dlopen failed".into(),
             arm64_supported: true,
@@ -4893,7 +4893,7 @@ fn fr25_an_app_that_runs_as_arm_or_has_no_arm_code_is_offered_nothing() {
     );
     send_body(
         &mut agent,
-        Body::InstalledApp(dsa_protocol::control::InstalledApp {
+        Body::InstalledApp(pixel_protocol::control::InstalledApp {
             package_name: "com.example.game".into(),
             label: "Game".into(),
             primary_abi: "arm64-v8a".into(),
@@ -4903,7 +4903,7 @@ fn fr25_an_app_that_runs_as_arm_or_has_no_arm_code_is_offered_nothing() {
     );
     send_body(
         &mut agent,
-        Body::InstalledApps(dsa_protocol::control::InstalledApps {
+        Body::InstalledApps(pixel_protocol::control::InstalledApps {
             package_names: vec!["com.example.game".into()],
         }),
     );
@@ -4920,7 +4920,7 @@ fn fr25_an_app_that_runs_as_arm_or_has_no_arm_code_is_offered_nothing() {
 
 #[test]
 fn fr25_a_32_bit_build_that_ends_at_start_is_told_to_get_its_64_bit_build() {
-    use dsa_host_core::native_abi::Notice;
+    use pixel_host_core::native_abi::Notice;
     let (session, mut agent, _launcher) = active_session();
     let watch = session.watch_notifications();
     let tasks = session.watch_tasks();
@@ -4928,7 +4928,7 @@ fn fr25_a_32_bit_build_that_ends_at_start_is_told_to_get_its_64_bit_build() {
     // without 32-bit code: the same library under x86 and x86_64, and no ARM code.
     send_body(
         &mut agent,
-        Body::InstalledApp(dsa_protocol::control::InstalledApp {
+        Body::InstalledApp(pixel_protocol::control::InstalledApp {
             package_name: "com.android.chrome".into(),
             label: "Chrome".into(),
             primary_abi: "x86_64".into(),
@@ -4942,7 +4942,7 @@ fn fr25_a_32_bit_build_that_ends_at_start_is_told_to_get_its_64_bit_build() {
     );
     send_body(
         &mut agent,
-        Body::InstalledApps(dsa_protocol::control::InstalledApps {
+        Body::InstalledApps(pixel_protocol::control::InstalledApps {
             package_names: vec!["com.android.chrome".into()],
         }),
     );
@@ -4958,7 +4958,7 @@ fn fr25_a_32_bit_build_that_ends_at_start_is_told_to_get_its_64_bit_build() {
     }
     send_body(
         &mut agent,
-        Body::NativeLibraryCrash(dsa_protocol::control::NativeLibraryCrash {
+        Body::NativeLibraryCrash(pixel_protocol::control::NativeLibraryCrash {
             package_name: "com.android.chrome".into(),
             detail: "java.lang.RuntimeException: Starting in 64-bit mode requires the 64-bit \
                      native library."
@@ -4990,7 +4990,7 @@ fn install_chrome_32_bit(session: &Session, agent: &mut Box<dyn Connection>) {
     let tasks = session.watch_tasks();
     send_body(
         agent,
-        Body::InstalledApp(dsa_protocol::control::InstalledApp {
+        Body::InstalledApp(pixel_protocol::control::InstalledApp {
             package_name: "com.android.chrome".into(),
             label: "Chrome".into(),
             primary_abi: "x86_64".into(),
@@ -5004,7 +5004,7 @@ fn install_chrome_32_bit(session: &Session, agent: &mut Box<dyn Connection>) {
     );
     send_body(
         agent,
-        Body::InstalledApps(dsa_protocol::control::InstalledApps {
+        Body::InstalledApps(pixel_protocol::control::InstalledApps {
             package_names: vec!["com.android.chrome".into()],
         }),
     );
@@ -5021,7 +5021,7 @@ fn install_chrome_32_bit(session: &Session, agent: &mut Box<dyn Connection>) {
 }
 
 fn chrome_crash() -> Body {
-    Body::NativeLibraryCrash(dsa_protocol::control::NativeLibraryCrash {
+    Body::NativeLibraryCrash(pixel_protocol::control::NativeLibraryCrash {
         package_name: "com.android.chrome".into(),
         detail: "Starting in 64-bit mode requires the 64-bit native library.".into(),
         arm64_supported: true,
@@ -5045,13 +5045,13 @@ fn fr25_an_app_that_fails_at_every_start_is_reported_once_for_the_burst() {
 
 #[test]
 fn fr25_a_notice_left_from_before_is_withdrawn_and_shown_again_so_it_pops_up() {
-    use dsa_host_core::native_abi::Notice;
+    use pixel_host_core::native_abi::Notice;
     let launcher = FakeLauncher::default();
     let (listener, mut connector) = memory::pair();
     let session = Session::new(
         launcher.clone(),
         Box::new(listener),
-        ControlHandshake::new("dsa-host test", WAIT),
+        ControlHandshake::new("pixel-host test", WAIT),
         SessionConfig {
             connect_timeout: WAIT,
             stop_timeout: WAIT,
@@ -5088,7 +5088,7 @@ fn fr23_installed_apps_carry_their_version_dates_sizes_and_kind() {
     let watch = session.watch_tasks();
     send_body(
         &mut agent,
-        Body::InstalledApp(dsa_protocol::control::InstalledApp {
+        Body::InstalledApp(pixel_protocol::control::InstalledApp {
             package_name: "com.example.notes".into(),
             label: "Notes".into(),
             icon_png: vec![0x89, b'P', b'N', b'G'],
@@ -5105,7 +5105,7 @@ fn fr23_installed_apps_carry_their_version_dates_sizes_and_kind() {
     );
     send_body(
         &mut agent,
-        Body::InstalledApps(dsa_protocol::control::InstalledApps {
+        Body::InstalledApps(pixel_protocol::control::InstalledApps {
             package_names: vec!["com.example.notes".into()],
         }),
     );
@@ -5138,7 +5138,7 @@ fn fr23_a_refresh_waits_for_the_agents_fresh_list() {
     }
     send_body(
         &mut agent,
-        Body::InstalledApps(dsa_protocol::control::InstalledApps {
+        Body::InstalledApps(pixel_protocol::control::InstalledApps {
             package_names: vec![],
         }),
     );
@@ -5168,12 +5168,12 @@ fn fr23_an_uninstall_carries_androids_answer() {
     for (package, status, expected) in [
         (
             "com.example.notes",
-            dsa_protocol::control::UninstallStatus::Success,
+            pixel_protocol::control::UninstallStatus::Success,
             UninstallStatus::Uninstalled,
         ),
         (
             "com.android.settings",
-            dsa_protocol::control::UninstallStatus::SystemApp,
+            pixel_protocol::control::UninstallStatus::SystemApp,
             UninstallStatus::SystemApp,
         ),
     ] {
@@ -5189,7 +5189,7 @@ fn fr23_an_uninstall_carries_androids_answer() {
         };
         send_body(
             &mut agent,
-            Body::UninstallResult(dsa_protocol::control::UninstallResult {
+            Body::UninstallResult(pixel_protocol::control::UninstallResult {
                 request_id,
                 package_name: package.into(),
                 status: status as i32,
@@ -5217,7 +5217,7 @@ fn fr11_a_refusal_from_android_carries_its_reason_and_words() {
         &mut agent,
         install_result(
             transfer_id,
-            dsa_protocol::control::InstallStatus::Downgrade,
+            pixel_protocol::control::InstallStatus::Downgrade,
             "com.example.notes",
             "INSTALL_FAILED_VERSION_DOWNGRADE",
         ),
@@ -5268,7 +5268,7 @@ fn fr11_an_apk_that_does_not_arrive_whole_is_cancelled_in_the_guest() {
         &mut agent,
         install_result(
             transfer_id,
-            dsa_protocol::control::InstallStatus::Other,
+            pixel_protocol::control::InstallStatus::Other,
             "",
             "cancelled",
         ),
@@ -5302,7 +5302,7 @@ fn fr11_a_second_install_waits_until_the_first_has_ended() {
         &mut agent,
         install_result(
             one,
-            dsa_protocol::control::InstallStatus::Success,
+            pixel_protocol::control::InstallStatus::Success,
             "a.one",
             "",
         ),
@@ -5315,7 +5315,7 @@ fn fr11_a_second_install_waits_until_the_first_has_ended() {
         &mut agent,
         install_result(
             two,
-            dsa_protocol::control::InstallStatus::Success,
+            pixel_protocol::control::InstallStatus::Success,
             "a.two",
             "",
         ),
@@ -5370,7 +5370,7 @@ fn fr11_a_split_install_names_its_parts_and_sends_them_one_after_another() {
         &mut agent,
         install_result(
             announced.transfer_id,
-            dsa_protocol::control::InstallStatus::Success,
+            pixel_protocol::control::InstallStatus::Success,
             "com.example.notes",
             "",
         ),
@@ -5413,12 +5413,12 @@ fn nfr5_word_on_an_install_that_is_not_under_way_is_dropped() {
     send_body(&mut agent, install_progress(99, 10));
     send_body(
         &mut agent,
-        install_result(99, dsa_protocol::control::InstallStatus::Success, "x.y", ""),
+        install_result(99, pixel_protocol::control::InstallStatus::Success, "x.y", ""),
     );
     // An install message only the host sends, from the guest, is dropped as well.
     send_body(
         &mut agent,
-        Body::ApkChunk(dsa_protocol::control::ApkChunk {
+        Body::ApkChunk(pixel_protocol::control::ApkChunk {
             transfer_id: 1,
             offset: 0,
             data: vec![1, 2, 3],
@@ -5434,7 +5434,7 @@ fn nfr5_word_on_an_install_that_is_not_under_way_is_dropped() {
 }
 
 fn accessibility_watch(task_id: i32, on: bool) -> Body {
-    Body::AccessibilityWatch(dsa_protocol::control::AccessibilityWatch {
+    Body::AccessibilityWatch(pixel_protocol::control::AccessibilityWatch {
         task_id,
         on,
         widget_id: 0,
@@ -5442,7 +5442,7 @@ fn accessibility_watch(task_id: i32, on: bool) -> Body {
 }
 
 fn widget_accessibility_watch(widget_id: i32, on: bool) -> Body {
-    Body::AccessibilityWatch(dsa_protocol::control::AccessibilityWatch {
+    Body::AccessibilityWatch(pixel_protocol::control::AccessibilityWatch {
         task_id: 0,
         on,
         widget_id,
@@ -5450,7 +5450,7 @@ fn widget_accessibility_watch(widget_id: i32, on: bool) -> Body {
 }
 
 fn accessibility_tree(task_id: i32, epoch: u32, nodes: u32) -> Body {
-    use dsa_protocol::control::{AccessibilityNode, AccessibilityTree};
+    use pixel_protocol::control::{AccessibilityNode, AccessibilityTree};
     Body::AccessibilityTree(AccessibilityTree {
         task_id,
         epoch,
@@ -5475,7 +5475,7 @@ fn accessibility_tree(task_id: i32, epoch: u32, nodes: u32) -> Body {
 
 #[test]
 fn fr18_the_guest_reads_a_tree_only_while_a_host_client_watches_it() {
-    use dsa_host_core::accessibility::GuestAccessibility;
+    use pixel_host_core::accessibility::GuestAccessibility;
     let (session, mut agent, _launcher) = active_session();
     let first = session.watch_accessibility(7);
     assert_eq!(next_body(&mut agent), accessibility_watch(7, true));
@@ -5507,7 +5507,7 @@ fn fr18_the_guest_reads_a_tree_only_while_a_host_client_watches_it() {
 }
 
 fn accessibility_listening(task_id: i32, listening: bool) -> Body {
-    Body::AccessibilityListening(dsa_protocol::control::AccessibilityListening {
+    Body::AccessibilityListening(pixel_protocol::control::AccessibilityListening {
         task_id,
         listening,
     })
@@ -5558,7 +5558,7 @@ fn fr18_a_new_agent_is_asked_again_for_every_watched_tree() {
 
 #[test]
 fn fr18_actions_go_to_the_guest_and_their_results_come_back() {
-    use dsa_host_core::accessibility::{ActionRequest, GuestAccessibility, NodeAction};
+    use pixel_host_core::accessibility::{ActionRequest, GuestAccessibility, NodeAction};
     let (session, mut agent, _launcher) = active_session();
     let watch = session.watch_accessibility(7);
     assert_eq!(next_body(&mut agent), accessibility_watch(7, true));
@@ -5577,7 +5577,7 @@ fn fr18_actions_go_to_the_guest_and_their_results_come_back() {
     );
     send_body(
         &mut agent,
-        Body::AccessibilityActionResult(dsa_protocol::control::AccessibilityActionResult {
+        Body::AccessibilityActionResult(pixel_protocol::control::AccessibilityActionResult {
             task_id: 7,
             request_id: 5,
             done: true,
@@ -5599,7 +5599,7 @@ fn fr18_actions_go_to_the_guest_and_their_results_come_back() {
 /// one of its buttons goes to that widget.
 #[test]
 fn fr18_widget_tree_watch_names_the_widget() {
-    use dsa_host_core::accessibility::{ActionRequest, GuestAccessibility, NodeAction};
+    use pixel_host_core::accessibility::{ActionRequest, GuestAccessibility, NodeAction};
     let (session, mut agent, _launcher) = active_session();
     let watch = session.watch_widget_accessibility(12);
     assert_eq!(next_body(&mut agent), widget_accessibility_watch(12, true));
@@ -5611,7 +5611,7 @@ fn fr18_widget_tree_watch_names_the_widget() {
         .is_err());
     let widget_tree = match accessibility_tree(0, 1, 2) {
         Body::AccessibilityTree(tree) => {
-            Body::AccessibilityTree(dsa_protocol::control::AccessibilityTree {
+            Body::AccessibilityTree(pixel_protocol::control::AccessibilityTree {
                 widget_id: 12,
                 ..tree
             })
@@ -5642,7 +5642,7 @@ fn fr18_widget_tree_watch_names_the_widget() {
     }
     send_body(
         &mut agent,
-        Body::AccessibilityActionResult(dsa_protocol::control::AccessibilityActionResult {
+        Body::AccessibilityActionResult(pixel_protocol::control::AccessibilityActionResult {
             task_id: 0,
             request_id: 9,
             done: true,
@@ -5666,7 +5666,7 @@ fn fr18_widget_tree_watch_names_the_widget() {
 
 #[test]
 fn nfr5_an_oversized_accessibility_tree_is_dropped_and_the_session_goes_on() {
-    use dsa_host_core::accessibility::MAX_NODES;
+    use pixel_host_core::accessibility::MAX_NODES;
     let (session, mut agent, _launcher) = active_session();
     let watch = session.watch_accessibility(7);
     assert_eq!(next_body(&mut agent), accessibility_watch(7, true));
@@ -5682,8 +5682,8 @@ fn nfr5_an_oversized_accessibility_tree_is_dropped_and_the_session_goes_on() {
     assert_eq!(session.state(), SessionState::Active);
 }
 
-fn clock_widget() -> dsa_protocol::control::WidgetProvider {
-    dsa_protocol::control::WidgetProvider {
+fn clock_widget() -> pixel_protocol::control::WidgetProvider {
+    pixel_protocol::control::WidgetProvider {
         provider: "com.example.clock/.ClockWidget".into(),
         package_name: "com.example.clock".into(),
         label: "Clock".into(),
@@ -5708,7 +5708,7 @@ fn clock_widget() -> dsa_protocol::control::WidgetProvider {
 fn fr12_long_pressing_a_widget_edits_it_like_a_home_screen() {
     let (session, mut agent, _launcher) = active_session();
     let session = Arc::new(session);
-    let weather = dsa_protocol::control::WidgetProvider {
+    let weather = pixel_protocol::control::WidgetProvider {
         provider: "com.example.weather/.WeatherWidget".into(),
         needs_configuration: true,
         reconfigurable: true,
@@ -5716,7 +5716,7 @@ fn fr12_long_pressing_a_widget_edits_it_like_a_home_screen() {
     };
     send_body(
         &mut agent,
-        Body::WidgetUpdated(dsa_protocol::control::WidgetUpdated {
+        Body::WidgetUpdated(pixel_protocol::control::WidgetUpdated {
             widget_id: 21,
             provider: Some(weather.clone()),
         }),
@@ -5752,7 +5752,7 @@ fn fr12_long_pressing_a_widget_edits_it_like_a_home_screen() {
     };
     send_body(
         &mut agent,
-        Body::WidgetReconfigured(dsa_protocol::control::WidgetReconfigured {
+        Body::WidgetReconfigured(pixel_protocol::control::WidgetReconfigured {
             request_id,
             widget_id: 21,
             finished: true,
@@ -5772,7 +5772,7 @@ fn fr12_long_pressing_a_widget_edits_it_like_a_home_screen() {
     };
     send_body(
         &mut agent,
-        Body::WidgetReconfigured(dsa_protocol::control::WidgetReconfigured {
+        Body::WidgetReconfigured(pixel_protocol::control::WidgetReconfigured {
             request_id,
             widget_id: 21,
             finished: false,
@@ -5799,20 +5799,20 @@ fn fr12_long_pressing_a_widget_edits_it_like_a_home_screen() {
     session.remove_widget(12).unwrap();
     assert_eq!(
         next_body(&mut agent),
-        Body::RemoveWidget(dsa_protocol::control::RemoveWidget { widget_id: 12 }),
+        Body::RemoveWidget(pixel_protocol::control::RemoveWidget { widget_id: 12 }),
         "nothing was sent for the widgets that have no settings"
     );
 }
 
 fn widget_updated(widget_id: i32) -> Body {
-    Body::WidgetUpdated(dsa_protocol::control::WidgetUpdated {
+    Body::WidgetUpdated(pixel_protocol::control::WidgetUpdated {
         widget_id,
         provider: Some(clock_widget()),
     })
 }
 
 fn widget_frame(widget_id: i32, png: &[u8]) -> Body {
-    Body::WidgetFrame(dsa_protocol::control::WidgetFrame {
+    Body::WidgetFrame(pixel_protocol::control::WidgetFrame {
         widget_id,
         width: 2,
         height: 1,
@@ -5849,7 +5849,7 @@ fn fr12_widgets_the_agent_hosts_reach_a_watcher_with_what_they_show() {
     assert_eq!(watch.events.recv_timeout(WAIT).unwrap(), placed(15));
     send_body(
         &mut agent,
-        Body::WidgetList(dsa_protocol::control::WidgetList {
+        Body::WidgetList(pixel_protocol::control::WidgetList {
             widget_ids: vec![15],
         }),
     );
@@ -5883,18 +5883,18 @@ fn fr12_the_gallery_gathers_every_part_of_the_agents_answer() {
         Body::ListWidgetProviders(list) => list.request_id,
         other => panic!("expected the gallery request, got {other:?}"),
     };
-    let notes = dsa_protocol::control::WidgetProvider {
+    let notes = pixel_protocol::control::WidgetProvider {
         provider: "com.example.notes/.NoteWidget".into(),
         label: "a note".into(),
         ..clock_widget()
     };
-    let broken = dsa_protocol::control::WidgetProvider {
+    let broken = pixel_protocol::control::WidgetProvider {
         provider: "not a component".into(),
         ..clock_widget()
     };
     send_body(
         &mut agent,
-        Body::WidgetProviders(dsa_protocol::control::WidgetProviders {
+        Body::WidgetProviders(pixel_protocol::control::WidgetProviders {
             request_id,
             providers: vec![notes, broken],
             complete: false,
@@ -5903,7 +5903,7 @@ fn fr12_the_gallery_gathers_every_part_of_the_agents_answer() {
     );
     send_body(
         &mut agent,
-        Body::WidgetProviders(dsa_protocol::control::WidgetProviders {
+        Body::WidgetProviders(pixel_protocol::control::WidgetProviders {
             request_id,
             providers: vec![clock_widget()],
             complete: true,
@@ -5926,7 +5926,7 @@ fn fr12_the_gallery_gathers_every_part_of_the_agents_answer() {
 
 #[test]
 fn fr12_a_gallery_by_app_gets_each_apps_icon_and_then_the_previews_it_shows() {
-    use dsa_host_core::widgets::PreviewSource;
+    use pixel_host_core::widgets::PreviewSource;
     let (session, mut agent, _launcher) = active_session();
     let session = Arc::new(session);
     let asking = {
@@ -5940,7 +5940,7 @@ fn fr12_a_gallery_by_app_gets_each_apps_icon_and_then_the_previews_it_shows() {
         }
         other => panic!("expected the gallery request, got {other:?}"),
     };
-    let battery = dsa_protocol::control::WidgetProvider {
+    let battery = pixel_protocol::control::WidgetProvider {
         provider: "com.appslab.widgets/.Battery".into(),
         package_name: "com.appslab.widgets".into(),
         label: "Battery".into(),
@@ -5949,16 +5949,16 @@ fn fr12_a_gallery_by_app_gets_each_apps_icon_and_then_the_previews_it_shows() {
     };
     send_body(
         &mut agent,
-        Body::WidgetProviders(dsa_protocol::control::WidgetProviders {
+        Body::WidgetProviders(pixel_protocol::control::WidgetProviders {
             request_id,
             providers: vec![battery],
             complete: true,
             app_icons: vec![
-                dsa_protocol::control::WidgetAppIcon {
+                pixel_protocol::control::WidgetAppIcon {
                     package_name: "com.appslab.widgets".into(),
                     icon_png: b"\x89PNGicon".to_vec(),
                 },
-                dsa_protocol::control::WidgetAppIcon {
+                pixel_protocol::control::WidgetAppIcon {
                     package_name: "../not a package".into(),
                     icon_png: b"\x89PNG".to_vec(),
                 },
@@ -5995,7 +5995,7 @@ fn fr12_a_gallery_by_app_gets_each_apps_icon_and_then_the_previews_it_shows() {
         }
         other => panic!("expected the preview request, got {other:?}"),
     };
-    let preview = |provider: &str, source: i32| dsa_protocol::control::WidgetPreview {
+    let preview = |provider: &str, source: i32| pixel_protocol::control::WidgetPreview {
         provider: provider.into(),
         preview_png: b"\x89PNG".to_vec(),
         source,
@@ -6003,7 +6003,7 @@ fn fr12_a_gallery_by_app_gets_each_apps_icon_and_then_the_previews_it_shows() {
     // In two parts, the clock's first: the answer still follows the order asked.
     send_body(
         &mut agent,
-        Body::WidgetPreviews(dsa_protocol::control::WidgetPreviews {
+        Body::WidgetPreviews(pixel_protocol::control::WidgetPreviews {
             request_id,
             previews: vec![preview("com.example.clock/.ClockWidget", 2)],
             complete: false,
@@ -6011,7 +6011,7 @@ fn fr12_a_gallery_by_app_gets_each_apps_icon_and_then_the_previews_it_shows() {
     );
     send_body(
         &mut agent,
-        Body::WidgetPreviews(dsa_protocol::control::WidgetPreviews {
+        Body::WidgetPreviews(pixel_protocol::control::WidgetPreviews {
             request_id,
             previews: vec![preview("com.appslab.widgets/.Battery", 1)],
             complete: true,
@@ -6049,7 +6049,7 @@ fn fr12_placing_a_widget_waits_for_the_agent_and_a_refusal_says_why() {
     send_body(&mut agent, widget_updated(12));
     send_body(
         &mut agent,
-        Body::WidgetAdded(dsa_protocol::control::WidgetAdded {
+        Body::WidgetAdded(pixel_protocol::control::WidgetAdded {
             request_id,
             widget_id: 12,
             error: String::new(),
@@ -6068,7 +6068,7 @@ fn fr12_placing_a_widget_waits_for_the_agent_and_a_refusal_says_why() {
     };
     send_body(
         &mut agent,
-        Body::WidgetAdded(dsa_protocol::control::WidgetAdded {
+        Body::WidgetAdded(pixel_protocol::control::WidgetAdded {
             request_id,
             widget_id: 0,
             error: "the user canceled the widget's setup".into(),
@@ -6095,7 +6095,7 @@ fn fr12_a_widget_window_size_reaches_the_agent_in_pixels_and_dp() {
         .unwrap();
     assert_eq!(
         next_body(&mut agent),
-        Body::ResizeWidget(dsa_protocol::control::ResizeWidget {
+        Body::ResizeWidget(pixel_protocol::control::ResizeWidget {
             widget_id: 12,
             width: 360,
             height: 220,
@@ -6115,7 +6115,7 @@ fn fr12_removing_a_widget_reaches_the_agent_and_closes_its_window() {
     session.remove_widget(12).unwrap();
     assert_eq!(
         next_body(&mut agent),
-        Body::RemoveWidget(dsa_protocol::control::RemoveWidget { widget_id: 12 })
+        Body::RemoveWidget(pixel_protocol::control::RemoveWidget { widget_id: 12 })
     );
     assert_eq!(
         watch.events.recv_timeout(WAIT).unwrap(),
@@ -6144,7 +6144,7 @@ fn fr12_a_widget_keeps_showing_while_dozing_and_a_press_wakes_the_guest_first() 
     }
     assert_eq!(session.state(), SessionState::Dozing);
     let press =
-        |action: dsa_protocol::control::PointerAction| dsa_protocol::control::WidgetPointer {
+        |action: pixel_protocol::control::PointerAction| pixel_protocol::control::WidgetPointer {
             widget_id: 12,
             action: action as i32,
             pointer_id: 0,
@@ -6152,12 +6152,12 @@ fn fr12_a_widget_keeps_showing_while_dozing_and_a_press_wakes_the_guest_first() 
             y: 20.0,
         };
     session
-        .widget_pointer(press(dsa_protocol::control::PointerAction::Down))
+        .widget_pointer(press(pixel_protocol::control::PointerAction::Down))
         .unwrap();
     assert_eq!(next_body(&mut agent), screen(true));
     assert_eq!(
         next_body(&mut agent),
-        Body::WidgetPointer(press(dsa_protocol::control::PointerAction::Down))
+        Body::WidgetPointer(press(pixel_protocol::control::PointerAction::Down))
     );
     assert_eq!(session.state(), SessionState::Active);
 }
@@ -6181,16 +6181,16 @@ fn nfr5_malformed_widget_messages_are_dropped_and_the_session_stays_active() {
     // PNG, and an answer nobody asked for.
     send_body(
         &mut agent,
-        Body::WidgetUpdated(dsa_protocol::control::WidgetUpdated {
+        Body::WidgetUpdated(pixel_protocol::control::WidgetUpdated {
             widget_id: 3,
             provider: None,
         }),
     );
     send_body(
         &mut agent,
-        Body::WidgetUpdated(dsa_protocol::control::WidgetUpdated {
+        Body::WidgetUpdated(pixel_protocol::control::WidgetUpdated {
             widget_id: 3,
-            provider: Some(dsa_protocol::control::WidgetProvider {
+            provider: Some(pixel_protocol::control::WidgetProvider {
                 provider: "x".into(),
                 ..clock_widget()
             }),
@@ -6203,7 +6203,7 @@ fn nfr5_malformed_widget_messages_are_dropped_and_the_session_stays_active() {
     send_body(&mut agent, widget_frame(12, b"GIF89a"));
     send_body(
         &mut agent,
-        Body::WidgetAdded(dsa_protocol::control::WidgetAdded {
+        Body::WidgetAdded(pixel_protocol::control::WidgetAdded {
             request_id: 4242,
             widget_id: 1,
             error: String::new(),
@@ -6212,7 +6212,7 @@ fn nfr5_malformed_widget_messages_are_dropped_and_the_session_stays_active() {
     // A request only the host sends is dropped too.
     send_body(
         &mut agent,
-        Body::RemoveWidget(dsa_protocol::control::RemoveWidget { widget_id: 12 }),
+        Body::RemoveWidget(pixel_protocol::control::RemoveWidget { widget_id: 12 }),
     );
     send_body(&mut agent, widget_frame(12, b"\x89PNG"));
     match watch.events.recv_timeout(WAIT).unwrap() {
@@ -6224,7 +6224,7 @@ fn nfr5_malformed_widget_messages_are_dropped_and_the_session_stays_active() {
 }
 
 fn music_app(title: &str) -> Body {
-    Body::BackgroundApp(dsa_protocol::control::BackgroundApp {
+    Body::BackgroundApp(pixel_protocol::control::BackgroundApp {
         package_name: MUSIC.into(),
         app_label: "Music".into(),
         icon_png: vec![0x89, b'P', b'N', b'G'],
@@ -6235,12 +6235,12 @@ fn music_app(title: &str) -> Body {
 }
 
 fn music_session() -> Body {
-    Body::MediaSession(dsa_protocol::control::MediaSession {
+    Body::MediaSession(pixel_protocol::control::MediaSession {
         package_name: MUSIC.into(),
         app_label: "Music".into(),
         title: "Song".into(),
         artist: "Artist".into(),
-        playback: dsa_protocol::control::MediaPlayback::Playing as i32,
+        playback: pixel_protocol::control::MediaPlayback::Playing as i32,
         can_pause: true,
         can_next: true,
         ..Default::default()
@@ -6274,7 +6274,7 @@ fn fr24_an_app_that_runs_in_the_background_reaches_the_watcher_and_goes_when_its
     assert_eq!(session.background_apps().0.len(), 1);
     send_body(
         &mut agent,
-        Body::BackgroundAppGone(dsa_protocol::control::BackgroundAppGone {
+        Body::BackgroundAppGone(pixel_protocol::control::BackgroundAppGone {
             package_name: MUSIC.into(),
         }),
     );
@@ -6287,7 +6287,7 @@ fn fr24_an_app_that_runs_in_the_background_reaches_the_watcher_and_goes_when_its
     // A malformed package name is dropped, and the session goes on.
     send_body(
         &mut agent,
-        Body::BackgroundApp(dsa_protocol::control::BackgroundApp {
+        Body::BackgroundApp(pixel_protocol::control::BackgroundApp {
             package_name: "../evil".into(),
             ..Default::default()
         }),
@@ -6341,9 +6341,9 @@ fn fr24_stop_and_an_action_reach_the_guest() {
         .expect("taken");
     assert_eq!(
         next_body(&mut agent),
-        Body::BackgroundAppAction(dsa_protocol::control::BackgroundAppAction {
+        Body::BackgroundAppAction(pixel_protocol::control::BackgroundAppAction {
             package_name: MUSIC.into(),
-            command: dsa_protocol::control::BackgroundAppCommand::Action as i32,
+            command: pixel_protocol::control::BackgroundAppCommand::Action as i32,
             action: 1,
         })
     );
@@ -6356,9 +6356,9 @@ fn fr24_stop_and_an_action_reach_the_guest() {
         .expect("taken");
     assert_eq!(
         next_body(&mut agent),
-        Body::BackgroundAppAction(dsa_protocol::control::BackgroundAppAction {
+        Body::BackgroundAppAction(pixel_protocol::control::BackgroundAppAction {
             package_name: "com.example.other".into(),
-            command: dsa_protocol::control::BackgroundAppCommand::Stop as i32,
+            command: pixel_protocol::control::BackgroundAppCommand::Stop as i32,
             action: 0,
         })
     );
@@ -6390,7 +6390,7 @@ fn fr24_a_media_key_for_a_frozen_guest_thaws_it_without_turning_the_screen_on() 
                 assert_eq!(control.package_name, MUSIC);
                 assert_eq!(
                     control.command,
-                    dsa_protocol::control::MediaCommand::Pause as i32
+                    pixel_protocol::control::MediaCommand::Pause as i32
                 );
                 break;
             }
@@ -6414,11 +6414,11 @@ fn fr24_acting_on_a_background_app_of_a_stopped_guest_says_it_is_not_running() {
     );
 }
 fn developer_mode(on: bool) -> Body {
-    Body::DeveloperMode(dsa_protocol::control::DeveloperMode { on })
+    Body::DeveloperMode(pixel_protocol::control::DeveloperMode { on })
 }
 
 /// A guest adbd that echoes what it is sent, and the VM IDs it was reached through.
-fn fake_adbd() -> (dsa_host_core::session::AdbConnect, Arc<Mutex<Vec<String>>>) {
+fn fake_adbd() -> (pixel_host_core::session::AdbConnect, Arc<Mutex<Vec<String>>>) {
     use std::io::{Read, Write};
     let adbd = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
     let address = adbd.local_addr().unwrap();
@@ -6436,10 +6436,10 @@ fn fake_adbd() -> (dsa_host_core::session::AdbConnect, Arc<Mutex<Vec<String>>>) 
     });
     let reached = Arc::new(Mutex::new(Vec::new()));
     let seen = Arc::clone(&reached);
-    let connect: dsa_host_core::session::AdbConnect = Arc::new(move |vm_id: &str| {
+    let connect: pixel_host_core::session::AdbConnect = Arc::new(move |vm_id: &str| {
         seen.lock().unwrap().push(vm_id.to_string());
         Ok(Box::new(std::net::TcpStream::connect(address)?)
-            as Box<dyn dsa_host_core::adb_bridge::BridgeStream>)
+            as Box<dyn pixel_host_core::adb_bridge::BridgeStream>)
     });
     (connect, reached)
 }
@@ -6487,7 +6487,7 @@ fn fr20_developer_mode_starts_adbd_and_opens_a_loopback_port_that_reaches_it() {
 
 #[test]
 fn fr20_developer_mode_attaches_its_port_to_the_adb_server_and_detaches_it_when_off() {
-    use dsa_host_core::adb_discovery::{fake::FakeAdbServer, AutoConnectState};
+    use pixel_host_core::adb_discovery::{fake::FakeAdbServer, AutoConnectState};
     let (session, mut agent, _launcher) = active_session();
     let (connect, _) = fake_adbd();
     session.set_adb_connect(connect);
@@ -6521,7 +6521,7 @@ fn fr20_developer_mode_attaches_its_port_to_the_adb_server_and_detaches_it_when_
 
 #[test]
 fn fr20_with_auto_connect_off_developer_mode_sends_the_adb_server_nothing() {
-    use dsa_host_core::adb_discovery::{fake::FakeAdbServer, AutoConnectState};
+    use pixel_host_core::adb_discovery::{fake::FakeAdbServer, AutoConnectState};
     let (session, mut agent, _launcher) = active_session();
     let (connect, _) = fake_adbd();
     session.set_adb_connect(connect);
@@ -6577,7 +6577,7 @@ fn fr20_developer_mode_stays_off_without_a_way_to_reach_adbd() {
 const REPORT: &[u8] = b"%PDF-1.7\n1 0 obj << /Type /Catalog >> endobj\n%%EOF\n";
 
 fn print_job(job_id: u32, size: u64) -> Body {
-    Body::PrintJob(dsa_protocol::control::PrintJob {
+    Body::PrintJob(pixel_protocol::control::PrintJob {
         job_id,
         package_name: "com.example.docs".into(),
         app_label: "Docs".into(),
@@ -6594,7 +6594,7 @@ fn print_job(job_id: u32, size: u64) -> Body {
 }
 
 fn print_piece(job_id: u32, offset: u64, data: &[u8]) -> Body {
-    Body::PrintJobChunk(dsa_protocol::control::PrintJobChunk {
+    Body::PrintJobChunk(pixel_protocol::control::PrintJobChunk {
         job_id,
         offset,
         data: data.to_vec(),
@@ -6602,7 +6602,7 @@ fn print_piece(job_id: u32, offset: u64, data: &[u8]) -> Body {
 }
 
 /// The next print job result the guest is sent, past anything else it is sent.
-fn next_print_result(agent: &mut Box<dyn Connection>) -> dsa_protocol::control::PrintJobResult {
+fn next_print_result(agent: &mut Box<dyn Connection>) -> pixel_protocol::control::PrintJobResult {
     loop {
         if let Body::PrintJobResult(result) = next_body(agent) {
             return result;
@@ -6642,7 +6642,7 @@ fn fr26_a_document_the_guest_prints_reaches_the_watcher_whole() {
     assert_eq!(result.job_id, 7, "the guest's own number for the job");
     assert_eq!(
         result.outcome,
-        dsa_protocol::control::PrintOutcome::Printed as i32
+        pixel_protocol::control::PrintOutcome::Printed as i32
     );
 }
 
@@ -6658,7 +6658,7 @@ fn fr26_canceling_the_hosts_print_dialog_cancels_the_job_in_the_guest() {
     assert_eq!(result.job_id, 3);
     assert_eq!(
         result.outcome,
-        dsa_protocol::control::PrintOutcome::Canceled as i32
+        pixel_protocol::control::PrintOutcome::Canceled as i32
     );
 }
 
@@ -6676,7 +6676,7 @@ fn fr26_a_failure_on_the_host_reaches_the_guest_with_its_reason() {
     let result = next_print_result(&mut agent);
     assert_eq!(
         result.outcome,
-        dsa_protocol::control::PrintOutcome::Failed as i32
+        pixel_protocol::control::PrintOutcome::Failed as i32
     );
     assert_eq!(result.message, "the printer is offline");
 }
@@ -6690,7 +6690,7 @@ fn fr26_a_job_nobody_on_the_host_can_print_fails_in_the_guest() {
     assert_eq!(result.job_id, 9);
     assert_eq!(
         result.outcome,
-        dsa_protocol::control::PrintOutcome::Failed as i32
+        pixel_protocol::control::PrintOutcome::Failed as i32
     );
     assert!(!result.message.is_empty());
 }
@@ -6701,11 +6701,11 @@ fn nfr5_a_bad_print_job_fails_in_the_guest_and_the_session_goes_on() {
     let watch = session.watch_print_jobs();
     send_body(
         &mut agent,
-        print_job(1, dsa_host_core::print::MAX_PRINT_BYTES + 1),
+        print_job(1, pixel_host_core::print::MAX_PRINT_BYTES + 1),
     );
     assert_eq!(
         next_print_result(&mut agent).outcome,
-        dsa_protocol::control::PrintOutcome::Failed as i32
+        pixel_protocol::control::PrintOutcome::Failed as i32
     );
     send_body(&mut agent, print_job(2, 4));
     send_body(&mut agent, print_piece(2, 0, b"MZ\0\0"));
@@ -6713,7 +6713,7 @@ fn nfr5_a_bad_print_job_fails_in_the_guest_and_the_session_goes_on() {
     assert_eq!(result.job_id, 2);
     assert_eq!(
         result.outcome,
-        dsa_protocol::control::PrintOutcome::Failed as i32
+        pixel_protocol::control::PrintOutcome::Failed as i32
     );
     assert!(watch.recv_timeout(Duration::from_millis(300)).is_err());
     assert_eq!(session.state(), SessionState::Active);
@@ -6726,7 +6726,7 @@ fn fr26_a_job_canceled_in_the_guest_is_withdrawn_from_the_watcher() {
     let job = print_from_guest(&mut agent, &watch, 5);
     send_body(
         &mut agent,
-        Body::PrintJobCancel(dsa_protocol::control::PrintJobCancel { job_id: 5 }),
+        Body::PrintJobCancel(pixel_protocol::control::PrintJobCancel { job_id: 5 }),
     );
     assert_eq!(
         watch.recv_timeout(WAIT).unwrap(),
@@ -6753,8 +6753,8 @@ fn fr26_a_guest_that_stops_withdraws_the_jobs_the_watcher_has() {
     drop(agent);
 }
 
-fn seoul_settings(dark_mode: bool) -> dsa_host_core::system_settings::SystemSettings {
-    dsa_host_core::system_settings::SystemSettings {
+fn seoul_settings(dark_mode: bool) -> pixel_host_core::system_settings::SystemSettings {
+    pixel_host_core::system_settings::SystemSettings {
         time_zone: "Asia/Seoul".into(),
         locales: vec!["ko-KR".into(), "en-US".into()],
         regional_format: "ko-KR".into(),
@@ -6787,7 +6787,7 @@ fn fr30_the_hosts_system_settings_reach_the_agent_when_it_connects_and_on_each_c
     );
     // The same settings again are no news.
     session.set_system_settings(seoul_settings(false));
-    session.set_system_settings(dsa_host_core::system_settings::SystemSettings {
+    session.set_system_settings(pixel_host_core::system_settings::SystemSettings {
         time_zone: "Europe/Berlin".into(),
         ..seoul_settings(false)
     });
@@ -6814,7 +6814,7 @@ fn fr4_text_follows_the_windows_text_size() {
     assert!((at_100.font_scale - 1.0).abs() < 1e-5);
     // The user makes Windows' text 150%: the guest hears of it at once, as a setting and
     // nothing else, so no task is asked to change and none is relaunched for it.
-    session.set_system_settings(dsa_host_core::system_settings::SystemSettings {
+    session.set_system_settings(pixel_host_core::system_settings::SystemSettings {
         text_scale_percent: 150,
         ..seoul_settings(true)
     });
@@ -6824,14 +6824,14 @@ fn fr4_text_follows_the_windows_text_size() {
     assert!((at_150.font_scale - 1.5).abs() < 1e-5);
     assert_eq!(
         at_150,
-        dsa_protocol::control::SystemSettings {
+        pixel_protocol::control::SystemSettings {
             font_scale: at_150.font_scale,
             ..at_100.clone()
         },
         "only the font scale changed"
     );
     // A text size Windows does not offer is kept within what a desktop may ask for.
-    session.set_system_settings(dsa_host_core::system_settings::SystemSettings {
+    session.set_system_settings(pixel_host_core::system_settings::SystemSettings {
         text_scale_percent: 1000,
         ..seoul_settings(true)
     });
@@ -6852,7 +6852,7 @@ fn fr17_the_agent_is_given_the_computers_name_as_the_device_name_each_time_it_co
     assert!(session.wait_for(SessionState::Active, WAIT));
     assert_eq!(
         next_body(&mut agent),
-        Body::DeviceName(dsa_protocol::control::DeviceName {
+        Body::DeviceName(pixel_protocol::control::DeviceName {
             name: "BREW-BOOK".into()
         })
     );
@@ -6882,7 +6882,7 @@ fn fr17_without_a_device_name_the_agent_is_told_nothing_of_it() {
 
 #[test]
 fn fr30_a_controller_connected_before_the_guest_reaches_it_and_its_rumble_comes_back() {
-    use dsa_host_core::gamepads::{
+    use pixel_host_core::gamepads::{
         buttons, GamepadEvent, GamepadInfo, GamepadRumble, GamepadState,
     };
     let launcher = FakeLauncher::default();
@@ -6925,7 +6925,7 @@ fn fr30_a_controller_connected_before_the_guest_reaches_it_and_its_rumble_comes_
     );
     send_body(
         &mut agent,
-        Body::GamepadRumble(dsa_protocol::control::GamepadRumble {
+        Body::GamepadRumble(pixel_protocol::control::GamepadRumble {
             pad_id: 1,
             strong: 40000,
             weak: 1000,
@@ -6969,16 +6969,16 @@ fn fr31_a_session_is_never_stopped_for_idle_time_after_the_last_window_closes() 
 
 fn root_app(
     package: &str,
-    level: dsa_host_core::root_elevation::Level,
-) -> dsa_host_core::root_elevation::AppLevel {
-    dsa_host_core::root_elevation::AppLevel {
+    level: pixel_host_core::root_elevation::Level,
+) -> pixel_host_core::root_elevation::AppLevel {
+    pixel_host_core::root_elevation::AppLevel {
         package: package.into(),
         level,
     }
 }
 
 /// The next root elevation config the guest is sent, passing over everything else.
-fn next_root_config(agent: &mut Box<dyn Connection>) -> dsa_protocol::control::RootElevationConfig {
+fn next_root_config(agent: &mut Box<dyn Connection>) -> pixel_protocol::control::RootElevationConfig {
     let deadline = std::time::Instant::now() + WAIT;
     loop {
         assert!(
@@ -6999,7 +6999,7 @@ fn no_root_config(agent: &mut Box<dyn Connection>) {
             Ok(frame) => {
                 if let Ok(Envelope {
                     body: Some(Body::RootElevationConfig(config)),
-                }) = dsa_protocol::decode(&frame)
+                }) = pixel_protocol::decode(&frame)
                 {
                     panic!("the guest was sent {config:?}");
                 }
@@ -7012,8 +7012,8 @@ fn no_root_config(agent: &mut Box<dyn Connection>) {
 
 #[test]
 fn fr35_the_root_elevation_config_is_sent_once_the_agent_connects() {
-    use dsa_host_core::root_elevation::Level;
-    use dsa_protocol::control::RootLevel;
+    use pixel_host_core::root_elevation::Level;
+    use pixel_protocol::control::RootLevel;
     let launcher = FakeLauncher::default();
     let (session, mut connector) = session_with(launcher.clone(), WAIT);
     session.set_root_elevation_config(
@@ -7053,8 +7053,8 @@ fn fr35_the_root_elevation_config_is_sent_once_the_agent_connects() {
 
 #[test]
 fn fr35_a_change_is_sent_to_the_running_android_at_once() {
-    use dsa_host_core::root_elevation::Level;
-    use dsa_protocol::control::RootLevel;
+    use pixel_host_core::root_elevation::Level;
+    use pixel_protocol::control::RootLevel;
     let launcher = FakeLauncher::default();
     let (session, mut connector) = session_with(launcher.clone(), WAIT);
     session.set_root_elevation_config(true, vec![root_app("com.example.ask", Level::Ask)]);
@@ -7085,7 +7085,7 @@ fn fr35_a_change_is_sent_to_the_running_android_at_once() {
 
 #[test]
 fn fr35_turning_root_elevation_on_applies_from_the_next_start() {
-    use dsa_host_core::root_elevation::Level;
+    use pixel_host_core::root_elevation::Level;
     let launcher = FakeLauncher::default();
     let (session, mut connector) = session_with(launcher.clone(), WAIT);
     session.start();
@@ -7109,7 +7109,7 @@ fn fr35_turning_root_elevation_on_applies_from_the_next_start() {
 
 #[test]
 fn fr35_turning_root_elevation_back_on_waits_for_the_next_start() {
-    use dsa_host_core::root_elevation::Level;
+    use pixel_host_core::root_elevation::Level;
     let launcher = FakeLauncher::default();
     let (session, mut connector) = session_with(launcher.clone(), WAIT);
     session.set_root_elevation_config(true, vec![root_app("com.example.ask", Level::Ask)]);
@@ -7134,7 +7134,7 @@ fn fr35_turning_root_elevation_back_on_waits_for_the_next_start() {
 }
 
 /// The next su decision for the guest, past any other message.
-fn next_su_decision(daemon: &mut Box<dyn Connection>) -> dsa_protocol::control::SuDecision {
+fn next_su_decision(daemon: &mut Box<dyn Connection>) -> pixel_protocol::control::SuDecision {
     loop {
         if let Body::SuDecision(decision) = next_body(daemon) {
             return decision;
@@ -7145,18 +7145,18 @@ fn next_su_decision(daemon: &mut Box<dyn Connection>) -> dsa_protocol::control::
 /// A prompt that approves every request it is shown.
 struct ApprovingPrompt;
 
-impl dsa_host_core::root_approval::ApprovalPrompt for ApprovingPrompt {
+impl pixel_host_core::root_approval::ApprovalPrompt for ApprovingPrompt {
     fn ask(
         &self,
-        _request: &dsa_host_core::root_approval::ApprovalRequest,
+        _request: &pixel_host_core::root_approval::ApprovalRequest,
         _timeout: Duration,
-    ) -> dsa_host_core::root_approval::PromptAnswer {
-        dsa_host_core::root_approval::PromptAnswer::Approved
+    ) -> pixel_host_core::root_approval::PromptAnswer {
+        pixel_host_core::root_approval::PromptAnswer::Approved
     }
 }
 
 fn su_request(request_id: u64, package: &str) -> Body {
-    Body::SuRequest(dsa_protocol::control::SuRequest {
+    Body::SuRequest(pixel_protocol::control::SuRequest {
         request_id,
         package: package.into(),
         uid: 10_200,
@@ -7167,8 +7167,8 @@ fn su_request(request_id: u64, package: &str) -> Body {
 
 #[test]
 fn fr35_a_su_request_from_the_guest_gets_the_hosts_decision_back() {
-    use dsa_host_core::root_approval::RootApproval;
-    use dsa_host_core::settings::{MachineSettings, MemorySettings, SettingsStore};
+    use pixel_host_core::root_approval::RootApproval;
+    use pixel_host_core::settings::{MachineSettings, MemorySettings, SettingsStore};
     let (session, mut daemon, _launcher) = lifecycle_session(None);
     let store = Arc::new(MemorySettings::default());
     store
@@ -7210,16 +7210,16 @@ fn fr35_a_host_that_cannot_ask_its_administrator_refuses_at_once() {
 
 /// An administrator prompt that answers each request with the next of its answers.
 struct ScriptedPrompt {
-    answers: Mutex<Vec<dsa_host_core::root_approval::PromptAnswer>>,
+    answers: Mutex<Vec<pixel_host_core::root_approval::PromptAnswer>>,
     asked: Mutex<Vec<String>>,
 }
 
-impl dsa_host_core::root_approval::ApprovalPrompt for ScriptedPrompt {
+impl pixel_host_core::root_approval::ApprovalPrompt for ScriptedPrompt {
     fn ask(
         &self,
-        request: &dsa_host_core::root_approval::ApprovalRequest,
+        request: &pixel_host_core::root_approval::ApprovalRequest,
         _timeout: Duration,
-    ) -> dsa_host_core::root_approval::PromptAnswer {
+    ) -> pixel_host_core::root_approval::PromptAnswer {
         self.asked
             .lock()
             .unwrap()
@@ -7230,8 +7230,8 @@ impl dsa_host_core::root_approval::ApprovalPrompt for ScriptedPrompt {
 
 #[test]
 fn fr35_an_ask_apps_su_request_is_answered_by_the_hosts_administrator_prompt() {
-    use dsa_host_core::root_approval::{PromptAnswer, RootApproval};
-    use dsa_host_core::root_elevation::{AppLevel, Level};
+    use pixel_host_core::root_approval::{PromptAnswer, RootApproval};
+    use pixel_host_core::root_elevation::{AppLevel, Level};
     let (session, mut agent, _launcher) = active_session();
     let prompt = Arc::new(ScriptedPrompt {
         answers: Mutex::new(vec![PromptAnswer::Denied, PromptAnswer::Approved]),
@@ -7276,11 +7276,11 @@ fn fr35_an_ask_apps_su_request_is_answered_by_the_hosts_administrator_prompt() {
 
 #[test]
 fn fr35_the_root_prompt_speaks_the_users_language() {
-    use dsa_host_core::root_approval::{
+    use pixel_host_core::root_approval::{
         ApprovalPrompt, ApprovalRequest, PromptAnswer, RootApproval,
     };
-    use dsa_host_core::root_elevation::{AppLevel, Level};
-    use dsa_host_core::ui_language::UiLanguage;
+    use pixel_host_core::root_elevation::{AppLevel, Level};
+    use pixel_host_core::ui_language::UiLanguage;
 
     struct LanguagePrompt {
         seen: Mutex<Vec<ApprovalRequest>>,
@@ -7315,7 +7315,7 @@ fn fr35_the_root_prompt_speaks_the_users_language() {
 
     send_body(
         &mut agent,
-        Body::SuRequest(dsa_protocol::control::SuRequest {
+        Body::SuRequest(pixel_protocol::control::SuRequest {
             request_id: 9,
             package: "com.android.shell".into(),
             uid: 2000,
@@ -7335,7 +7335,7 @@ fn fr35_the_root_prompt_speaks_the_users_language() {
 
 #[test]
 fn fr35_letting_an_app_keep_root_is_asked_through_the_sessions_prompt() {
-    use dsa_host_core::root_approval::{PromptAnswer, RootApproval};
+    use pixel_host_core::root_approval::{PromptAnswer, RootApproval};
     let (session, _agent, _launcher) = active_session();
     // Without a prompt, nobody can approve it.
     assert!(session.approve_keep_root("com.keep.app").is_err());
@@ -7360,10 +7360,10 @@ fn fr35_letting_an_app_keep_root_is_asked_through_the_sessions_prompt() {
 
 #[test]
 fn fr35_apps_sharing_a_user_id_are_approved_as_one_group() {
-    use dsa_host_core::root_approval::{
+    use pixel_host_core::root_approval::{
         ApprovalPrompt, ApprovalRequest, PromptAnswer, RootApproval,
     };
-    use dsa_host_core::settings::{MachineSettings, MemorySettings, SettingsStore};
+    use pixel_host_core::settings::{MachineSettings, MemorySettings, SettingsStore};
 
     struct RecordingPrompt {
         seen: Mutex<Vec<ApprovalRequest>>,
@@ -7386,7 +7386,7 @@ fn fr35_apps_sharing_a_user_id_are_approved_as_one_group() {
         })
         .unwrap();
     store.set_root_app("user", "com.shared.one", "ask").unwrap();
-    dsa_host_core::root_elevation::apply(&session, &*store, "user");
+    pixel_host_core::root_elevation::apply(&session, &*store, "user");
 
     let prompt = Arc::new(RecordingPrompt {
         seen: Mutex::new(Vec::new()),
@@ -7411,7 +7411,7 @@ fn fr35_apps_sharing_a_user_id_are_approved_as_one_group() {
     ] {
         send_body(
             &mut agent,
-            Body::InstalledApp(dsa_protocol::control::InstalledApp {
+            Body::InstalledApp(pixel_protocol::control::InstalledApp {
                 package_name: package.into(),
                 label: label.into(),
                 icon_png: icon,
@@ -7422,7 +7422,7 @@ fn fr35_apps_sharing_a_user_id_are_approved_as_one_group() {
     }
     send_body(
         &mut agent,
-        Body::InstalledApps(dsa_protocol::control::InstalledApps {
+        Body::InstalledApps(pixel_protocol::control::InstalledApps {
             package_names: vec!["com.shared.one".into(), "com.shared.two".into()],
         }),
     );
@@ -7453,7 +7453,7 @@ fn fr35_apps_sharing_a_user_id_are_approved_as_one_group() {
 
     // Setting one app in the group to off hides su from the whole group and denies requests.
     store.set_root_app("user", "com.shared.two", "off").unwrap();
-    dsa_host_core::root_elevation::apply(&session, &*store, "user");
+    pixel_host_core::root_elevation::apply(&session, &*store, "user");
     // The guest is told the app is off, which its su guard applies to the app's whole uid.
     let updated = next_root_config(&mut agent);
     let two = updated
@@ -7461,14 +7461,14 @@ fn fr35_apps_sharing_a_user_id_are_approved_as_one_group() {
         .iter()
         .find(|app| app.package == "com.shared.two")
         .expect("the app set to off is named");
-    assert_eq!(two.level(), dsa_protocol::control::RootLevel::Off);
+    assert_eq!(two.level(), pixel_protocol::control::RootLevel::Off);
 
     send_body(&mut agent, su_request(3, "com.shared.one, com.shared.two"));
     assert!(!next_su_decision(&mut agent).approved);
 }
 
 fn speak_text(request_id: u32) -> Body {
-    Body::SpeakText(dsa_protocol::control::SpeakText {
+    Body::SpeakText(pixel_protocol::control::SpeakText {
         request_id,
         text: "Hello.".into(),
         voice_id: "aria".into(),
@@ -7482,7 +7482,7 @@ fn speak_text(request_id: u32) -> Body {
 fn next_language_answer(agent: &mut Box<dyn Connection>) -> Body {
     loop {
         let body = next_body(agent);
-        if dsa_host_core::language::relay::is_answer(&body) {
+        if pixel_host_core::language::relay::is_answer(&body) {
             return body;
         }
     }
@@ -7492,17 +7492,17 @@ fn next_language_answer(agent: &mut Box<dyn Connection>) -> Body {
 fn service_over(
     session: &Arc<Session>,
 ) -> (
-    dsa_host_core::host_api_conformance::RunningService,
-    dsa_transport::local::MemoryLocalConnector,
+    pixel_host_core::host_api_conformance::RunningService,
+    pixel_transport::local::MemoryLocalConnector,
 ) {
-    use dsa_host_core::host_api::{PerUser, UserAndroid};
-    let (listener, connector) = dsa_transport::local::pair();
+    use pixel_host_core::host_api::{PerUser, UserAndroid};
+    let (listener, connector) = pixel_transport::local::pair();
     let session = Arc::clone(session);
     let androids = Arc::new(PerUser::new(move |_: &str| {
         Ok(Arc::clone(&session) as Arc<dyn UserAndroid>)
     }));
     let service =
-        dsa_host_core::host_api_conformance::RunningService::start(Box::new(listener), androids);
+        pixel_host_core::host_api_conformance::RunningService::start(Box::new(listener), androids);
     (service, connector)
 }
 
@@ -7522,7 +7522,7 @@ fn fr36_the_guests_speech_requests_reach_the_host_session_and_its_answers_the_gu
     send_body(&mut agent, speak_text(4));
     let request = served.requests.recv_timeout(WAIT).expect("the request");
     assert_eq!(request.body, Some(speak_text(4)));
-    let audio = Body::SpeechAudio(dsa_protocol::control::SpeechAudio {
+    let audio = Body::SpeechAudio(pixel_protocol::control::SpeechAudio {
         request_id: 4,
         sample_rate_hz: 24000,
         channel_count: 1,
@@ -7553,7 +7553,7 @@ fn fr36_the_guests_speech_requests_reach_the_host_session_and_its_answers_the_gu
             assert_eq!(done.request_id, 4);
             assert_eq!(
                 done.outcome,
-                dsa_protocol::control::SpeechOutcome::Unavailable as i32
+                pixel_protocol::control::SpeechOutcome::Unavailable as i32
             );
         }
         other => panic!("expected the end of the speech, got {other:?}"),
@@ -7563,17 +7563,17 @@ fn fr36_the_guests_speech_requests_reach_the_host_session_and_its_answers_the_gu
 /// The host's geocoder over the boundary fixture (tests/data, written by
 /// dsa/host/core/geodata/test_build_geodata.py), recording the lookups it is given.
 struct RecordingGeocoder {
-    seen: Arc<Mutex<Vec<dsa_host_core::geocode::GeocodeQuery>>>,
-    inner: dsa_host_core::geocode::BoundaryGeocoder,
+    seen: Arc<Mutex<Vec<pixel_host_core::geocode::GeocodeQuery>>>,
+    inner: pixel_host_core::geocode::BoundaryGeocoder,
 }
 
-impl dsa_host_core::geocode::Geocoder for RecordingGeocoder {
+impl pixel_host_core::geocode::Geocoder for RecordingGeocoder {
     fn geocode(
         &mut self,
-        query: &dsa_host_core::geocode::GeocodeQuery,
-    ) -> dsa_host_core::geocode::GeocodeOutcome {
+        query: &pixel_host_core::geocode::GeocodeQuery,
+    ) -> pixel_host_core::geocode::GeocodeOutcome {
         self.seen.lock().unwrap().push(query.clone());
-        dsa_host_core::geocode::Geocoder::geocode(&mut self.inner, query)
+        pixel_host_core::geocode::Geocoder::geocode(&mut self.inner, query)
     }
 }
 
@@ -7588,9 +7588,9 @@ fn boundary_fixture() -> std::path::PathBuf {
 /// refused at once), and returns the result.
 fn geocode_until_answered(
     agent: &mut Box<dyn Connection>,
-    request: dsa_protocol::control::GeocodeRequest,
-) -> dsa_protocol::control::GeocodeResult {
-    use dsa_protocol::control::GeocodeStatus;
+    request: pixel_protocol::control::GeocodeRequest,
+) -> pixel_protocol::control::GeocodeResult {
+    use pixel_protocol::control::GeocodeStatus;
     let deadline = std::time::Instant::now() + WAIT;
     loop {
         send_body(agent, Body::GeocodeRequest(request.clone()));
@@ -7608,8 +7608,8 @@ fn geocode_until_answered(
 
 #[test]
 fn fr36_network_location_and_geocoder_come_from_the_host() {
-    use dsa_host_core::geocode;
-    use dsa_protocol::control::{GeocodeRequest, GeocodeStatus, LocationRequest};
+    use pixel_host_core::geocode;
+    use pixel_protocol::control::{GeocodeRequest, GeocodeStatus, LocationRequest};
     use std::sync::atomic::{AtomicBool, Ordering};
 
     let (session, mut agent, _launcher) = lifecycle_session(None);
@@ -7756,7 +7756,7 @@ fn fr36_network_location_and_geocoder_come_from_the_host() {
 
 #[test]
 fn fr36_a_lookup_with_no_desktop_session_is_refused_at_once() {
-    use dsa_protocol::control::{GeocodeRequest, GeocodeStatus};
+    use pixel_protocol::control::{GeocodeRequest, GeocodeStatus};
     let (_session, mut agent, _launcher) = lifecycle_session(None);
     send_body(
         &mut agent,
@@ -7775,18 +7775,18 @@ fn fr36_a_lookup_with_no_desktop_session_is_refused_at_once() {
 }
 
 /// What a share UI was given: the content, and each file's name and bytes.
-type SharedContent = (dsa_host_core::share::ShareContent, Vec<(String, Vec<u8>)>);
+type SharedContent = (pixel_host_core::share::ShareContent, Vec<(String, Vec<u8>)>);
 
 /// A share UI that records what it was given, with each file's content, and shares it.
 struct FakeShareUi {
     seen: Arc<Mutex<Vec<SharedContent>>>,
 }
 
-impl dsa_host_core::share::ShareUi for FakeShareUi {
+impl pixel_host_core::share::ShareUi for FakeShareUi {
     fn share(
         &mut self,
-        content: &dsa_host_core::share::ShareContent,
-    ) -> dsa_host_core::share::ShareOutcome {
+        content: &pixel_host_core::share::ShareContent,
+    ) -> pixel_host_core::share::ShareOutcome {
         let files = content
             .files
             .iter()
@@ -7796,12 +7796,12 @@ impl dsa_host_core::share::ShareUi for FakeShareUi {
             })
             .collect();
         self.seen.lock().unwrap().push((content.clone(), files));
-        dsa_host_core::share::ShareOutcome::Shared
+        pixel_host_core::share::ShareOutcome::Shared
     }
 }
 
-fn shared_item(name: &str, size: u64, mime: &str) -> dsa_protocol::control::DragItem {
-    dsa_protocol::control::DragItem {
+fn shared_item(name: &str, size: u64, mime: &str) -> pixel_protocol::control::DragItem {
+    pixel_protocol::control::DragItem {
         name: name.into(),
         size,
         size_known: true,
@@ -7810,8 +7810,8 @@ fn shared_item(name: &str, size: u64, mime: &str) -> dsa_protocol::control::Drag
     }
 }
 
-fn shared_text(text: &str) -> dsa_protocol::control::DragItem {
-    dsa_protocol::control::DragItem {
+fn shared_text(text: &str) -> pixel_protocol::control::DragItem {
+    pixel_protocol::control::DragItem {
         mime_type: "text/plain".into(),
         is_text: true,
         text: text.into(),
@@ -7821,13 +7821,13 @@ fn shared_text(text: &str) -> dsa_protocol::control::DragItem {
 
 #[test]
 fn fr36_sharing_hands_content_to_the_host_share_ui() {
-    use dsa_protocol::control::{DragData, DragEnd, ShareOutcome, ShareToHost};
+    use pixel_protocol::control::{DragData, DragEnd, ShareOutcome, ShareToHost};
     use std::sync::atomic::{AtomicBool, Ordering};
 
     let (session, mut agent, _launcher) = lifecycle_session(None);
     let session = Arc::new(session);
     let (_service, connector) = service_over(&session);
-    let spool = std::env::temp_dir().join(format!("dsa-share-test-{}", std::process::id()));
+    let spool = std::env::temp_dir().join(format!("pixel-share-test-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&spool);
     let seen = Arc::new(Mutex::new(Vec::new()));
     let stop = Arc::new(AtomicBool::new(false));
@@ -7836,7 +7836,7 @@ fn fr36_sharing_hands_content_to_the_host_share_ui() {
         thread::spawn(move || {
             let mut connector = connector;
             let mut ui = FakeShareUi { seen };
-            dsa_host_core::share::serve(
+            pixel_host_core::share::serve(
                 &mut connector,
                 "test share",
                 &mut ui,
@@ -7935,7 +7935,7 @@ fn fr36_a_spelling_request_with_no_host_session_to_serve_it_is_unsupported() {
     let (_session, mut agent, _launcher) = active_session();
     send_body(
         &mut agent,
-        Body::CheckSpelling(dsa_protocol::control::CheckSpelling {
+        Body::CheckSpelling(pixel_protocol::control::CheckSpelling {
             request_id: 2,
             language_tag: "en-US".into(),
             texts: vec!["teh".into()],
@@ -7958,7 +7958,7 @@ fn fr10_android_files_under_a_key_do_not_start_a_stopped_android() {
     let (connect, _reached) = fake_adbd();
     session.set_android_files_connect(connect);
     let why = session.android_files_with_token("feedface").unwrap_err();
-    assert_eq!(why, dsa_host_core::session::ANDROID_STOPPED);
+    assert_eq!(why, pixel_host_core::session::ANDROID_STOPPED);
     thread::sleep(Duration::from_millis(200));
     assert_eq!(session.state(), SessionState::Stopped);
     assert_eq!(launcher.0.lock().unwrap().starts, 0);

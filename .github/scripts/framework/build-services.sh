@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds services.jar with DSA's patches (the window manager, package manager and WebView
+# Builds services.jar with Pixel's patches (the window manager, package manager and WebView
 # service changes in dsa/guest/framework/patches/frameworks/base), and framework.jar with the
 # change that rebuilds the views of a task set to forced system scaling at its new density, in a
 # tree fetch-source.py made from the services lock (framework_lock.py services-lock): every
@@ -9,12 +9,12 @@
 #
 #   build-services.sh <tree> <android16|android17> <out folder> [<apps folder>]
 #
-# DSA_TREE_PART chooses what one runner builds from the tree: "services" (services.jar and
+# PIXEL_TREE_PART chooses what one runner builds from the tree: "services" (services.jar and
 # DocumentsUI), "screens" (the system screens alone, no services.jar), or, unset, everything.
 #
 # With <apps folder>, the same tree also builds every app dsa/apps/apps.json builds in the tree
 # (DocumentsUI and the system screens: Settings, PermissionController, PackageInstaller and the
-# share sheet), with DSA's patches, and leaves each there as dsa/apps/apps.py records an app.
+# share sheet), with Pixel's patches, and leaves each there as dsa/apps/apps.py records an app.
 #
 # The Java framework reaches across most of the platform, so unlike build.sh this builds in the
 # whole tree, with the published build's own product (the lock's target) and release
@@ -29,9 +29,9 @@
 # file alone: the javac, R8 and d8 steps and the host tools they run. The jar goes to <out folder>
 # under its target_files name (framework_lock.py java-outputs says where the build installs it).
 #
-# The swap Soong's analysis of the whole tree needs (DSA_ANALYSIS_SWAP, a swap file the workflow
+# The swap Soong's analysis of the whole tree needs (PIXEL_ANALYSIS_SWAP, a swap file the workflow
 # made) is given back to the disk once the analysis is done, as the Java build does not need it.
-# DSA_BUILD_MINUTES (280 by default) bounds the whole script, so that a build that runs out of
+# PIXEL_BUILD_MINUTES (280 by default) bounds the whole script, so that a build that runs out of
 # time says so before the job's limit stops it without a word. A failure says whether it was the
 # disk, the memory or the time.
 #
@@ -54,17 +54,17 @@
 #     hand the variable on.
 # So that the next failure says why, a line a minute gives the memory, the swap, the pressure,
 # the disk and the largest processes while the build runs, and the analysis is stopped after
-# DSA_ANALYSIS_MINUTES (90 by default), within the time the job gives the build.
+# PIXEL_ANALYSIS_MINUTES (90 by default), within the time the job gives the build.
 #
 # The runner has 4 processors and 16 GiB, and its own agent must keep answering GitHub while the
 # build runs: when the build took every processor and swapped hard, the agent went silent and
 # GitHub gave the job up. So the build leaves it room:
-#   - Its own memory cgroup (DSA_BUILD_CGROUP, which the workflow makes with a memory.high 2.5
+#   - Its own memory cgroup (PIXEL_BUILD_CGROUP, which the workflow makes with a memory.high 2.5
 #     GiB under the runner's memory). android17's analysis holds 19 to 20 GiB at its peak, so it
 #     swaps however it runs; in the cgroup it swaps its own pages, and the agent's stay in
 #     memory. Before, the two shared one cgroup, the agent had 0.5 GiB available for most of the
 #     analysis, and android17 lost its runner in about half its attempts.
-#   - DSA_SERVICES_JOBS (2 by default) ninja jobs, not one per processor. The Java steps are the
+#   - PIXEL_SERVICES_JOBS (2 by default) ninja jobs, not one per processor. The Java steps are the
 #     large ones: javac runs with a heap of up to 4 GiB, and R8 and metalava, which Soong puts
 #     in its high memory pool, with as much or more, so four at once ask for more than the
 #     runner has before any of it swaps. Two leave about 8 GiB for the rest.
@@ -89,14 +89,14 @@ out="$3"
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/../../.." && pwd)"
 lock="$repo/dsa/guest/framework/framework-lock.json"
-minutes="${DSA_BUILD_MINUTES:-280}"
+minutes="${PIXEL_BUILD_MINUTES:-280}"
 deadline=$(( SECONDS + minutes * 60 ))
-jobs="${DSA_SERVICES_JOBS:-2}"
-analysis_minutes="${DSA_ANALYSIS_MINUTES:-90}"
+jobs="${PIXEL_SERVICES_JOBS:-2}"
+analysis_minutes="${PIXEL_ANALYSIS_MINUTES:-90}"
 # A bound on the next build step alone, in minutes (0: only the script's own), and what a step
 # stopped for its time was given.
 step_minutes=0
-stopped_after="the $minutes minutes the job gives it (DSA_BUILD_MINUTES)"
+stopped_after="the $minutes minutes the job gives it (PIXEL_BUILD_MINUTES)"
 stop_at="$deadline"
 
 target="$(jq -r --arg a "$android" '.versions[] | select(.android == $a) | .target' "$lock")"
@@ -110,9 +110,9 @@ room() {
   df -h / /mnt 2>/dev/null || df -h /
   free -h
   swapon --show || true
-  if [[ -n "${DSA_BUILD_CGROUP:-}" ]]; then
-    echo "the build's cgroup ($DSA_BUILD_CGROUP): $(cat "$DSA_BUILD_CGROUP/memory.current" 2>/dev/null || echo ?) bytes of $(cat "$DSA_BUILD_CGROUP/memory.high" 2>/dev/null || echo ?)"
-    cat "$DSA_BUILD_CGROUP/memory.events" "$DSA_BUILD_CGROUP/memory.pressure" 2>/dev/null || true
+  if [[ -n "${PIXEL_BUILD_CGROUP:-}" ]]; then
+    echo "the build's cgroup ($PIXEL_BUILD_CGROUP): $(cat "$PIXEL_BUILD_CGROUP/memory.current" 2>/dev/null || echo ?) bytes of $(cat "$PIXEL_BUILD_CGROUP/memory.high" 2>/dev/null || echo ?)"
+    cat "$PIXEL_BUILD_CGROUP/memory.events" "$PIXEL_BUILD_CGROUP/memory.pressure" 2>/dev/null || true
   fi
   echo "::endgroup::"
 }
@@ -122,11 +122,11 @@ room() {
 # (and every task) of the runner's own cgroup, the one this script runs in, waited for memory.
 # Empty when the build has no cgroup of its own.
 cgroup_line() {
-  [[ -n "${DSA_BUILD_CGROUP:-}" && -r "$DSA_BUILD_CGROUP/memory.current" ]] || return 0
+  [[ -n "${PIXEL_BUILD_CGROUP:-}" && -r "$PIXEL_BUILD_CGROUP/memory.current" ]] || return 0
   local current high over runner_cgroup runner_waits
-  current="$(cat "$DSA_BUILD_CGROUP/memory.current")"
-  high="$(cat "$DSA_BUILD_CGROUP/memory.high")"
-  over="$(awk '$1 == "high" { print $2 }' "$DSA_BUILD_CGROUP/memory.events" 2>/dev/null || true)"
+  current="$(cat "$PIXEL_BUILD_CGROUP/memory.current")"
+  high="$(cat "$PIXEL_BUILD_CGROUP/memory.high")"
+  over="$(awk '$1 == "high" { print $2 }' "$PIXEL_BUILD_CGROUP/memory.events" 2>/dev/null || true)"
   runner_cgroup="/sys/fs/cgroup$(cut -d: -f3- /proc/self/cgroup 2>/dev/null || true)"
   runner_waits="$(awk '{ split($2, avg, "="); share[$1] = avg[2] }
     END { printf "%s/%s %%", share["some"], share["full"] }' "$runner_cgroup/memory.pressure" 2>/dev/null || echo "?")"
@@ -163,10 +163,10 @@ room_line() {
   echo "[room $(date -u +%H:%M:%S)] $memory; waiting for ${pressure% }; disk ${disk:-?} MiB free; load $(cut -d' ' -f1 /proc/loadavg); largest: $largest$(cgroup_line || true)"
 }
 
-# room_line every DSA_ROOM_SECONDS (60 by default) until the script ends. It runs at the
+# room_line every PIXEL_ROOM_SECONDS (60 by default) until the script ends. It runs at the
 # shell's own priority, not the build's, so it still prints when the build has the runner busy.
 watch_room() {
-  local every="${DSA_ROOM_SECONDS:-60}" nap=
+  local every="${PIXEL_ROOM_SECONDS:-60}" nap=
   trap '[[ -z "$nap" ]] || kill "$nap" 2>/dev/null; exit 0' TERM
   while true; do
     sleep "$every" &
@@ -201,19 +201,19 @@ explain() {
   exit "$status"
 }
 
-# Runs its arguments in the build's cgroup (DSA_BUILD_CGROUP) when the workflow made one: a
+# Runs its arguments in the build's cgroup (PIXEL_BUILD_CGROUP) when the workflow made one: a
 # subshell moves itself there and becomes the command, so the command and everything it starts
 # are held to the cgroup's memory.high, and the script around it is not.
 in_build_cgroup() {
-  if [[ -z "${DSA_BUILD_CGROUP:-}" ]]; then
+  if [[ -z "${PIXEL_BUILD_CGROUP:-}" ]]; then
     "$@"
     return
   fi
   (
     # Read here, not in the pipeline: each side of a pipeline is a process of its own.
     self=$BASHPID
-    echo "$self" | sudo tee "$DSA_BUILD_CGROUP/cgroup.procs" >/dev/null \
-      || { echo "::error::the build could not join its cgroup ($DSA_BUILD_CGROUP), so it would take the runner's memory"; exit 1; }
+    echo "$self" | sudo tee "$PIXEL_BUILD_CGROUP/cgroup.procs" >/dev/null \
+      || { echo "::error::the build could not join its cgroup ($PIXEL_BUILD_CGROUP), so it would take the runner's memory"; exit 1; }
     exec "$@"
   )
 }
@@ -225,7 +225,7 @@ build() {
   local what="$1" left status=0
   shift
   left=$(( deadline - SECONDS ))
-  stopped_after="the $minutes minutes the job gives it (DSA_BUILD_MINUTES)"
+  stopped_after="the $minutes minutes the job gives it (PIXEL_BUILD_MINUTES)"
   if (( step_minutes > 0 && step_minutes * 60 < left )); then
     left=$(( step_minutes * 60 ))
     stopped_after="the $step_minutes minutes this step is given"
@@ -247,16 +247,16 @@ uv run "$repo/dsa/guest/framework/framework_lock.py" soong-memory-limit "$top/bu
 # SettingsLib's, which Settings and PermissionController build from, laid over once before them)
 # and the flag value that turns DocumentsUI's Material 3 look on go in before the analysis: they
 # add files that the analysis globs, and changing them afterwards would make the next build
-# analyse the whole tree again. DSA_SERVICES_LOCK, when set, is the lock the tree was fetched
+# analyse the whole tree again. PIXEL_SERVICES_LOCK, when set, is the lock the tree was fetched
 # from, which says the tree has each at the commit dsa/apps/apps.json pins.
 apps_out="${4:-}"
-tree_part="${DSA_TREE_PART:-}"
+tree_part="${PIXEL_TREE_PART:-}"
 part_args=()
 [[ -z "$tree_part" ]] || part_args=(--part "$tree_part")
 tree_apps=()
 if [[ -n "$apps_out" ]]; then
   lock_args=()
-  [[ -z "${DSA_SERVICES_LOCK:-}" ]] || lock_args=(--lock "$DSA_SERVICES_LOCK")
+  [[ -z "${PIXEL_SERVICES_LOCK:-}" ]] || lock_args=(--lock "$PIXEL_SERVICES_LOCK")
   for part in $(uv run "$repo/dsa/apps/apps.py" tree-order "${part_args[@]}" | jq -r '.[]'); do
     uv run "$repo/dsa/apps/apps.py" patch-tree "$part" --top "$top" --android "$android" \
       --release "$release" "${lock_args[@]}"
@@ -268,7 +268,7 @@ cd "$top"
 export ALLOW_MISSING_DEPENDENCIES=true
 export SKIP_ABI_CHECKS=true
 export DISABLE_ARTIFACT_PATH_REQUIREMENTS=true
-export BUILD_USERNAME=dsa-framework BUILD_HOSTNAME=github-actions
+export BUILD_USERNAME=pixel-framework BUILD_HOSTNAME=github-actions
 # make-image.py compiles the jar against the guest's own boot image; the build makes no odex.
 export WITH_DEXPREOPT=false
 # Android 17 runs siso by default; ninja is in build-tools.
@@ -364,10 +364,10 @@ for app in "${tree_apps[@]}"; do
 done
 
 # The Java build needs no more than the runner's own memory and the first swap file.
-if [[ -n "${DSA_ANALYSIS_SWAP:-}" && -f "$DSA_ANALYSIS_SWAP" ]]; then
-  sudo swapoff "$DSA_ANALYSIS_SWAP"
-  sudo rm -f "$DSA_ANALYSIS_SWAP"
-  echo "gave the analysis swap ($DSA_ANALYSIS_SWAP) back to the disk"
+if [[ -n "${PIXEL_ANALYSIS_SWAP:-}" && -f "$PIXEL_ANALYSIS_SWAP" ]]; then
+  sudo swapoff "$PIXEL_ANALYSIS_SWAP"
+  sudo rm -f "$PIXEL_ANALYSIS_SWAP"
+  echo "gave the analysis swap ($PIXEL_ANALYSIS_SWAP) back to the disk"
 fi
 room "before the build"
 
@@ -383,7 +383,7 @@ for i in "${!names[@]}"; do
   cp "${jars[$i]}" "$out/${names[$i]}"
   ls -l "$out/${names[$i]}"
 done
-cp "$top/.dsa-patches.json" "$out/services-patches.json"
+cp "$top/.pixel-patches.json" "$out/services-patches.json"
 
 # After services.jar is in its folder, so that an app's failure still leaves the jar for the
 # workflow to keep. One app at a time, so a failure names the app.

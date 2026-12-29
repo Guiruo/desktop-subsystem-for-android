@@ -1,25 +1,25 @@
-# Turkish translation of DSA Settings for Linux.
-# This file is distributed under the same licence as Desktop Subsystem for Android.
+# Turkish translation of Pixel Settings for Linux.
+# This file is distributed under the same licence as 归若的Pixel For Windows.
 msgid ""
 msgstr ""
-"Project-Id-Version: dsa-settings\n"
+"Project-Id-Version: pixel-settings\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "The dsa command could not be started. Reinstall DSA."
-msgstr "dsa komutu başlatılamadı. DSA'yı yeniden yükleyin."
+msgid "The pixel command could not be started. Reinstall Pixel."
+msgstr "pixel komutu başlatılamadı. Pixel'yı yeniden yükleyin."
 
-msgid "The DSA service is not running."
-msgstr "DSA hizmeti çalışmıyor."
+msgid "The Pixel service is not running."
+msgstr "Pixel hizmeti çalışmıyor."
 
-msgid "The DSA service could not do this."
-msgstr "DSA hizmeti bu işlemi yapamadı."
+msgid "The Pixel service could not do this."
+msgstr "Pixel hizmeti bu işlemi yapamadı."
 
-msgid "The answer of the dsa command could not be read. Reinstall DSA."
-msgstr "dsa komutunun yanıtı okunamadı. DSA'yı yeniden yükleyin."
+msgid "The answer of the pixel command could not be read. Reinstall Pixel."
+msgstr "pixel komutunun yanıtı okunamadı. Pixel'yı yeniden yükleyin."
 
 msgid "The setting was not changed, because an administrator's permission was not given."
 msgstr "Yönetici izni verilmediği için ayar değiştirilmedi."
@@ -210,8 +210,8 @@ msgstr "paketteki bölünmüş bir APK, temel APK'den farklı bir anahtarla imza
 msgid "the bundle is not one app that Android can install."
 msgstr "paket, Android'in yükleyebileceği tek bir uygulama değil."
 
-msgid "the app has no 64-bit code that DSA's Android runs: x86_64, or arm64-v8a through ARM translation. Get one of those builds."
-msgstr "uygulamada DSA'nın Android'inin çalıştırdığı 64 bit kod yok: x86_64 veya ARM çevirisiyle arm64-v8a. Bu derlemelerden birini edinin."
+msgid "the app has no 64-bit code that Pixel's Android runs: x86_64, or arm64-v8a through ARM translation. Get one of those builds."
+msgstr "uygulamada Pixel'nın Android'inin çalıştırdığı 64 bit kod yok: x86_64 veya ARM çevirisiyle arm64-v8a. Bu derlemelerden birini edinin."
 
 msgid "the app has only ARM code (arm64-v8a), and ARM translation is off. Turn it on under ARM apps, restart Android and install it again."
 msgstr "uygulamada yalnızca ARM kodu (arm64-v8a) var, ARM çevirisi kapalı. ARM uygulamaları bölümünde açın, Android'i yeniden başlatıp yükleyin."
@@ -279,8 +279,8 @@ msgstr "Bu bilgisayarın ağına ayrı bir cihaz olarak bağlı (gelişmiş ağ)
 msgid "Android is not running, so it has no network yet."
 msgstr "Android çalışmıyor, bu yüzden henüz ağı yok."
 
-msgid "The DSA service does not report the network. Update DSA to see it."
-msgstr "DSA hizmeti ağı bildirmiyor. Görmek için DSA'yı güncelleyin."
+msgid "The Pixel service does not report the network. Update Pixel to see it."
+msgstr "Pixel hizmeti ağı bildirmiyor. Görmek için Pixel'yı güncelleyin."
 
 msgid "None"
 msgstr "Yok"
@@ -579,8 +579,8 @@ msgstr "Tanılama bilgileri toplanıyor. Bu bir dakika veya daha uzun sürer."
 msgid "Saved the diagnostics to {0}."
 msgstr "Tanılama bilgileri {0} konumuna kaydedildi."
 
-msgid "DSA Settings"
-msgstr "DSA Ayarları"
+msgid "Pixel Settings"
+msgstr "Pixel Ayarları"
 
 msgid "Not installed"
 msgstr "Yüklenmedi"
@@ -603,8 +603,8 @@ msgstr "{0} Android'e ulaşmadı. {1}"
 msgid "State"
 msgstr "Durum"
 
-msgid "Desktop Subsystem for Android™ runs Android in its own lightweight virtual machine and shows each app in its own window."
-msgstr "Desktop Subsystem for Android™, Android'i kendine ait hafif bir sanal makinede çalıştırır ve her uygulamayı kendi penceresinde gösterir."
+msgid "归若的Pixel For Windows™ runs Android in its own lightweight virtual machine and shows each app in its own window."
+msgstr "归若的Pixel For Windows™, Android'i kendine ait hafif bir sanal makinede çalıştırır ve her uygulamayı kendi penceresinde gösterir."
 
 msgid "Android"
 msgstr "Android"
@@ -642,11 +642,11 @@ msgstr "Bir sorunu bildirmek için pencere yöneticisinin ve uygulama pencereler
 msgid "Open the service's log folder (administrators)"
 msgstr "Hizmetin günlük klasörünü aç (yöneticiler)"
 
-msgid "The logs of the DSA service and of Android itself."
-msgstr "DSA hizmetinin ve Android'in kendi günlükleri."
+msgid "The logs of the Pixel service and of Android itself."
+msgstr "Pixel hizmetinin ve Android'in kendi günlükleri."
 
-msgid "Ask the DSA service for the state again."
-msgstr "DSA hizmetinden durumu yeniden iste."
+msgid "Ask the Pixel service for the state again."
+msgstr "Pixel hizmetinden durumu yeniden iste."
 
 msgid "Something went wrong"
 msgstr "Bir sorun oluştu"
@@ -750,14 +750,14 @@ msgstr "Güvenlik yaması düzeyi"
 msgid "Changing the Android version"
 msgstr "Android sürümünü değiştirme"
 
-msgid "Every user of this computer runs the same Android version, so changing it needs an administrator.\nThe chosen version keeps getting security updates.\nWhen its support ends, DSA moves to the next version and keeps your apps."
-msgstr "Bu bilgisayarın tüm kullanıcıları aynı Android sürümünü çalıştırır, bu yüzden değiştirmek için yönetici gerekir.\nSeçilen sürüm güvenlik güncellemeleri almaya devam eder.\nDesteği sona erdiğinde DSA sonraki sürüme geçer ve uygulamalarınızı korur."
+msgid "Every user of this computer runs the same Android version, so changing it needs an administrator.\nThe chosen version keeps getting security updates.\nWhen its support ends, Pixel moves to the next version and keeps your apps."
+msgstr "Bu bilgisayarın tüm kullanıcıları aynı Android sürümünü çalıştırır, bu yüzden değiştirmek için yönetici gerekir.\nSeçilen sürüm güvenlik güncellemeleri almaya devam eder.\nDesteği sona erdiğinde Pixel sonraki sürüme geçer ve uygulamalarınızı korur."
 
 msgid "Version to use"
 msgstr "Kullanılacak sürüm"
 
-msgid "DSA supports the latest two Android versions. Some apps run on only one of them."
-msgstr "DSA en son iki Android sürümünü destekler. Bazı uygulamalar bunlardan yalnızca birinde çalışır."
+msgid "Pixel supports the latest two Android versions. Some apps run on only one of them."
+msgstr "Pixel en son iki Android sürümünü destekler. Bazı uygulamalar bunlardan yalnızca birinde çalışır."
 
 msgid "Change"
 msgstr "Değiştir"
@@ -777,26 +777,26 @@ msgstr "Android {0} indirilir ve Android bir sonraki başladığında kullanıl�
 msgid "Erase Android data to move to an older version?"
 msgstr "Daha eski bir sürüme geçmek için Android verileri silinsin mi?"
 
-msgid "Android {0} is older than the Android {1} that runs now. Android cannot read data a newer version wrote.\n\nMoving erases the Android data of every user of this computer:\n• every app they installed\n• the accounts they signed in to\n• the data of every app\n\nEach user's Android then starts as it was first installed. DSA's settings stay.\n\nThis cannot be undone."
-msgstr "Android {0}, şu anda çalışan Android {1} sürümünden daha eski. Android, daha yeni bir sürümün yazdığı verileri okuyamaz.\n\nGeçiş, bu bilgisayardaki her kullanıcının Android verilerini siler:\n• yükledikleri her uygulama\n• oturum açtıkları hesaplar\n• her uygulamanın verileri\n\nArdından her kullanıcının Android'i ilk yüklendiği gibi başlar. DSA'nın ayarları korunur.\n\nBu işlem geri alınamaz."
+msgid "Android {0} is older than the Android {1} that runs now. Android cannot read data a newer version wrote.\n\nMoving erases the Android data of every user of this computer:\n• every app they installed\n• the accounts they signed in to\n• the data of every app\n\nEach user's Android then starts as it was first installed. Pixel's settings stay.\n\nThis cannot be undone."
+msgstr "Android {0}, şu anda çalışan Android {1} sürümünden daha eski. Android, daha yeni bir sürümün yazdığı verileri okuyamaz.\n\nGeçiş, bu bilgisayardaki her kullanıcının Android verilerini siler:\n• yükledikleri her uygulama\n• oturum açtıkları hesaplar\n• her uygulamanın verileri\n\nArdından her kullanıcının Android'i ilk yüklendiği gibi başlar. Pixel'nın ayarları korunur.\n\nBu işlem geri alınamaz."
 
 msgid "Erase data and change"
 msgstr "Verileri sil ve değiştir"
 
-msgid "New versions of DSA come through the system's package manager and software center, with the other updates.\nInstalling DSA added its signed package repository."
-msgstr "DSA'nın yeni sürümleri, diğer güncellemelerle birlikte sistemin paket yöneticisi ve yazılım merkezi üzerinden gelir.\nDSA yüklenirken imzalı paket deposu da eklendi."
+msgid "New versions of Pixel come through the system's package manager and software center, with the other updates.\nInstalling Pixel added its signed package repository."
+msgstr "Pixel'nın yeni sürümleri, diğer güncellemelerle birlikte sistemin paket yöneticisi ve yazılım merkezi üzerinden gelir.\nDSA yüklenirken imzalı paket deposu da eklendi."
 
 msgid "Open software updates"
 msgstr "Yazılım güncellemelerini aç"
 
-msgid "Shows the updates the system has for DSA and the other installed programs."
-msgstr "Sistemin DSA ve diğer yüklü programlar için sunduğu güncellemeleri gösterir."
+msgid "Shows the updates the system has for Pixel and the other installed programs."
+msgstr "Sistemin Pixel ve diğer yüklü programlar için sunduğu güncellemeleri gösterir."
 
 msgid "No software center was found"
 msgstr "Yazılım merkezi bulunamadı"
 
-msgid "Update DSA with the system's package manager, such as apt or dnf."
-msgstr "DSA'yı apt veya dnf gibi sistemin paket yöneticisiyle güncelleyin."
+msgid "Update Pixel with the system's package manager, such as apt or dnf."
+msgstr "Pixel'yı apt veya dnf gibi sistemin paket yöneticisiyle güncelleyin."
 
 msgid "Android image"
 msgstr "Android görüntüsü"
@@ -810,8 +810,8 @@ msgstr "Desteklenen en yeni sürüm (şu an Android {0})"
 msgid "Fixed to Android {0}: its security and image updates, never a newer Android on its own"
 msgstr "Android {0} sürümüne sabit: yalnızca güvenlik ve görüntü güncellemeleri alır, kendiliğinden daha yeni bir Android'e geçmez"
 
-msgid "No Android update is waiting. DSA checks every day, and restarts Android into an update once no app window is open."
-msgstr "Bekleyen Android güncellemesi yok. DSA her gün denetler; açık uygulama penceresi kalmayınca Android'i güncellemeyle yeniden başlatır."
+msgid "No Android update is waiting. Pixel checks every day, and restarts Android into an update once no app window is open."
+msgstr "Bekleyen Android güncellemesi yok. Pixel her gün denetler; açık uygulama penceresi kalmayınca Android'i güncellemeyle yeniden başlatır."
 
 msgid "Android {0} is downloaded. Restart Android to use it now."
 msgstr "Android {0} indirildi. Şimdi kullanmak için Android'i yeniden başlatın."
@@ -828,8 +828,8 @@ msgstr "Android, Android {0} ile yeniden başlar.\n\nUygulama pencereleri kapan�
 msgid "Restart Android into updates by itself"
 msgstr "Güncellemeler için Android'i kendiliğinden yeniden başlat"
 
-msgid "On by default. With no app window open, Android restarts into a downloaded update at once.\nWith windows open, DSA asks first or waits until you close them.\nOff, an update is used the next time you start Android."
-msgstr "Varsayılan olarak açık. Açık uygulama penceresi yokken Android indirilen bir güncellemeyle hemen yeniden başlar.\nPencereler açıkken DSA önce sorar ya da siz kapatana kadar bekler.\nKapalıyken güncelleme, Android'i bir sonraki başlatışınızda kullanılır."
+msgid "On by default. With no app window open, Android restarts into a downloaded update at once.\nWith windows open, Pixel asks first or waits until you close them.\nOff, an update is used the next time you start Android."
+msgstr "Varsayılan olarak açık. Açık uygulama penceresi yokken Android indirilen bir güncellemeyle hemen yeniden başlar.\nPencereler açıkken Pixel önce sorar ya da siz kapatana kadar bekler.\nKapalıyken güncelleme, Android'i bir sonraki başlatışınızda kullanılır."
 
 msgid "Version it follows"
 msgstr "İzlediği sürüm"
@@ -852,8 +852,8 @@ msgstr "Bildirilmedi"
 msgid "Get pre-release versions"
 msgstr "Ön sürümleri al"
 
-msgid "Also install versions that are still being finished. Every release before 1.0 is a pre-release.\nThe package manager then reads DSA's pre-release repository.\nTurning this off never moves DSA back: it waits for a stable release newer than the one installed."
-msgstr "Henüz tamamlanmakta olan sürümleri de yükler. 1.0'dan önceki her sürüm bir ön sürümdür.\nPaket yöneticisi bu durumda DSA'nın ön sürüm deposunu okur.\nBunu kapatmak DSA'yı asla geri götürmez: yüklü olandan daha yeni bir kararlı sürümü bekler."
+msgid "Also install versions that are still being finished. Every release before 1.0 is a pre-release.\nThe package manager then reads Pixel's pre-release repository.\nTurning this off never moves Pixel back: it waits for a stable release newer than the one installed."
+msgstr "Henüz tamamlanmakta olan sürümleri de yükler. 1.0'dan önceki her sürüm bir ön sürümdür.\nPaket yöneticisi bu durumda Pixel'nın ön sürüm deposunu okur.\nBunu kapatmak Pixel'yı asla geri götürmez: yüklü olandan daha yeni bir kararlı sürümü bekler."
 
 msgid "This installation does not follow a release channel."
 msgstr "Bu kurulum bir sürüm kanalını izlemiyor."
@@ -867,17 +867,17 @@ msgstr "İmzalı güvenlik güncellemelerini ve Android'in yeni sürümlerini in
 msgid "This installation does not offer image updates."
 msgstr "Bu kurulum görüntü güncellemeleri sunmuyor."
 
-msgid "Desktop Subsystem for Android™"
-msgstr "Desktop Subsystem for Android™"
+msgid "归若的Pixel For Windows™"
+msgstr "归若的Pixel For Windows™"
 
-msgid "Thisisthepy"
-msgstr "Thisisthepy"
+msgid "Guiruo"
+msgstr "Guiruo"
 
-msgid "DSA Settings version"
-msgstr "DSA Ayarları sürümü"
+msgid "Pixel Settings version"
+msgstr "Pixel Ayarları sürümü"
 
-msgid "DSA service version"
-msgstr "DSA hizmeti sürümü"
+msgid "Pixel service version"
+msgstr "Pixel hizmeti sürümü"
 
 msgid "Android image version"
 msgstr "Android görüntüsü sürümü"
@@ -888,14 +888,14 @@ msgstr "Bir sonraki başlatmada önyüklenecek Android görüntüsü. Görüntü
 msgid "Licences"
 msgstr "Lisanslar"
 
-msgid "DSA is licensed under the Apache License 2.0. Open the licences of every component it ships."
-msgstr "DSA, Apache License 2.0 ile lisanslanmıştır. Birlikte gelen tüm bileşenlerin lisanslarını açar."
+msgid "Pixel is licensed under the Apache License 2.0. Open the licences of every component it ships."
+msgstr "Pixel, Apache License 2.0 ile lisanslanmıştır. Birlikte gelen tüm bileşenlerin lisanslarını açar."
 
 msgid "Source code"
 msgstr "Kaynak kodu"
 
-msgid "Desktop Subsystem for Android is an independent open source project.\nIt is not affiliated with, endorsed by or sponsored by Microsoft or Google."
-msgstr "Desktop Subsystem for Android bağımsız bir açık kaynak projesidir.\nMicrosoft veya Google ile bağlantılı değildir, onlar tarafından onaylanmamış veya desteklenmemektedir."
+msgid "归若的Pixel For Windows is an independent open source project.\nIt is not affiliated with, endorsed by or sponsored by Microsoft or Google."
+msgstr "归若的Pixel For Windows bağımsız bir açık kaynak projesidir.\nMicrosoft veya Google ile bağlantılı değildir, onlar tarafından onaylanmamış veya desteklenmemektedir."
 
 msgid "Android is a trademark of Google LLC."
 msgstr "Android, Google LLC'nin ticari markasıdır."
@@ -933,8 +933,8 @@ msgstr "Kaydedildi. Şimdi kullanmak için Android'i yeniden başlatın."
 msgid "Reset the device identity?"
 msgstr "Cihaz kimliği sıfırlansın mı?"
 
-msgid "Every value goes back to its default: this computer's, or DSA's own where the computer does not say.\n\nIt applies from the next start of Android."
-msgstr "Her değer varsayılanına döner: bu bilgisayarınki ya da bilgisayarın belirtmediği yerde DSA'nın kendi değeri.\n\nAndroid'in bir sonraki başlatılmasından itibaren uygulanır."
+msgid "Every value goes back to its default: this computer's, or Pixel's own where the computer does not say.\n\nIt applies from the next start of Android."
+msgstr "Her değer varsayılanına döner: bu bilgisayarınki ya da bilgisayarın belirtmediği yerde Pixel'nın kendi değeri.\n\nAndroid'in bir sonraki başlatılmasından itibaren uygulanır."
 
 msgid "Back to the defaults. Android uses them from its next start."
 msgstr "Varsayılanlara dönüldü. Android bunları bir sonraki başlatmada kullanır."
@@ -1050,8 +1050,8 @@ msgstr "İşaretini kaldırdığınız klasör Android'den hemen kaldırılır."
 msgid "Android files"
 msgstr "Android dosyaları"
 
-msgid "Opens Android's shared storage in the file manager: the files Android apps saved, such as photos.\nAndroid starts if it is not running. DSA Files in the app grid does the same."
-msgstr "Android'in paylaşılan depolamasını dosya yöneticisinde açar: fotoğraflar gibi Android uygulamalarının kaydettiği dosyalar.\nAndroid çalışmıyorsa başlar. Uygulama ızgarasındaki DSA Files da aynısını yapar."
+msgid "Opens Android's shared storage in the file manager: the files Android apps saved, such as photos.\nAndroid starts if it is not running. Pixel Files in the app grid does the same."
+msgstr "Android'in paylaşılan depolamasını dosya yöneticisinde açar: fotoğraflar gibi Android uygulamalarının kaydettiği dosyalar.\nAndroid çalışmıyorsa başlar. Uygulama ızgarasındaki Pixel Files da aynısını yapar."
 
 msgid "Open web links in Android apps"
 msgstr "Web bağlantılarını Android uygulamalarında aç"
@@ -1065,8 +1065,8 @@ msgstr "ARM uygulamaları"
 msgid "Run apps built only for ARM"
 msgstr "Yalnızca ARM için derlenmiş uygulamaları çalıştır"
 
-msgid "Many Android apps have code only for ARM processors. They run here only through an ARM translator.\nAndroid uses its own open source translator, unless you install another (dsa arm-translation install) or Google's.\nOff, Android uses no translator at all. Changes apply from the next start of Android.\nOnly 64-bit ARM apps (arm64-v8a) can run."
-msgstr "Birçok Android uygulamasında yalnızca ARM işlemciler için kod bulunur. Bunlar burada yalnızca bir ARM çevirmeniyle çalışır.\nAndroid, siz başka bir çevirmen (dsa arm-translation install) veya Google'ınkini yüklemedikçe kendi açık kaynak çevirmenini kullanır.\nKapalıyken Android hiç çevirmen kullanmaz. Değişiklikler Android'in bir sonraki başlatılmasından itibaren uygulanır.\nYalnızca 64 bit ARM uygulamaları (arm64-v8a) çalışabilir."
+msgid "Many Android apps have code only for ARM processors. They run here only through an ARM translator.\nAndroid uses its own open source translator, unless you install another (pixel arm-translation install) or Google's.\nOff, Android uses no translator at all. Changes apply from the next start of Android.\nOnly 64-bit ARM apps (arm64-v8a) can run."
+msgstr "Birçok Android uygulamasında yalnızca ARM işlemciler için kod bulunur. Bunlar burada yalnızca bir ARM çevirmeniyle çalışır.\nAndroid, siz başka bir çevirmen (pixel arm-translation install) veya Google'ınkini yüklemedikçe kendi açık kaynak çevirmenini kullanır.\nKapalıyken Android hiç çevirmen kullanmaz. Değişiklikler Android'in bir sonraki başlatılmasından itibaren uygulanır.\nYalnızca 64 bit ARM uygulamaları (arm64-v8a) çalışabilir."
 
 msgid "Status"
 msgstr "Durum"
@@ -1137,20 +1137,20 @@ msgstr "Varsayılan olarak kapalı: boştaki Android Doze moduna girer ve bildir
 msgid "Diagnostics"
 msgstr "Tanılama"
 
-msgid "The traces make the DSA logs below grow, so turn them on only to report a problem.\nThey apply to every user of this computer, so changing them asks for an administrator's permission."
-msgstr "İzlemeler aşağıdaki DSA günlüklerini büyütür, bu yüzden onları yalnızca bir sorunu bildirmek için açın.\nBu bilgisayarın tüm kullanıcılarına uygulanırlar, bu yüzden değiştirmek yönetici izni ister."
+msgid "The traces make the Pixel logs below grow, so turn them on only to report a problem.\nThey apply to every user of this computer, so changing them asks for an administrator's permission."
+msgstr "İzlemeler aşağıdaki Pixel günlüklerini büyütür, bu yüzden onları yalnızca bir sorunu bildirmek için açın.\nBu bilgisayarın tüm kullanıcılarına uygulanırlar, bu yüzden değiştirmek yönetici izni ister."
 
 msgid "Input trace"
 msgstr "Giriş izleme"
 
-msgid "Every DSA process records when each touch, click and key reaches it, to measure the delay to the picture.\nOff by default."
-msgstr "Görüntüye kadar olan gecikmeyi ölçmek için her DSA işlemi her dokunma, tıklama ve tuşun kendisine ne zaman ulaştığını kaydeder.\nVarsayılan olarak kapalı."
+msgid "Every Pixel process records when each touch, click and key reaches it, to measure the delay to the picture.\nOff by default."
+msgstr "Görüntüye kadar olan gecikmeyi ölçmek için her Pixel işlemi her dokunma, tıklama ve tuşun kendisine ne zaman ulaştığını kaydeder.\nVarsayılan olarak kapalı."
 
 msgid "Resize trace"
 msgstr "Yeniden boyutlandırma izleme"
 
-msgid "Every DSA process records each stage of each window resize, to find where it is slow or flickers.\nOff by default."
-msgstr "Nerede yavaşladığını veya titrediğini bulmak için her DSA işlemi, her pencere yeniden boyutlandırmasının her aşamasını kaydeder.\nVarsayılan olarak kapalı."
+msgid "Every Pixel process records each stage of each window resize, to find where it is slow or flickers.\nOff by default."
+msgstr "Nerede yavaşladığını veya titrediğini bulmak için her Pixel işlemi, her pencere yeniden boyutlandırmasının her aşamasını kaydeder.\nVarsayılan olarak kapalı."
 
 msgid "Logs"
 msgstr "Günlükler"
@@ -1161,17 +1161,17 @@ msgstr "Pencere yöneticinizin ve uygulama pencerelerinizin günlükleri."
 msgid "Command line"
 msgstr "Komut satırı"
 
-msgid "The dsa command"
-msgstr "dsa komutu"
+msgid "The pixel command"
+msgstr "pixel komutu"
 
-msgid "dsa status"
-msgstr "dsa status"
+msgid "pixel status"
+msgstr "pixel status"
 
-msgid "dsa settings"
-msgstr "dsa settings"
+msgid "pixel settings"
+msgstr "pixel settings"
 
-msgid "dsa memory"
-msgstr "dsa memory"
+msgid "pixel memory"
+msgstr "pixel memory"
 
 msgid "Everything on these pages is also available from a terminal."
 msgstr "Bu sayfalardaki her şey bir terminalden de kullanılabilir."
@@ -1188,8 +1188,8 @@ msgstr "Yüklediğiniz her uygulamayı, hesaplarınızı ve her uygulamanın ver
 msgid "Reset Android's data?"
 msgstr "Android'in verileri sıfırlansın mı?"
 
-msgid "This erases from Android:\n• every app you installed\n• the accounts you signed in to\n• the data of every app\n\nAndroid stops now. Its next start is as it was first installed.\n\nThe Android image and DSA's settings stay.\n\nThis cannot be undone."
-msgstr "Bu işlem Android'den şunları siler:\n• yüklediğiniz her uygulama\n• oturum açtığınız hesaplar\n• her uygulamanın verileri\n\nAndroid şimdi durur. Bir sonraki başlatılışında ilk yüklendiği gibi olur.\n\nAndroid görüntüsü ve DSA'nın ayarları korunur.\n\nBu işlem geri alınamaz."
+msgid "This erases from Android:\n• every app you installed\n• the accounts you signed in to\n• the data of every app\n\nAndroid stops now. Its next start is as it was first installed.\n\nThe Android image and Pixel's settings stay.\n\nThis cannot be undone."
+msgstr "Bu işlem Android'den şunları siler:\n• yüklediğiniz her uygulama\n• oturum açtığınız hesaplar\n• her uygulamanın verileri\n\nAndroid şimdi durur. Bir sonraki başlatılışında ilk yüklendiği gibi olur.\n\nAndroid görüntüsü ve Pixel'nın ayarları korunur.\n\nBu işlem geri alınamaz."
 
 msgid "Android's data was reset"
 msgstr "Android'in verileri sıfırlandı"
@@ -1224,8 +1224,8 @@ msgstr "Kopyala"
 msgid "Google Play"
 msgstr "Google Play"
 
-msgid "Google Play services and the Play Store are not part of DSA.\nWhen you ask, DSA downloads LiteGapps Core, a public package of Google's apps, and installs it in your Android.\nWithout it, the rest of DSA works as before."
-msgstr "Google Play hizmetleri ve Play Store, DSA'nın parçası değildir.\nİstediğinizde DSA, Google uygulamalarının herkese açık bir paketi olan LiteGapps Core'u indirir ve Android'inize yükler.\nBu paket olmadan da DSA'nın geri kalanı eskisi gibi çalışır."
+msgid "Google Play services and the Play Store are not part of Pixel.\nWhen you ask, Pixel downloads LiteGapps Core, a public package of Google's apps, and installs it in your Android.\nWithout it, the rest of Pixel works as before."
+msgstr "Google Play hizmetleri ve Play Store, Pixel'nın parçası değildir.\nİstediğinizde Pixel, Google uygulamalarının herkese açık bir paketi olan LiteGapps Core'u indirir ve Android'inize yükler.\nBu paket olmadan da Pixel'nın geri kalanı eskisi gibi çalışır."
 
 msgid "LiteGapps {0} {1} for Android {2} ({3})"
 msgstr "Android {2} için LiteGapps {0} {1} ({3})"
@@ -1239,8 +1239,8 @@ msgstr "Kaldırıldı. Google uygulamaları, Android yeniden başlayana kadar An
 msgid "Installed: {0}."
 msgstr "Yüklendi: {0}."
 
-msgid "{0} was installed by an older DSA and is no longer used, so Android starts without Google's apps. Install Google Play again."
-msgstr "{0} eski bir DSA sürümünce yüklendi, artık kullanılmıyor; Android Google uygulamaları olmadan başlar. Google Play'i yeniden yükleyin."
+msgid "{0} was installed by an older Pixel and is no longer used, so Android starts without Google's apps. Install Google Play again."
+msgstr "{0} eski bir Pixel sürümünce yüklendi, artık kullanılmıyor; Android Google uygulamaları olmadan başlar. Google Play'i yeniden yükleyin."
 
 msgid "Not installed."
 msgstr "Yüklü değil."
@@ -1281,8 +1281,8 @@ msgstr "Google'ın koşulları"
 msgid "Google's ARM translator"
 msgstr "Google'ın ARM çevirmeni"
 
-msgid "Installs the ARM translator from the Android emulator image Google offers for this Android version.\nDownloads about 2 GB from Google, under Google's Android SDK License, and keeps only the translator.\nNothing is downloaded until you agree. DSA does not include or pass on Google's translator.\nA package built from another translator, such as Digitalis, does the same job."
-msgstr "ARM çevirmenini, Google'ın bu Android sürümü için sunduğu Android öykünücü görüntüsünden yükler.\nGoogle'dan, Google'ın Android SDK Lisansı kapsamında yaklaşık 2 GB indirir ve yalnızca çevirmeni tutar.\nSiz kabul edene kadar hiçbir şey indirilmez. DSA, Google'ın çevirmenini içermez veya başkalarına aktarmaz.\nDigitalis gibi başka bir çevirmenden derlenmiş bir paket de aynı işi görür."
+msgid "Installs the ARM translator from the Android emulator image Google offers for this Android version.\nDownloads about 2 GB from Google, under Google's Android SDK License, and keeps only the translator.\nNothing is downloaded until you agree. Pixel does not include or pass on Google's translator.\nA package built from another translator, such as Digitalis, does the same job."
+msgstr "ARM çevirmenini, Google'ın bu Android sürümü için sunduğu Android öykünücü görüntüsünden yükler.\nGoogle'dan, Google'ın Android SDK Lisansı kapsamında yaklaşık 2 GB indirir ve yalnızca çevirmeni tutar.\nSiz kabul edene kadar hiçbir şey indirilmez. Pixel, Google'ın çevirmenini içermez veya başkalarına aktarmaz.\nDigitalis gibi başka bir çevirmenden derlenmiş bir paket de aynı işi görür."
 
 msgid "Get"
 msgstr "Al"
@@ -1299,8 +1299,8 @@ msgstr "Google'ın ARM çevirmeni alınsın mı?"
 msgid "Accept and download"
 msgstr "Kabul et ve indir"
 
-msgid "DSA downloads Google's Android emulator image for this Android version and takes out only its ARM translator.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nThe translator is Google's software. DSA does not ship or pass it on.\n\nThe translator works from the next start of Android."
-msgstr "DSA, bu Android sürümü için Google'ın Android öykünücü görüntüsünü indirir ve yalnızca ARM çevirmenini çıkarır.\n\n• Kaynak: Google'ın SDK deposu ({0})\n• Boyut: yaklaşık 2 GB, sonra silinir\n• Lisans: Android SDK Lisansı ({1}). İndirerek koşullarını kabul etmiş olursunuz.\n\nÇevirmen Google'ın yazılımıdır. DSA onu dağıtmaz veya başkalarına aktarmaz.\n\nÇevirmen, Android'in bir sonraki başlatılmasından itibaren çalışır."
+msgid "Pixel downloads Google's Android emulator image for this Android version and takes out only its ARM translator.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nThe translator is Google's software. Pixel does not ship or pass it on.\n\nThe translator works from the next start of Android."
+msgstr "Pixel, bu Android sürümü için Google'ın Android öykünücü görüntüsünü indirir ve yalnızca ARM çevirmenini çıkarır.\n\n• Kaynak: Google'ın SDK deposu ({0})\n• Boyut: yaklaşık 2 GB, sonra silinir\n• Lisans: Android SDK Lisansı ({1}). İndirerek koşullarını kabul etmiş olursunuz.\n\nÇevirmen Google'ın yazılımıdır. Pixel onu dağıtmaz veya başkalarına aktarmaz.\n\nÇevirmen, Android'in bir sonraki başlatılmasından itibaren çalışır."
 
 msgid "Downloading about 2 GB from Google and taking out the translator. It takes minutes."
 msgstr "Google'dan yaklaşık 2 GB indiriliyor ve çevirmen çıkarılıyor. Birkaç dakika sürer."
@@ -1344,8 +1344,8 @@ msgstr "ARM çevirisi açık değil. ARM uygulamaları bölümünde açın ve An
 msgid "This app has only ARM code, so it always runs as ARM."
 msgstr "Bu uygulamada yalnızca ARM kodu var, bu yüzden her zaman ARM olarak çalışır."
 
-msgid "This version of DSA cannot say whether the app can run as ARM."
-msgstr "DSA'nın bu sürümü, uygulamanın ARM olarak çalışıp çalışamayacağını söyleyemiyor."
+msgid "This version of Pixel cannot say whether the app can run as ARM."
+msgstr "Pixel'nın bu sürümü, uygulamanın ARM olarak çalışıp çalışamayacağını söyleyemiyor."
 
 msgid "{0} runs as ARM now."
 msgstr "{0} artık ARM olarak çalışıyor."
@@ -1383,8 +1383,8 @@ msgstr "Yeniden yüklenmedi"
 msgid "Default: from this computer"
 msgstr "Varsayılan: bu bilgisayardan"
 
-msgid "Default: DSA's value"
-msgstr "Varsayılan: DSA'nın değeri"
+msgid "Default: Pixel's value"
+msgstr "Varsayılan: Pixel'nın değeri"
 
 msgid "This computer does not say; Android keeps its own."
 msgstr "Bu bilgisayar belirtmiyor; Android kendi değerini korur."
@@ -1434,8 +1434,8 @@ msgstr "Kullanıcı kimliğini {0} ile paylaşır, bu yüzden Android bunları b
 msgid "Root access is off for this computer. An administrator turns it on under Advanced."
 msgstr "Kök erişimi bu bilgisayar için kapalı. Bir yönetici bunu Gelişmiş bölümünde açar."
 
-msgid "This version of DSA cannot say how far the app may use root."
-msgstr "DSA'nın bu sürümü, uygulamanın kökü ne ölçüde kullanabileceğini söyleyemiyor."
+msgid "This version of Pixel cannot say how far the app may use root."
+msgstr "Pixel'nın bu sürümü, uygulamanın kökü ne ölçüde kullanabileceğini söyleyemiyor."
 
 msgid "The root level of {0} was not changed: {1}"
 msgstr "{0} uygulamasının kök düzeyi değiştirilmedi: {1}"
@@ -1533,47 +1533,47 @@ msgstr "Sistem (zorunlu), uygulama ölçek değişikliğini işlediğini belirtm
 msgid "System (recommended for this app)"
 msgstr "Sistem (bu uygulama için önerilen)"
 
-msgid "App: the app takes the new monitor's scale as soon as the window reaches it, and redraws at that scale, so text stays sharp.\nAn app that does not say it handles this is recreated with its state kept, so it may redraw briefly.\nSystem: DSA scales the window to the same physical size. Text can look a little blurry.\nAutomatic picks System for apps that break when their scale changes while they run, such as YouTube;\nfor any other app it picks App if the app says it handles this, and System if not.\nAutomatic and System never restart the app."
-msgstr "Uygulama: pencere yeni monitöre ulaşır ulaşmaz uygulama o monitörün ölçeğini alır ve o ölçekte yeniden çizer, böylece metin keskin kalır.\nBunu işlediğini belirtmeyen bir uygulama durumu korunarak yeniden oluşturulur, bu yüzden kısa bir süre yeniden çizilebilir.\nSistem: DSA pencereyi aynı fiziksel boyuta ölçekler. Metin biraz bulanık görünebilir.\nOtomatik, YouTube gibi çalışırken ölçeği değişince bozulan uygulamalar için Sistem'i seçer;\ndiğer uygulamalarda bunu işlediğini belirtiyorsa Uygulama'yı, belirtmiyorsa Sistem'i seçer.\nOtomatik ve Sistem uygulamayı hiçbir zaman yeniden başlatmaz."
+msgid "App: the app takes the new monitor's scale as soon as the window reaches it, and redraws at that scale, so text stays sharp.\nAn app that does not say it handles this is recreated with its state kept, so it may redraw briefly.\nSystem: Pixel scales the window to the same physical size. Text can look a little blurry.\nAutomatic picks System for apps that break when their scale changes while they run, such as YouTube;\nfor any other app it picks App if the app says it handles this, and System if not.\nAutomatic and System never restart the app."
+msgstr "Uygulama: pencere yeni monitöre ulaşır ulaşmaz uygulama o monitörün ölçeğini alır ve o ölçekte yeniden çizer, böylece metin keskin kalır.\nBunu işlediğini belirtmeyen bir uygulama durumu korunarak yeniden oluşturulur, bu yüzden kısa bir süre yeniden çizilebilir.\nSistem: Pixel pencereyi aynı fiziksel boyuta ölçekler. Metin biraz bulanık görünebilir.\nOtomatik, YouTube gibi çalışırken ölçeği değişince bozulan uygulamalar için Sistem'i seçer;\ndiğer uygulamalarda bunu işlediğini belirtiyorsa Uygulama'yı, belirtmiyorsa Sistem'i seçer.\nOtomatik ve Sistem uygulamayı hiçbir zaman yeniden başlatmaz."
 
 msgid "Getting the update ready"
 msgstr "Güncelleme hazırlanıyor"
 
-msgid "Downloading DSA {0}"
-msgstr "DSA {0} indiriliyor"
+msgid "Downloading Pixel {0}"
+msgstr "Pixel {0} indiriliyor"
 
-msgid "Stopping Android to install DSA {0}"
-msgstr "DSA {0} yüklemek için Android durduruluyor"
+msgid "Stopping Android to install Pixel {0}"
+msgstr "Pixel {0} yüklemek için Android durduruluyor"
 
-msgid "Installing DSA {0}"
-msgstr "DSA {0} yükleniyor"
+msgid "Installing Pixel {0}"
+msgstr "Pixel {0} yükleniyor"
 
-msgid "DSA is restarting to finish the update"
-msgstr "Güncellemeyi tamamlamak için DSA yeniden başlatılıyor"
+msgid "Pixel is restarting to finish the update"
+msgstr "Güncellemeyi tamamlamak için Pixel yeniden başlatılıyor"
 
-msgid "Do not close DSA or start Android apps until the update is done."
-msgstr "Güncelleme bitene kadar DSA'yı kapatmayın veya Android uygulamalarını başlatmayın."
+msgid "Do not close Pixel or start Android apps until the update is done."
+msgstr "Güncelleme bitene kadar Pixel'yı kapatmayın veya Android uygulamalarını başlatmayın."
 
 msgid "Updated to {0}"
 msgstr "{0} sürümüne güncellendi"
 
-msgid "DSA has not come back after the update to {0}. If it does not start soon, restart the computer."
-msgstr "DSA, {0} sürümüne güncellemeden sonra geri gelmedi. Yakında başlamazsa bilgisayarı yeniden başlatın."
+msgid "Pixel has not come back after the update to {0}. If it does not start soon, restart the computer."
+msgstr "Pixel, {0} sürümüne güncellemeden sonra geri gelmedi. Yakında başlamazsa bilgisayarı yeniden başlatın."
 
 msgid "Updating to {0} failed. The version before it is still installed."
 msgstr "{0} sürümüne güncelleme başarısız oldu. Önceki sürüm hâlâ yüklü."
 
-msgid "Updating DSA"
-msgstr "DSA güncelleniyor"
+msgid "Updating Pixel"
+msgstr "Pixel güncelleniyor"
 
-msgid "Update of DSA"
-msgstr "DSA güncellemesi"
+msgid "Update of Pixel"
+msgstr "Pixel güncellemesi"
 
 msgid "Backup"
 msgstr "Yedekleme"
 
-msgid "DSA keeps an encrypted backup of your Android apps' data in a folder of your home folder.\nThe apps and their data can come back after Android's data is reset, or on another computer.\nThe key that opens it is kept in your keyring."
-msgstr "DSA, Android uygulamalarınızın verilerinin şifreli bir yedeğini ana klasörünüzdeki bir klasörde tutar.\nUygulamalar ve verileri, Android'in verileri sıfırlandıktan sonra veya başka bir bilgisayarda geri gelebilir.\nOnu açan anahtar anahtarlığınızda tutulur."
+msgid "Pixel keeps an encrypted backup of your Android apps' data in a folder of your home folder.\nThe apps and their data can come back after Android's data is reset, or on another computer.\nThe key that opens it is kept in your keyring."
+msgstr "Pixel, Android uygulamalarınızın verilerinin şifreli bir yedeğini ana klasörünüzdeki bir klasörde tutar.\nUygulamalar ve verileri, Android'in verileri sıfırlandıktan sonra veya başka bir bilgisayarda geri gelebilir.\nOnu açan anahtar anahtarlığınızda tutulur."
 
 msgid "Folder"
 msgstr "Klasör"
@@ -1695,8 +1695,8 @@ msgstr "Anahtar kullanılmadı: {0}"
 msgid "Keeps an encrypted second copy of your Android apps' user data on this computer.\nIt can be restored after a data reset or on another computer. Off until you turn it on."
 msgstr "Android uygulamalarınızın kullanıcı verilerinin şifreli ikinci bir kopyasını bu bilgisayarda tutar.\nVeriler sıfırlandıktan sonra veya başka bir bilgisayarda geri yüklenebilir. Siz açana kadar kapalıdır."
 
-msgid "Earlier backups of {0} apps ({1}) are still kept in your DSA Backup folder."
-msgstr "{0} uygulamanın önceki yedekleri ({1}) DSA Backup klasörünüzde hâlâ duruyor."
+msgid "Earlier backups of {0} apps ({1}) are still kept in your Pixel Backup folder."
+msgstr "{0} uygulamanın önceki yedekleri ({1}) Pixel Backup klasörünüzde hâlâ duruyor."
 
 msgid "The backups of {0} apps ({1}) are still kept on this computer.\n\nDelete them and their key as well, or keep them for a later restore?"
 msgstr "{0} uygulamanın yedekleri ({1}) bu bilgisayarda hâlâ duruyor.\n\nBunlar ve anahtarları da silinsin mi, yoksa daha sonra geri yüklemek için saklansın mı?"
@@ -1716,8 +1716,8 @@ msgstr "Android'in anahtarları, Android ilk başladığında korumalarını al�
 msgid "Sealed by this computer's TPM.\nA copy of Android's disk cannot open the apps' keys or Android's encrypted storage anywhere else."
 msgstr "Bu bilgisayarın TPM'i ile mühürlendi.\nAndroid diskinin bir kopyası, uygulamaların anahtarlarını veya Android'in şifreli depolamasını başka hiçbir yerde açamaz."
 
-msgid "Kept by your keyring only, because this computer has no TPM 2.0 that can be used.\nOnce one works, DSA seals the keys with it."
-msgstr "Bu bilgisayarda kullanılabilecek bir TPM 2.0 olmadığı için yalnızca anahtarlığınızda tutuluyor.\nBiri çalıştığında DSA anahtarları onunla mühürler."
+msgid "Kept by your keyring only, because this computer has no TPM 2.0 that can be used.\nOnce one works, Pixel seals the keys with it."
+msgstr "Bu bilgisayarda kullanılabilecek bir TPM 2.0 olmadığı için yalnızca anahtarlığınızda tutuluyor.\nBiri çalıştığında Pixel anahtarları onunla mühürler."
 
 msgid "Protected by {0}."
 msgstr "{0} ile korunuyor."
@@ -1782,8 +1782,8 @@ msgstr "Widevine'ı kaldır"
 msgid "Removes the module and the device certificates it kept, from the next start of Android."
 msgstr "Android'in bir sonraki başlatılmasından itibaren modülü ve tuttuğu cihaz sertifikalarını kaldırır."
 
-msgid "Widevine is Google's software and follows Google's terms. DSA does not distribute it."
-msgstr "Widevine, Google'ın yazılımıdır ve Google'ın koşullarına tabidir. DSA onu dağıtmaz."
+msgid "Widevine is Google's software and follows Google's terms. Pixel does not distribute it."
+msgstr "Widevine, Google'ın yazılımıdır ve Google'ın koşullarına tabidir. Pixel onu dağıtmaz."
 
 msgid "Get Widevine from Google?"
 msgstr "Widevine Google'dan alınsın mı?"
@@ -1803,8 +1803,8 @@ msgstr "Android {1} ({2}) için Google'ın {0} görüntüsü"
 msgid "Removed. Widevine stays in Android until it restarts."
 msgstr "Kaldırıldı. Widevine, Android yeniden başlayana kadar Android'de kalır."
 
-msgid "DSA downloads Google's Android emulator image for this Android version and takes out only its Widevine module, unchanged.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nWidevine is Google's software. DSA does not ship or pass it on.\n\nWidevine here is security level L3, so streaming services send standard definition (SD) at most.\n\nWidevine works from the next start of Android."
-msgstr "DSA, bu Android sürümü için Google'ın Android öykünücü görüntüsünü indirir ve yalnızca Widevine modülünü değiştirmeden çıkarır.\n\n• Kaynak: Google'ın SDK deposu ({0})\n• Boyut: yaklaşık 2 GB, sonra silinir\n• Lisans: Android SDK Lisansı ({1}). İndirerek koşullarını kabul etmiş olursunuz.\n\nWidevine, Google'ın yazılımıdır. DSA onu dağıtmaz veya başkalarına aktarmaz.\n\nBuradaki Widevine güvenlik düzeyi L3'tür, bu yüzden akış hizmetleri en fazla standart çözünürlük (SD) gönderir.\n\nWidevine, Android'in bir sonraki başlatılmasından itibaren çalışır."
+msgid "Pixel downloads Google's Android emulator image for this Android version and takes out only its Widevine module, unchanged.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nWidevine is Google's software. Pixel does not ship or pass it on.\n\nWidevine here is security level L3, so streaming services send standard definition (SD) at most.\n\nWidevine works from the next start of Android."
+msgstr "Pixel, bu Android sürümü için Google'ın Android öykünücü görüntüsünü indirir ve yalnızca Widevine modülünü değiştirmeden çıkarır.\n\n• Kaynak: Google'ın SDK deposu ({0})\n• Boyut: yaklaşık 2 GB, sonra silinir\n• Lisans: Android SDK Lisansı ({1}). İndirerek koşullarını kabul etmiş olursunuz.\n\nWidevine, Google'ın yazılımıdır. Pixel onu dağıtmaz veya başkalarına aktarmaz.\n\nBuradaki Widevine güvenlik düzeyi L3'tür, bu yüzden akış hizmetleri en fazla standart çözünürlük (SD) gönderir.\n\nWidevine, Android'in bir sonraki başlatılmasından itibaren çalışır."
 
 msgid "Downloading about 2 GB from Google and taking out Widevine. It takes minutes."
 msgstr "Google'dan yaklaşık 2 GB indiriliyor ve Widevine çıkarılıyor. Birkaç dakika sürer."
@@ -1848,8 +1848,8 @@ msgstr "Android durur ve yeniden başlar.\n\nUygulama pencereleri kapanır. Baş
 msgid "Alternative stores"
 msgstr "Alternatif mağazalar"
 
-msgid "DSA downloads a store from its official site, checks who signed it, and installs it like any other app. DSA does not ship these stores, and each name is a trademark of its owner. Installed stores appear in the app list like any other app, and you uninstall them there."
-msgstr "DSA bir mağazayı resmi sitesinden indirir, kimin imzaladığını denetler ve diğer uygulamalar gibi yükler. DSA bu mağazaları içermez ve her ad kendi sahibinin ticari markasıdır. Yüklenen mağazalar diğer uygulamalar gibi uygulama listesinde görünür ve oradan kaldırılır."
+msgid "Pixel downloads a store from its official site, checks who signed it, and installs it like any other app. Pixel does not ship these stores, and each name is a trademark of its owner. Installed stores appear in the app list like any other app, and you uninstall them there."
+msgstr "Pixel bir mağazayı resmi sitesinden indirir, kimin imzaladığını denetler ve diğer uygulamalar gibi yükler. Pixel bu mağazaları içermez ve her ad kendi sahibinin ticari markasıdır. Yüklenen mağazalar diğer uygulamalar gibi uygulama listesinde görünür ve oradan kaldırılır."
 
 msgid "Installed, version {0}"
 msgstr "Yüklü, sürüm {0}"

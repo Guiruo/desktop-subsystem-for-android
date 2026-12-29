@@ -6,9 +6,9 @@
 //! `\\127.0.0.1@<port>\<token>`. The token is the first part of the path and the service
 //! makes a new one for each session, so only someone the service told can open the files.
 //!
-//! The settings app's button runs `dsa files open`, which asks the service for the address,
+//! The settings app's button runs `pixel files open`, which asks the service for the address,
 //! starting Android when it is not running, and opens it. The installed window host does the
-//! same with [`ANDROID_FILES_ARGUMENT`], which a "DSA Files" shortcut an earlier version made
+//! same with [`ANDROID_FILES_ARGUMENT`], which a "Pixel Files" shortcut an earlier version made
 //! and the user pinned still runs.
 //!
 //! That address changes with every session, so nothing can keep it. Explorer's navigation
@@ -58,13 +58,13 @@ pub fn open_in_explorer(path: &str) -> Result<(), String> {
 
 /// Asks the service at `api` where the caller's Android files are, as a path Explorer opens.
 #[cfg(windows)]
-pub fn locate(api: &mut dyn dsa_transport::Connector) -> Result<String, String> {
-    let url = dsa_host_core::host_api::HostApiClient::connect(
+pub fn locate(api: &mut dyn pixel_transport::Connector) -> Result<String, String> {
+    let url = pixel_host_core::host_api::HostApiClient::connect(
         api,
-        "dsa-app-window files",
+        "pixel-app-window files",
         std::time::Duration::from_secs(5),
     )
-    .map_err(|e| format!("the DSA service cannot be reached: {e}"))?
+    .map_err(|e| format!("the Pixel service cannot be reached: {e}"))?
     .android_files()
     .map_err(|e| e.to_string())?;
     unc_path(&url).ok_or_else(|| format!("Explorer cannot open {url}"))
@@ -82,14 +82,14 @@ pub const NAVIGATION_NAME: &str = "Android";
 pub const NAVIGATION_SORT_ORDER: u32 = 0x78;
 
 /// The value, beside the entry in the user's own classes, that holds the user's key.
-pub const KEY_VALUE: &str = "DsaFilesKey";
+pub const KEY_VALUE: &str = "PixelFilesKey";
 
-/// The value of the entry that holds the DSA release that wrote it. A new release differs,
+/// The value of the entry that holds the Pixel release that wrote it. A new release differs,
 /// so the entry is written again and Explorer is told to read its icons again, once per
 /// upgrade for each user. Explorer caches an icon by file and index: without this, the
 /// Start menu would go on showing the settings app's earlier drawing (with a gear badge)
-/// from `DsaSettings.exe,0`, whose index cannot move.
-pub const VERSION_VALUE: &str = "DsaVersion";
+/// from `PixelSettings.exe,0`, whose index cannot move.
+pub const VERSION_VALUE: &str = "PixelVersion";
 
 /// The shell's folder shortcut object, which shows a folder (here a UNC path) as its own entry.
 const FOLDER_SHORTCUT_CLSID: &str = "{0E5AAE11-A475-4c5b-AB00-C66DE400274E}";
@@ -104,7 +104,7 @@ pub fn navigation_key() -> String {
 pub fn door_path(key: &str) -> String {
     format!(
         r"\\127.0.0.1@{}\{key}",
-        dsa_host_core::files_door::DOOR_PORT
+        pixel_host_core::files_door::DOOR_PORT
     )
 }
 
@@ -125,7 +125,7 @@ pub fn navigation_values(
             Some("LocalizedString"),
             Text(format!(
                 "@{icon},-{}",
-                dsa_exe_resources::shell::NAVIGATION_NAME
+                pixel_exe_resources::shell::NAVIGATION_NAME
             )),
         ),
         (
@@ -133,7 +133,7 @@ pub fn navigation_values(
             Some("InfoTip"),
             Text(format!(
                 "@{icon},-{}",
-                dsa_exe_resources::shell::NAVIGATION_TIP
+                pixel_exe_resources::shell::NAVIGATION_TIP
             )),
         ),
         // Shown in the navigation pane, directly below WSL's "Linux".
@@ -145,7 +145,7 @@ pub fn navigation_values(
             None,
             Text(format!(
                 "{icon},-{}",
-                dsa_exe_resources::FILES_ICON_GROUP_ID
+                pixel_exe_resources::FILES_ICON_GROUP_ID
             )),
         ),
         (
@@ -354,14 +354,14 @@ pub fn register_in_navigation_pane() -> Result<String, String> {
         .filter(|key| key.len() == 64 && key.chars().all(|c| c.is_ascii_hexdigit()))
     {
         Some(key) => key,
-        None => dsa_protocol::auth::to_hex(&dsa_protocol::auth::nonce()?),
+        None => pixel_protocol::auth::to_hex(&pixel_protocol::auth::nonce()?),
     };
     let target = door_path(&key);
     let icon = std::env::current_exe()
         .ok()
-        .and_then(|exe| exe.parent().map(|dir| dir.join("dsa-app-window.exe")))
+        .and_then(|exe| exe.parent().map(|dir| dir.join("pixel-app-window.exe")))
         .map(|exe| exe.display().to_string())
-        .unwrap_or_else(|| "dsa-app-window.exe".into());
+        .unwrap_or_else(|| "pixel-app-window.exe".into());
     let unchanged = entry_is_current(&icon, &target, |subkey, name| {
         let path = if subkey.is_empty() {
             base.clone()
@@ -466,9 +466,9 @@ mod tests {
         let door = door_path("ab12");
         assert_eq!(
             door,
-            format!(r"\\127.0.0.1@{}\ab12", dsa_host_core::files_door::DOOR_PORT)
+            format!(r"\\127.0.0.1@{}\ab12", pixel_host_core::files_door::DOOR_PORT)
         );
-        let values = navigation_values(r"C:\Program Files\DSA\dsa-app-window.exe", &door);
+        let values = navigation_values(r"C:\Program Files\Pixel\pixel-app-window.exe", &door);
         let value = |subkey: &str, name: Option<&str>| {
             values
                 .iter()
@@ -479,13 +479,13 @@ mod tests {
         assert_eq!(
             value("", Some("InfoTip")),
             Some(RegValue::Text(
-                r"@C:\Program Files\DSA\dsa-app-window.exe,-108".into()
+                r"@C:\Program Files\Pixel\pixel-app-window.exe,-108".into()
             ))
         );
         assert_eq!(
             value("", Some("LocalizedString")),
             Some(RegValue::Text(
-                r"@C:\Program Files\DSA\dsa-app-window.exe,-107".into()
+                r"@C:\Program Files\Pixel\pixel-app-window.exe,-107".into()
             ))
         );
         assert_eq!(
@@ -503,7 +503,7 @@ mod tests {
         assert_eq!(
             value("DefaultIcon", None),
             Some(RegValue::Text(
-                r"C:\Program Files\DSA\dsa-app-window.exe,-3".into()
+                r"C:\Program Files\Pixel\pixel-app-window.exe,-3".into()
             ))
         );
     }
@@ -542,7 +542,7 @@ mod tests {
 
     #[test]
     fn fr17_an_upgrade_makes_explorer_read_the_icons_without_a_badge_again() {
-        // The settings app's icon lost its gear badge, but its index in DsaSettings.exe is
+        // The settings app's icon lost its gear badge, but its index in PixelSettings.exe is
         // still 0, which Explorer has cached. An entry written by another release is written
         // again, and writing it tells Explorer to read its icons again.
         let values = navigation_values("icon.exe", "target");
@@ -564,7 +564,7 @@ mod tests {
 
     #[test]
     fn fr29_a_path_that_does_not_answer_is_an_error_not_another_folder() {
-        let missing = std::env::temp_dir().join("dsa-no-such-folder-for-android-files");
+        let missing = std::env::temp_dir().join("pixel-no-such-folder-for-android-files");
         let error = reachable(
             &missing.display().to_string(),
             std::time::Duration::from_secs(5),

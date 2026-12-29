@@ -1,19 +1,19 @@
 #!/bin/sh
-# Runs after the installer put DSA.app in place: registers (or reloads) the launchd agents of
-# the user at the console, the service (dsa-hostd), the window manager (dsa-wm) and the device
-# lender (dsa-devices), so DSA runs without a restart or a login. Other users get theirs when
-# they run `dsa-hostd install-agent` or open DSA.
+# Runs after the installer put Pixel.app in place: registers (or reloads) the launchd agents of
+# the user at the console, the service (pixel-hostd), the window manager (pixel-wm) and the device
+# lender (pixel-devices), so Pixel runs without a restart or a login. Other users get theirs when
+# they run `pixel-hostd install-agent` or open Pixel.
 #
-# install-agent runs from DSA.app's Contents/MacOS as the console user, so DSA.app is its main
-# bundle, which SMAppService needs: it registers the property lists inside DSA.app
-# (Contents/Library/LaunchAgents), and macOS names the agents DSA. It first removes the legacy
+# install-agent runs from Pixel.app's Contents/MacOS as the console user, so Pixel.app is its main
+# bundle, which SMAppService needs: it registers the property lists inside Pixel.app
+# (Contents/Library/LaunchAgents), and macOS names the agents Pixel. It first removes the legacy
 # agents an earlier version left in ~/Library/LaunchAgents, and writes legacy agents again only
 # if the registration fails. A failure here leaves the installation as it is.
 #
 # $2 is where the package was installed (/Applications).
 
-app="${2:-/Applications}/DSA.app"
-hostd="$app/Contents/MacOS/dsa-hostd"
+app="${2:-/Applications}/Pixel.app"
+hostd="$app/Contents/MacOS/pixel-hostd"
 [ -x "$hostd" ] || exit 0
 
 user="$(stat -f %Su /dev/console 2>/dev/null)"

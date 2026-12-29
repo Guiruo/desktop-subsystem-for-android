@@ -36,8 +36,8 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use dsa_protocol::control::{self, envelope::Body, Envelope};
-use dsa_transport::{Connection, FrameSender, TransportError};
+use pixel_protocol::control::{self, envelope::Body, Envelope};
+use pixel_transport::{Connection, FrameSender, TransportError};
 
 use cache::{Cache, CacheKey};
 use wire::{Message, Question, Rcode, Record};
@@ -191,7 +191,7 @@ impl DnsService {
         );
         let (question, query) = (question.clone(), query.to_vec());
         let spawned = thread::Builder::new()
-            .name("dsa-dns-resolve".into())
+            .name("pixel-dns-resolve".into())
             .spawn(move || {
                 let resolved = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     resolver.resolve(&question, &query)
@@ -289,7 +289,7 @@ pub fn serve_connection(
             Err(TransportError::Timeout) => continue,
             Err(error) => return error,
         };
-        let query = match dsa_protocol::decode(&frame) {
+        let query = match pixel_protocol::decode(&frame) {
             Ok(Envelope {
                 body: Some(Body::DnsQuery(query)),
             }) => query,
@@ -307,7 +307,7 @@ pub fn serve_connection(
                 let (service, sender) = (Arc::clone(service), Arc::clone(sender));
                 let spawned =
                     thread::Builder::new()
-                        .name("dsa-dns-query".into())
+                        .name("pixel-dns-query".into())
                         .spawn(move || {
                             if let Some(frame) = answer_frame(&service, &query) {
                                 // A lost connection shows up on the reading side.
@@ -334,7 +334,7 @@ pub fn serve_connection(
 
 fn answer_frame(service: &DnsService, query: &control::DnsQuery) -> Option<Vec<u8>> {
     let message = service.answer(&query.message, query.tcp)?;
-    Some(dsa_protocol::encode(&Envelope {
+    Some(pixel_protocol::encode(&Envelope {
         body: Some(Body::DnsAnswer(control::DnsAnswer {
             id: query.id,
             message,

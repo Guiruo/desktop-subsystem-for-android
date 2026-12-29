@@ -1,15 +1,15 @@
 //! A user's Android's memory from end to end: the guest's agent reports it on the control
-//! channel, a real session keeps it, and `dsa memory` reads it through the local API with
+//! channel, a real session keeps it, and `pixel memory` reads it through the local API with
 //! the host processes beside it, all over the in-memory transports.
 
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::handshake::ControlHandshake;
-use dsa_host_core::host_api::{HostApiClient, HostApiService, PerUser, UserAndroid, UserAndroids};
-use dsa_host_core::host_api_conformance::RunningService;
-use dsa_host_core::memory::{
+use pixel_host_core::handshake::ControlHandshake;
+use pixel_host_core::host_api::{HostApiClient, HostApiService, PerUser, UserAndroid, UserAndroids};
+use pixel_host_core::host_api_conformance::RunningService;
+use pixel_host_core::memory::{
     held_line, snapshot_from_wire, snapshot_json, snapshot_to_wire, summary_lines,
     GooglePlayMemory, GuestMemory, GuestMemoryReport, HeldMemory, HostMemory, HostProcessMemory,
     HostRole, IdleTrim, MemorySnapshot, ProcessMemory,
@@ -24,12 +24,12 @@ fn pressure(total_mb: u64, available_mb: u64, stall: f64) -> memory_pressure::Gu
 }
 
 mod memory_pressure {
-    pub use dsa_host_core::memory::GuestPressure;
+    pub use pixel_host_core::memory::GuestPressure;
 }
 
 #[test]
 fn nfr2_the_vm_grows_when_the_guest_runs_short_up_to_its_maximum() {
-    use dsa_host_core::memory::{GrowthAction, MemoryGrowth};
+    use pixel_host_core::memory::{GrowthAction, MemoryGrowth};
     let start = Instant::now();
     let mut growth = MemoryGrowth::new(3072, 6144);
     // Plenty free: nothing to do.
@@ -58,7 +58,7 @@ fn nfr2_the_vm_grows_when_the_guest_runs_short_up_to_its_maximum() {
 
 #[test]
 fn nfr2_the_vm_grows_only_as_far_as_the_guest_needs_since_added_memory_keeps_its_page_records() {
-    use dsa_host_core::memory::{GrowthAction, MemoryGrowth};
+    use pixel_host_core::memory::{GrowthAction, MemoryGrowth};
     let start = Instant::now();
     let mut growth = MemoryGrowth::new(2048, 29042);
     // As on the owner's PC: Android had grown to 2560 MiB (2483 MiB after the kernel's own)
@@ -94,8 +94,8 @@ const BOOT_TOTAL_MB: u64 = 1536 - 62;
 
 #[test]
 fn nfr2_a_boot_burst_that_reclaim_and_zram_absorb_does_not_grow_the_vm() {
-    use dsa_host_core::memory::{GrowthAction, MemoryGrowth};
-    // dev.39 on the owner's PC, no app open (check-dev39/snap/host/dsa-hostd.log): the VM
+    use pixel_host_core::memory::{GrowthAction, MemoryGrowth};
+    // dev.39 on the owner's PC, no app open (check-dev39/snap/host/pixel-hostd.log): the VM
     // started at 1536 MiB and grew three times in the first 45 s, on reports of 435 MiB
     // available with 0.0% stalled, 257 MiB with 3.4% and 385 MiB with 2.5%. Ten minutes later
     // Android used 487 MiB, and the 1536 MiB added kept 24 MiB of page structures for the rest
@@ -126,7 +126,7 @@ fn nfr2_a_boot_burst_that_reclaim_and_zram_absorb_does_not_grow_the_vm() {
 
 #[test]
 fn nfr2_a_vm_held_at_its_size_says_so_once_a_stretch_and_every_five_minutes_while_it_lasts() {
-    use dsa_host_core::memory::{GrowthAction, MemoryGrowth};
+    use pixel_host_core::memory::{GrowthAction, MemoryGrowth};
     let start = Instant::now();
     let at = |s: u64| start + Duration::from_secs(s);
     let mut growth = MemoryGrowth::new(1536, 29042);
@@ -150,7 +150,7 @@ fn nfr2_a_vm_held_at_its_size_says_so_once_a_stretch_and_every_five_minutes_whil
 
 #[test]
 fn nfr2_the_vm_grows_at_once_when_the_guests_tasks_stall_on_memory() {
-    use dsa_host_core::memory::{GrowthAction, GrowthReason, MemoryGrowth};
+    use pixel_host_core::memory::{GrowthAction, GrowthReason, MemoryGrowth};
     let start = Instant::now();
     let mut growth = MemoryGrowth::new(1536, 29042);
     // The same 435 MiB available, but tasks waited on memory 12% of the last 10 s: what it
@@ -165,7 +165,7 @@ fn nfr2_the_vm_grows_at_once_when_the_guests_tasks_stall_on_memory() {
 
 #[test]
 fn nfr2_the_vm_grows_at_once_when_the_guest_is_nearly_out_of_memory() {
-    use dsa_host_core::memory::{GrowthAction, GrowthReason, MemoryGrowth};
+    use pixel_host_core::memory::{GrowthAction, GrowthReason, MemoryGrowth};
     let start = Instant::now();
     let mut growth = MemoryGrowth::new(1536, 29042);
     // Under 128 MiB available (a sixteenth of the guest, at least 128 MiB) with nothing stalled
@@ -192,7 +192,7 @@ fn nfr2_the_vm_grows_at_once_when_the_guest_is_nearly_out_of_memory() {
 
 #[test]
 fn nfr2_the_vm_grows_when_the_guest_stays_short_and_stalled_for_30_seconds() {
-    use dsa_host_core::memory::{GrowthAction, GrowthReason, MemoryGrowth};
+    use pixel_host_core::memory::{GrowthAction, GrowthReason, MemoryGrowth};
     let start = Instant::now();
     let at = |s: u64| start + Duration::from_secs(s);
     let mut growth = MemoryGrowth::new(1536, 29042);
@@ -241,7 +241,7 @@ fn nfr2_the_vm_grows_when_the_guest_stays_short_and_stalled_for_30_seconds() {
 
 #[test]
 fn nfr2_the_vm_gives_memory_back_on_the_next_calm_report_but_not_below_its_base() {
-    use dsa_host_core::memory::{GrowthAction, MemoryGrowth};
+    use pixel_host_core::memory::{GrowthAction, MemoryGrowth};
     let start = Instant::now();
     let mut growth = MemoryGrowth::new(3072, 16384);
     assert_eq!(
@@ -265,7 +265,7 @@ fn nfr2_the_vm_gives_memory_back_on_the_next_calm_report_but_not_below_its_base(
 
 #[test]
 fn nfr2_growing_stops_when_added_memory_never_reaches_the_guest() {
-    use dsa_host_core::memory::{GrowthAction, MemoryGrowth};
+    use pixel_host_core::memory::{GrowthAction, MemoryGrowth};
     let start = Instant::now();
     let mut growth = MemoryGrowth::new(3072, 16384);
     assert!(matches!(
@@ -284,7 +284,7 @@ fn nfr2_growing_stops_when_added_memory_never_reaches_the_guest() {
 
 #[test]
 fn nfr2_a_timed_out_shrink_is_retried_in_smaller_steps_until_the_vm_is_back_at_its_base() {
-    use dsa_host_core::memory::{GrowthAction, MemoryGrowth};
+    use pixel_host_core::memory::{GrowthAction, MemoryGrowth};
     let start = Instant::now();
     let mut growth = MemoryGrowth::new(3072, 16384);
     assert_eq!(
@@ -342,7 +342,7 @@ fn nfr2_a_timed_out_shrink_is_retried_in_smaller_steps_until_the_vm_is_back_at_i
 
 #[test]
 fn nfr2_a_refused_growth_is_retried_smaller_and_the_wait_never_passes_five_minutes() {
-    use dsa_host_core::memory::{GrowthAction, MemoryGrowth};
+    use pixel_host_core::memory::{GrowthAction, MemoryGrowth};
     let start = Instant::now();
     let mut growth = MemoryGrowth::new(3072, 16384);
     let mut t = start;
@@ -368,7 +368,7 @@ fn nfr2_a_refused_growth_is_retried_smaller_and_the_wait_never_passes_five_minut
 
 #[test]
 fn nfr2_the_vm_is_sized_to_the_host_less_what_the_host_keeps() {
-    use dsa_host_core::memory::{automatic_vm_memory_mb, vm_memory_mb};
+    use pixel_host_core::memory::{automatic_vm_memory_mb, vm_memory_mb};
     // A tenth of a large host, at least 2 GiB of a small one.
     assert_eq!(automatic_vm_memory_mb(32768), 32768 - 3276);
     assert_eq!(automatic_vm_memory_mb(8192), 6144);
@@ -382,7 +382,7 @@ fn nfr2_the_vm_is_sized_to_the_host_less_what_the_host_keeps() {
 
 #[test]
 fn nfr2_without_a_limit_the_vm_may_grow_to_half_the_host() {
-    use dsa_host_core::memory::half_host_vm_memory_mb;
+    use pixel_host_core::memory::half_host_vm_memory_mb;
     // Half of any host, with no fixed ceiling.
     assert_eq!(half_host_vm_memory_mb(16384, 0), 8192);
     assert_eq!(half_host_vm_memory_mb(65536, 0), 32768);
@@ -414,14 +414,14 @@ fn nfr1_a_give_back_logs_what_the_window_manager_still_holds() {
          GPU-mapped system memory ? -> ? MiB"
     );
 }
-use dsa_host_core::session::{GuestLauncher, Session, SessionConfig, SessionState};
-use dsa_host_core::tasks::{Task, TaskEvent};
-use dsa_protocol::auth::BootSecret;
-use dsa_protocol::control::{self, envelope::Body, Envelope, Role};
-use dsa_protocol::handshake::{guest_connect, local_hello};
-use dsa_transport::local;
-use dsa_transport::memory;
-use dsa_transport::{Connection, Connector};
+use pixel_host_core::session::{GuestLauncher, Session, SessionConfig, SessionState};
+use pixel_host_core::tasks::{Task, TaskEvent};
+use pixel_protocol::auth::BootSecret;
+use pixel_protocol::control::{self, envelope::Body, Envelope, Role};
+use pixel_protocol::handshake::{guest_connect, local_hello};
+use pixel_transport::local;
+use pixel_transport::memory;
+use pixel_transport::{Connection, Connector};
 
 const WAIT: Duration = Duration::from_secs(10);
 const MIB: u64 = 1024;
@@ -533,7 +533,7 @@ fn setup() -> Setup {
     let session = Arc::new(Session::new(
         guest.clone(),
         Box::new(listener),
-        ControlHandshake::new("dsa-host test", WAIT),
+        ControlHandshake::new("pixel-host test", WAIT),
         SessionConfig {
             connect_timeout: WAIT,
             stop_timeout: WAIT,
@@ -569,9 +569,9 @@ fn setup() -> Setup {
     .expect("the host accepts the agent");
     // The guest has finished booting and its agent has connected, as its daemon reports.
     agent
-        .send(&dsa_protocol::encode(&dsa_protocol::control::Envelope {
-            body: Some(dsa_protocol::control::envelope::Body::GuestBoot(
-                dsa_protocol::control::GuestBoot {
+        .send(&pixel_protocol::encode(&pixel_protocol::control::Envelope {
+            body: Some(pixel_protocol::control::envelope::Body::GuestBoot(
+                pixel_protocol::control::GuestBoot {
                     boot_completed: true,
                     agent_connected: true,
                 },
@@ -590,7 +590,7 @@ fn setup() -> Setup {
 
 fn send(agent: &mut Box<dyn Connection>, body: Body) {
     agent
-        .send(&dsa_protocol::encode(&Envelope { body: Some(body) }))
+        .send(&pixel_protocol::encode(&Envelope { body: Some(body) }))
         .unwrap();
 }
 
@@ -647,7 +647,7 @@ fn nfr2_the_session_works_out_how_fast_memory_goes_back_from_two_reports() {
 }
 
 #[test]
-fn nfr1_dsa_memory_asks_the_guest_and_shows_it_beside_the_host_processes() {
+fn nfr1_pixel_memory_asks_the_guest_and_shows_it_beside_the_host_processes() {
     let mut setup = setup();
     let api = &mut setup.api;
     let reader = thread::scope(|scope| {
@@ -664,7 +664,7 @@ fn nfr1_dsa_memory_asks_the_guest_and_shows_it_beside_the_host_processes() {
             let left = deadline.saturating_duration_since(Instant::now());
             assert!(!left.is_zero(), "the service never asked for a report");
             let frame = setup.agent.recv(Some(left)).unwrap();
-            let asked = dsa_protocol::decode(&frame).unwrap();
+            let asked = pixel_protocol::decode(&frame).unwrap();
             if asked.body == Some(Body::RequestGuestMemory(control::RequestGuestMemory {})) {
                 break;
             }
@@ -731,7 +731,7 @@ fn nfr1_the_snapshot_crosses_the_local_api_unchanged() {
 }
 
 #[test]
-fn nfr1_the_report_dsa_memory_prints_names_every_part() {
+fn nfr1_the_report_pixel_memory_prints_names_every_part() {
     let text = snapshot().to_string();
     for part in [
         "Host: 900 MiB in all",
@@ -804,7 +804,7 @@ fn nfr1_unaccounted_memory_leaves_out_what_the_kernel_names_elsewhere() {
     assert_eq!(guest.swap_cached_kb, 6 * MIB);
     assert_eq!(guest.kernel.memmap_kb, 75 * MIB);
     assert_eq!(guest.kernel.memmap_boot_kb, 64 * MIB);
-    let json = dsa_host_core::memory::snapshot_json(&snapshot);
+    let json = pixel_host_core::memory::snapshot_json(&snapshot);
     assert_eq!(json["guest"]["swap_cached_kb"], 6 * MIB);
     assert_eq!(json["guest"]["kernel"]["memmap_kb"], 75 * MIB);
     assert_eq!(json["guest"]["kernel"]["memmap_boot_kb"], 64 * MIB);
@@ -812,7 +812,7 @@ fn nfr1_unaccounted_memory_leaves_out_what_the_kernel_names_elsewhere() {
 }
 
 #[test]
-fn nfr2_dsa_memory_says_how_much_free_memory_is_back_on_the_host_and_how_fast_it_went() {
+fn nfr2_pixel_memory_says_how_much_free_memory_is_back_on_the_host_and_how_fast_it_went() {
     let first = GuestMemory::from_control(report());
     let reporting = first.page_reporting.expect("the guest sent its counts");
     assert_eq!(reporting.free_reported_kb, 2000 * MIB);
@@ -952,7 +952,7 @@ fn nfr2_a_guest_that_cannot_measure_zram_says_so_instead_of_counting_full_size()
 #[test]
 fn nfr2_a_swap_total_larger_than_the_pss_does_not_make_every_total_zero_resident() {
     // The owner's PC on v0.2.2: the agent summed each process's count of every page it had
-    // swapped out, 781 MiB against 577 MiB of PSS, and `dsa memory` printed "0 resident" for
+    // swapped out, 781 MiB against 577 MiB of PSS, and `pixel memory` printed "0 resident" for
     // every total while the Play Store alone had 38 MiB resident.
     let process = |pid, name: &str, pss_kb, swap_pss_kb, google_play| ProcessMemory {
         pid,
@@ -1085,7 +1085,7 @@ fn nfr1_the_memory_log_ends_as_soon_as_the_service_stops() {
     let setup = setup();
     let stop = std::sync::atomic::AtomicBool::new(true);
     // Already stopped: the loop returns at once instead of waiting out its interval.
-    dsa_host_core::memory::log_memory(
+    pixel_host_core::memory::log_memory(
         &OneUser(Arc::clone(&setup.session)),
         &FakeHost::default(),
         "test",
@@ -1122,7 +1122,7 @@ fn nfr1_the_window_manager_gives_memory_back_once_every_window_is_minimized() {
 
 #[test]
 fn nfr1_a_shown_window_with_a_still_screen_gets_the_gpu_driver_trim_once_per_quiet_stretch() {
-    use dsa_host_core::memory::QUIET_TRIM_DELAY;
+    use pixel_host_core::memory::QUIET_TRIM_DELAY;
     let start = Instant::now();
     let mut trim = IdleTrim::new(Duration::from_secs(30), start);
     // No window shown: the idle trim owns that case, not this one.
@@ -1143,7 +1143,7 @@ fn nfr1_a_shown_window_with_a_still_screen_gets_the_gpu_driver_trim_once_per_qui
 
 #[test]
 fn nfr1_a_window_that_opened_gets_one_give_back_once_its_start_has_settled() {
-    use dsa_host_core::memory::SETTLED_TRIM_DELAY;
+    use pixel_host_core::memory::SETTLED_TRIM_DELAY;
     let start = Instant::now();
     let mut trim = IdleTrim::new(Duration::from_secs(30), start);
     // No window: the idle give-back's case.
@@ -1162,7 +1162,7 @@ fn nfr1_a_window_that_opened_gets_one_give_back_once_its_start_has_settled() {
 
 #[test]
 fn nfr1_another_window_or_a_restore_settles_and_gives_back_again() {
-    use dsa_host_core::memory::SETTLED_TRIM_DELAY;
+    use pixel_host_core::memory::SETTLED_TRIM_DELAY;
     let start = Instant::now();
     let at = |s: u64| start + Duration::from_secs(s);
     let mut trim = IdleTrim::new(Duration::from_secs(30), start);
@@ -1243,7 +1243,7 @@ fn nfr1_the_log_line_tells_the_mapped_disk_pages_from_what_the_vm_holds() {
 }
 
 #[test]
-fn nfr1_dsa_memory_shows_the_mapped_disk_pages_apart_from_private_memory() {
+fn nfr1_pixel_memory_shows_the_mapped_disk_pages_apart_from_private_memory() {
     let text = mapped_snapshot().to_string();
     for part in [
         "Host: 900 MiB in all",
@@ -1321,7 +1321,7 @@ fn nfr2_memory_given_is_the_vms_size_when_the_host_set_it_below_the_online_block
 
 #[test]
 fn nfr2_the_window_manager_gives_memory_back_again_while_no_window_is_shown() {
-    use dsa_host_core::memory::{IDLE_TRIM_DELAY, IDLE_TRIM_REPEAT};
+    use pixel_host_core::memory::{IDLE_TRIM_DELAY, IDLE_TRIM_REPEAT};
     let start = Instant::now();
     let mut trim = IdleTrim::new(IDLE_TRIM_DELAY, start);
     assert!(trim.due(start));
@@ -1343,7 +1343,7 @@ fn nfr2_the_window_manager_gives_memory_back_again_while_no_window_is_shown() {
 
 #[test]
 fn nfr2_the_window_manager_gives_memory_back_as_soon_as_no_window_is_open() {
-    use dsa_host_core::memory::IDLE_TRIM_DELAY;
+    use pixel_host_core::memory::IDLE_TRIM_DELAY;
     let start = Instant::now();
     let mut trim = IdleTrim::new(IDLE_TRIM_DELAY, start);
     trim.sync(&[opened(1)], start);
@@ -1355,7 +1355,7 @@ fn nfr2_the_window_manager_gives_memory_back_as_soon_as_no_window_is_open() {
 
 #[test]
 fn nfr2_the_window_manager_gives_back_what_the_last_video_left_while_windows_stay_shown() {
-    use dsa_host_core::memory::{IDLE_TRIM_DELAY, LET_GO_TRIM_DELAY};
+    use pixel_host_core::memory::{IDLE_TRIM_DELAY, LET_GO_TRIM_DELAY};
     let start = Instant::now();
     let mut trim = IdleTrim::new(IDLE_TRIM_DELAY, start);
     trim.sync(&[opened(1), opened(2), opened(3)], start);
@@ -1372,7 +1372,7 @@ fn nfr2_the_window_manager_gives_back_what_the_last_video_left_while_windows_sta
 
 #[test]
 fn nfr2_shown_windows_that_keep_drawing_still_get_a_give_back_every_round() {
-    use dsa_host_core::memory::{IDLE_TRIM_DELAY, IDLE_TRIM_REPEAT};
+    use pixel_host_core::memory::{IDLE_TRIM_DELAY, IDLE_TRIM_REPEAT};
     let start = Instant::now();
     let mut trim = IdleTrim::new(IDLE_TRIM_DELAY, start);
     trim.sync(&[opened(1)], start);
@@ -1385,7 +1385,7 @@ fn nfr2_shown_windows_that_keep_drawing_still_get_a_give_back_every_round() {
 
 #[test]
 fn nfr2_with_no_window_shown_the_idle_give_back_takes_what_a_video_let_go() {
-    use dsa_host_core::memory::{IDLE_TRIM_DELAY, LET_GO_TRIM_DELAY};
+    use pixel_host_core::memory::{IDLE_TRIM_DELAY, LET_GO_TRIM_DELAY};
     let start = Instant::now();
     let mut trim = IdleTrim::new(IDLE_TRIM_DELAY, start);
     // Before the idle give-back has run, it takes it: no second give-back.
@@ -1401,13 +1401,13 @@ fn nfr2_with_no_window_shown_the_idle_give_back_takes_what_a_video_let_go() {
 
 #[test]
 fn nfr2_a_still_screen_gets_the_gpu_driver_trim_within_seconds() {
-    use dsa_host_core::memory::QUIET_TRIM_DELAY;
+    use pixel_host_core::memory::QUIET_TRIM_DELAY;
     assert!(QUIET_TRIM_DELAY <= Duration::from_secs(5));
 }
 
 #[test]
 fn nfr2_the_window_managers_committed_memory_is_broken_down_by_owner() {
-    use dsa_host_core::memory::{committed_line, CommittedMemory};
+    use pixel_host_core::memory::{committed_line, CommittedMemory};
     let committed = CommittedMemory {
         private_kb: Some(453 * MIB),
         walked_private_kb: 450 * MIB,
@@ -1434,7 +1434,7 @@ fn nfr2_the_window_managers_committed_memory_is_broken_down_by_owner() {
 
 #[test]
 fn nfr1_the_default_heap_says_how_much_is_the_libraries_and_how_much_is_free() {
-    use dsa_host_core::memory::{committed_line, heap_use_part, CommittedMemory, HeapUse};
+    use pixel_host_core::memory::{committed_line, heap_use_part, CommittedMemory, HeapUse};
     // The window manager on the owner's PC with FLO open: a default heap of 39 MiB of which
     // its own allocations were 8.
     let heap = HeapUse {
@@ -1472,7 +1472,7 @@ fn nfr1_the_gpu_counters_are_logged_beside_the_private_commit() {
     // Both diagnoses left open whether GPU-only allocations sit outside the private totals: on
     // an integrated GPU they are system memory either way. The line puts the GPU's own count of
     // each process beside its private commit, so one log answers it.
-    use dsa_host_core::memory::{gpu_process_memory_line, GpuMemoryOf, GpuProcessMemory};
+    use pixel_host_core::memory::{gpu_process_memory_line, GpuMemoryOf, GpuProcessMemory};
     let line = gpu_process_memory_line(&[
         GpuMemoryOf {
             name: "window manager",
@@ -1518,7 +1518,7 @@ fn nfr1_the_gpu_counters_are_logged_beside_the_private_commit() {
 
 #[test]
 fn nfr1_the_renderers_gpu_memory_is_logged_by_whose_device_it_is_on() {
-    use dsa_host_core::renderer::{renderer_owners_line, Allocations, RendererOwners};
+    use pixel_host_core::renderer::{renderer_owners_line, Allocations, RendererOwners};
     let at = |mib: u64, count: u32| Allocations {
         kb: mib * MIB,
         count,
@@ -1542,7 +1542,7 @@ fn nfr1_the_renderers_gpu_memory_is_logged_by_whose_device_it_is_on() {
 
 #[test]
 fn nfr1_the_renderers_memory_beside_its_buffers_is_named_by_guest_process() {
-    use dsa_host_core::renderer::{device_costs_line, parse_device_costs, DeviceCost};
+    use pixel_host_core::renderer::{device_costs_line, parse_device_costs, DeviceCost};
     const MB: u64 = 1024 * 1024;
     // As the renderer lists it: FLO's device took 18 MiB of the driver's and its 40
     // pipelines 12 MiB more; SurfaceFlinger's start was not seen; a name with spaces is kept.
@@ -1606,7 +1606,7 @@ fn nfr1_the_renderers_memory_beside_its_buffers_is_named_by_guest_process() {
 
 #[test]
 fn nfr1_the_renderers_give_back_says_what_it_gave() {
-    use dsa_host_core::renderer::spare_given_back_line;
+    use pixel_host_core::renderer::spare_given_back_line;
     const MB: u64 = 1024 * 1024;
     assert_eq!(
         spare_given_back_line(215 * MB, 190 * MB),
@@ -1623,8 +1623,8 @@ fn nfr1_the_renderers_give_back_says_what_it_gave() {
 
 #[test]
 fn nfr1_the_renderers_idle_memory_is_logged_by_owner() {
-    use dsa_host_core::memory::FloorMemory;
-    use dsa_host_core::renderer::{renderer_memory_line, RendererOwners};
+    use pixel_host_core::memory::FloorMemory;
+    use pixel_host_core::renderer::{renderer_memory_line, RendererOwners};
     let floor = FloorMemory {
         private_kb: Some(84 * MIB),
         walked_private_kb: 70 * MIB,
@@ -1664,7 +1664,7 @@ fn nfr1_the_renderers_idle_memory_is_logged_by_owner() {
     // The renderer's default heap walked: what gfxstream and the driver hold in it, and what it
     // keeps committed free.
     let walked = FloorMemory {
-        process_heap_use: Some(dsa_host_core::memory::HeapUse {
+        process_heap_use: Some(pixel_host_core::memory::HeapUse {
             busy_kb: 20 * MIB,
             free_kb: 9 * MIB,
         }),
@@ -1680,8 +1680,8 @@ fn nfr1_the_renderers_idle_memory_is_logged_by_owner() {
 
 #[test]
 fn nfr5_the_renderers_memory_is_logged_under_its_own_process() {
-    use dsa_host_core::memory::{HeldMemory, RendererMemory};
-    use dsa_host_core::renderer::{renderer_line, RendererProcessMemory};
+    use pixel_host_core::memory::{HeldMemory, RendererMemory};
+    use pixel_host_core::renderer::{renderer_line, RendererProcessMemory};
     let memory = RendererProcessMemory {
         process_id: 4242,
         held: HeldMemory {
@@ -1703,7 +1703,7 @@ fn nfr5_the_renderers_memory_is_logged_under_its_own_process() {
     };
     assert_eq!(
         renderer_line(Some(&memory)),
-        "graphics renderer (dsa-gfx, pid 4242): working set 310 MiB, private 290 MiB; GPU-only \
+        "graphics renderer (pixel-gfx, pid 4242): working set 310 MiB, private 290 MiB; GPU-only \
          200 MiB in 40, CPU-mapped 96 MiB in 6, imported 0 MiB in 0, largest 32 MiB, 7 guest \
          processes connected"
     );
@@ -1723,7 +1723,7 @@ fn nfr5_the_renderers_memory_is_logged_under_its_own_process() {
 #[test]
 fn nfr2_the_balloon_is_the_online_memory_beyond_the_vms_size() {
     let guest = GuestMemory {
-        kernel: dsa_host_core::memory::KernelMemory {
+        kernel: pixel_host_core::memory::KernelMemory {
             mem_online_kb: 4224 * MIB,
             ..Default::default()
         },
@@ -1773,7 +1773,7 @@ fn nfr1_the_vms_section_pages_are_counted_once_and_survive_the_local_api() {
 
 #[test]
 fn nfr1_the_renderers_largest_guest_devices_are_named_and_their_imports_split() {
-    use dsa_host_core::renderer::{renderer_owners_line, Allocations, GuestDevice, RendererOwners};
+    use pixel_host_core::renderer::{renderer_owners_line, Allocations, GuestDevice, RendererOwners};
     let owners = RendererOwners {
         guest_devices: 2,
         largest_guest_devices_kb: vec![60 * MIB, 8 * MIB],
@@ -1811,7 +1811,7 @@ fn nfr1_the_renderers_largest_guest_devices_are_named_and_their_imports_split() 
 
 #[test]
 fn nfr2_memory_plan_matches_windows_sizing() {
-    use dsa_host_core::memory::{growth_max_mb, memory_plan, start_mb, GrowthCeiling::*};
+    use pixel_host_core::memory::{growth_max_mb, memory_plan, start_mb, GrowthCeiling::*};
     const GIB: u64 = 1024;
     // The VM starts at 1.5 GiB whatever the limit, and grows to the computer less what it
     // keeps. A limit below the least a VM is given (2 GiB) is that least, so even then the VM
@@ -1855,7 +1855,7 @@ fn nfr2_memory_plan_matches_windows_sizing() {
 
 #[test]
 fn nfr2_half_host_ceiling_matches_macos_sizing() {
-    use dsa_host_core::memory::{memory_plan, GrowthCeiling::HalfHost};
+    use pixel_host_core::memory::{memory_plan, GrowthCeiling::HalfHost};
     let plan = |limit, total| {
         let plan = memory_plan(None, limit, Some(total), HalfHost);
         (plan.start_mb, plan.max_mb)
@@ -1874,7 +1874,7 @@ fn nfr2_half_host_ceiling_matches_macos_sizing() {
 
 #[test]
 fn nfr2_unreadable_memory_keeps_the_start_size() {
-    use dsa_host_core::memory::{growth_max_mb, memory_plan, GrowthCeiling::*};
+    use pixel_host_core::memory::{growth_max_mb, memory_plan, GrowthCeiling::*};
     for ceiling in [HostLessReserve, HalfHost] {
         assert_eq!(growth_max_mb(0, None, ceiling), None);
         assert_eq!(growth_max_mb(8192, None, ceiling), None);
@@ -1885,7 +1885,7 @@ fn nfr2_unreadable_memory_keeps_the_start_size() {
 
 #[test]
 fn nfr2_the_sizing_line_names_the_user_the_start_the_limit_and_the_growth() {
-    use dsa_host_core::memory::MemoryPlan;
+    use pixel_host_core::memory::MemoryPlan;
     let grows = MemoryPlan {
         start_mb: 2048,
         max_mb: Some(6144),
@@ -1907,7 +1907,7 @@ fn nfr2_the_sizing_line_names_the_user_the_start_the_limit_and_the_growth() {
 
 #[test]
 fn nfr2_failed_growth_keeps_the_start_size() {
-    use dsa_host_core::memory::growth_failed_line;
+    use pixel_host_core::memory::growth_failed_line;
     assert_eq!(
         growth_failed_line("the host refused", Some(2048)),
         "memory: the Android VM cannot grow on this computer (the host refused); it keeps the \
@@ -1922,10 +1922,10 @@ fn nfr2_failed_growth_keeps_the_start_size() {
 
 #[test]
 fn nfr2_failed_growth_is_retried_next_boot() {
-    use dsa_host_core::memory::{memory_plan, GrowthCeiling::HostLessReserve};
+    use pixel_host_core::memory::{memory_plan, GrowthCeiling::HostLessReserve};
     // A failure is only logged: the next start is sized by the same plan as the one that failed.
     let before = memory_plan(None, 0, Some(16384), HostLessReserve);
-    let _ = dsa_host_core::memory::growth_failed_line("the host refused", Some(2048));
+    let _ = pixel_host_core::memory::growth_failed_line("the host refused", Some(2048));
     let after = memory_plan(None, 0, Some(16384), HostLessReserve);
     assert_eq!(before, after);
     assert!(after.max_mb.is_some());
@@ -1933,7 +1933,7 @@ fn nfr2_failed_growth_is_retried_next_boot() {
 
 #[test]
 fn fr32_apps_see_the_start_size_of_a_vm_that_does_not_grow() {
-    use dsa_host_core::memory::MemoryPlan;
+    use pixel_host_core::memory::MemoryPlan;
     let fixed = MemoryPlan {
         start_mb: 4096,
         max_mb: None,
@@ -1991,7 +1991,7 @@ fn nfr1_each_process_line_says_how_much_of_it_is_the_system_disk_mapped_in_place
         1,
         "{text}"
     );
-    // It crosses the local API to `dsa memory` and goes into the JSON.
+    // It crosses the local API to `pixel memory` and goes into the JSON.
     let wire = snapshot_to_wire(&snapshot);
     assert_eq!(
         wire.guest.as_ref().unwrap().top_processes[0].dax_pss_kb,

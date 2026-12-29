@@ -1,11 +1,11 @@
 //! Which Vulkan implementation the graphics renderer runs on.
 //!
-//! The renderer (gfxstream in `dsa-gfx.exe`) runs the guest's Vulkan calls on the host's
+//! The renderer (gfxstream in `pixel-gfx.exe`) runs the guest's Vulkan calls on the host's
 //! Vulkan. Most GPUs have a native Windows Vulkan driver. Some have none: Intel's Haswell and
 //! Broadwell, older Snapdragons, GPU partitions of virtual machines, computers with no GPU at
 //! all. For those the renderer uses Dozen, Mesa's Vulkan on Direct3D 12, from Microsoft's
 //! "OpenCL, OpenGL, and Vulkan Compatibility Pack" (the package `Microsoft.D3DMappingLayers`,
-//! from the Microsoft Store or winget). DSA ships neither Dozen nor the DXIL validator
+//! from the Microsoft Store or winget). Pixel ships neither Dozen nor the DXIL validator
 //! (`dxil.dll`) Dozen needs, which is partly closed source; the pack carries both and Microsoft
 //! updates it.
 //!
@@ -19,7 +19,7 @@
 //!
 //! A GPU without a Direct3D 12 driver (Intel disabled Direct3D 12 on Haswell in driver
 //! 15.40.44.5107) leaves Dozen only Windows' software Direct3D 12 device, WARP: the CPU draws
-//! everything. DSA then works, and the user is told once that games will be slow.
+//! everything. Pixel then works, and the user is told once that games will be slow.
 //!
 //! The choice reaches only the renderer's process, through the Vulkan loader's environment
 //! variables ([`DriverPlan::env`]); the computer's Vulkan setup is never changed. When nothing
@@ -221,8 +221,8 @@ pub fn install_guidance() -> String {
     format!(
         "install Microsoft's \"OpenCL, OpenGL, and Vulkan Compatibility Pack\" from the \
          Microsoft Store ({PACK_WEB_LINK}) or with `winget install {PACK_WINGET_ID}`, then \
-         sign out and in again, or update the GPU driver to one with Vulkan; `dsa gpus` shows \
-         what DSA finds"
+         sign out and in again, or update the GPU driver to one with Vulkan; `pixel gpus` shows \
+         what Pixel finds"
     )
 }
 
@@ -414,7 +414,7 @@ fn choose(setting: VulkanDriverSetting, found: &Found, request: &GpuRequest) -> 
     let Some(device) = expected(&dozens, request) else {
         let what = match setting {
             VulkanDriverSetting::Dozen => "the Vulkan driver setting is dozen, but",
-            _ => "no GPU has a Vulkan driver DSA can use:",
+            _ => "no GPU has a Vulkan driver Pixel can use:",
         };
         if let (true, None, Some(pack)) = (found.elevated, &found.failure, &found.pack) {
             // The pack's Dozen reaches the loader only through VK_ADD_DRIVER_FILES or
@@ -426,7 +426,7 @@ fn choose(setting: VulkanDriverSetting, found: &Found, request: &GpuRequest) -> 
                  VK_ADD_DRIVER_FILES and VK_DRIVER_FILES, and Dozen cannot be added through \
                  the environment; the loader does not find the pack's Dozen by itself (it is \
                  registered neither under HKLM\\SOFTWARE\\Khronos\\Vulkan\\Drivers nor through \
-                 the pack's own package registration); run DSA without administrator rights",
+                 the pack's own package registration); run Pixel without administrator rights",
                 listed(),
                 pack.manifest.display()
             ));
@@ -852,9 +852,9 @@ mod probe {
         let app = ApplicationInfo {
             s_type: STRUCTURE_TYPE_APPLICATION_INFO,
             p_next: std::ptr::null(),
-            application_name: c"dsa-gfx".as_ptr(),
+            application_name: c"pixel-gfx".as_ptr(),
             application_version: 0,
-            engine_name: c"dsa-gfx".as_ptr(),
+            engine_name: c"pixel-gfx".as_ptr(),
             engine_version: 0,
             api_version: api,
         };
@@ -1734,7 +1734,7 @@ mod tests {
             assert!(plan.env.is_empty());
             assert!(plan.reason.contains(PACK_WINGET_ID), "{}", plan.reason);
             assert!(plan.reason.contains(PACK_WEB_LINK), "{}", plan.reason);
-            assert!(plan.reason.contains("dsa gpus"), "{}", plan.reason);
+            assert!(plan.reason.contains("pixel gpus"), "{}", plan.reason);
         }
         // Installed, but Dozen found no Direct3D 12 device at all.
         let empty_pack = Found {

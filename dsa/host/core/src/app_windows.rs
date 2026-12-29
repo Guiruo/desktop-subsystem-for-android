@@ -3,23 +3,23 @@
 //! screen shows, and whether it keeps the input focus inside Android while its window is not
 //! the active one (the Games page's "keep game focus").
 //!
-//! The settings app's Apps page and `dsa app-window` change them through the local API; the
+//! The settings app's Apps page and `pixel app-window` change them through the local API; the
 //! service keeps them beside the user's other settings, and the user's window manager reads
 //! them when an app's window opens. An app with the defaults (resizable, opening at the size
 //! Android gives its task, scaling its own way, under the unified title bar) has no entry.
 
-use dsa_protocol::host_api::types;
+use pixel_protocol::host_api::types;
 use serde::{Deserialize, Serialize};
 
 use crate::compositor::window_sizing::MIN_CLIENT_DP;
 use crate::tasks::FullScreenRequest;
 
-/// The apps whose windows DSA scales the system way unless the user chose otherwise: apps that
+/// The apps whose windows Pixel scales the system way unless the user chose otherwise: apps that
 /// break when their density changes while they run, so that only restarting their process
 /// would repair them. [`DpiScaling::Auto`] is [`DpiScaling::System`] for these, and for every
 /// other app it follows what the app says of a change of density. This is the only copy of the
 /// list: the window
-/// manager, `dsa app-window` and, through it, the settings apps all read it from here.
+/// manager, `pixel app-window` and, through it, the settings apps all read it from here.
 pub const SYSTEM_SCALED_BY_DEFAULT: &[&str] = &[
     // YouTube keeps values that depend on the density in its process. Moved to a monitor of
     // another scale, its bottom tabs are squashed and covered by the content, and its
@@ -51,7 +51,7 @@ pub enum DpiScaling {
     /// soft.
     System,
     /// The app is given the new density without a restart, even though it does not say it
-    /// handles one: Android's framework, in DSA's image, is told to treat a change of density
+    /// handles one: Android's framework, in Pixel's image, is told to treat a change of density
     /// as handled by the task's activity instead of relaunching it, and the app's process
     /// converts the pixel sizes its views took at the old density (layout parameters, padding,
     /// text, drawables) to the new one. Its window then follows its monitor as
@@ -73,7 +73,7 @@ pub enum ScalingMode {
 }
 
 impl DpiScaling {
-    /// Whether [`DpiScaling::SystemForced`] does what it says. It needs DSA's framework
+    /// Whether [`DpiScaling::SystemForced`] does what it says. It needs Pixel's framework
     /// change, which the image carries; an image without it falls back to
     /// [`DpiScaling::System`] ([`DpiScaling::mode_on`]).
     pub const FORCED_AVAILABLE: bool = true;
@@ -86,7 +86,7 @@ impl DpiScaling {
         DpiScaling::SystemForced,
     ];
 
-    /// The name `dsa app-window --dpi-scaling` takes and prints.
+    /// The name `pixel app-window --dpi-scaling` takes and prints.
     pub fn name(self) -> &'static str {
         match self {
             DpiScaling::Auto => "auto",
@@ -114,7 +114,7 @@ impl DpiScaling {
         }
     }
 
-    /// This choice for `package`, with [`DpiScaling::Auto`] as DSA's choice for that app.
+    /// This choice for `package`, with [`DpiScaling::Auto`] as Pixel's choice for that app.
     pub fn resolved_for(self, package: &str) -> DpiScaling {
         match self {
             DpiScaling::Auto => DpiScaling::default_for(package),
@@ -201,7 +201,7 @@ impl DpiScaling {
 #[serde(rename_all = "kebab-case")]
 pub enum FullScreenPlace {
     /// As the default says: for one app, the user's choice for every app
-    /// ([`FullScreenDefaults`]); for every app, what DSA does without a choice.
+    /// ([`FullScreenDefaults`]); for every app, what Pixel does without a choice.
     #[default]
     Default,
     /// On the whole screen: the window fills its monitor, and its title bar shows while the
@@ -220,7 +220,7 @@ impl FullScreenPlace {
         FullScreenPlace::Window,
     ];
 
-    /// The name `dsa app-window --fullscreen` and `dsa settings set app-fullscreen` take and
+    /// The name `pixel app-window --fullscreen` and `pixel settings set app-fullscreen` take and
     /// print.
     pub fn name(self) -> &'static str {
         match self {
@@ -289,7 +289,7 @@ impl Default for FullScreenDefaults {
 
 impl FullScreenDefaults {
     /// These choices with each part left to the default ([`FullScreenPlace::Default`]) as
-    /// DSA's own default for it, so neither part is ever `Default`.
+    /// Pixel's own default for it, so neither part is ever `Default`.
     pub fn resolved(self) -> FullScreenDefaults {
         let builtin = FullScreenDefaults::default();
         FullScreenDefaults {
@@ -374,7 +374,7 @@ pub struct AppWindowSettings {
     pub immersive: FullScreenPlace,
     /// Whether the app starts below the title bar: its content begins under the band, which
     /// the window paints itself, and the app has no top inset to handle. For an app whose top
-    /// bar is squeezed or hidden under the unified title bar. `None` leaves it to DSA's
+    /// bar is squeezed or hidden under the unified title bar. `None` leaves it to Pixel's
     /// choice for the app ([`starts_below_title_bar`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub below_title_bar: Option<bool>,
@@ -390,7 +390,7 @@ pub struct AppWindowSettings {
 /// The apps that start below the title bar unless the user chose otherwise. None for now:
 /// the unified title bar is the default for every app. An app found to need the switch (as
 /// [`SYSTEM_SCALED_BY_DEFAULT`] lists the apps that need the system's scaling) is added here;
-/// `dsa app-window` reports the list as `below_title_bar_by_default`.
+/// `pixel app-window` reports the list as `below_title_bar_by_default`.
 pub const BELOW_TITLE_BAR_BY_DEFAULT: &[&str] = &[];
 
 /// Whether a task of `package` starts below the title bar: the user's choice for the app
@@ -459,7 +459,7 @@ impl AppWindowSettings {
             fullscreen: FullScreenPlace::from_wire(app.fullscreen),
             immersive: FullScreenPlace::from_wire(app.immersive),
             // The wire carries the switch as it works. On is a choice; off is one only for an
-            // app DSA would start below the title bar on its own.
+            // app Pixel would start below the title bar on its own.
             below_title_bar: (app.below_title_bar
                 != BELOW_TITLE_BAR_BY_DEFAULT.contains(&app.package_name.as_str()))
             .then_some(app.below_title_bar),
@@ -709,7 +709,7 @@ mod tests {
             full_screen_place(FullScreenRequest::BarsHidden, None, swapped),
             Some(Screen)
         );
-        // A part left to the default is DSA's own default, never "default".
+        // A part left to the default is Pixel's own default, never "default".
         let unset = FullScreenDefaults {
             fullscreen: FullScreenPlace::Default,
             immersive: FullScreenPlace::Default,
@@ -837,7 +837,7 @@ mod tests {
             ]
         );
         assert!(below_title_bar_packages(&[]).is_empty());
-        // No app starts below the title bar on DSA's own choice for now; every entry such a
+        // No app starts below the title bar on Pixel's own choice for now; every entry such a
         // list would hold is a package name, there once.
         for (i, package) in BELOW_TITLE_BAR_BY_DEFAULT.iter().enumerate() {
             assert!(crate::compositor::window_hosts::is_valid_package(package));
@@ -865,7 +865,7 @@ mod tests {
             ..notes(false, None)
         };
         // On is an entry of its own, and survives the wire and the stored file, so it holds
-        // across a restart of DSA.
+        // across a restart of Pixel.
         assert!(!on.is_default());
         assert!(on.to_wire().keep_focus);
         assert_eq!(AppWindowSettings::from_wire(&on.to_wire()), on);

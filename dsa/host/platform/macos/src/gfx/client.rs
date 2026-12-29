@@ -1,4 +1,4 @@
-//! The window manager's side of the renderer process on macOS: what it starts `dsa-gfx` with,
+//! The window manager's side of the renderer process on macOS: what it starts `pixel-gfx` with,
 //! and handing it each display's surface.
 //!
 //! A frame's request is answered with the surface the [`Presenter`] gives for the display (the
@@ -10,11 +10,11 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, Weak};
 use std::time::Duration;
 
-use dsa_host_core::renderer::{
+use pixel_host_core::renderer::{
     DeviceChanges, Given, Pending, RendererHandler, RendererLink, RendererProcessMemory,
     TextureBook, QUESTION_TIMEOUT,
 };
-use dsa_protocol::renderer::types::{
+use pixel_protocol::renderer::types::{
     envelope::Body, ForgetDisplay, FramePath, MemoryReport, MemoryRequest, Start, Started, Target,
     TargetRequest,
 };
@@ -192,7 +192,7 @@ impl RendererHandler for RendererClient {
         self.book.lock().unwrap_or_else(|e| e.into_inner()).clear();
         let mut starts = self.starts.lock().unwrap_or_else(|e| e.into_inner());
         log(&format!(
-            "graphics: the renderer (dsa-gfx, pid {}) is {}; {path}",
+            "graphics: the renderer (pixel-gfx, pid {}) is {}; {path}",
             link.process_id(),
             if *starts > 0 {
                 "running again"

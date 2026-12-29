@@ -34,7 +34,7 @@ grep -Fq 'dsa/graphics/host/build.sh' "$workflow"
 grep -Fq 'dsa_gfx_set_display_pixels_callback' "$workflow"
 # The same renderer for macOS, on Vulkan through MoltenVK.
 grep -Fq 'Build the host graphics renderer (macos, ' "$workflow"
-grep -Fq 'DSA_GRAPHICS_TARGET: host-macos' "$workflow"
+grep -Fq 'PIXEL_GRAPHICS_TARGET: host-macos' "$workflow"
 grep -Fq 'host-gfxstream-macos' "$workflow"
 grep -Fq 'libgfxstream_backend.dylib' "$workflow"
 # On macOS the frames are copied on the GPU into the window manager's IOSurfaces.
@@ -46,10 +46,10 @@ if grep -Fq 'VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json' "$wo
   exit 1
 fi
 # On the Mac runner the GPU selection tests look for MoltenVK's device, not Lavapipe.
-grep -Fq 'DSA_TEST_GPU_NAME=apple' "$workflow"
+grep -Fq 'PIXEL_TEST_GPU_NAME=apple' "$workflow"
 # The renderer process is killed while a guest draws, on every host, and the windows stay
-# (NFR-5); the installer carries dsa-gfx.exe with its name.
-grep -Fq 'cargo test -p dsa-host-windows --test renderer_process' "$workflow"
-grep -Fq 'cargo test -p dsa-host-linux --test renderer_process' "$workflow"
-grep -Fq 'cargo test -p dsa-host-macos --test renderer_process' "$workflow"
+# (NFR-5); the installer carries pixel-gfx.exe with its name.
+grep -Fq 'cargo test -p pixel-host-windows --test renderer_process' "$workflow"
+grep -Fq 'cargo test -p pixel-host-linux --test renderer_process' "$workflow"
+grep -Fq 'cargo test -p pixel-host-macos --test renderer_process' "$workflow"
 grep -Fq "'Graphics renderer for Android'" "$workflow"

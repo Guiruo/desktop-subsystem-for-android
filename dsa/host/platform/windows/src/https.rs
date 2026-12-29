@@ -14,8 +14,8 @@
 use std::io::Write;
 use std::time::Duration;
 
-use dsa_host_core::passkeys::asset_links::HttpsGet;
-use dsa_host_core::update::store::Fetch;
+use pixel_host_core::passkeys::asset_links::HttpsGet;
+use pixel_host_core::update::store::Fetch;
 use windows_sys::Win32::Networking::WinHttp::{
     WinHttpCloseHandle, WinHttpConnect, WinHttpCrackUrl, WinHttpOpen, WinHttpOpenRequest,
     WinHttpQueryHeaders, WinHttpReadData, WinHttpReceiveResponse, WinHttpSendRequest,
@@ -83,7 +83,7 @@ pub fn get(url: &str, policy: &Policy, out: &mut dyn Write) -> Result<u64, Strin
     get_as(url, policy, None, out)
 }
 
-/// As [`get`], asking with `user_agent` in place of DSA's own when one is given.
+/// As [`get`], asking with `user_agent` in place of Pixel's own when one is given.
 pub fn get_as(
     url: &str,
     policy: &Policy,
@@ -138,7 +138,7 @@ pub fn get_as(
     let agent = wide(
         &user_agent
             .map(str::to_string)
-            .unwrap_or_else(|| format!("DSA/{}", crate::VERSION)),
+            .unwrap_or_else(|| format!("Pixel/{}", crate::VERSION)),
     );
     // SAFETY: a NUL-terminated agent string; the proxy follows the system settings.
     let session = Handle::new(
@@ -308,7 +308,7 @@ impl Fetch for UrlFetch {
         if lower.starts_with("https://") || lower.starts_with("http://") {
             self.0.fetch(url, out)
         } else {
-            dsa_host_core::update::store::FileFetch.fetch(url, out)
+            pixel_host_core::update::store::FileFetch.fetch(url, out)
         }
     }
 
@@ -322,7 +322,7 @@ impl Fetch for UrlFetch {
         if lower.starts_with("https://") || lower.starts_with("http://") {
             self.0.fetch_as(url, user_agent, out)
         } else {
-            dsa_host_core::update::store::FileFetch.fetch(url, out)
+            pixel_host_core::update::store::FileFetch.fetch(url, out)
         }
     }
 }

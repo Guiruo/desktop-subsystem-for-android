@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks that a fork of the repository can make Development builds and run the tests, and
-# that nothing it runs publishes under DSA's name: releases, image and program lists, the
+# that nothing it runs publishes under Pixel's name: releases, image and program lists, the
 # site and the release branch come from the official repository only.
 set -euo pipefail
 
@@ -15,7 +15,7 @@ fail() {
 }
 
 official="$(bash "$official_script")"
-[[ "$official" == thisisthepy/desktop-subsystem-for-android ]] || fail "the official repository is $official"
+[[ "$official" == Guiruo/desktop-subsystem-for-android ]] || fail "the official repository is $official"
 
 # The official repository may publish; a fork may not, and is told why.
 GITHUB_REPOSITORY="$official" bash "$official_script" --require >/dev/null \
@@ -33,26 +33,26 @@ fi
 # cannot leave one guard behind.
 while IFS= read -r line; do
     [[ "$line" == *"$official"* ]] || fail "a workflow names another official repository: $line"
-done < <(grep -rhoE "thisisthepy/[A-Za-z0-9_.-]+" "$workflows" | sort -u)
+done < <(grep -rhoE "归若的Pixel For Windows/[A-Za-z0-9_.-]+" "$workflows" | sort -u)
 
 # The signing secrets: each missing one is named before anything is built.
-secrets() { env -u DSA_ANDROID_KEYS_1 -u DSA_ANDROID_KEYS_2 -u DSA_RELEASE_SIGNING_KEY "$@"; }
+secrets() { env -u PIXEL_ANDROID_KEYS_1 -u PIXEL_ANDROID_KEYS_2 -u PIXEL_RELEASE_SIGNING_KEY "$@"; }
 if out="$(secrets GITHUB_REPOSITORY=someone/fork bash "$secrets_script" true true 2>&1)"; then
     fail "an image build without any signing secret was allowed"
 fi
-for name in DSA_ANDROID_KEYS_1 DSA_ANDROID_KEYS_2 DSA_RELEASE_SIGNING_KEY; do
+for name in PIXEL_ANDROID_KEYS_1 PIXEL_ANDROID_KEYS_2 PIXEL_RELEASE_SIGNING_KEY; do
     [[ "$out" == *"$name"* ]] || fail "the missing $name is not named: $out"
 done
 [[ "$out" == *"someone/fork"* ]] || fail "the refusal does not name the repository: $out"
-if out="$(secrets DSA_ANDROID_KEYS_1=a DSA_ANDROID_KEYS_2=b bash "$secrets_script" true false 2>&1)"; then
-    fail "an image build without DSA_RELEASE_SIGNING_KEY was allowed"
+if out="$(secrets PIXEL_ANDROID_KEYS_1=a PIXEL_ANDROID_KEYS_2=b bash "$secrets_script" true false 2>&1)"; then
+    fail "an image build without PIXEL_RELEASE_SIGNING_KEY was allowed"
 fi
-[[ "$out" == *DSA_RELEASE_SIGNING_KEY* && "$out" != *DSA_ANDROID_KEYS_1* ]] \
+[[ "$out" == *PIXEL_RELEASE_SIGNING_KEY* && "$out" != *PIXEL_ANDROID_KEYS_1* ]] \
     || fail "only the missing secret is named: $out"
-secrets DSA_RELEASE_SIGNING_KEY=k bash "$secrets_script" false true >/dev/null \
-    || fail "an installer build needs more than DSA_RELEASE_SIGNING_KEY"
+secrets PIXEL_RELEASE_SIGNING_KEY=k bash "$secrets_script" false true >/dev/null \
+    || fail "an installer build needs more than PIXEL_RELEASE_SIGNING_KEY"
 secrets bash "$secrets_script" false false >/dev/null || fail "a run that signs nothing needs a secret"
-secrets DSA_ANDROID_KEYS_1=a DSA_ANDROID_KEYS_2=b DSA_RELEASE_SIGNING_KEY=k bash "$secrets_script" true true >/dev/null \
+secrets PIXEL_ANDROID_KEYS_1=a PIXEL_ANDROID_KEYS_2=b PIXEL_RELEASE_SIGNING_KEY=k bash "$secrets_script" true true >/dev/null \
     || fail "an image build with every secret was refused"
 grep -Fq '.github/scripts/release/check-signing-secrets.sh' "$workflows/release-image.yml" \
     || fail "the Image release does not check the signing secrets"

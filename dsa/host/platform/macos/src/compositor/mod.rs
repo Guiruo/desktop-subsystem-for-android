@@ -1,8 +1,8 @@
 //! Task windows on macOS: one `NSWindow` per Android task.
 //!
 //! Each app's windows belong to its window host ([`window_host`]), a copy of
-//! `dsa-app-window` inside the app's own bundle, so the Dock shows each app as itself. The
-//! window manager (`dsa-wm`, [`crate::wm`]) runs gfxstream's host renderer ([`renderer`]),
+//! `pixel-app-window` inside the app's own bundle, so the Dock shows each app as itself. The
+//! window manager (`pixel-wm`, [`crate::wm`]) runs gfxstream's host renderer ([`renderer`]),
 //! which copies each task's frames on the GPU into shared `IOSurface`s ([`surface`]), or
 //! reads them back where it cannot; the surfaces reach the window host as Mach ports
 //! ([`surface_port`]) and the window host shows them.

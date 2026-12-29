@@ -22,8 +22,8 @@ read, so the same script always makes the same file. Downloads are kept in the c
 It writes NOTICE.txt beside the file, with the attribution the sources' licences ask for:
 CC BY 4.0 and KOGL Type 1 for the Korean boundaries; Natural Earth is in the public domain.
 The packaging scripts run it and install both files beside the host programs: in geodata/
-under the install folder on Windows, /usr/lib/dsa/geodata/ on Linux and
-DSA.app/Contents/Resources/geodata/ on macOS.
+under the install folder on Windows, /usr/lib/pixel/geodata/ on Linux and
+Pixel.app/Contents/Resources/geodata/ on macOS.
 
 The format (little endian; "varint" is LEB128, "zigzag" a signed varint):
 
@@ -45,7 +45,7 @@ The format (little endian; "varint" is LEB128, "zigzag" a signed varint):
                               zigzag longitude (1e-5 degrees)
 
 A point is inside a region when it is inside an odd number of the region's rings, so holes
-and islands need nothing of their own. dsa_host_core::boundaries reads the file.
+and islands need nothing of their own. pixel_host_core::boundaries reads the file.
 """
 
 import argparse
@@ -74,11 +74,11 @@ SOURCES = {
                    "boundaries released by Statistics Korea SGIS (https://sgis.kostat.go.kr) under KOGL "
                    "Type 1 (https://www.kogl.or.kr/info/licenseType1.do), modified by vuski/admdongkor "
                    "(https://github.com/vuski/admdongkor), distributed under CC BY 4.0 "
-                   "(https://creativecommons.org/licenses/by/4.0/). DSA simplified the boundaries and "
+                   "(https://creativecommons.org/licenses/by/4.0/). Pixel simplified the boundaries and "
                    "keeps only their names.\n"
                    "본 데이터는 통계청 통계지리정보서비스(SGIS, https://sgis.kostat.go.kr)에서 공공누리 제1유형으로 "
                    "개방한 행정동 경계를 가공한 것이며(가공: vuski/admdongkor, https://github.com/vuski/admdongkor), "
-                   "CC BY 4.0으로 배포됩니다. DSA가 경계를 단순화하고 이름만 남겼습니다."),
+                   "CC BY 4.0으로 배포됩니다. Pixel가 경계를 단순화하고 이름만 남겼습니다."),
     },
     "admin1": {
         "url": f"{_NE}/ne_10m_admin_1_states_provinces.geojson",
@@ -137,7 +137,7 @@ def fetch(name, cache):
     if not path.exists() or sha256_of(path) != source["sha256"]:
         path.parent.mkdir(parents=True, exist_ok=True)
         partial = path.with_suffix(".part")
-        request = urllib.request.Request(source["url"], headers={"User-Agent": "dsa-build-geodata"})
+        request = urllib.request.Request(source["url"], headers={"User-Agent": "pixel-build-geodata"})
         with urllib.request.urlopen(request, timeout=300) as response, partial.open("wb") as out:
             while chunk := response.read(1 << 20):
                 out.write(chunk)
@@ -470,7 +470,7 @@ class Reader:
 def decode(data):
     """The file's contents as plain Python values."""
     if not data.startswith(MAGIC):
-        raise ValueError("not a DSA boundary file")
+        raise ValueError("not a Pixel boundary file")
     r = Reader(data)
     r.at = len(MAGIC)
     made_from = r.text()
@@ -561,7 +561,7 @@ def check(decoded):
 
 def notice():
     """The attribution the sources ask for, for NOTICE.txt beside the file."""
-    lines = [f"{OUTPUT_NAME}: the administrative boundaries Desktop Subsystem for Android turns",
+    lines = [f"{OUTPUT_NAME}: the administrative boundaries 归若的Pixel For Windows turns",
              "positions into addresses with. It is made from:", ""]
     for source in SOURCES.values():
         lines += [f"* {source['what']}", f"  {source['url']}"]

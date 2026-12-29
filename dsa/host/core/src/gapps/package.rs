@@ -88,7 +88,7 @@ pub struct Built {
     pub files: usize,
     /// How many files of the build were left out.
     pub left_out: usize,
-    /// How many permissions the allowlists DSA adds grant, over every package.
+    /// How many permissions the allowlists Pixel adds grant, over every package.
     pub allowlisted: usize,
     /// The privileged apps whose manifest could not be read, so the allowlists say nothing for
     /// them.
@@ -345,7 +345,7 @@ fn check_build<R: Read + Seek>(zip: &mut Archive<R>, target: &Target) -> Result<
     match prop(&props, "litegapps_variant") {
         Some(VARIANT) | None => Ok(()),
         Some(other) => Err(format!(
-            "the build is LiteGapps' {other} build; DSA installs its {VARIANT} build"
+            "the build is LiteGapps' {other} build; Pixel installs its {VARIANT} build"
         )),
     }
 }
@@ -766,7 +766,7 @@ mod tests {
     const VENDING: &str = "x86_64/36/system/product/priv-app/Phonesky/Phonesky.apk";
 
     fn scratch(name: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("dsa-gapps-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixel-gapps-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -796,13 +796,13 @@ mod tests {
             paths,
             [
                 "product/app/GoogleCalendarSyncAdapter/GoogleCalendarSyncAdapter.apk",
-                "product/etc/permissions/dsa-gapps-privapp-permissions.xml",
+                "product/etc/permissions/pixel-gapps-privapp-permissions.xml",
                 "product/etc/permissions/privapp-permissions-google.xml",
                 "product/etc/sysconfig/google.xml",
                 "product/framework/com.google.android.dialer.support.jar",
                 "product/priv-app/GmsCore/GmsCore.apk",
                 "product/priv-app/Phonesky/Phonesky.apk",
-                "system_ext/etc/permissions/dsa-gapps-privapp-permissions.xml",
+                "system_ext/etc/permissions/pixel-gapps-privapp-permissions.xml",
                 "system_ext/etc/permissions/privapp-permissions-google-se.xml",
                 "system_ext/priv-app/GoogleServicesFramework/GoogleServicesFramework.apk",
             ]
@@ -813,7 +813,7 @@ mod tests {
         assert!(built.left_out >= 3, "{built:?}");
     }
 
-    /// The grants of the allowlist DSA adds to `partition`, by package.
+    /// The grants of the allowlist Pixel adds to `partition`, by package.
     fn allowlist(
         files: &std::collections::BTreeMap<String, Vec<u8>>,
         partition: &str,
@@ -831,7 +831,7 @@ mod tests {
         use super::fixture::{GMS_PERMISSIONS, GSF_PERMISSIONS};
         let (built, image) = make(&sample(), &X86_36, "allowlist").unwrap();
         let files = read::files(&image);
-        // Google Play services asks for two; LiteGapps' list grants the first, so DSA's grants
+        // Google Play services asks for two; LiteGapps' list grants the first, so Pixel's grants
         // the other, the one an Android 17 system_server stopped at.
         assert_eq!(
             allowlist(&files, "product"),

@@ -16,10 +16,10 @@
 //! blank. When one does, the screen is still read from screenrecord so the checks above run,
 //! and the test fails.
 //!
-//! Runs when CI gives it what it needs: `DSA_CROSVM` names the crosvm to run,
-//! `DSA_WIDGET_TEST_IMAGE` the image folder built from the commit under test,
-//! `DSA_WIDGET_TEST_KERNEL` the kernel to boot it with when the folder carries none, and
-//! `DSA_ADB` the adb to read the guest with (`adb` on the path when not set). It needs
+//! Runs when CI gives it what it needs: `PIXEL_CROSVM` names the crosvm to run,
+//! `PIXEL_WIDGET_TEST_IMAGE` the image folder built from the commit under test,
+//! `PIXEL_WIDGET_TEST_KERNEL` the kernel to boot it with when the folder carries none, and
+//! `PIXEL_ADB` the adb to read the guest with (`adb` on the path when not set). It needs
 //! `/dev/kvm` and `/dev/vhost-vsock`. The pictures and hierarchies it read stay in its folder
 //! (`/tmp/screens-test-<pid>`) for the job to keep.
 #![cfg(target_os = "linux")]
@@ -38,9 +38,9 @@ use boot_check::adb::{
 };
 use boot_check::{lock, run_bounded, Process as Service, Watchdog};
 
-use dsa_host_core::guest_log::LogFilter;
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_unix::socket::UnixLocalConnector;
+use pixel_host_core::guest_log::LogFilter;
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_unix::socket::UnixLocalConnector;
 
 const SETTINGS: &str = "com.android.settings";
 const SETTINGS_HOME: &str = "com.android.settings/.homepage.SettingsHomepageActivity";
@@ -370,8 +370,8 @@ fn rounded_cards(nodes: &[Node], pixels: &[u8], width: usize) -> Result<(), Stri
 impl Adb {
     /// The view hierarchy of the focused window, kept in `dir` as `name.xml`.
     fn dump(&self, dir: &Path, name: &str) -> Result<Vec<Node>, String> {
-        self.shell("uiautomator dump /data/local/tmp/dsa-screens.xml")?;
-        let xml = self.run(&["exec-out", "cat", "/data/local/tmp/dsa-screens.xml"])?;
+        self.shell("uiautomator dump /data/local/tmp/pixel-screens.xml")?;
+        let xml = self.run(&["exec-out", "cat", "/data/local/tmp/pixel-screens.xml"])?;
         let _ = std::fs::write(dir.join(format!("{name}.xml")), &xml);
         Ok(nodes(&String::from_utf8_lossy(&xml)))
     }
@@ -529,7 +529,7 @@ fn open_settings_at(
     let mut sizing = Sizing::new(WIDTH_DP, height_dp);
     loop {
         let tasks = api.tasks().map_err(|why| format!("listing tasks: {why}"))?;
-        let new = |task: &dsa_host_core::tasks::Task| {
+        let new = |task: &pixel_host_core::tasks::Task| {
             task.package_name == SETTINGS && !before.contains(&task.task_id)
         };
         // The task this launch opened, or the one Settings has after its page was opened
@@ -855,14 +855,14 @@ fn fr34_a_screenrecord_that_sends_nothing_is_stopped_at_its_limit_with_a_reason(
 #[test]
 fn fr34_settings_opens_with_a_large_title_that_folds_and_lists_its_rows_in_rounded_cards() {
     let (Some(crosvm), Some(image)) = (
-        std::env::var_os("DSA_CROSVM").map(PathBuf::from),
-        std::env::var_os("DSA_WIDGET_TEST_IMAGE").map(PathBuf::from),
+        std::env::var_os("PIXEL_CROSVM").map(PathBuf::from),
+        std::env::var_os("PIXEL_WIDGET_TEST_IMAGE").map(PathBuf::from),
     ) else {
-        eprintln!("skipped: DSA_CROSVM and DSA_WIDGET_TEST_IMAGE name no crosvm and image");
+        eprintln!("skipped: PIXEL_CROSVM and PIXEL_WIDGET_TEST_IMAGE name no crosvm and image");
         return;
     };
-    let kernel = std::env::var_os("DSA_WIDGET_TEST_KERNEL").map(PathBuf::from);
-    let adb_program = std::env::var_os("DSA_ADB")
+    let kernel = std::env::var_os("PIXEL_WIDGET_TEST_KERNEL").map(PathBuf::from);
+    let adb_program = std::env::var_os("PIXEL_ADB")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("adb"));
     let started = Instant::now();
@@ -870,7 +870,7 @@ fn fr34_settings_opens_with_a_large_title_that_folds_and_lists_its_rows_in_round
     let _watchdog = Watchdog::start("the system screens check", BUDGET + OVERRUN);
     let dir = scratch();
     let socket = dir.join("host.sock");
-    let config = dir.join("dsa-hostd.json");
+    let config = dir.join("pixel-hostd.json");
     let settings = serde_json::json!({
         "image_dir": image,
         "kernel": kernel,
@@ -884,7 +884,7 @@ fn fr34_settings_opens_with_a_large_title_that_folds_and_lists_its_rows_in_round
     });
     std::fs::write(&config, settings.to_string()).unwrap();
     let service = Service::spawn(
-        Command::new(env!("CARGO_BIN_EXE_dsa-linux-hostd"))
+        Command::new(env!("CARGO_BIN_EXE_pixel-linux-hostd"))
             .arg("--config")
             .arg(&config),
         dir.join("hostd.log"),
@@ -892,11 +892,11 @@ fn fr34_settings_opens_with_a_large_title_that_folds_and_lists_its_rows_in_round
     // Android's renderer is started by the window manager, which shows Android's task windows
     // in the desktop session the job runs (a headless Wayland compositor).
     let _compositor = Service::spawn(
-        Command::new(env!("CARGO_BIN_EXE_dsa-compositor")).env("DSA_SOCKET", &socket),
+        Command::new(env!("CARGO_BIN_EXE_pixel-compositor")).env("PIXEL_SOCKET", &socket),
         dir.join("compositor.log"),
     );
     let _devices = Service::spawn(
-        Command::new(env!("CARGO_BIN_EXE_dsa-devices"))
+        Command::new(env!("CARGO_BIN_EXE_pixel-devices"))
             .arg("--socket")
             .arg(&socket),
         dir.join("devices.log"),

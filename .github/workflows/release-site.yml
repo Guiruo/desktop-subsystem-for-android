@@ -1,4 +1,4 @@
-# Publishes DSA's GitHub Pages site. A Pages deployment replaces the whole site, so this one
+# Publishes Pixel's GitHub Pages site. A Pages deployment replaces the whole site, so this one
 # workflow builds every part of it each time:
 #   /           the guidebook, docs/site/
 #   /guides     the user guides, docs/guides/, which the guidebook's docs view (docs.html)
@@ -14,8 +14,8 @@
 # (.github/scripts/release/release-branch-channel.sh); on any other branch or a tag it fails
 # before building anything. The repositories need these repository secrets; without them the site carries the
 # guidebook alone:
-#   DSA_REPO_GPG_KEY          the ASCII-armored secret GPG key that signs the repositories
-#   DSA_REPO_GPG_PASSPHRASE   its passphrase, if it has one
+#   PIXEL_REPO_GPG_KEY          the ASCII-armored secret GPG key that signs the repositories
+#   PIXEL_REPO_GPG_PASSPHRASE   its passphrase, if it has one
 # Pages must be set to deploy from GitHub Actions.
 
 name: Site release
@@ -30,9 +30,9 @@ on:
   workflow_dispatch:
   workflow_call:
     secrets:
-      DSA_REPO_GPG_KEY:
+      PIXEL_REPO_GPG_KEY:
         required: false
-      DSA_REPO_GPG_PASSPHRASE:
+      PIXEL_REPO_GPG_PASSPHRASE:
         required: false
 
 concurrency:
@@ -45,13 +45,13 @@ permissions:
 jobs:
   build:
     name: Build the site
-    # DSA's site and package repositories are published by the official repository only
+    # Pixel's site and package repositories are published by the official repository only
     # (.github/scripts/release/official-repository.sh); in a fork this workflow does nothing.
-    if: github.repository == 'thisisthepy/desktop-subsystem-for-android'
+    if: github.repository == 'Guiruo/desktop-subsystem-for-android'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      HAS_REPO_KEY: ${{ secrets.DSA_REPO_GPG_KEY != '' }}
+      HAS_REPO_KEY: ${{ secrets.PIXEL_REPO_GPG_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -100,8 +100,8 @@ jobs:
       - name: Build the repositories into the site
         if: env.HAS_REPO_KEY == 'true'
         env:
-          DSA_REPO_GPG_KEY: ${{ secrets.DSA_REPO_GPG_KEY }}
-          DSA_REPO_GPG_PASSPHRASE: ${{ secrets.DSA_REPO_GPG_PASSPHRASE }}
+          PIXEL_REPO_GPG_KEY: ${{ secrets.PIXEL_REPO_GPG_KEY }}
+          PIXEL_REPO_GPG_PASSPHRASE: ${{ secrets.PIXEL_REPO_GPG_PASSPHRASE }}
         run: |
           .github/scripts/release/build-linux-repo.sh \
             --packages .scratch/linux-packages \
@@ -115,7 +115,7 @@ jobs:
   deploy:
     name: Publish the site on GitHub Pages
     needs: build
-    if: github.repository == 'thisisthepy/desktop-subsystem-for-android'
+    if: github.repository == 'Guiruo/desktop-subsystem-for-android'
     runs-on: ubuntu-24.04
     permissions:
       pages: write

@@ -1,12 +1,12 @@
-//! dsa-release, the project's signing tool, end to end.
+//! pixel-release, the project's signing tool, end to end.
 
 use std::path::PathBuf;
 use std::process::Command;
 
-use dsa_host_core::update::manifest::{self, ImageEntry, Manifest, FORMAT};
+use pixel_host_core::update::manifest::{self, ImageEntry, Manifest, FORMAT};
 
 fn tool(args: &[&str]) -> (bool, String, String) {
-    let output = Command::new(env!("CARGO_BIN_EXE_dsa-release"))
+    let output = Command::new(env!("CARGO_BIN_EXE_pixel-release"))
         .args(args)
         .output()
         .unwrap();
@@ -126,7 +126,7 @@ fn fr14_an_image_folder_becomes_a_list_entry_from_its_image_json() {
 
 #[test]
 fn fr15_a_program_list_written_and_signed_by_the_release_tool_is_accepted() {
-    use dsa_host_core::update::program;
+    use pixel_host_core::update::program;
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
         .join(format!("release-program-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
@@ -147,7 +147,7 @@ fn fr15_a_program_list_written_and_signed_by_the_release_tool_is_accepted() {
     let (ok, _, err) = tool(&["sign", key, list_path]);
     assert!(ok, "{err}");
     let (ok, out, err) = tool(&["verify-program", &public, list_path]);
-    assert!(ok && out.contains("DSA 0.1.1"), "{out} {err}");
+    assert!(ok && out.contains("Pixel 0.1.1"), "{out} {err}");
 
     let bytes = std::fs::read(list_path).unwrap();
     let signature = std::fs::read_to_string(format!("{list_path}.sig")).unwrap();

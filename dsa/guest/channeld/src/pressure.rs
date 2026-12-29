@@ -9,8 +9,8 @@
 
 use std::time::{Duration, Instant};
 
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::{Envelope, GuestMemoryPressure};
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::{Envelope, GuestMemoryPressure};
 
 /// How often the daemon samples the guest's memory.
 pub const SAMPLE_INTERVAL: Duration = Duration::from_secs(2);
@@ -68,7 +68,7 @@ impl Sample {
     /// The report for the host.
     pub fn frame(&self) -> Vec<u8> {
         let centipercent = (self.stall_percent * 100.0).round().clamp(0.0, 10_000.0);
-        dsa_protocol::encode(&Envelope {
+        pixel_protocol::encode(&Envelope {
             body: Some(Body::GuestMemoryPressure(GuestMemoryPressure {
                 mem_total_kb: self.mem_total_kb,
                 mem_available_kb: self.mem_available_kb,

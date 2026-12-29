@@ -7,10 +7,10 @@
 //! Windows. Sizes on the wire are in the desktop's logical units, which the output's scale
 //! turns into pixels.
 
-use dsa_host_core::compositor::caption::{scaled, CaptionBand, CaptionLayout};
-use dsa_host_core::compositor::window_mode::{caption_revealed, ModeState, WindowMode};
-use dsa_host_core::compositor::window_sizing::{to_task_length, window_size_of, BASE_DPI};
-use dsa_host_core::input::WindowGeometry;
+use pixel_host_core::compositor::caption::{scaled, CaptionBand, CaptionLayout};
+use pixel_host_core::compositor::window_mode::{caption_revealed, ModeState, WindowMode};
+use pixel_host_core::compositor::window_sizing::{to_task_length, window_size_of, BASE_DPI};
+use pixel_host_core::input::WindowGeometry;
 
 /// The title bar's height at 100%, in pixels: the height of a caption with its top border
 /// on Windows 11, so the apps lay out the same on both hosts.
@@ -285,7 +285,7 @@ mod tests {
 
     #[test]
     fn fr4_a_scaled_frame_of_the_proposed_size_fills_exactly_that_size() {
-        use dsa_host_core::compositor::window_sizing::{to_task_size, to_window_size};
+        use pixel_host_core::compositor::window_sizing::{to_task_size, to_window_size};
         let mut window = window();
         // A task kept at 130 dpi on a 200% output: 262 window pixels per 130 task pixels.
         window.frame_scale = (131, 65);
@@ -435,7 +435,7 @@ mod tests {
 
     #[test]
     fn fr22_a_screenshot_of_a_window_at_another_scale_leaves_out_the_bands_rows_of_the_frame() {
-        use dsa_host_core::compositor::window_sizing::{density_for_dpi, scale_between};
+        use pixel_host_core::compositor::window_sizing::{density_for_dpi, scale_between};
         let mut window = window();
         assert_eq!(window.caption_rows_in_frame(), 32);
         // A task kept at 100% (130 dpi) shown at 125% (164 dpi): the 32 window pixels of the

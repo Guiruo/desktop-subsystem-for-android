@@ -1,7 +1,7 @@
 //! The memory measurement's numbers, its report and its comparison with the recorded baseline.
 //!
 //! The boot check (`overlays.rs`) boots the image with Google Play, opens one app window,
-//! leaves it untouched for a minute and then reads the memory several times, as `dsa memory`
+//! leaves it untouched for a minute and then reads the memory several times, as `pixel memory`
 //! reads it. This module turns those readings into the numbers every release shows:
 //!
 //! - the host's total: the resident memory of every host process of the user's Android (the
@@ -25,7 +25,7 @@
 // Each test program that includes this module uses its own part of it.
 #![allow(dead_code)]
 
-use dsa_host_core::memory::{HostRole, MemorySnapshot};
+use pixel_host_core::memory::{HostRole, MemorySnapshot};
 
 pub mod direct_mapped;
 

@@ -26,9 +26,9 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
-use dsa_protocol::control;
-use dsa_protocol::host_api::types;
-use dsa_transport::{Connection, Connector, TransportError};
+use pixel_protocol::control;
+use pixel_protocol::host_api::types;
+use pixel_transport::{Connection, Connector, TransportError};
 use sha2::{Digest, Sha256};
 
 use crate::background::valid_package;
@@ -50,8 +50,8 @@ pub const MAX_LABEL_CHARS: usize = 256;
 /// round, and a change smaller than this is that rounding, not the user.
 pub const VOLUME_TOLERANCE: f32 = 0.005;
 
-/// The name DSA's shared output plays under on the host.
-pub const SHARED_LABEL: &str = "Desktop Subsystem for Android";
+/// The name Pixel's shared output plays under on the host.
+pub const SHARED_LABEL: &str = "归若的Pixel For Windows";
 
 /// What one output of the guest plays.
 #[derive(Debug, Clone, PartialEq)]
@@ -476,11 +476,11 @@ impl AppVolumes {
 }
 
 /// A session identity for an app's sound that stays the same for the app across runs: the
-/// first 16 bytes of SHA-256 over a DSA prefix and the package name (none for the shared
+/// first 16 bytes of SHA-256 over a Pixel prefix and the package name (none for the shared
 /// output). A host that remembers a session's place in its mixer by an identity keeps it.
 pub fn session_id(package_name: &str) -> [u8; 16] {
     let mut hasher = Sha256::new();
-    hasher.update(b"dsa app audio session\0");
+    hasher.update(b"pixel app audio session\0");
     hasher.update(package_name.as_bytes());
     let digest = hasher.finalize();
     let mut id = [0u8; 16];
@@ -610,13 +610,13 @@ impl AppAudioStream {
         timeout: Duration,
     ) -> Result<Option<Vec<AppStream>>, crate::host_api::ClientError> {
         use crate::host_api::ClientError;
-        use dsa_protocol::host_api::types::{envelope::Body, Envelope};
+        use pixel_protocol::host_api::types::{envelope::Body, Envelope};
         let frame = match self.connection.recv(Some(timeout)) {
             Ok(frame) => frame,
             Err(TransportError::Timeout) => return Ok(None),
             Err(error) => return Err(ClientError::Transport(error)),
         };
-        match dsa_protocol::host_api::decode(&frame) {
+        match pixel_protocol::host_api::decode(&frame) {
             Ok(Envelope {
                 body: Some(Body::AppAudio(list)),
             }) => Ok(Some(streams_from_host_api(list))),

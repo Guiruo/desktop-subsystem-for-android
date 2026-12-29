@@ -2,14 +2,14 @@
 
 use std::path::{Path, PathBuf};
 
-use dsa_host_core::host_paths::HostPaths;
-use dsa_host_windows::paths::{MachineRoot, UserRoot, WindowsHostPaths};
+use pixel_host_core::host_paths::HostPaths;
+use pixel_host_windows::paths::{MachineRoot, UserRoot, WindowsHostPaths};
 
 const SID: &str = "S-1-5-21-1-2-3-1001";
 
 fn paths() -> WindowsHostPaths {
     WindowsHostPaths::new(
-        MachineRoot::at(r"C:\ProgramData\DSA"),
+        MachineRoot::at(r"C:\ProgramData\Pixel"),
         Box::new(|sid| match sid {
             SID => Ok(UserRoot::in_local_app_data(Path::new(
                 r"C:\Users\alice\AppData\Local",
@@ -22,8 +22,8 @@ fn paths() -> WindowsHostPaths {
 #[test]
 fn fr19_windows_host_paths_match_the_machine_root() {
     let paths = paths();
-    let machine = MachineRoot::at(r"C:\ProgramData\DSA");
-    assert_eq!(paths.machine_data(), PathBuf::from(r"C:\ProgramData\DSA"));
+    let machine = MachineRoot::at(r"C:\ProgramData\Pixel");
+    assert_eq!(paths.machine_data(), PathBuf::from(r"C:\ProgramData\Pixel"));
     assert_eq!(paths.images(), machine.images());
     assert_eq!(paths.updates(), machine.updates());
     assert_eq!(paths.settings(), machine.settings());

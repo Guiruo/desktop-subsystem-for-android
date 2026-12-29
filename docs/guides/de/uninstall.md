@@ -4,30 +4,29 @@
 
 ## Windows
 
-Deinstallieren Sie Desktop Subsystem for Android™ (DSA) auf eine dieser Arten:
+Deinstallieren Sie Pixel for Windows (Pixel) auf eine dieser Arten:
 
-- Windows **Einstellungen** > **Apps** > **Installierte Apps**: Suchen Sie Desktop Subsystem for
-  Android und wählen Sie dann **Deinstallieren**.
+- Windows **Einstellungen** > **Apps** > **Installierte Apps**: Suchen Sie Pixel for Windows und wählen Sie dann **Deinstallieren**.
 - Führen Sie das Setup erneut aus und wählen Sie **Uninstall** (Deinstallieren).
 
 Die Deinstallation entfernt Folgendes, für jeden Benutzer des PCs, ob angemeldet oder nicht:
 
-- das Programm, den Dienst `DsaHost`, den Befehl `dsa`, DSA Settings und den APK Installer;
+- das Programm, den Dienst `PixelHost`, den Befehl `pixel`, Pixel Settings und den APK Installer;
 - die heruntergeladenen Android-Abbilder und Updates;
 - die Startmenüeinträge der Android-Apps und ihre Einträge unter **Installierte Apps**;
 - **Android** im Explorer, die Dateizuordnung für `.apk` und die Einträge im Kontextmenü;
-- die Einstellungen und Protokolle von DSA.
+- die Einstellungen und Protokolle von Pixel.
 
-Sie **behält** den Android-Datenträger jedes Benutzers, `%LOCALAPPDATA%\DSA\android.vhdx`,
+Sie **behält** den Android-Datenträger jedes Benutzers, `%LOCALAPPDATA%\Pixel\android.vhdx`,
 sodass eine spätere Installation Ihre Apps und Daten wiederfindet. Um auch Ihre Daten zu
-entfernen, führen Sie vor der Deinstallation `dsa reset-data --yes` aus, oder löschen Sie diese
+entfernen, führen Sie vor der Deinstallation `pixel reset-data --yes` aus, oder löschen Sie diese
 Datei danach.
 
 Hat eine Ordnerumleitung das Startmenü eines Benutzers verschoben, bleiben die Einträge der
 Android-Apps dieses Benutzers erhalten, weil das Deinstallationsprogramm nur am Standardort sucht.
 Löschen Sie sie von Hand.
 
-Ihre WSL-Einrichtung bleibt unberührt, weil DSA sie nie ändert.
+Ihre WSL-Einrichtung bleibt unberührt, weil Pixel sie nie ändert.
 
 ## Linux (noch nicht veröffentlicht)
 
@@ -42,5 +41,5 @@ hat.
 ---
 
 Android ist eine Marke von Google LLC. Windows ist eine Marke der Microsoft-Unternehmensgruppe.
-DSA steht in keiner Verbindung zu Google oder Microsoft und wird von ihnen weder unterstützt noch
+Pixel steht in keiner Verbindung zu Google oder Microsoft und wird von ihnen weder unterstützt noch
 gesponsert.

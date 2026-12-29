@@ -8,9 +8,9 @@ use std::io::Write;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-use dsa_host_windows::console_log::ConsoleLog;
-use dsa_host_windows::console_pipe::{ConsoleCapture, CONSOLE_PIPE_SDDL};
-use dsa_host_windows::pipe::current_user_sid;
+use pixel_host_windows::console_log::ConsoleLog;
+use pixel_host_windows::console_pipe::{ConsoleCapture, CONSOLE_PIPE_SDDL};
+use pixel_host_windows::pipe::current_user_sid;
 
 fn scratch(name: &str) -> PathBuf {
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
@@ -22,7 +22,7 @@ fn scratch(name: &str) -> PathBuf {
 }
 
 fn pipe_name(test: &str) -> String {
-    format!(r"\\.\pipe\dsa-console-test-{test}-{}", std::process::id())
+    format!(r"\\.\pipe\pixel-console-test-{test}-{}", std::process::id())
 }
 
 /// The console pipe's own rules plus the user running the test, who is not always an
@@ -58,7 +58,7 @@ fn fr2_what_the_vm_writes_to_its_console_pipe_is_kept_in_the_log() {
             .write(true)
             .open(&pipe)
             .expect("the VM's side opens the pipe");
-        vm.write_all(b"[    0.000000] Linux version 6.18.54.1-dsa\r\n")
+        vm.write_all(b"[    0.000000] Linux version 6.18.54.1-pixel\r\n")
             .unwrap();
         vm.write_all(b"[    1.500000] init: first stage mount failed\r\n")
             .unwrap();
@@ -73,7 +73,7 @@ fn fr2_what_the_vm_writes_to_its_console_pipe_is_kept_in_the_log() {
     assert_eq!(
         capture.tail(),
         [
-            "[    0.000000] Linux version 6.18.54.1-dsa",
+            "[    0.000000] Linux version 6.18.54.1-pixel",
             "[    1.500000] init: first stage mount failed",
             "[    1.600000] Kernel panic - not syncing",
         ]
@@ -86,7 +86,7 @@ fn fr2_what_the_vm_writes_to_its_console_pipe_is_kept_in_the_log() {
     let text = String::from_utf8_lossy(&std::fs::read(&path).unwrap()).into_owned();
     assert_eq!(
         text,
-        "==== boot\n[    0.000000] Linux version 6.18.54.1-dsa\r\n\
+        "==== boot\n[    0.000000] Linux version 6.18.54.1-pixel\r\n\
          [    1.500000] init: first stage mount failed\r\n\
          [    1.600000] Kernel panic - not syncing"
     );

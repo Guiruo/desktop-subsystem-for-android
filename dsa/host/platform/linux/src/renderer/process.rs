@@ -1,4 +1,4 @@
-//! `dsa-gfx`: the graphics renderer process on Linux.
+//! `pixel-gfx`: the graphics renderer process on Linux.
 //!
 //! It takes its end of the compositor's socket pair (`--window-manager <descriptor>`), loads
 //! gfxstream on the GPU the user's render GPU setting asks for, and serves the guest's
@@ -10,18 +10,18 @@ use std::io::Write;
 use std::os::fd::{AsFd, FromRawFd, OwnedFd, RawFd};
 use std::sync::Arc;
 
-use dsa_host_core::memory::HostRole;
-use dsa_host_core::renderer::{
+use pixel_host_core::memory::HostRole;
+use pixel_host_core::renderer::{
     address_from, follow_device_state, open_renderer, RendererProcessMemory, WindowManagerLink,
 };
-use dsa_host_unix::fd_frames::{stream_at, FdConnection, FdSender};
-use dsa_host_unix::process::end_now;
-use dsa_protocol::renderer::encode_body;
-use dsa_protocol::renderer::types::{
+use pixel_host_unix::fd_frames::{stream_at, FdConnection, FdSender};
+use pixel_host_unix::process::end_now;
+use pixel_protocol::renderer::encode_body;
+use pixel_protocol::renderer::types::{
     envelope::Body, FramePath as WireFramePath, GpuFrame as WireGpuFrame, GpuImage as WireGpuImage,
     PixelFrame, Started,
 };
-use dsa_transport::{Connection, TransportError};
+use pixel_transport::{Connection, TransportError};
 
 use super::gpu_choice;
 use crate::compositor::frames::{GpuFrame, GpuImage};
@@ -29,7 +29,7 @@ use crate::compositor::gfxstream::{self, FramePath, Listen, Renderer, RendererFr
 
 /// What the renderer calls itself in its handshake.
 pub fn build() -> String {
-    format!("dsa-gfx {}", crate::VERSION)
+    format!("pixel-gfx {}", crate::VERSION)
 }
 
 /// The frames' way to the compositor.
@@ -42,7 +42,7 @@ struct RemoteFrames {
 /// A memfd holding `bytes`, to hand over with a message.
 fn memfd_with(bytes: &[u8]) -> Option<OwnedFd> {
     // SAFETY: a new descriptor, owned from here on.
-    let fd = unsafe { libc::memfd_create(c"dsa-frame".as_ptr(), libc::MFD_CLOEXEC) };
+    let fd = unsafe { libc::memfd_create(c"pixel-frame".as_ptr(), libc::MFD_CLOEXEC) };
     if fd < 0 {
         return None;
     }
@@ -110,7 +110,7 @@ fn memory(renderer: Option<&Renderer>) -> RendererProcessMemory {
 pub fn run(args: &[String]) -> ! {
     let Some(fd) = address_from(args).and_then(|address| address.parse::<RawFd>().ok()) else {
         eprintln!(
-            "dsa-gfx is the graphics renderer of Desktop Subsystem for Android; the compositor \
+            "pixel-gfx is the graphics renderer of 归若的Pixel For Windows; the compositor \
              starts it"
         );
         end_now(2);
@@ -128,7 +128,7 @@ pub fn run(args: &[String]) -> ! {
     let start = match open_renderer(&mut connection, &build()) {
         Ok(start) => start,
         Err(why) => {
-            eprintln!("dsa-gfx: {why}");
+            eprintln!("pixel-gfx: {why}");
             end_now(4);
         }
     };
@@ -170,7 +170,7 @@ pub fn run(args: &[String]) -> ! {
             None
         }
     };
-    if dsa_protocol::renderer::send(&mut connection, Body::Started(started)).is_err() {
+    if pixel_protocol::renderer::send(&mut connection, Body::Started(started)).is_err() {
         end_now(5);
     }
     if let Some(renderer) = &renderer {
@@ -201,7 +201,7 @@ pub fn run(args: &[String]) -> ! {
             Err(TransportError::Timeout) => continue,
             Err(_) => break,
         };
-        let Ok(body) = dsa_protocol::renderer::decode_body(&frame) else {
+        let Ok(body) = pixel_protocol::renderer::decode_body(&frame) else {
             link.note("the compositor sent something that is not a message; ending");
             break;
         };

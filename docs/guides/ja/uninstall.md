@@ -4,28 +4,28 @@
 
 ## Windows
 
-Desktop Subsystem for Android™ (DSA) は、次のどちらかの方法でアンインストールします。
+Pixel for Windows (Pixel) は、次のどちらかの方法でアンインストールします。
 
-- Windows の [設定] > [アプリ] > [インストールされているアプリ] で Desktop Subsystem for Android を探し、[アンインストール] を選びます。
+- Windows の [設定] > [アプリ] > [インストールされているアプリ] で Pixel for Windows を探し、[アンインストール] を選びます。
 - セットアップをもう一度実行し、**Uninstall** を選びます。
 
 アンインストールすると、サインインしているかどうかにかかわらず、PC のすべてのユーザーについて次のものが削除されます。
 
-- プログラム、`DsaHost` サービス、`dsa` コマンド、DSA Settings、APK Installer。
+- プログラム、`PixelHost` サービス、`pixel` コマンド、Pixel Settings、APK Installer。
 - ダウンロードした Android イメージと更新。
 - Android アプリのスタート メニューの項目と、[インストールされているアプリ] の項目。
 - エクスプローラーの **Android**、`.apk` ファイルの関連付け、コンテキスト メニューの項目。
-- DSA の設定とログ。
+- Pixel の設定とログ。
 
-各ユーザーの Android ディスク `%LOCALAPPDATA%\DSA\android.vhdx` は **残ります**。
+各ユーザーの Android ディスク `%LOCALAPPDATA%\Pixel\android.vhdx` は **残ります**。
 そのため、後でインストールし直すと、アプリとデータがまた見つかります。
-データも削除するには、アンインストールの前に `dsa reset-data --yes` を実行するか、アンインストールの後にそのファイルを削除してください。
+データも削除するには、アンインストールの前に `pixel reset-data --yes` を実行するか、アンインストールの後にそのファイルを削除してください。
 
 フォルダーのリダイレクトでユーザーのスタート メニューが移動している場合、そのユーザーの Android アプリの項目は残ります。
 アンインストーラーは既定の場所しか探さないからです。
 手動で削除してください。
 
-DSA は WSL の設定を一切変更しないので、WSL の設定はそのままです。
+Pixel は WSL の設定を一切変更しないので、WSL の設定はそのままです。
 
 ## Linux (未リリース)
 
@@ -40,4 +40,4 @@ sudo dnf remove desktop-subsystem-for-android    # Fedora
 
 Android は Google LLC の商標です。
 Windows は Microsoft グループ企業の商標です。
-DSA は Google および Microsoft とは提携しておらず、両社による承認や後援も受けていません。
+Pixel は Google および Microsoft とは提携しておらず、両社による承認や後援も受けていません。

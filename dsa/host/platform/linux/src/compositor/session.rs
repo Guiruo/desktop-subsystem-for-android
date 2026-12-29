@@ -1,11 +1,11 @@
-//! What ties the windows to the DSA service: the user's tasks, their frames, the guest's
+//! What ties the windows to the Pixel service: the user's tasks, their frames, the guest's
 //! input, the clipboard, notifications, controllers, launcher entries, dropped files, and the
 //! widgets placed on the desktop.
 //!
 //! The windows and the window rules (`TaskWindows`) live on the main thread with the Wayland
 //! connection. Each connection to the service runs on a thread of its own and reconnects
 //! when the service restarts; what a thread has for the windows goes through a channel, and
-//! a pipe wakes the main thread. The graphics renderer runs in a process of its own (`dsa-gfx`),
+//! a pipe wakes the main thread. The graphics renderer runs in a process of its own (`pixel-gfx`),
 //! which the compositor starts and starts again whenever it ends. A broken stream, a dead
 //! guest, a crashed or missing renderer is reported and waited out; nothing of it ends the
 //! compositor, and the windows keep their last frame meanwhile.
@@ -18,24 +18,24 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use dsa_host_core::compositor::frame_stall::{restart_in_background, FrameStall, Stall};
-use dsa_host_core::compositor::gpu_reset::{GpuResetWindows, Report};
-use dsa_host_core::compositor::resize_queue::{DrawnFrames, ResizeQueue};
-use dsa_host_core::compositor::shown_windows::ShownWindows;
-use dsa_host_core::compositor::task_watch::{follow_tasks, next_batch, send_request, TaskFeed};
-use dsa_host_core::compositor::task_windows::{TaskWindows, WindowChange};
-use dsa_host_core::compositor::window_hosts::{FromHost, MenuWork};
-use dsa_host_core::drag::{DragOffer, DragOut};
-use dsa_host_core::files::{FileAction, FileTransfer};
-use dsa_host_core::host_api::HostApiClient;
-use dsa_host_core::input::InputEvent;
-use dsa_host_core::input_relay::InputRelay;
-use dsa_host_core::native_abi::in_user_language;
-use dsa_host_core::notifications::{NotificationAction, NotificationEvent};
-use dsa_host_core::tasks::{AppInfo, PinShortcutRequest, TaskEvent, TaskRequest};
-use dsa_host_core::widget_windows::{WidgetWindows, WindowCommand, WindowReport};
-use dsa_host_unix::socket::UnixLocalConnector;
-use dsa_transport::Connector;
+use pixel_host_core::compositor::frame_stall::{restart_in_background, FrameStall, Stall};
+use pixel_host_core::compositor::gpu_reset::{GpuResetWindows, Report};
+use pixel_host_core::compositor::resize_queue::{DrawnFrames, ResizeQueue};
+use pixel_host_core::compositor::shown_windows::ShownWindows;
+use pixel_host_core::compositor::task_watch::{follow_tasks, next_batch, send_request, TaskFeed};
+use pixel_host_core::compositor::task_windows::{TaskWindows, WindowChange};
+use pixel_host_core::compositor::window_hosts::{FromHost, MenuWork};
+use pixel_host_core::drag::{DragOffer, DragOut};
+use pixel_host_core::files::{FileAction, FileTransfer};
+use pixel_host_core::host_api::HostApiClient;
+use pixel_host_core::input::InputEvent;
+use pixel_host_core::input_relay::InputRelay;
+use pixel_host_core::native_abi::in_user_language;
+use pixel_host_core::notifications::{NotificationAction, NotificationEvent};
+use pixel_host_core::tasks::{AppInfo, PinShortcutRequest, TaskEvent, TaskRequest};
+use pixel_host_core::widget_windows::{WidgetWindows, WindowCommand, WindowReport};
+use pixel_host_unix::socket::UnixLocalConnector;
+use pixel_transport::Connector;
 
 use super::frames::{LatestFrames, Shown};
 use super::gfxstream::{self, FrameSink};
@@ -48,12 +48,12 @@ use crate::interface_language::ui_language;
 use crate::renderer::client::RendererClient;
 use crate::shell::dbus::{Notifier, Signal};
 use crate::shell::desktop_entry::{self, Folders};
-use crate::shell::notifications::{dsa_notice, Shown as ShownNotifications, UPDATE_PAGE_ARGUMENTS};
+use crate::shell::notifications::{pixel_notice, Shown as ShownNotifications, UPDATE_PAGE_ARGUMENTS};
 use crate::shell::pin_shortcuts::{self, Questions};
-use dsa_host_core::android_presence::{follow_in_background as follow_presence, SharedPresence};
-use dsa_host_core::renderer::{spawn_supervisor_for, RendererHandler};
-use dsa_host_core::update::alerts::is_update_key;
-use dsa_host_unix::renderer_launch::{CurrentFds, UnixLauncher};
+use pixel_host_core::android_presence::{follow_in_background as follow_presence, SharedPresence};
+use pixel_host_core::renderer::{spawn_supervisor_for, RendererHandler};
+use pixel_host_core::update::alerts::is_update_key;
+use pixel_host_unix::renderer_launch::{CurrentFds, UnixLauncher};
 
 /// The build this program reports to the service.
 pub const BUILD: &str = env!("CARGO_PKG_VERSION");
@@ -73,16 +73,16 @@ const TICK: Duration = Duration::from_millis(16);
 /// How often the windows read the user's window settings for apps again.
 const APP_WINDOWS_EVERY: Duration = Duration::from_secs(2);
 
-/// The service's local socket: `DSA_SOCKET` when set, else the system service's.
+/// The service's local socket: `PIXEL_SOCKET` when set, else the system service's.
 pub fn socket_path() -> PathBuf {
-    std::env::var_os("DSA_SOCKET")
+    std::env::var_os("PIXEL_SOCKET")
         .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from("/run/dsa/host.sock"))
+        .unwrap_or_else(|| PathBuf::from("/run/pixel/host.sock"))
 }
 
 /// Writes a line to the log (standard error, which the user's session journal keeps).
 pub fn log(line: &str) {
-    eprintln!("dsa-compositor: {line}");
+    eprintln!("pixel-compositor: {line}");
 }
 
 /// Wakes the main loop through a pipe.
@@ -122,21 +122,21 @@ fn drain(read: &OwnedFd) {
     while unsafe { libc::read(read.as_raw_fd(), buffer.as_mut_ptr().cast(), buffer.len()) } > 0 {}
 }
 
-/// Opens DSA Settings (the settings app installed beside this program) on the Apps page at
+/// Opens Pixel Settings (the settings app installed beside this program) on the Apps page at
 /// `package`, as the window menu's App info does. The settings app runs on its own; nothing
 /// waits for it.
 fn open_app_page(package: &str) -> Result<(), String> {
     let program = std::env::current_exe()
         .map_err(|e| format!("this program's place is not known: {e}"))?
-        .with_file_name("dsa-settings");
-    dsa_host_core::links::open_app_page_with(&program, package)
+        .with_file_name("pixel-settings");
+    pixel_host_core::links::open_app_page_with(&program, package)
 }
 
-/// Opens DSA Settings on the Updates page, as a click on DSA's news about an update does.
+/// Opens Pixel Settings on the Updates page, as a click on Pixel's news about an update does.
 fn open_update_page() -> Result<(), String> {
     let program = std::env::current_exe()
         .map_err(|e| format!("this program's place is not known: {e}"))?
-        .with_file_name("dsa-settings");
+        .with_file_name("pixel-settings");
     std::process::Command::new(&program)
         .args(UPDATE_PAGE_ARGUMENTS)
         .spawn()
@@ -162,7 +162,7 @@ enum Message {
     /// The task watch ended: the windows stay until the next watch says otherwise.
     TasksLost,
     /// The guest copied text.
-    GuestClipboard(dsa_host_core::clipboard::Clip),
+    GuestClipboard(pixel_host_core::clipboard::Clip),
     /// An app drags `offer` out of task `task_id`'s window, from the press `serial`; `client`
     /// reads its files and ends it.
     DragOut {
@@ -183,7 +183,7 @@ enum Message {
 }
 
 /// What the widget windows' watch calls itself to the service.
-const WIDGETS_BUILD: &str = "dsa-compositor widgets";
+const WIDGETS_BUILD: &str = "pixel-compositor widgets";
 
 /// How long the desktop's theme is waited on before it is read again.
 const LOOK_EVERY: Duration = Duration::from_secs(60);
@@ -212,7 +212,7 @@ fn show_widgets(to_main: ToMain, reports: Receiver<WindowReport>) {
     {
         let to_main = to_main.clone();
         std::thread::spawn(move || {
-            use dsa_host_core::system_settings::SystemSettingsSource as _;
+            use pixel_host_core::system_settings::SystemSettingsSource as _;
             let mut settings = crate::devices::settings::DesktopSettings::open();
             loop {
                 let read = settings.read();
@@ -230,7 +230,7 @@ fn show_widgets(to_main: ToMain, reports: Receiver<WindowReport>) {
     std::thread::spawn(move || {
         let mut windows = MainWidgets { to_main, reports };
         let stop = Arc::new(AtomicBool::new(false));
-        dsa_host_core::widget_windows::sync(
+        pixel_host_core::widget_windows::sync(
             Box::new(connector()),
             &mut windows,
             stop,
@@ -338,7 +338,7 @@ fn send_to_service<E: std::fmt::Display>(
 ) {
     if client.is_none() {
         *client = connect()
-            .map_err(|why| log(&format!("cannot reach the DSA service: {why}")))
+            .map_err(|why| log(&format!("cannot reach the Pixel service: {why}")))
             .ok();
     }
     let Some(open) = client.as_mut() else {
@@ -390,7 +390,7 @@ fn ask_drag_out(to_main: ToMain, out: DragOut, serial: u32) {
     });
 }
 
-fn sync_clipboard(to_main: ToMain, outgoing: Receiver<dsa_host_core::clipboard::Clip>) {
+fn sync_clipboard(to_main: ToMain, outgoing: Receiver<pixel_host_core::clipboard::Clip>) {
     let outgoing = Arc::new(Mutex::new(outgoing));
     std::thread::spawn(move || loop {
         let mut stream = match connect()
@@ -407,17 +407,17 @@ fn sync_clipboard(to_main: ToMain, outgoing: Receiver<dsa_host_core::clipboard::
             if let Ok(outgoing) = outgoing.lock() {
                 while let Ok(clip) = outgoing.try_recv() {
                     let sent = match &clip {
-                        dsa_host_core::clipboard::Clip::Text(text) => stream.send(text),
-                        dsa_host_core::clipboard::Clip::Image(png) => stream.send_image(png),
+                        pixel_host_core::clipboard::Clip::Text(text) => stream.send(text),
+                        pixel_host_core::clipboard::Clip::Image(png) => stream.send_image(png),
                     };
-                    if let Err(dsa_host_core::host_api::ClientError::Malformed(why)) = &sent {
+                    if let Err(pixel_host_core::host_api::ClientError::Malformed(why)) = &sent {
                         log(&format!(
                             "clipboard: dropped an image copied on the desktop: {why}"
                         ));
                     }
                     if matches!(
                         sent,
-                        Err(dsa_host_core::host_api::ClientError::Transport(_))
+                        Err(pixel_host_core::host_api::ClientError::Transport(_))
                     ) {
                         ended = true;
                         break;
@@ -581,7 +581,7 @@ fn show_notifications(requests: Sender<Request>, icons: PathBuf) {
             match Notifier::connect(icons.clone()) {
                 Ok(notifier) => {
                     let watched = notifier.watch(|signal| {
-                        // [Restart now] on DSA's question: the service restarts Android into
+                        // [Restart now] on Pixel's question: the service restarts Android into
                         // the new image.
                         if let Signal::ActionInvoked { id, action } = &signal {
                             let restart = shown
@@ -608,7 +608,7 @@ fn show_notifications(requests: Sender<Request>, icons: PathBuf) {
                             Err(_) => None,
                         };
                         match action {
-                            // DSA's own news about an update opens the settings where the
+                            // Pixel's own news about an update opens the settings where the
                             // updates are; nothing about it goes to the guest.
                             Some(NotificationAction::Open { key }) if is_update_key(&key) => {
                                 if let Err(why) = open_update_page() {
@@ -699,7 +699,7 @@ fn follow_gamepads(active: Arc<AtomicBool>) {
         let mut source = EvdevGamepads::new();
         let stop = AtomicBool::new(false);
         let mut connector: Box<dyn Connector> = Box::new(connector());
-        dsa_host_core::gamepads::follow(
+        pixel_host_core::gamepads::follow(
             &mut *connector,
             BUILD,
             &mut source,
@@ -710,7 +710,7 @@ fn follow_gamepads(active: Arc<AtomicBool>) {
     });
 }
 
-/// Starts the graphics renderer process (`dsa-gfx`) while Android runs, and starts it again
+/// Starts the graphics renderer process (`pixel-gfx`) while Android runs, and starts it again
 /// whenever it ends; while Android is stopped none runs. Its frames go to `frames` and
 /// `images`. The renderer runs on the GPU the user's render GPU
 /// setting names, read once now.
@@ -741,7 +741,7 @@ fn start_renderer(
     if let Err(why) = spawn_supervisor_for(
         Box::new(UnixLauncher::installed(fds)),
         Arc::clone(&client) as Arc<dyn RendererHandler>,
-        format!("dsa-compositor {BUILD}"),
+        format!("pixel-compositor {BUILD}"),
         stop,
         presence,
     ) {
@@ -769,23 +769,23 @@ fn start_accessibility(to_main: ToMain) -> Arc<Accessibility> {
     )
 }
 
-/// Tells the user when Android crashes, as DSA's own notice in the session's notification
+/// Tells the user when Android crashes, as Pixel's own notice in the session's notification
 /// service, from a thread of its own.
 fn tell_crashes(icons: Option<PathBuf>) {
     let icons = icons.unwrap_or_else(std::env::temp_dir);
-    let tell: Arc<dyn Fn(dsa_host_core::notifications::Notification) + Send + Sync> =
+    let tell: Arc<dyn Fn(pixel_host_core::notifications::Notification) + Send + Sync> =
         Arc::new(move |notice| {
             let shown = Notifier::connect(icons.clone())
-                .and_then(|notifier| notifier.notify(&dsa_notice(&notice), &[]).map(drop));
+                .and_then(|notifier| notifier.notify(&pixel_notice(&notice), &[]).map(drop));
             if let Err(why) = shown {
                 log(&format!(
                     "the user was not told that Android crashed: {why}"
                 ));
             }
         });
-    if let Err(why) = dsa_host_core::guest_crash::watch_in_background(
+    if let Err(why) = pixel_host_core::guest_crash::watch_in_background(
         Box::new(connector()),
-        format!("dsa-compositor {BUILD} crash watch"),
+        format!("pixel-compositor {BUILD} crash watch"),
         Arc::new(ui_language),
         tell,
         Arc::new(|line: &str| log(line)),
@@ -794,7 +794,7 @@ fn tell_crashes(icons: Option<PathBuf>) {
     }
 }
 
-/// The guest's compositor did not recover from a GPU reset: tells the user, as DSA's own
+/// The guest's compositor did not recover from a GPU reset: tells the user, as Pixel's own
 /// notice in the session's notification service, and restarts Android through the service
 /// when `stall` says so, opening `packages` (the apps that had windows) again. Both on threads
 /// of their own, so the windows never wait for them.
@@ -803,7 +803,7 @@ fn recover(stall: &Stall, packages: Vec<String>, icons: Option<PathBuf>) {
     let icons = icons.unwrap_or_else(std::env::temp_dir);
     std::thread::spawn(move || {
         let shown = Notifier::connect(icons)
-            .and_then(|notifier| notifier.notify(&dsa_notice(&notice), &[]).map(drop));
+            .and_then(|notifier| notifier.notify(&pixel_notice(&notice), &[]).map(drop));
         if let Err(why) = shown {
             log(&format!(
                 "the user was not told that Android restarts: {why}"
@@ -816,7 +816,7 @@ fn recover(stall: &Stall, packages: Vec<String>, icons: Option<PathBuf>) {
     let told: Arc<dyn Fn(&str) + Send + Sync> = Arc::new(|line: &str| log(line));
     if let Err(why) = restart_in_background(
         Box::new(connector()),
-        format!("dsa-compositor {BUILD} restart after a GPU reset"),
+        format!("pixel-compositor {BUILD} restart after a GPU reset"),
         packages,
         told,
     ) {
@@ -831,7 +831,7 @@ struct Main {
     shown: ShownWindows,
     requests: Sender<Request>,
     input: Sender<InputEvent>,
-    clipboard: Sender<dsa_host_core::clipboard::Clip>,
+    clipboard: Sender<pixel_host_core::clipboard::Clip>,
     frames: Arc<Mutex<LatestFrames>>,
     images: Option<gfxstream::GpuImages>,
     active: Arc<AtomicBool>,
@@ -839,7 +839,7 @@ struct Main {
     apps: BTreeMap<String, AppInfo>,
     folders: Option<Folders>,
     /// What the guest copied last, so its echo from the desktop is not sent back.
-    guest_clipboard: Option<dsa_host_core::clipboard::Clip>,
+    guest_clipboard: Option<pixel_host_core::clipboard::Clip>,
     focused: Option<i32>,
     /// Where the threads that ask about drags hand their offers.
     to_main: ToMain,
@@ -1151,7 +1151,7 @@ impl Main {
     fn menu_chosen(
         &mut self,
         task_id: i32,
-        action: dsa_host_core::compositor::window_hosts::MenuAction,
+        action: pixel_host_core::compositor::window_hosts::MenuAction,
     ) {
         let Some(package) = self
             .desktop
@@ -1390,7 +1390,7 @@ pub fn run() -> Result<(), String> {
     // The user's window settings for apps, and the full screen choices every app follows, are
     // read when the windows start and again now and then, so a change made in the settings
     // app reaches the windows open already.
-    let mut app_windows_read: Option<(Instant, dsa_host_core::app_windows::AppWindows)> = None;
+    let mut app_windows_read: Option<(Instant, pixel_host_core::app_windows::AppWindows)> = None;
     loop {
         let due = app_windows_read
             .as_ref()
@@ -1447,15 +1447,15 @@ pub fn launch_shortcut(package: &str, id: &str) -> Result<(), String> {
 }
 
 type WindowWatch = (
-    dsa_host_core::host_api::TaskStream,
-    dsa_host_core::compositor::boot_splash::AppWindowWait,
+    pixel_host_core::host_api::TaskStream,
+    pixel_host_core::compositor::boot_splash::AppWindowWait,
 );
 
 /// Watches the tasks, before the app is asked for, so the app's first frame is not missed.
 fn watch_for_window(package: &str) -> Option<WindowWatch> {
     let stream = connect().ok()?.watch_tasks().ok()?;
     let current = stream.current();
-    let wait = dsa_host_core::compositor::boot_splash::AppWindowWait::new(
+    let wait = pixel_host_core::compositor::boot_splash::AppWindowWait::new(
         package,
         &current.tasks,
         &current.frames,
@@ -1470,7 +1470,7 @@ fn fade_into_app(
     watch: Option<WindowWatch>,
     launched: bool,
 ) {
-    use dsa_host_core::compositor::boot_splash::APP_WINDOW_WAIT;
+    use pixel_host_core::compositor::boot_splash::APP_WINDOW_WAIT;
     if let (true, Some((mut stream, mut wait)), true) = (starting.is_some(), watch, launched) {
         let deadline = std::time::Instant::now() + APP_WINDOW_WAIT;
         while !wait.shown() {
@@ -1533,7 +1533,7 @@ mod tests {
     #[test]
     fn fr25_the_run_as_arm_notices_follow_the_sessions_language() {
         use crate::interface_language::ui_language_in;
-        use dsa_host_core::ui_language::UiLanguage;
+        use pixel_host_core::ui_language::UiLanguage;
         let korean = |name: &str| (name == "LANG").then(|| "ko_KR.UTF-8".to_string());
         let japanese = |name: &str| (name == "LANG").then(|| "ja_JP.UTF-8".to_string());
         let english = |name: &str| (name == "LANG").then(|| "en_US.UTF-8".to_string());

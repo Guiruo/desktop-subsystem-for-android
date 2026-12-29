@@ -1,25 +1,25 @@
-# Spanish translation of DSA Settings for Linux.
-# This file is distributed under the same licence as Desktop Subsystem for Android.
+# Spanish translation of Pixel Settings for Linux.
+# This file is distributed under the same licence as 归若的Pixel For Windows.
 msgid ""
 msgstr ""
-"Project-Id-Version: dsa-settings\n"
+"Project-Id-Version: pixel-settings\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "The dsa command could not be started. Reinstall DSA."
-msgstr "No se pudo iniciar el comando dsa. Reinstale DSA."
+msgid "The pixel command could not be started. Reinstall Pixel."
+msgstr "No se pudo iniciar el comando pixel. Reinstale Pixel."
 
-msgid "The DSA service is not running."
-msgstr "El servicio de DSA no se está ejecutando."
+msgid "The Pixel service is not running."
+msgstr "El servicio de Pixel no se está ejecutando."
 
-msgid "The DSA service could not do this."
-msgstr "El servicio de DSA no pudo hacer esto."
+msgid "The Pixel service could not do this."
+msgstr "El servicio de Pixel no pudo hacer esto."
 
-msgid "The answer of the dsa command could not be read. Reinstall DSA."
-msgstr "No se pudo leer la respuesta del comando dsa. Reinstale DSA."
+msgid "The answer of the pixel command could not be read. Reinstall Pixel."
+msgstr "No se pudo leer la respuesta del comando pixel. Reinstale Pixel."
 
 msgid "The setting was not changed, because an administrator's permission was not given."
 msgstr "No se cambió la configuración porque no se concedió el permiso de administrador."
@@ -210,8 +210,8 @@ msgstr "un APK dividido del paquete está firmado con una clave distinta a la de
 msgid "the bundle is not one app that Android can install."
 msgstr "el paquete no es una única aplicación que Android pueda instalar."
 
-msgid "the app has no 64-bit code that DSA's Android runs: x86_64, or arm64-v8a through ARM translation. Get one of those builds."
-msgstr "la aplicación no tiene código de 64 bits para el Android de DSA (x86_64, o arm64-v8a con traducción ARM). Consiga una de esas versiones."
+msgid "the app has no 64-bit code that Pixel's Android runs: x86_64, or arm64-v8a through ARM translation. Get one of those builds."
+msgstr "la aplicación no tiene código de 64 bits para el Android de Pixel (x86_64, o arm64-v8a con traducción ARM). Consiga una de esas versiones."
 
 msgid "the app has only ARM code (arm64-v8a), and ARM translation is off. Turn it on under ARM apps, restart Android and install it again."
 msgstr "solo tiene código ARM (arm64-v8a) y la traducción ARM está desactivada. Actívela en Aplicaciones ARM, reinicie Android y reinstale."
@@ -279,8 +279,8 @@ msgstr "Conectado a la red de este equipo como un dispositivo propio (red avanza
 msgid "Android is not running, so it has no network yet."
 msgstr "Android no se está ejecutando, así que todavía no tiene red."
 
-msgid "The DSA service does not report the network. Update DSA to see it."
-msgstr "El servicio de DSA no informa de la red. Actualice DSA para verla."
+msgid "The Pixel service does not report the network. Update Pixel to see it."
+msgstr "El servicio de Pixel no informa de la red. Actualice Pixel para verla."
 
 msgid "None"
 msgstr "Ninguno"
@@ -579,8 +579,8 @@ msgstr "Recopilando el diagnóstico. Tarda un minuto o más."
 msgid "Saved the diagnostics to {0}."
 msgstr "El diagnóstico se guardó en {0}."
 
-msgid "DSA Settings"
-msgstr "Configuración de DSA"
+msgid "Pixel Settings"
+msgstr "Configuración de Pixel"
 
 msgid "Not installed"
 msgstr "No instalada"
@@ -603,8 +603,8 @@ msgstr "{0} no llegó a Android. {1}"
 msgid "State"
 msgstr "Estado"
 
-msgid "Desktop Subsystem for Android™ runs Android in its own lightweight virtual machine and shows each app in its own window."
-msgstr "Desktop Subsystem for Android™ ejecuta Android en su propia máquina virtual ligera y muestra cada aplicación en su propia ventana."
+msgid "归若的Pixel For Windows™ runs Android in its own lightweight virtual machine and shows each app in its own window."
+msgstr "归若的Pixel For Windows™ ejecuta Android en su propia máquina virtual ligera y muestra cada aplicación en su propia ventana."
 
 msgid "Android"
 msgstr "Android"
@@ -642,11 +642,11 @@ msgstr "Los registros del gestor de ventanas y de las ventanas de aplicaciones, 
 msgid "Open the service's log folder (administrators)"
 msgstr "Abrir la carpeta de registros del servicio (administradores)"
 
-msgid "The logs of the DSA service and of Android itself."
-msgstr "Los registros del servicio de DSA y del propio Android."
+msgid "The logs of the Pixel service and of Android itself."
+msgstr "Los registros del servicio de Pixel y del propio Android."
 
-msgid "Ask the DSA service for the state again."
-msgstr "Volver a pedir el estado al servicio de DSA."
+msgid "Ask the Pixel service for the state again."
+msgstr "Volver a pedir el estado al servicio de Pixel."
 
 msgid "Something went wrong"
 msgstr "Algo salió mal"
@@ -750,14 +750,14 @@ msgstr "Nivel de parche de seguridad"
 msgid "Changing the Android version"
 msgstr "Cambiar la versión de Android"
 
-msgid "Every user of this computer runs the same Android version, so changing it needs an administrator.\nThe chosen version keeps getting security updates.\nWhen its support ends, DSA moves to the next version and keeps your apps."
-msgstr "Todos los usuarios de este equipo ejecutan la misma versión de Android, así que cambiarla requiere un administrador.\nLa versión elegida sigue recibiendo actualizaciones de seguridad.\nCuando termine su soporte, DSA pasa a la siguiente versión y conserva sus aplicaciones."
+msgid "Every user of this computer runs the same Android version, so changing it needs an administrator.\nThe chosen version keeps getting security updates.\nWhen its support ends, Pixel moves to the next version and keeps your apps."
+msgstr "Todos los usuarios de este equipo ejecutan la misma versión de Android, así que cambiarla requiere un administrador.\nLa versión elegida sigue recibiendo actualizaciones de seguridad.\nCuando termine su soporte, Pixel pasa a la siguiente versión y conserva sus aplicaciones."
 
 msgid "Version to use"
 msgstr "Versión que se usará"
 
-msgid "DSA supports the latest two Android versions. Some apps run on only one of them."
-msgstr "DSA admite las dos versiones más recientes de Android. Algunas aplicaciones solo funcionan en una de ellas."
+msgid "Pixel supports the latest two Android versions. Some apps run on only one of them."
+msgstr "Pixel admite las dos versiones más recientes de Android. Algunas aplicaciones solo funcionan en una de ellas."
 
 msgid "Change"
 msgstr "Cambiar"
@@ -777,26 +777,26 @@ msgstr "Android {0} se descarga y se usará la próxima vez que se inicie Androi
 msgid "Erase Android data to move to an older version?"
 msgstr "¿Borrar los datos de Android para pasar a una versión anterior?"
 
-msgid "Android {0} is older than the Android {1} that runs now. Android cannot read data a newer version wrote.\n\nMoving erases the Android data of every user of this computer:\n• every app they installed\n• the accounts they signed in to\n• the data of every app\n\nEach user's Android then starts as it was first installed. DSA's settings stay.\n\nThis cannot be undone."
-msgstr "Android {0} es anterior al Android {1} que se ejecuta ahora. Android no puede leer los datos que escribió una versión más reciente.\n\nEl cambio borra los datos de Android de todos los usuarios de este equipo:\n• todas las aplicaciones que instalaron\n• las cuentas en las que iniciaron sesión\n• los datos de todas las aplicaciones\n\nEl Android de cada usuario se inicia entonces como recién instalado. La configuración de DSA se conserva.\n\nEsta acción no se puede deshacer."
+msgid "Android {0} is older than the Android {1} that runs now. Android cannot read data a newer version wrote.\n\nMoving erases the Android data of every user of this computer:\n• every app they installed\n• the accounts they signed in to\n• the data of every app\n\nEach user's Android then starts as it was first installed. Pixel's settings stay.\n\nThis cannot be undone."
+msgstr "Android {0} es anterior al Android {1} que se ejecuta ahora. Android no puede leer los datos que escribió una versión más reciente.\n\nEl cambio borra los datos de Android de todos los usuarios de este equipo:\n• todas las aplicaciones que instalaron\n• las cuentas en las que iniciaron sesión\n• los datos de todas las aplicaciones\n\nEl Android de cada usuario se inicia entonces como recién instalado. La configuración de Pixel se conserva.\n\nEsta acción no se puede deshacer."
 
 msgid "Erase data and change"
 msgstr "Borrar datos y cambiar"
 
-msgid "New versions of DSA come through the system's package manager and software center, with the other updates.\nInstalling DSA added its signed package repository."
-msgstr "Las nuevas versiones de DSA llegan a través del gestor de paquetes y el centro de software del sistema, con las demás actualizaciones.\nAl instalar DSA se añadió su repositorio de paquetes firmado."
+msgid "New versions of Pixel come through the system's package manager and software center, with the other updates.\nInstalling Pixel added its signed package repository."
+msgstr "Las nuevas versiones de Pixel llegan a través del gestor de paquetes y el centro de software del sistema, con las demás actualizaciones.\nAl instalar Pixel se añadió su repositorio de paquetes firmado."
 
 msgid "Open software updates"
 msgstr "Abrir las actualizaciones de software"
 
-msgid "Shows the updates the system has for DSA and the other installed programs."
-msgstr "Muestra las actualizaciones que el sistema tiene para DSA y los demás programas instalados."
+msgid "Shows the updates the system has for Pixel and the other installed programs."
+msgstr "Muestra las actualizaciones que el sistema tiene para Pixel y los demás programas instalados."
 
 msgid "No software center was found"
 msgstr "No se encontró ningún centro de software"
 
-msgid "Update DSA with the system's package manager, such as apt or dnf."
-msgstr "Actualice DSA con el gestor de paquetes del sistema, como apt o dnf."
+msgid "Update Pixel with the system's package manager, such as apt or dnf."
+msgstr "Actualice Pixel con el gestor de paquetes del sistema, como apt o dnf."
 
 msgid "Android image"
 msgstr "Imagen de Android"
@@ -810,8 +810,8 @@ msgstr "La versión compatible más reciente (ahora Android {0})"
 msgid "Fixed to Android {0}: its security and image updates, never a newer Android on its own"
 msgstr "Fijado en Android {0}: recibe sus actualizaciones de seguridad y de imagen, nunca un Android más nuevo por sí solo"
 
-msgid "No Android update is waiting. DSA checks every day, and restarts Android into an update once no app window is open."
-msgstr "No hay actualizaciones de Android pendientes. DSA comprueba a diario y reinicia Android para actualizar cuando no hay ventanas abiertas."
+msgid "No Android update is waiting. Pixel checks every day, and restarts Android into an update once no app window is open."
+msgstr "No hay actualizaciones de Android pendientes. Pixel comprueba a diario y reinicia Android para actualizar cuando no hay ventanas abiertas."
 
 msgid "Android {0} is downloaded. Restart Android to use it now."
 msgstr "Android {0} está descargado. Reinicie Android para usarlo ahora."
@@ -828,8 +828,8 @@ msgstr "Android se reinicia con Android {0}.\n\nSus ventanas de aplicaciones se 
 msgid "Restart Android into updates by itself"
 msgstr "Reiniciar Android automáticamente para actualizar"
 
-msgid "On by default. With no app window open, Android restarts into a downloaded update at once.\nWith windows open, DSA asks first or waits until you close them.\nOff, an update is used the next time you start Android."
-msgstr "Activado de forma predeterminada. Sin ventanas abiertas, Android se reinicia al momento con una actualización descargada.\nCon ventanas abiertas, DSA pregunta antes o espera a que las cierre.\nDesactivado, la actualización se usa la próxima vez que inicie Android."
+msgid "On by default. With no app window open, Android restarts into a downloaded update at once.\nWith windows open, Pixel asks first or waits until you close them.\nOff, an update is used the next time you start Android."
+msgstr "Activado de forma predeterminada. Sin ventanas abiertas, Android se reinicia al momento con una actualización descargada.\nCon ventanas abiertas, Pixel pregunta antes o espera a que las cierre.\nDesactivado, la actualización se usa la próxima vez que inicie Android."
 
 msgid "Version it follows"
 msgstr "Versión que sigue"
@@ -852,8 +852,8 @@ msgstr "No informado"
 msgid "Get pre-release versions"
 msgstr "Obtener versiones preliminares"
 
-msgid "Also install versions that are still being finished. Every release before 1.0 is a pre-release.\nThe package manager then reads DSA's pre-release repository.\nTurning this off never moves DSA back: it waits for a stable release newer than the one installed."
-msgstr "Instalar también versiones que aún se están terminando. Todas las versiones anteriores a la 1.0 son preliminares.\nEl gestor de paquetes lee entonces el repositorio de versiones preliminares de DSA.\nDesactivarlo nunca hace volver atrás a DSA: espera a una versión estable más reciente que la instalada."
+msgid "Also install versions that are still being finished. Every release before 1.0 is a pre-release.\nThe package manager then reads Pixel's pre-release repository.\nTurning this off never moves Pixel back: it waits for a stable release newer than the one installed."
+msgstr "Instalar también versiones que aún se están terminando. Todas las versiones anteriores a la 1.0 son preliminares.\nEl gestor de paquetes lee entonces el repositorio de versiones preliminares de Pixel.\nDesactivarlo nunca hace volver atrás a Pixel: espera a una versión estable más reciente que la instalada."
 
 msgid "This installation does not follow a release channel."
 msgstr "Esta instalación no sigue ningún canal de publicación."
@@ -867,17 +867,17 @@ msgstr "Descargar actualizaciones de seguridad firmadas y nuevas versiones de An
 msgid "This installation does not offer image updates."
 msgstr "Esta instalación no ofrece actualizaciones de imagen."
 
-msgid "Desktop Subsystem for Android™"
-msgstr "Desktop Subsystem for Android™"
+msgid "归若的Pixel For Windows™"
+msgstr "归若的Pixel For Windows™"
 
-msgid "Thisisthepy"
-msgstr "Thisisthepy"
+msgid "Guiruo"
+msgstr "Guiruo"
 
-msgid "DSA Settings version"
-msgstr "Versión de Configuración de DSA"
+msgid "Pixel Settings version"
+msgstr "Versión de Configuración de Pixel"
 
-msgid "DSA service version"
-msgstr "Versión del servicio de DSA"
+msgid "Pixel service version"
+msgstr "Versión del servicio de Pixel"
 
 msgid "Android image version"
 msgstr "Versión de la imagen de Android"
@@ -888,14 +888,14 @@ msgstr "La imagen de Android que arranca el próximo inicio. Las actualizaciones
 msgid "Licences"
 msgstr "Licencias"
 
-msgid "DSA is licensed under the Apache License 2.0. Open the licences of every component it ships."
-msgstr "DSA se distribuye con la Apache License 2.0. Abra las licencias de todos los componentes que incluye."
+msgid "Pixel is licensed under the Apache License 2.0. Open the licences of every component it ships."
+msgstr "Pixel se distribuye con la Apache License 2.0. Abra las licencias de todos los componentes que incluye."
 
 msgid "Source code"
 msgstr "Código fuente"
 
-msgid "Desktop Subsystem for Android is an independent open source project.\nIt is not affiliated with, endorsed by or sponsored by Microsoft or Google."
-msgstr "Desktop Subsystem for Android es un proyecto independiente de código abierto.\nNo está afiliado a Microsoft ni a Google, ni cuenta con su respaldo o patrocinio."
+msgid "归若的Pixel For Windows is an independent open source project.\nIt is not affiliated with, endorsed by or sponsored by Microsoft or Google."
+msgstr "归若的Pixel For Windows es un proyecto independiente de código abierto.\nNo está afiliado a Microsoft ni a Google, ni cuenta con su respaldo o patrocinio."
 
 msgid "Android is a trademark of Google LLC."
 msgstr "Android es una marca comercial de Google LLC."
@@ -933,8 +933,8 @@ msgstr "Guardado. Reinicie Android para usarlo ahora."
 msgid "Reset the device identity?"
 msgstr "¿Restablecer la identidad del dispositivo?"
 
-msgid "Every value goes back to its default: this computer's, or DSA's own where the computer does not say.\n\nIt applies from the next start of Android."
-msgstr "Todos los valores vuelven a su valor predeterminado: el de este equipo, o el de DSA cuando el equipo no lo indica.\n\nSe aplica a partir del próximo inicio de Android."
+msgid "Every value goes back to its default: this computer's, or Pixel's own where the computer does not say.\n\nIt applies from the next start of Android."
+msgstr "Todos los valores vuelven a su valor predeterminado: el de este equipo, o el de Pixel cuando el equipo no lo indica.\n\nSe aplica a partir del próximo inicio de Android."
 
 msgid "Back to the defaults. Android uses them from its next start."
 msgstr "Valores predeterminados restablecidos. Android los usará a partir de su próximo inicio."
@@ -1050,8 +1050,8 @@ msgstr "Una carpeta que desmarque se retira de Android al instante."
 msgid "Android files"
 msgstr "Archivos de Android"
 
-msgid "Opens Android's shared storage in the file manager: the files Android apps saved, such as photos.\nAndroid starts if it is not running. DSA Files in the app grid does the same."
-msgstr "Abre en el gestor de archivos el almacenamiento compartido de Android: los archivos que guardaron sus aplicaciones, como fotos.\nAndroid se inicia si no se está ejecutando. DSA Files en la cuadrícula de aplicaciones hace lo mismo."
+msgid "Opens Android's shared storage in the file manager: the files Android apps saved, such as photos.\nAndroid starts if it is not running. Pixel Files in the app grid does the same."
+msgstr "Abre en el gestor de archivos el almacenamiento compartido de Android: los archivos que guardaron sus aplicaciones, como fotos.\nAndroid se inicia si no se está ejecutando. Pixel Files en la cuadrícula de aplicaciones hace lo mismo."
 
 msgid "Open web links in Android apps"
 msgstr "Abrir enlaces web en aplicaciones de Android"
@@ -1065,8 +1065,8 @@ msgstr "Aplicaciones ARM"
 msgid "Run apps built only for ARM"
 msgstr "Ejecutar aplicaciones creadas solo para ARM"
 
-msgid "Many Android apps have code only for ARM processors. They run here only through an ARM translator.\nAndroid uses its own open source translator, unless you install another (dsa arm-translation install) or Google's.\nOff, Android uses no translator at all. Changes apply from the next start of Android.\nOnly 64-bit ARM apps (arm64-v8a) can run."
-msgstr "Muchas aplicaciones de Android solo tienen código para procesadores ARM. Aquí solo se ejecutan mediante un traductor ARM.\nAndroid usa su propio traductor de código abierto, salvo que instale otro (dsa arm-translation install) o el de Google.\nDesactivado, Android no usa ningún traductor. Los cambios se aplican a partir del próximo inicio de Android.\nSolo se pueden ejecutar aplicaciones ARM de 64 bits (arm64-v8a)."
+msgid "Many Android apps have code only for ARM processors. They run here only through an ARM translator.\nAndroid uses its own open source translator, unless you install another (pixel arm-translation install) or Google's.\nOff, Android uses no translator at all. Changes apply from the next start of Android.\nOnly 64-bit ARM apps (arm64-v8a) can run."
+msgstr "Muchas aplicaciones de Android solo tienen código para procesadores ARM. Aquí solo se ejecutan mediante un traductor ARM.\nAndroid usa su propio traductor de código abierto, salvo que instale otro (pixel arm-translation install) o el de Google.\nDesactivado, Android no usa ningún traductor. Los cambios se aplican a partir del próximo inicio de Android.\nSolo se pueden ejecutar aplicaciones ARM de 64 bits (arm64-v8a)."
 
 msgid "Status"
 msgstr "Estado"
@@ -1137,20 +1137,20 @@ msgstr "Desactivado de forma predeterminada: un Android inactivo entra en reposo
 msgid "Diagnostics"
 msgstr "Diagnóstico"
 
-msgid "The traces make the DSA logs below grow, so turn them on only to report a problem.\nThey apply to every user of this computer, so changing them asks for an administrator's permission."
-msgstr "Los seguimientos hacen crecer los registros de DSA de abajo, así que actívelos solo para informar de un problema.\nSe aplican a todos los usuarios de este equipo, así que para cambiarlos se pide permiso de administrador."
+msgid "The traces make the Pixel logs below grow, so turn them on only to report a problem.\nThey apply to every user of this computer, so changing them asks for an administrator's permission."
+msgstr "Los seguimientos hacen crecer los registros de Pixel de abajo, así que actívelos solo para informar de un problema.\nSe aplican a todos los usuarios de este equipo, así que para cambiarlos se pide permiso de administrador."
 
 msgid "Input trace"
 msgstr "Seguimiento de entrada"
 
-msgid "Every DSA process records when each touch, click and key reaches it, to measure the delay to the picture.\nOff by default."
-msgstr "Cada proceso de DSA registra cuándo le llega cada toque, clic y tecla, para medir el retraso hasta la imagen.\nDesactivado de forma predeterminada."
+msgid "Every Pixel process records when each touch, click and key reaches it, to measure the delay to the picture.\nOff by default."
+msgstr "Cada proceso de Pixel registra cuándo le llega cada toque, clic y tecla, para medir el retraso hasta la imagen.\nDesactivado de forma predeterminada."
 
 msgid "Resize trace"
 msgstr "Seguimiento de cambio de tamaño"
 
-msgid "Every DSA process records each stage of each window resize, to find where it is slow or flickers.\nOff by default."
-msgstr "Cada proceso de DSA registra cada fase de cada cambio de tamaño de ventana, para encontrar dónde es lento o parpadea.\nDesactivado de forma predeterminada."
+msgid "Every Pixel process records each stage of each window resize, to find where it is slow or flickers.\nOff by default."
+msgstr "Cada proceso de Pixel registra cada fase de cada cambio de tamaño de ventana, para encontrar dónde es lento o parpadea.\nDesactivado de forma predeterminada."
 
 msgid "Logs"
 msgstr "Registros"
@@ -1161,17 +1161,17 @@ msgstr "Los registros de su gestor de ventanas y de las ventanas de aplicaciones
 msgid "Command line"
 msgstr "Línea de comandos"
 
-msgid "The dsa command"
-msgstr "El comando dsa"
+msgid "The pixel command"
+msgstr "El comando pixel"
 
-msgid "dsa status"
-msgstr "dsa status"
+msgid "pixel status"
+msgstr "pixel status"
 
-msgid "dsa settings"
-msgstr "dsa settings"
+msgid "pixel settings"
+msgstr "pixel settings"
 
-msgid "dsa memory"
-msgstr "dsa memory"
+msgid "pixel memory"
+msgstr "pixel memory"
 
 msgid "Everything on these pages is also available from a terminal."
 msgstr "Todo lo de estas páginas también está disponible desde una terminal."
@@ -1188,8 +1188,8 @@ msgstr "Borra todas las aplicaciones que instaló, sus cuentas y los datos de to
 msgid "Reset Android's data?"
 msgstr "¿Restablecer los datos de Android?"
 
-msgid "This erases from Android:\n• every app you installed\n• the accounts you signed in to\n• the data of every app\n\nAndroid stops now. Its next start is as it was first installed.\n\nThe Android image and DSA's settings stay.\n\nThis cannot be undone."
-msgstr "Esto borra de Android:\n• todas las aplicaciones que instaló\n• las cuentas en las que inició sesión\n• los datos de todas las aplicaciones\n\nAndroid se detiene ahora. Su próximo inicio será como recién instalado.\n\nLa imagen de Android y la configuración de DSA se conservan.\n\nEsta acción no se puede deshacer."
+msgid "This erases from Android:\n• every app you installed\n• the accounts you signed in to\n• the data of every app\n\nAndroid stops now. Its next start is as it was first installed.\n\nThe Android image and Pixel's settings stay.\n\nThis cannot be undone."
+msgstr "Esto borra de Android:\n• todas las aplicaciones que instaló\n• las cuentas en las que inició sesión\n• los datos de todas las aplicaciones\n\nAndroid se detiene ahora. Su próximo inicio será como recién instalado.\n\nLa imagen de Android y la configuración de Pixel se conservan.\n\nEsta acción no se puede deshacer."
 
 msgid "Android's data was reset"
 msgstr "Se restablecieron los datos de Android"
@@ -1224,8 +1224,8 @@ msgstr "Copiar"
 msgid "Google Play"
 msgstr "Google Play"
 
-msgid "Google Play services and the Play Store are not part of DSA.\nWhen you ask, DSA downloads LiteGapps Core, a public package of Google's apps, and installs it in your Android.\nWithout it, the rest of DSA works as before."
-msgstr "Los servicios de Google Play y Play Store no forman parte de DSA.\nSi lo pide, DSA descarga LiteGapps Core, un paquete público de aplicaciones de Google, y lo instala en su Android.\nSin él, el resto de DSA funciona igual que antes."
+msgid "Google Play services and the Play Store are not part of Pixel.\nWhen you ask, Pixel downloads LiteGapps Core, a public package of Google's apps, and installs it in your Android.\nWithout it, the rest of Pixel works as before."
+msgstr "Los servicios de Google Play y Play Store no forman parte de Pixel.\nSi lo pide, Pixel descarga LiteGapps Core, un paquete público de aplicaciones de Google, y lo instala en su Android.\nSin él, el resto de Pixel funciona igual que antes."
 
 msgid "LiteGapps {0} {1} for Android {2} ({3})"
 msgstr "LiteGapps {0} {1} para Android {2} ({3})"
@@ -1239,8 +1239,8 @@ msgstr "Quitado. Las aplicaciones de Google permanecen en Android hasta que se r
 msgid "Installed: {0}."
 msgstr "Instalado: {0}."
 
-msgid "{0} was installed by an older DSA and is no longer used, so Android starts without Google's apps. Install Google Play again."
-msgstr "{0} es de una versión anterior de DSA y ya no se usa, así que Android se inicia sin las aplicaciones de Google. Reinstale Google Play."
+msgid "{0} was installed by an older Pixel and is no longer used, so Android starts without Google's apps. Install Google Play again."
+msgstr "{0} es de una versión anterior de Pixel y ya no se usa, así que Android se inicia sin las aplicaciones de Google. Reinstale Google Play."
 
 msgid "Not installed."
 msgstr "No instalado."
@@ -1281,8 +1281,8 @@ msgstr "Condiciones de Google"
 msgid "Google's ARM translator"
 msgstr "Traductor ARM de Google"
 
-msgid "Installs the ARM translator from the Android emulator image Google offers for this Android version.\nDownloads about 2 GB from Google, under Google's Android SDK License, and keeps only the translator.\nNothing is downloaded until you agree. DSA does not include or pass on Google's translator.\nA package built from another translator, such as Digitalis, does the same job."
-msgstr "Instala el traductor ARM de la imagen del emulador de Android que Google ofrece para esta versión de Android.\nDescarga unos 2 GB de Google, bajo la Licencia del SDK de Android, y conserva solo el traductor.\nNo se descarga nada hasta que acepte. DSA no incluye ni redistribuye el traductor de Google.\nUn paquete creado con otro traductor, como Digitalis, hace lo mismo."
+msgid "Installs the ARM translator from the Android emulator image Google offers for this Android version.\nDownloads about 2 GB from Google, under Google's Android SDK License, and keeps only the translator.\nNothing is downloaded until you agree. Pixel does not include or pass on Google's translator.\nA package built from another translator, such as Digitalis, does the same job."
+msgstr "Instala el traductor ARM de la imagen del emulador de Android que Google ofrece para esta versión de Android.\nDescarga unos 2 GB de Google, bajo la Licencia del SDK de Android, y conserva solo el traductor.\nNo se descarga nada hasta que acepte. Pixel no incluye ni redistribuye el traductor de Google.\nUn paquete creado con otro traductor, como Digitalis, hace lo mismo."
 
 msgid "Get"
 msgstr "Obtener"
@@ -1299,8 +1299,8 @@ msgstr "¿Obtener el traductor ARM de Google?"
 msgid "Accept and download"
 msgstr "Aceptar y descargar"
 
-msgid "DSA downloads Google's Android emulator image for this Android version and takes out only its ARM translator.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nThe translator is Google's software. DSA does not ship or pass it on.\n\nThe translator works from the next start of Android."
-msgstr "DSA descarga la imagen del emulador de Android de Google para esta versión de Android y extrae solo su traductor ARM.\n\n• Origen: el repositorio del SDK de Google ({0})\n• Tamaño: unos 2 GB, que se eliminan después\n• Licencia: la Licencia del SDK de Android ({1}). Al descargar, acepta sus condiciones.\n\nEl traductor es software de Google. DSA no lo incluye ni lo redistribuye.\n\nEl traductor funciona a partir del próximo inicio de Android."
+msgid "Pixel downloads Google's Android emulator image for this Android version and takes out only its ARM translator.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nThe translator is Google's software. Pixel does not ship or pass it on.\n\nThe translator works from the next start of Android."
+msgstr "Pixel descarga la imagen del emulador de Android de Google para esta versión de Android y extrae solo su traductor ARM.\n\n• Origen: el repositorio del SDK de Google ({0})\n• Tamaño: unos 2 GB, que se eliminan después\n• Licencia: la Licencia del SDK de Android ({1}). Al descargar, acepta sus condiciones.\n\nEl traductor es software de Google. Pixel no lo incluye ni lo redistribuye.\n\nEl traductor funciona a partir del próximo inicio de Android."
 
 msgid "Downloading about 2 GB from Google and taking out the translator. It takes minutes."
 msgstr "Descargando unos 2 GB de Google y extrayendo el traductor. Tarda unos minutos."
@@ -1344,8 +1344,8 @@ msgstr "La traducción ARM no está activada. Actívela en Aplicaciones ARM y re
 msgid "This app has only ARM code, so it always runs as ARM."
 msgstr "Esta aplicación solo tiene código ARM, así que siempre se ejecuta como ARM."
 
-msgid "This version of DSA cannot say whether the app can run as ARM."
-msgstr "Esta versión de DSA no puede saber si la aplicación puede ejecutarse como ARM."
+msgid "This version of Pixel cannot say whether the app can run as ARM."
+msgstr "Esta versión de Pixel no puede saber si la aplicación puede ejecutarse como ARM."
 
 msgid "{0} runs as ARM now."
 msgstr "{0} se ejecuta ahora como ARM."
@@ -1383,8 +1383,8 @@ msgstr "No se reinstaló"
 msgid "Default: from this computer"
 msgstr "Predeterminado: de este equipo"
 
-msgid "Default: DSA's value"
-msgstr "Predeterminado: valor de DSA"
+msgid "Default: Pixel's value"
+msgstr "Predeterminado: valor de Pixel"
 
 msgid "This computer does not say; Android keeps its own."
 msgstr "Este equipo no lo indica; Android conserva el suyo."
@@ -1434,8 +1434,8 @@ msgstr "Comparte su ID de usuario con {0}, así que Android no puede distinguirl
 msgid "Root access is off for this computer. An administrator turns it on under Advanced."
 msgstr "El acceso root está desactivado en este equipo. Un administrador lo activa en Avanzado."
 
-msgid "This version of DSA cannot say how far the app may use root."
-msgstr "Esta versión de DSA no puede indicar hasta dónde puede usar root la aplicación."
+msgid "This version of Pixel cannot say how far the app may use root."
+msgstr "Esta versión de Pixel no puede indicar hasta dónde puede usar root la aplicación."
 
 msgid "The root level of {0} was not changed: {1}"
 msgstr "No se cambió el nivel root de {0}: {1}"
@@ -1533,47 +1533,47 @@ msgstr "Sistema (forzado) da a la aplicación la nueva escala sin reiniciarla, a
 msgid "System (recommended for this app)"
 msgstr "Sistema (recomendado para esta aplicación)"
 
-msgid "App: the app takes the new monitor's scale as soon as the window reaches it, and redraws at that scale, so text stays sharp.\nAn app that does not say it handles this is recreated with its state kept, so it may redraw briefly.\nSystem: DSA scales the window to the same physical size. Text can look a little blurry.\nAutomatic picks System for apps that break when their scale changes while they run, such as YouTube;\nfor any other app it picks App if the app says it handles this, and System if not.\nAutomatic and System never restart the app."
-msgstr "Aplicación: la aplicación adopta la escala del nuevo monitor al llegar la ventana y se redibuja a esa escala, así el texto queda nítido.\nUna aplicación que no indica que lo gestiona se vuelve a crear conservando su estado, así que puede redibujarse brevemente.\nSistema: DSA escala la ventana al mismo tamaño físico. El texto puede verse algo borroso.\nAutomático elige Sistema para las aplicaciones que fallan al cambiar de escala en ejecución, como YouTube;\npara cualquier otra elige Aplicación si indica que lo gestiona, y Sistema si no.\nAutomático y Sistema nunca reinician la aplicación."
+msgid "App: the app takes the new monitor's scale as soon as the window reaches it, and redraws at that scale, so text stays sharp.\nAn app that does not say it handles this is recreated with its state kept, so it may redraw briefly.\nSystem: Pixel scales the window to the same physical size. Text can look a little blurry.\nAutomatic picks System for apps that break when their scale changes while they run, such as YouTube;\nfor any other app it picks App if the app says it handles this, and System if not.\nAutomatic and System never restart the app."
+msgstr "Aplicación: la aplicación adopta la escala del nuevo monitor al llegar la ventana y se redibuja a esa escala, así el texto queda nítido.\nUna aplicación que no indica que lo gestiona se vuelve a crear conservando su estado, así que puede redibujarse brevemente.\nSistema: Pixel escala la ventana al mismo tamaño físico. El texto puede verse algo borroso.\nAutomático elige Sistema para las aplicaciones que fallan al cambiar de escala en ejecución, como YouTube;\npara cualquier otra elige Aplicación si indica que lo gestiona, y Sistema si no.\nAutomático y Sistema nunca reinician la aplicación."
 
 msgid "Getting the update ready"
 msgstr "Preparando la actualización"
 
-msgid "Downloading DSA {0}"
-msgstr "Descargando DSA {0}"
+msgid "Downloading Pixel {0}"
+msgstr "Descargando Pixel {0}"
 
-msgid "Stopping Android to install DSA {0}"
-msgstr "Deteniendo Android para instalar DSA {0}"
+msgid "Stopping Android to install Pixel {0}"
+msgstr "Deteniendo Android para instalar Pixel {0}"
 
-msgid "Installing DSA {0}"
-msgstr "Instalando DSA {0}"
+msgid "Installing Pixel {0}"
+msgstr "Instalando Pixel {0}"
 
-msgid "DSA is restarting to finish the update"
-msgstr "DSA se está reiniciando para terminar la actualización"
+msgid "Pixel is restarting to finish the update"
+msgstr "Pixel se está reiniciando para terminar la actualización"
 
-msgid "Do not close DSA or start Android apps until the update is done."
-msgstr "No cierre DSA ni inicie aplicaciones de Android hasta que termine la actualización."
+msgid "Do not close Pixel or start Android apps until the update is done."
+msgstr "No cierre Pixel ni inicie aplicaciones de Android hasta que termine la actualización."
 
 msgid "Updated to {0}"
 msgstr "Actualizado a {0}"
 
-msgid "DSA has not come back after the update to {0}. If it does not start soon, restart the computer."
-msgstr "DSA no ha vuelto después de actualizarse a {0}. Si no se inicia pronto, reinicie el equipo."
+msgid "Pixel has not come back after the update to {0}. If it does not start soon, restart the computer."
+msgstr "Pixel no ha vuelto después de actualizarse a {0}. Si no se inicia pronto, reinicie el equipo."
 
 msgid "Updating to {0} failed. The version before it is still installed."
 msgstr "No se pudo actualizar a {0}. La versión anterior sigue instalada."
 
-msgid "Updating DSA"
-msgstr "Actualizando DSA"
+msgid "Updating Pixel"
+msgstr "Actualizando Pixel"
 
-msgid "Update of DSA"
-msgstr "Actualización de DSA"
+msgid "Update of Pixel"
+msgstr "Actualización de Pixel"
 
 msgid "Backup"
 msgstr "Copia de seguridad"
 
-msgid "DSA keeps an encrypted backup of your Android apps' data in a folder of your home folder.\nThe apps and their data can come back after Android's data is reset, or on another computer.\nThe key that opens it is kept in your keyring."
-msgstr "DSA guarda una copia de seguridad cifrada de los datos de sus aplicaciones de Android en una carpeta de su carpeta personal.\nLas aplicaciones y sus datos pueden recuperarse tras restablecer los datos de Android, o en otro equipo.\nLa clave que la abre se guarda en su llavero."
+msgid "Pixel keeps an encrypted backup of your Android apps' data in a folder of your home folder.\nThe apps and their data can come back after Android's data is reset, or on another computer.\nThe key that opens it is kept in your keyring."
+msgstr "Pixel guarda una copia de seguridad cifrada de los datos de sus aplicaciones de Android en una carpeta de su carpeta personal.\nLas aplicaciones y sus datos pueden recuperarse tras restablecer los datos de Android, o en otro equipo.\nLa clave que la abre se guarda en su llavero."
 
 msgid "Folder"
 msgstr "Carpeta"
@@ -1695,8 +1695,8 @@ msgstr "No se usó la clave: {0}"
 msgid "Keeps an encrypted second copy of your Android apps' user data on this computer.\nIt can be restored after a data reset or on another computer. Off until you turn it on."
 msgstr "Guarda en este equipo una segunda copia cifrada de los datos de usuario de sus aplicaciones de Android.\nSe puede restaurar tras restablecer los datos o en otro equipo. Desactivado hasta que lo active."
 
-msgid "Earlier backups of {0} apps ({1}) are still kept in your DSA Backup folder."
-msgstr "Las copias anteriores de {0} aplicaciones ({1}) se conservan aún en su carpeta DSA Backup."
+msgid "Earlier backups of {0} apps ({1}) are still kept in your Pixel Backup folder."
+msgstr "Las copias anteriores de {0} aplicaciones ({1}) se conservan aún en su carpeta Pixel Backup."
 
 msgid "The backups of {0} apps ({1}) are still kept on this computer.\n\nDelete them and their key as well, or keep them for a later restore?"
 msgstr "Las copias de seguridad de {0} aplicaciones ({1}) se conservan aún en este equipo.\n\n¿Eliminarlas también junto con su clave, o conservarlas para restaurarlas más adelante?"
@@ -1716,8 +1716,8 @@ msgstr "Las claves de Android reciben su protección la primera vez que se inici
 msgid "Sealed by this computer's TPM.\nA copy of Android's disk cannot open the apps' keys or Android's encrypted storage anywhere else."
 msgstr "Sellado por el TPM de este equipo.\nUna copia del disco de Android no puede abrir las claves de las aplicaciones ni el almacenamiento cifrado de Android en otro lugar."
 
-msgid "Kept by your keyring only, because this computer has no TPM 2.0 that can be used.\nOnce one works, DSA seals the keys with it."
-msgstr "Solo lo guarda su llavero, porque este equipo no tiene un TPM 2.0 utilizable.\nCuando funcione uno, DSA sellará las claves con él."
+msgid "Kept by your keyring only, because this computer has no TPM 2.0 that can be used.\nOnce one works, Pixel seals the keys with it."
+msgstr "Solo lo guarda su llavero, porque este equipo no tiene un TPM 2.0 utilizable.\nCuando funcione uno, Pixel sellará las claves con él."
 
 msgid "Protected by {0}."
 msgstr "Protegido por {0}."
@@ -1782,8 +1782,8 @@ msgstr "Quitar Widevine"
 msgid "Removes the module and the device certificates it kept, from the next start of Android."
 msgstr "Quita el módulo y los certificados del dispositivo que guardó, a partir del próximo inicio de Android."
 
-msgid "Widevine is Google's software and follows Google's terms. DSA does not distribute it."
-msgstr "Widevine es software de Google y sigue sus condiciones. DSA no lo distribuye."
+msgid "Widevine is Google's software and follows Google's terms. Pixel does not distribute it."
+msgstr "Widevine es software de Google y sigue sus condiciones. Pixel no lo distribuye."
 
 msgid "Get Widevine from Google?"
 msgstr "¿Obtener Widevine de Google?"
@@ -1803,8 +1803,8 @@ msgstr "Imagen de Google {0} para Android {1} ({2})"
 msgid "Removed. Widevine stays in Android until it restarts."
 msgstr "Quitado. Widevine permanece en Android hasta que se reinicie."
 
-msgid "DSA downloads Google's Android emulator image for this Android version and takes out only its Widevine module, unchanged.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nWidevine is Google's software. DSA does not ship or pass it on.\n\nWidevine here is security level L3, so streaming services send standard definition (SD) at most.\n\nWidevine works from the next start of Android."
-msgstr "DSA descarga la imagen del emulador de Android de Google para esta versión de Android y extrae sin cambios solo su módulo Widevine.\n\n• Origen: el repositorio del SDK de Google ({0})\n• Tamaño: unos 2 GB, que se eliminan después\n• Licencia: la Licencia del SDK de Android ({1}). Al descargar, acepta sus condiciones.\n\nWidevine es software de Google. DSA no lo incluye ni lo redistribuye.\n\nAquí Widevine tiene el nivel de seguridad L3, así que los servicios de streaming envían como máximo definición estándar (SD).\n\nWidevine funciona a partir del próximo inicio de Android."
+msgid "Pixel downloads Google's Android emulator image for this Android version and takes out only its Widevine module, unchanged.\n\n• Source: Google's SDK repository ({0})\n• Size: about 2 GB, deleted afterwards\n• Licence: the Android SDK License ({1}). By downloading, you accept its terms.\n\nWidevine is Google's software. Pixel does not ship or pass it on.\n\nWidevine here is security level L3, so streaming services send standard definition (SD) at most.\n\nWidevine works from the next start of Android."
+msgstr "Pixel descarga la imagen del emulador de Android de Google para esta versión de Android y extrae sin cambios solo su módulo Widevine.\n\n• Origen: el repositorio del SDK de Google ({0})\n• Tamaño: unos 2 GB, que se eliminan después\n• Licencia: la Licencia del SDK de Android ({1}). Al descargar, acepta sus condiciones.\n\nWidevine es software de Google. Pixel no lo incluye ni lo redistribuye.\n\nAquí Widevine tiene el nivel de seguridad L3, así que los servicios de streaming envían como máximo definición estándar (SD).\n\nWidevine funciona a partir del próximo inicio de Android."
 
 msgid "Downloading about 2 GB from Google and taking out Widevine. It takes minutes."
 msgstr "Descargando unos 2 GB de Google y extrayendo Widevine. Tarda unos minutos."
@@ -1848,8 +1848,8 @@ msgstr "Android se detiene y vuelve a iniciarse.\n\nSus ventanas de aplicaciones
 msgid "Alternative stores"
 msgstr "Tiendas alternativas"
 
-msgid "DSA downloads a store from its official site, checks who signed it, and installs it like any other app. DSA does not ship these stores, and each name is a trademark of its owner. Installed stores appear in the app list like any other app, and you uninstall them there."
-msgstr "DSA descarga una tienda desde su sitio oficial, comprueba quién la firmó y la instala como cualquier otra app. DSA no incluye estas tiendas y cada nombre es una marca de su propietario. Las tiendas instaladas aparecen en la lista de apps como cualquier otra app, y se desinstalan desde allí."
+msgid "Pixel downloads a store from its official site, checks who signed it, and installs it like any other app. Pixel does not ship these stores, and each name is a trademark of its owner. Installed stores appear in the app list like any other app, and you uninstall them there."
+msgstr "Pixel descarga una tienda desde su sitio oficial, comprueba quién la firmó y la instala como cualquier otra app. Pixel no incluye estas tiendas y cada nombre es una marca de su propietario. Las tiendas instaladas aparecen en la lista de apps como cualquier otra app, y se desinstalan desde allí."
 
 msgid "Installed, version {0}"
 msgstr "Instalada, versión {0}"

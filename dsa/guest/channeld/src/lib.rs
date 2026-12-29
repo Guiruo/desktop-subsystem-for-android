@@ -82,11 +82,11 @@ use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dsa_protocol::auth::BootSecret;
-use dsa_protocol::control::envelope::Body;
-use dsa_protocol::control::{ClockAnswer, Envelope, GuestSleepReady, Hello, RejectReason};
-use dsa_protocol::handshake::{guest_connect, HandshakeError};
-use dsa_transport::{Connection, Connector, FrameSender, TransportError};
+use pixel_protocol::auth::BootSecret;
+use pixel_protocol::control::envelope::Body;
+use pixel_protocol::control::{ClockAnswer, Envelope, GuestSleepReady, Hello, RejectReason};
+use pixel_protocol::handshake::{guest_connect, HandshakeError};
+use pixel_transport::{Connection, Connector, FrameSender, TransportError};
 
 /// The guest's `CLOCK_MONOTONIC`, the clock the guest's trace lines carry as `mono`.
 #[cfg(any(target_os = "linux", target_os = "android"))]
@@ -129,11 +129,11 @@ pub fn guest_monotonic() -> Duration {
 pub fn clock_answer(frame: &[u8], guest_now: Duration) -> Option<Vec<u8>> {
     let Ok(Envelope {
         body: Some(Body::ClockProbe(probe)),
-    }) = dsa_protocol::decode(frame)
+    }) = pixel_protocol::decode(frame)
     else {
         return None;
     };
-    Some(dsa_protocol::encode(&Envelope {
+    Some(pixel_protocol::encode(&Envelope {
         body: Some(Body::ClockAnswer(ClockAnswer {
             host_sent_ns: probe.host_sent_ns,
             guest_mono_ns: guest_now.as_nanos() as u64,
@@ -162,7 +162,7 @@ pub fn sync_disks() {}
 pub fn sleep_answer(frame: &[u8], write: impl FnOnce()) -> Option<Vec<u8>> {
     let Ok(Envelope {
         body: Some(Body::HostSleep(sleep)),
-    }) = dsa_protocol::decode(frame)
+    }) = pixel_protocol::decode(frame)
     else {
         return None;
     };
@@ -170,7 +170,7 @@ pub fn sleep_answer(frame: &[u8], write: impl FnOnce()) -> Option<Vec<u8>> {
         return None;
     }
     write();
-    Some(dsa_protocol::encode(&Envelope {
+    Some(pixel_protocol::encode(&Envelope {
         body: Some(Body::GuestSleepReady(GuestSleepReady {})),
     }))
 }

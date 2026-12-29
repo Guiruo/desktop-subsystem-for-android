@@ -248,7 +248,7 @@ pub fn follow_in_background(
     stop: Arc<AtomicBool>,
 ) -> std::io::Result<thread::JoinHandle<()>> {
     thread::Builder::new()
-        .name("dsa-android-presence".into())
+        .name("pixel-android-presence".into())
         .spawn(move || {
             let mut client: Option<HostApiClient> = None;
             while !stop.load(Ordering::Relaxed) {

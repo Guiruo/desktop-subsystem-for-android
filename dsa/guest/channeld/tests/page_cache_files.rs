@@ -3,9 +3,9 @@
 
 use std::collections::HashMap;
 
-use dsa_guest_channeld::loop_devices::LoopDevice;
-use dsa_guest_channeld::memory_report::{report, Sources};
-use dsa_guest_channeld::page_cache_files::{
+use pixel_guest_channeld::loop_devices::LoopDevice;
+use pixel_guest_channeld::memory_report::{report, Sources};
+use pixel_guest_channeld::page_cache_files::{
     encode, owner, parse, report_lines, walk_mounts, FileCache, LoopCache, Walk, WalkStats, MODE,
     PROGRAM,
 };

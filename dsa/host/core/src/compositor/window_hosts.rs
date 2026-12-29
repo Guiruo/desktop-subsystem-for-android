@@ -15,13 +15,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::{Duration, Instant};
 
-use dsa_protocol::window_host::types::{
+use pixel_protocol::window_host::types::{
     envelope::Body, Attach, Attached, CloseWindow, Envelope, Role, SetSize, SetTitle, ShowWindow,
 };
-use dsa_protocol::window_host::{
+use pixel_protocol::window_host::{
     decode, local_hello, send, window_host_connect, window_manager_accept,
 };
-use dsa_transport::Connection;
+use pixel_transport::Connection;
 
 use super::caption::{CaptionBand, CaptionTone};
 use super::task_windows::WindowChange;
@@ -283,7 +283,7 @@ pub enum MenuAction {
     AspectRatio,
     /// Open Android's setting of whether the app opens the links it supports.
     OpenByDefault,
-    /// Open the app's page in DSA's settings.
+    /// Open the app's page in Pixel's settings.
     AppInfo,
 }
 
@@ -292,7 +292,7 @@ pub enum MenuAction {
 pub enum MenuWork {
     /// Ask the guest for this.
     Request(TaskRequest),
-    /// Open DSA's settings on the page of the app `package`.
+    /// Open Pixel's settings on the page of the app `package`.
     AppPage { package: String },
 }
 
@@ -1107,7 +1107,7 @@ pub fn to_wire(message: &ToHost) -> Body {
         } => {
             let (max_width, max_height) = max.unwrap_or((0, 0));
             let (min_width, min_height) = min.unwrap_or((0, 0));
-            Body::TaskSize(dsa_protocol::window_host::types::TaskSize {
+            Body::TaskSize(pixel_protocol::window_host::types::TaskSize {
                 task_id,
                 width,
                 height,
@@ -1120,7 +1120,7 @@ pub fn to_wire(message: &ToHost) -> Body {
             })
         }
         ToHost::ImeCursor { task_id, cursor } => {
-            Body::ImeCursor(dsa_protocol::window_host::types::ImeCursor {
+            Body::ImeCursor(pixel_protocol::window_host::types::ImeCursor {
                 task_id,
                 left: cursor.left,
                 top: cursor.top,
@@ -1132,7 +1132,7 @@ pub fn to_wire(message: &ToHost) -> Body {
             let (composition_start, composition_end) = editor
                 .composition
                 .unwrap_or((editor.selection.1, editor.selection.1));
-            Body::ImeEditor(dsa_protocol::window_host::types::ImeEditor {
+            Body::ImeEditor(pixel_protocol::window_host::types::ImeEditor {
                 task_id,
                 kind: editor.kind.number(),
                 text: editor.text,
@@ -1144,7 +1144,7 @@ pub fn to_wire(message: &ToHost) -> Body {
             })
         }
         ToHost::CaptionTone { task_id, tone } => {
-            use dsa_protocol::window_host::types::{CaptionTone as WireTone, SetCaptionTone};
+            use pixel_protocol::window_host::types::{CaptionTone as WireTone, SetCaptionTone};
             let tone = match tone {
                 Some(CaptionTone::DarkGlyphs) => WireTone::DarkGlyphs,
                 Some(CaptionTone::LightGlyphs) => WireTone::LightGlyphs,
@@ -1160,7 +1160,7 @@ pub fn to_wire(message: &ToHost) -> Body {
             mode,
             resizable,
         } => {
-            use dsa_protocol::window_host::types::{SetWindowMode, WindowMode as WireMode};
+            use pixel_protocol::window_host::types::{SetWindowMode, WindowMode as WireMode};
             let mode = match mode {
                 WindowMode::Normal => WireMode::Normal,
                 WindowMode::Fullscreen => WireMode::Fullscreen,
@@ -1179,7 +1179,7 @@ pub fn to_wire(message: &ToHost) -> Body {
             interactive,
             below,
         } => {
-            use dsa_protocol::window_host::types::{ClientRect, SetCaptionMode};
+            use pixel_protocol::window_host::types::{ClientRect, SetCaptionMode};
             Body::SetCaptionMode(SetCaptionMode {
                 task_id,
                 below,
@@ -1196,12 +1196,12 @@ pub fn to_wire(message: &ToHost) -> Body {
             })
         }
         ToHost::CaptionBack { task_id, back } => {
-            Body::SetCaptionBack(dsa_protocol::window_host::types::SetCaptionBack { task_id, back })
+            Body::SetCaptionBack(pixel_protocol::window_host::types::SetCaptionBack { task_id, back })
         }
         ToHost::ShownTask {
             task_id,
             shown_task_id,
-        } => Body::SetShownTask(dsa_protocol::window_host::types::SetShownTask {
+        } => Body::SetShownTask(pixel_protocol::window_host::types::SetShownTask {
             task_id,
             shown_task_id,
         }),
@@ -1212,7 +1212,7 @@ pub fn to_wire(message: &ToHost) -> Body {
             display: (display_width, display_height),
             focusable,
             touchable,
-        } => Body::SetOverlay(dsa_protocol::window_host::types::SetOverlay {
+        } => Body::SetOverlay(pixel_protocol::window_host::types::SetOverlay {
             task_id,
             left,
             top,
@@ -1222,18 +1222,18 @@ pub fn to_wire(message: &ToHost) -> Body {
             touchable,
         }),
         ToHost::AppMenu { new_window } => {
-            Body::AppMenu(dsa_protocol::window_host::types::AppMenu { new_window })
+            Body::AppMenu(pixel_protocol::window_host::types::AppMenu { new_window })
         }
         ToHost::AppIcon {
             icon_png,
             caption_icon_png,
-        } => Body::AppIcon(dsa_protocol::window_host::types::AppIcon {
+        } => Body::AppIcon(pixel_protocol::window_host::types::AppIcon {
             icon_png,
             caption_icon_png,
         }),
         ToHost::AppMedia { media } => {
             let buttons = media.unwrap_or_default();
-            Body::AppMedia(dsa_protocol::window_host::types::AppMedia {
+            Body::AppMedia(pixel_protocol::window_host::types::AppMedia {
                 active: media.is_some(),
                 playing: buttons.playing,
                 can_previous: buttons.previous,
@@ -1304,7 +1304,7 @@ pub fn to_host_from_wire(body: &Body) -> Option<ToHost> {
             .ok()?,
         },
         Body::SetCaptionTone(set) => {
-            use dsa_protocol::window_host::types::CaptionTone as WireTone;
+            use pixel_protocol::window_host::types::CaptionTone as WireTone;
             ToHost::CaptionTone {
                 task_id: set.task_id,
                 // An unspecified tone, or one this build does not know, says nothing: the
@@ -1317,7 +1317,7 @@ pub fn to_host_from_wire(body: &Body) -> Option<ToHost> {
             }
         }
         Body::SetWindowMode(set) => {
-            use dsa_protocol::window_host::types::WindowMode as WireMode;
+            use pixel_protocol::window_host::types::WindowMode as WireMode;
             ToHost::Mode {
                 task_id: set.task_id,
                 // A mode this build does not know reads as an ordinary window.
@@ -1390,7 +1390,7 @@ pub fn to_host_from_wire(body: &Body) -> Option<ToHost> {
 
 /// The frame body that carries `report`.
 pub fn report_to_wire(report: &FromHost) -> Body {
-    use dsa_protocol::window_host::types::{
+    use pixel_protocol::window_host::types::{
         WindowClosed, WindowDpi, WindowDragging, WindowFocus, WindowResized, WindowShown,
     };
     match *report {
@@ -1411,7 +1411,7 @@ pub fn report_to_wire(report: &FromHost) -> Body {
         }
         FromHost::Shown { task_id, shown } => Body::WindowShown(WindowShown { task_id, shown }),
         FromHost::Caption { task_id, band } => {
-            Body::WindowCaption(dsa_protocol::window_host::types::WindowCaption {
+            Body::WindowCaption(pixel_protocol::window_host::types::WindowCaption {
                 task_id,
                 height: band.height,
                 start_width: band.start_width,
@@ -1419,7 +1419,7 @@ pub fn report_to_wire(report: &FromHost) -> Body {
             })
         }
         FromHost::MenuChosen { task_id, action } => {
-            use dsa_protocol::window_host::types::{MenuAction as WireAction, MenuChosen};
+            use pixel_protocol::window_host::types::{MenuAction as WireAction, MenuChosen};
             let action = match action {
                 MenuAction::NewWindow => WireAction::NewWindow,
                 MenuAction::AspectRatio => WireAction::AspectRatio,
@@ -1432,7 +1432,7 @@ pub fn report_to_wire(report: &FromHost) -> Body {
             })
         }
         FromHost::MediaButton { task_id, button } => {
-            use dsa_protocol::window_host::types::{MediaButton as WireButton, MediaButtonPressed};
+            use pixel_protocol::window_host::types::{MediaButton as WireButton, MediaButtonPressed};
             let button = match button {
                 MediaButton::Previous => WireButton::Previous,
                 MediaButton::Play => WireButton::Play,
@@ -1483,7 +1483,7 @@ pub fn report_from_wire(body: &Body) -> Option<FromHost> {
             },
         },
         Body::MenuChosen(ref chosen) => {
-            use dsa_protocol::window_host::types::MenuAction as WireAction;
+            use pixel_protocol::window_host::types::MenuAction as WireAction;
             FromHost::MenuChosen {
                 task_id: chosen.task_id,
                 // An item this build does not know is no choice at all.
@@ -1497,7 +1497,7 @@ pub fn report_from_wire(body: &Body) -> Option<FromHost> {
             }
         }
         Body::MediaButtonPressed(ref pressed) => {
-            use dsa_protocol::window_host::types::MediaButton as WireButton;
+            use pixel_protocol::window_host::types::MediaButton as WireButton;
             FromHost::MediaButton {
                 task_id: pressed.task_id,
                 // A button this build does not know is no press at all.
@@ -1970,7 +1970,7 @@ mod tests {
 
     #[test]
     fn fr22_a_menu_item_this_build_does_not_know_is_no_choice() {
-        use dsa_protocol::window_host::types::MenuChosen;
+        use pixel_protocol::window_host::types::MenuChosen;
         assert_eq!(
             report_from_wire(&Body::MenuChosen(MenuChosen {
                 task_id: 1,
@@ -2244,7 +2244,7 @@ mod tests {
 
     #[test]
     fn fr3_a_window_host_attaches_after_the_handshake() {
-        use dsa_transport::{memory, Connector, Listener};
+        use pixel_transport::{memory, Connector, Listener};
         let (mut listener, mut connector) = memory::pair();
         let mut host_end = connector.connect(Duration::from_secs(5)).unwrap();
         let mut manager_end = listener.accept(Duration::from_secs(5)).unwrap();
@@ -2393,7 +2393,7 @@ mod tests {
 
     #[test]
     fn fr7_an_empty_icon_on_the_wire_is_not_shown() {
-        let empty = Body::AppIcon(dsa_protocol::window_host::types::AppIcon {
+        let empty = Body::AppIcon(pixel_protocol::window_host::types::AppIcon {
             icon_png: Vec::new(),
             caption_icon_png: vec![1],
         });
@@ -2515,7 +2515,7 @@ mod tests {
         }
         // A button this build does not know is no press.
         let unknown =
-            Body::MediaButtonPressed(dsa_protocol::window_host::types::MediaButtonPressed {
+            Body::MediaButtonPressed(pixel_protocol::window_host::types::MediaButtonPressed {
                 task_id: 4,
                 button: 99,
             });

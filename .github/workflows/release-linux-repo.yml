@@ -1,4 +1,4 @@
-# Publishes DSA's Linux package repositories on GitHub Pages: the apt repository and the
+# Publishes Pixel's Linux package repositories on GitHub Pages: the apt repository and the
 # dnf and zypper repositories that the .deb and the .rpm register when they are installed.
 #
 # A Pages deployment replaces the whole site, so the repositories are built by
@@ -16,8 +16,8 @@
 # on main or develop: "Site release" refuses any other branch or a tag before it builds. The
 # packages must be built with --repo-key set to the public half of the same key. It needs
 # these repository secrets:
-#   DSA_REPO_GPG_KEY          the ASCII-armored secret GPG key that signs the repositories
-#   DSA_REPO_GPG_PASSPHRASE   its passphrase, if it has one
+#   PIXEL_REPO_GPG_KEY          the ASCII-armored secret GPG key that signs the repositories
+#   PIXEL_REPO_GPG_PASSPHRASE   its passphrase, if it has one
 # Pages must be set to deploy from GitHub Actions.
 
 name: Linux repository release
@@ -44,5 +44,5 @@ jobs:
       id-token: write
     uses: ./.github/workflows/release-site.yml
     secrets:
-      DSA_REPO_GPG_KEY: ${{ secrets.DSA_REPO_GPG_KEY }}
-      DSA_REPO_GPG_PASSPHRASE: ${{ secrets.DSA_REPO_GPG_PASSPHRASE }}
+      PIXEL_REPO_GPG_KEY: ${{ secrets.PIXEL_REPO_GPG_KEY }}
+      PIXEL_REPO_GPG_PASSPHRASE: ${{ secrets.PIXEL_REPO_GPG_PASSPHRASE }}

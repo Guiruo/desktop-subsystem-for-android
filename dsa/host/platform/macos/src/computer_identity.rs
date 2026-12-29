@@ -6,7 +6,7 @@
 //!
 //! Read at every start of Android, so a renamed Mac is followed from the next start.
 
-use dsa_host_core::computer_identity::ComputerInfo;
+use pixel_host_core::computer_identity::ComputerInfo;
 
 /// What this Mac says it is now.
 pub fn read() -> ComputerInfo {

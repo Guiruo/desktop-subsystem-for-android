@@ -11,15 +11,15 @@
 //! as it is shows an idle guest two or three times bigger than it costs. Every process figure
 //! here is what it costs: what is resident, plus its share of zram at the compression ratio
 //! zram measures ([`MemoryShare`]). Google Play services, which the user chose to install, is
-//! counted on a line of its own, so its cost is not taken for DSA's.
+//! counted on a line of its own, so its cost is not taken for Pixel's.
 
 use std::collections::BTreeSet;
 use std::fmt;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use dsa_protocol::control;
-use dsa_protocol::host_api::types;
+use pixel_protocol::control;
+use pixel_protocol::host_api::types;
 
 use crate::host_api::UserAndroids;
 use crate::image_files::GuestArch;
@@ -187,12 +187,12 @@ pub enum HostRole {
     /// The VM's memory: on Windows, its vmmem process.
     Vm,
     WindowManager,
-    /// The graphics renderer process (`dsa-gfx`), which holds the guest's GPU resources.
+    /// The graphics renderer process (`pixel-gfx`), which holds the guest's GPU resources.
     Renderer,
     AppWindow,
-    /// The settings app (`DsaSettings.exe` on Windows), while it is open.
+    /// The settings app (`PixelSettings.exe` on Windows), while it is open.
     Settings,
-    /// The service that runs the VM (`dsa-hostd`), shared by every user of the machine.
+    /// The service that runs the VM (`pixel-hostd`), shared by every user of the machine.
     Service,
 }
 
@@ -343,7 +343,7 @@ impl GuestMemory {
     /// A report from an agent that does not send the total swapped out counts the largest
     /// processes' instead, which is less than all.
     ///
-    /// The agent of DSA 0.2.2 and before sent each process's count of every page it had swapped out,
+    /// The agent of Pixel 0.2.2 and before sent each process's count of every page it had swapped out,
     /// shared pages whole, instead of its swapped-out PSS. That count was larger than the PSS
     /// for most processes, so a total of it exceeded the total PSS, and every total read
     /// "0 resident". Such a total is not used: the largest processes' parts, each no more
@@ -661,7 +661,7 @@ impl MemorySnapshot {
     }
 }
 
-/// What `dsa memory` says of free page reporting: how much of the guest's free memory the host
+/// What `pixel memory` says of free page reporting: how much of the guest's free memory the host
 /// has back, how much it has not, how much went back since boot and how fast lately, and how
 /// much the host took back in with a neighbour and was reported again.
 pub fn page_reporting_line(g: &GuestMemory) -> String {
@@ -691,7 +691,7 @@ pub(crate) fn mib(kb: u64) -> u64 {
     (kb + 512) / 1024
 }
 
-/// A share in MiB as the log and `dsa memory` write it: what it costs, then its resident and
+/// A share in MiB as the log and `pixel memory` write it: what it costs, then its resident and
 /// compressed parts, `?` for a compressed size zram could not measure.
 fn share_mib(share: &MemoryShare) -> String {
     format!(
@@ -705,7 +705,7 @@ fn share_mib(share: &MemoryShare) -> String {
 }
 
 impl fmt::Display for MemorySnapshot {
-    /// The report `dsa memory` prints: the summary, then the host processes and the guest's
+    /// The report `pixel memory` prints: the summary, then the host processes and the guest's
     /// details.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         writeln!(f, "Host: {} MiB in all", mib(self.host_total_kb()))?;
@@ -911,7 +911,7 @@ impl fmt::Display for MemorySnapshot {
     }
 }
 
-/// The snapshot as one JSON object, as `dsa memory --json` prints it and the memory snapshot
+/// The snapshot as one JSON object, as `pixel memory --json` prints it and the memory snapshot
 /// archive carries it. Sizes in KiB.
 pub fn snapshot_json(memory: &MemorySnapshot) -> serde_json::Value {
     use serde_json::json;
@@ -1276,11 +1276,11 @@ pub const GUEST_COMPACTION_CMDLINE: &str = "androidboot.dsa.memory_compaction=on
 /// With a fault cluster above 0 (Hyper-V's 64 KiB with small backing pages), the guest's
 /// kernel takes the reported mark off the free pages that share a cluster with a reported
 /// page it hands out, so they are reported again (`page_reporting.fault_cluster_order`, a
-/// parameter of DSA's kernel). Without it the host backs them again with their neighbour and
+/// parameter of Pixel's kernel). Without it the host backs them again with their neighbour and
 /// the guest never offers them a second time.
 ///
 /// Every pass waits [`PAGE_REPORTING_DELAY_MS`] (`page_reporting.delay_ms`, a parameter of
-/// DSA's kernel) after the free that asked for it.
+/// Pixel's kernel) after the free that asked for it.
 pub fn page_reporting_cmdline(order: u8, fault_cluster_order: u8) -> String {
     let mut words = format!("page_reporting.page_reporting_order={order}");
     if fault_cluster_order > 0 {

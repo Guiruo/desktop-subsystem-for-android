@@ -25,7 +25,7 @@ use windows::Win32::System::Com::SAFEARRAY;
 use windows::Win32::System::Variant::VARIANT;
 use windows::Win32::UI::Accessibility::*;
 
-use dsa_host_core::ui_language::UiLanguage;
+use pixel_host_core::ui_language::UiLanguage;
 
 use super::{Control, DialogLayout, DialogState, DialogText};
 

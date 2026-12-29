@@ -2,9 +2,9 @@
 //! with Direct2D on the splash background of the user's theme, until the app's own window
 //! opens; then it fades out over it.
 //!
-//! What each frame shows, and when one is due, is `dsa_host_core::compositor::boot_animation`,
+//! What each frame shows, and when one is due, is `pixel_host_core::compositor::boot_animation`,
 //! which every host shares; the fade and the window's size are
-//! `dsa_host_core::compositor::boot_splash`. This only draws core's commands: one window of the
+//! `pixel_host_core::compositor::boot_splash`. This only draws core's commands: one window of the
 //! app's name and icon (so the taskbar shows the app), whose client area is a child window
 //! named with what the window used to say ("Starting Android..."), so a screen reader still
 //! reads it although nothing of it is written on the screen. A frame timer runs only while the
@@ -18,8 +18,8 @@ use std::sync::atomic::{AtomicIsize, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use dsa_host_core::compositor::boot_animation::{self, BootAnimation, Frame, FrameStats};
-use dsa_host_core::compositor::boot_splash;
+use pixel_host_core::compositor::boot_animation::{self, BootAnimation, Frame, FrameStats};
+use pixel_host_core::compositor::boot_splash;
 use windows_sys::Win32::Foundation::{
     GetLastError, ERROR_CLASS_ALREADY_EXISTS, HWND, LPARAM, LRESULT, RECT, WPARAM,
 };
@@ -40,10 +40,10 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 use crate::compositor::log::{note, CompositorLogger};
 
 /// The class of the window shown while the app is being opened.
-const STARTING_CLASS: &str = "DsaStartingApp";
+const STARTING_CLASS: &str = "PixelStartingApp";
 
 /// The class of its client area, which draws the animation and carries the accessible name.
-const SPLASH_CLASS: &str = "DsaStartingSplash";
+const SPLASH_CLASS: &str = "PixelStartingSplash";
 
 /// The program's own icon: the app's, in an app's copy of the window host.
 const ICON_ID: usize = 1;
@@ -507,7 +507,7 @@ unsafe fn draw_frame(dc: HDC, state: &mut State) {
         None => Frame {
             size: state.view,
             dpi: state.dpi,
-            background: rgb(dsa_host_core::compositor::splash::background(state.dark)),
+            background: rgb(pixel_host_core::compositor::splash::background(state.dark)),
             commands: Vec::new(),
         },
     };

@@ -1,8 +1,8 @@
 //! What a task window shows before its app's first frame: the app's icon centred on the
 //! splash background of the user's theme. The guest's own splash screen, in the app's colours,
-//! replaces it with the first frame. The drawing itself is `dsa_host_core::compositor::splash`.
+//! replaces it with the first frame. The drawing itself is `pixel_host_core::compositor::splash`.
 
-use dsa_host_core::compositor::{caption, splash};
+use pixel_host_core::compositor::{caption, splash};
 use windows_sys::Win32::Graphics::Gdi::{
     DeleteObject, GetDC, GetDIBits, ReleaseDC, BITMAPINFO, BITMAPINFOHEADER, DIB_RGB_COLORS,
 };
@@ -16,7 +16,7 @@ use windows_sys::Win32::System::LibraryLoader::{
 };
 
 use crate::compositor::present::SplashImage;
-use dsa_exe_resources::{CAPTION_ICON_ID, RT_RCDATA, SPLASH_ICON_ID};
+use pixel_exe_resources::{CAPTION_ICON_ID, RT_RCDATA, SPLASH_ICON_ID};
 
 /// The size the program's icon is read at when it carries no larger image of it.
 const ICON_EDGE: u32 = 256;
