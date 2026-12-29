@@ -34,8 +34,8 @@ permissions:
   contents: read
 
 env:
-  VERSION: 1.7.71-fork
-  PACKAGE_VERSION: 1.7.71
+  VERSION: 1.7.72-fork
+  PACKAGE_VERSION: 1.7.72
 
 jobs:
   winui:

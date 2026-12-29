@@ -13,7 +13,12 @@ namespace Pixel.Setup
         /// (and only when) screens are shown, so a quiet installation, which the service
         /// runs as SYSTEM with no desktop, never touches XAML.
         /// </summary>
-        [STAThread]
+        // MTA, not STA: mbanative initializes COM as multi-threaded when it
+        // connects to Burn's pipe, and an STA main thread makes that fail with
+        // RPC_E_CHANGED_MODE (0x80010106) before any window appears -- Burn
+        // then reports only 0x80070080. The WinUI screens run on their own
+        // STA thread instead (see SetupApplication.Run).
+        [MTAThread]
         private static int Main()
         {
             // A BA that dies before connecting Burn's pipe leaves no window and

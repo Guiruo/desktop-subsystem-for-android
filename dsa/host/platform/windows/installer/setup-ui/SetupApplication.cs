@@ -125,27 +125,28 @@ namespace Pixel.Setup
             {
                 if (showWindow)
                 {
-                    Application.Start(p =>
+                    // WinUI needs an STA thread, but this thread is the Burn
+                    // engine's MTA thread (see Program.Main), so the screens
+                    // get a dedicated STA thread and this one waits for it.
+                    Exception uiFailure = null;
+                    var uiThread = new Thread(() =>
                     {
-                        this.dispatcherQueue = DispatcherQueue.GetForCurrentThread();
-                        SynchronizationContext.SetSynchronizationContext(
-                            new DispatcherQueueSynchronizationContext(this.dispatcherQueue));
-                        var app = new App(this);
                         try
                         {
-                            this.window = new MainWindow(this);
-                            this.window.Closed += (sender, e) => Application.Current.Exit();
-                            this.window.Activate();
-                            this.parentWindow = this.window.Handle;
+                            this.RunScreens();
                         }
                         catch (Exception e)
                         {
-                            this.OnUiFault(e);
-                            return;
+                            uiFailure = e;
                         }
-
-                        this.engine.Detect(this.parentWindow);
                     });
+                    uiThread.SetApartmentState(ApartmentState.STA);
+                    uiThread.Start();
+                    uiThread.Join();
+                    if (uiFailure != null)
+                    {
+                        throw uiFailure;
+                    }
                 }
                 else
                 {
@@ -159,6 +160,7 @@ namespace Pixel.Setup
             catch (Exception e)
             {
                 this.Log("failed: " + e);
+                Program.Log("failed: " + e);
                 this.result = HresultInstallFailure;
             }
 
@@ -175,6 +177,32 @@ namespace Pixel.Setup
 
             this.pump?.Dispose();
             this.engine.Quit(exitCode);
+        }
+
+        /// <summary>The WinUI screens, on their own STA thread.</summary>
+        private void RunScreens()
+        {
+            Application.Start(p =>
+            {
+                this.dispatcherQueue = DispatcherQueue.GetForCurrentThread();
+                SynchronizationContext.SetSynchronizationContext(
+                    new DispatcherQueueSynchronizationContext(this.dispatcherQueue));
+                var app = new App(this);
+                try
+                {
+                    this.window = new MainWindow(this);
+                    this.window.Closed += (sender, e) => Application.Current.Exit();
+                    this.window.Activate();
+                    this.parentWindow = this.window.Handle;
+                }
+                catch (Exception e)
+                {
+                    this.OnUiFault(e);
+                    return;
+                }
+
+                this.engine.Detect(this.parentWindow);
+            });
         }
 
         /// <summary>A fault in the window must not leave the engine waiting forever.</summary>
