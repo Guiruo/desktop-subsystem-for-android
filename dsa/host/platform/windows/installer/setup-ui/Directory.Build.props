@@ -1,8 +1,10 @@
 <Project>
   <!-- Build outputs go to dsa\target\setup-ui, beside the other build outputs, not into
-       this folder. (The intermediate folder must be set before the SDK is imported.) -->
+       this folder. (The intermediate folder must be set before the SDK is imported.)
+       NormalizePath collapses the ..\ segments, as in the settings props: the WinUI
+       XamlCompiler interop is handed these paths verbatim. -->
   <PropertyGroup>
-    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)..\..\..\..\..\target\setup-ui\obj\</BaseIntermediateOutputPath>
-    <BaseOutputPath>$(MSBuildThisFileDirectory)..\..\..\..\..\target\setup-ui\bin\</BaseOutputPath>
+    <BaseIntermediateOutputPath>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..\..\..\..\..\target\setup-ui\obj'))\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..\..\..\..\..\target\setup-ui\bin'))\</BaseOutputPath>
   </PropertyGroup>
 </Project>

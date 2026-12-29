@@ -820,13 +820,16 @@ jobs:
       - name: Run the view model tests
         run: dotnet test PixelSettings.Core.Tests/PixelSettings.Core.Tests.csproj -c Release
 
-      # The WPF app itself, as the installer publishes it.
+      # The WinUI app itself, as the installer publishes it. Platform must match
+      # the runtime (the projects build x64/arm64 only, never AnyCPU), and the
+      # repo-root global.json keeps this on the .NET 8 SDK setup-dotnet installed
+      # instead of the runner's newest preinstalled one.
       - name: Build the app
-        run: dotnet publish PixelSettings/PixelSettings.csproj -c Release -r ${{ matrix.rid }} -o ../../../../target/settings-app
+        run: dotnet publish PixelSettings/PixelSettings.csproj -c Release -r ${{ matrix.rid }} -p:Platform=${{ matrix.rid == 'win-arm64' && 'arm64' || 'x64' }} -o ../../../../target/settings-app
 
       # The APK Installer, into the same folder, as the installer publishes it.
       - name: Build the APK Installer
-        run: dotnet publish PixelApkInstaller/PixelApkInstaller.csproj -c Release -r ${{ matrix.rid }} -o ../../../../target/settings-app
+        run: dotnet publish PixelApkInstaller/PixelApkInstaller.csproj -c Release -r ${{ matrix.rid }} -p:Platform=${{ matrix.rid == 'win-arm64' && 'arm64' || 'x64' }} -o ../../../../target/settings-app
 
   # The guest HALs' rules on the build machine, each against the generated protobuf-lite
   # codec built with the 3.21 runtime Ubuntu 24.04 ships, and the host's APK reader against

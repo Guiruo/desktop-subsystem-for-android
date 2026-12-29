@@ -44,6 +44,18 @@ jobs:
         with:
           dotnet-version: "8.0.x"
 
+      # setup-dotnet only installs 8.0.x; without the repo-root global.json the
+      # runner's newest preinstalled SDK (11.0.101 on windows-2025-vs2026) wins,
+      # and WindowsAppSDK 1.7's XamlCompiler crashed under it (exit 1, empty
+      # input.json, no output.json). global.json pins 8.0.x; prove it took.
+      - name: Verify the pinned .NET SDK
+        shell: pwsh
+        run: |
+          dotnet --list-sdks
+          $version = dotnet --version
+          "dotnet --version: $version"
+          if ($version -notlike "8.0.*") { throw "expected a .NET 8 SDK, got $version" }
+
       # dotnet publish -v:n, not msbuild: the projects are SDK-style and carry no packaging
       # project, and windows-latest has the Windows SDK the XAML compiler needs. The
       # Windows App SDK comes from NuGet on restore. Platform=x64 is stated because the
@@ -82,8 +94,9 @@ jobs:
         if: failure()
         shell: pwsh
         run: |
-          Get-ChildItem -Recurse dsa/target -Include input.json,output.json -ErrorAction SilentlyContinue |
-            ForEach-Object { "===== $($_.FullName)"; Get-Content -Raw $_.FullName }
+          dotnet --list-sdks; dotnet --version
+          Get-ChildItem -Recurse dsa/target,dsa/host/platform/windows -Include input.json,output.json -ErrorAction SilentlyContinue |
+            ForEach-Object { "===== $($_.FullName) ($($_.Length) bytes)"; Get-Content -Raw $_.FullName }
       - name: Core tests
         shell: pwsh
         run: |
@@ -117,6 +130,18 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
+
+      # setup-dotnet only installs 8.0.x; without the repo-root global.json the
+      # runner's newest preinstalled SDK (11.0.101 on windows-2025-vs2026) wins,
+      # and WindowsAppSDK 1.7's XamlCompiler crashed under it (exit 1, empty
+      # input.json, no output.json). global.json pins 8.0.x; prove it took.
+      - name: Verify the pinned .NET SDK
+        shell: pwsh
+        run: |
+          dotnet --list-sdks
+          $version = dotnet --version
+          "dotnet --version: $version"
+          if ($version -notlike "8.0.*") { throw "expected a .NET 8 SDK, got $version" }
       - name: Install WiX
         shell: pwsh
         run: dotnet tool install --global wix --version 5.0.2

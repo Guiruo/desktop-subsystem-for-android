@@ -1,9 +1,12 @@
 <Project>
   <!-- Build outputs go to dsa\target\settings\<project>, beside the other build outputs, not
-       into this folder. (The intermediate folder must be set before the SDK is imported.) -->
+       into this folder. (The intermediate folder must be set before the SDK is imported.)
+       NormalizePath collapses the ..\ segments: the WinUI XamlCompiler interop is handed
+       these paths verbatim (input.json under obj), and the CI crash (XamlCompiler exit 1,
+       empty input.json, no output.json) came with uncollapsed ..\..\ paths in that command. -->
   <PropertyGroup>
-    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)..\..\..\..\target\settings\$(MSBuildProjectName)\obj\</BaseIntermediateOutputPath>
-    <BaseOutputPath>$(MSBuildThisFileDirectory)..\..\..\..\target\settings\$(MSBuildProjectName)\bin\</BaseOutputPath>
+    <BaseIntermediateOutputPath>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..\..\..\..\target\settings\$(MSBuildProjectName)\obj'))\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..\..\..\..\target\settings\$(MSBuildProjectName)\bin'))\</BaseOutputPath>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
