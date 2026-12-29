@@ -6,11 +6,13 @@
 # them: the settings app and the APK Installer share one folder in the package, and the
 # setup screens ride inside setup.exe. The publish folders are zipped as one artifact.
 #
-# The installer job builds the placeholder-kernel test package with the installer's own
-# build.ps1. That is as far as this fork's CI can go: a real setup.exe needs the signed
-# program/image lists (the release signing key), a released kernel and the graphics
-# backend, none of which live in this repository. The test package is never a release.
-# Its failure does not block the WinUI artifact.
+# The installer-test-package job builds the placeholder-kernel test package with the
+# installer's own build.ps1; it is never a release and its failure does not block the
+# WinUI artifact. The installer-real job builds the real setup.exe: the guest kernel
+# from the official signed image list, gfxstream_backend.dll and the list's trusted
+# public key from the official published installer, Android image updates on the
+# official list, and program self-update left off (its official list would update
+# this fork back to the official program).
 
 name: Pixel WinUI
 
@@ -196,3 +198,159 @@ jobs:
             dsa/target/installer/setup-test-*.exe
             dsa/target/installer/pixel-test-*.msi
           if-no-files-found: warn
+
+  installer-real:
+    name: Real installer (official kernel, gfxstream and image list)
+    runs-on: windows-latest
+    needs: winui
+    env:
+      OFFICIAL_REPO: thisisthepy/desktop-subsystem-for-android
+      OFFICIAL_VERSION: v1.1.0
+      OFFICIAL_SETUP: DSA-v1.1.0-win-x64-setup.exe
+      OFFICIAL_SETUP_SHA256: a2eb2c6a7f38bea9e179b5fa3d38ade452c30d077d6e2895288ae8bc958e39a9
+      LIST_URL: https://github.com/thisisthepy/desktop-subsystem-for-android/releases/download/images/images.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - uses: microsoft/setup-msbuild@v2
+      - name: Install WiX
+        shell: pwsh
+        run: dotnet tool install --global wix --version 5.0.2
+
+      # The real components this fork cannot sign or build itself come from the
+      # official published release: gfxstream_backend.dll and the image list's
+      # trusted public key out of the official v1.1.0 installer, and the guest
+      # kernel named (with its SHA-256) by the official signed image list.
+      # Program self-update is deliberately left out: its list would have to be
+      # the official one, which would update this fork back to the official
+      # program. Android image updates keep the official list and key.
+      - name: Fetch and verify the official components
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force .scratch/real | Out-Null
+          gh release download $env:OFFICIAL_VERSION --repo $env:OFFICIAL_REPO --pattern $env:OFFICIAL_SETUP --dir .scratch/real
+          if ($LASTEXITCODE -ne 0) { throw "downloading the official installer failed" }
+          $setup = ".scratch/real/$env:OFFICIAL_SETUP"
+          $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLowerInvariant()
+          "official setup sha256: $hash"
+          if ($hash -ne $env:OFFICIAL_SETUP_SHA256) { throw "official setup hash mismatch" }
+
+          # Burn bundle -> its MSI (a0), then an administrative extract of the MSI.
+          wix burn extract $setup -o .scratch/real/burn
+          if ($LASTEXITCODE -ne 0) { throw "wix burn extract failed" }
+          Get-ChildItem -Recurse .scratch/real/burn | ForEach-Object { "$($_.Length)  $($_.FullName)" }
+          $msi = Get-ChildItem .scratch/real/burn -File | Sort-Object Length -Descending | Select-Object -First 1
+          if (-not $msi) { throw "no MSI inside the official setup" }
+          $extract = (New-Item -ItemType Directory -Force .scratch/real/msi-extract).FullName
+          $p = Start-Process msiexec -ArgumentList @('/a', $msi.FullName, '/qn', "TARGETDIR=$extract") -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "msiexec administrative extract failed: $($p.ExitCode)" }
+          Get-ChildItem -Recurse -File $extract | ForEach-Object { "$($_.Length)  $($_.FullName.Substring($extract.Length))" }
+
+          $dll = Get-ChildItem -Recurse -File $extract -Filter gfxstream_backend.dll | Select-Object -First 1
+          if (-not $dll -or $dll.Length -lt 1000000) { throw "no real gfxstream_backend.dll in the official package" }
+          Copy-Item $dll.FullName .scratch/real/gfxstream_backend.dll
+          "gfxstream_backend.dll: $($dll.Length) bytes"
+
+          $configFile = Get-ChildItem -Recurse -File $extract -Filter '*-hostd.json' | Select-Object -First 1
+          if (-not $configFile) { throw "no hostd config in the official package" }
+          $config = Get-Content -Raw $configFile.FullName | ConvertFrom-Json
+          $key = @($config.update.trusted_keys)[0]
+          if (-not $key) { throw "official config has no trusted key" }
+          "official list_url: $($config.update.list_url)"
+          "trusted public key: $key"
+          "TRUSTED_KEY=$key" >> $env:GITHUB_ENV
+
+          # The official signed image list; the kernel of its newest image.
+          gh release download images --repo $env:OFFICIAL_REPO --pattern 'images.json*' --dir .scratch/real --clobber
+          if ($LASTEXITCODE -ne 0) { throw "downloading images.json failed" }
+          $list = Get-Content -Raw .scratch/real/images.json | ConvertFrom-Json
+          $newest = $list.images | Sort-Object android_major, build | Select-Object -Last 1
+          $kernel = $newest.files | Where-Object name -eq 'bzImage' | Select-Object -First 1
+          if (-not $kernel) { throw "newest official image has no bzImage" }
+          "newest image: $($newest.version), kernel $($kernel.size) bytes"
+          Invoke-WebRequest -Uri $kernel.url -OutFile .scratch/real/bzImage
+          $khash = (Get-FileHash .scratch/real/bzImage -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($khash -ne $kernel.sha256) { throw "kernel hash mismatch: $khash" }
+          "ANDROID_MAJOR=$($newest.android_major)" >> $env:GITHUB_ENV
+          # The kernel's corresponding source, published beside it (GPL offer).
+          $sourceUrl = $kernel.url -replace '/bzImage$', '/kernel-source.tar.gz'
+          Invoke-WebRequest -Uri $sourceUrl -OutFile .scratch/real/kernel-source.tar.gz
+          "kernel-source.tar.gz: $((Get-Item .scratch/real/kernel-source.tar.gz).Length) bytes"
+
+      # Prove the extracted public key really signs the official image list,
+      # with this fork's own release tool.
+      - name: Verify the image list signature
+        shell: pwsh
+        run: |
+          Push-Location dsa
+          cargo build -q --release -p pixel-host-core --bin pixel-release
+          if ($LASTEXITCODE -ne 0) { throw "building pixel-release failed" }
+          Pop-Location
+          $tool = Get-ChildItem -Recurse -File dsa/target/release -Filter 'pixel-release.exe' | Select-Object -First 1
+          if (-not $tool) { $tool = Get-ChildItem -Recurse -File dsa/target -Filter 'pixel-release.exe' | Select-Object -First 1 }
+          if (-not $tool) { throw "pixel-release.exe not found" }
+          & $tool.FullName verify $env:TRUSTED_KEY .scratch/real/images.json
+          if ($LASTEXITCODE -ne 0) { throw "images.json does not verify with the official trusted key" }
+          "images.json signature verified"
+
+      - name: Build the real package and setup.exe
+        shell: pwsh
+        run: |
+          dsa/host/platform/windows/installer/build.ps1 -Arch x64 -Version $env:VERSION `
+            -Kernel .scratch/real/bzImage `
+            -GfxstreamBackend .scratch/real/gfxstream_backend.dll `
+            -ListUrl $env:LIST_URL `
+            -TrustedKey $env:TRUSTED_KEY `
+            -AndroidMajor ([int]$env:ANDROID_MAJOR)
+          if ($LASTEXITCODE -ne 0) { throw "build.ps1 failed" }
+          Get-ChildItem dsa/target/installer/*.exe, dsa/target/installer/*.msi | ForEach-Object { "$($_.Length)  $($_.Name)" }
+
+      - name: Name, hash and inspect the real installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = New-Item -ItemType Directory -Force dist-real
+          $setupName = "Guiruo-Pixel-For-Windows-$env:VERSION-setup.exe"
+          $msiName = "Guiruo-Pixel-For-Windows-$env:VERSION.msi"
+          Copy-Item "dsa/target/installer/setup-$env:VERSION.exe" (Join-Path $out $setupName)
+          Copy-Item "dsa/target/installer/pixel-$env:VERSION.msi" (Join-Path $out $msiName)
+          Copy-Item .scratch/real/kernel-source.tar.gz $out
+          Get-ChildItem $out -File | Sort-Object Name | ForEach-Object {
+            "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name
+          } | Set-Content -Encoding ascii (Join-Path $out SHA256SUMS.txt)
+          Get-Content (Join-Path $out SHA256SUMS.txt)
+          Get-ChildItem $out -File | ForEach-Object { "$($_.Length)  $($_.Name)" }
+
+          # Inspect what the MSI actually carries: real kernel, real graphics
+          # library, the WinUI programs, and the update configuration.
+          $extract = (New-Item -ItemType Directory -Force .scratch/real/pixel-extract).FullName
+          $msiPath = (Resolve-Path (Join-Path $out $msiName)).Path
+          $p = Start-Process msiexec -ArgumentList @('/a', $msiPath, '/qn', "TARGETDIR=$extract") -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "extracting our MSI failed: $($p.ExitCode)" }
+          $files = Get-ChildItem -Recurse -File $extract
+          $files | ForEach-Object { "$($_.Length)  $($_.FullName.Substring($extract.Length))" }
+          foreach ($name in @('bzImage','gfxstream_backend.dll','pixel-hostd.exe','pixel.exe','PixelSettings.exe','PixelApkInstaller.exe')) {
+            $f = $files | Where-Object Name -eq $name | Select-Object -First 1
+            if (-not $f -or $f.Length -eq 0) { throw "package has no real $name" }
+            "OK $name $($f.Length) bytes"
+          }
+          $cfg = $files | Where-Object Name -eq 'pixel-hostd.json' | Select-Object -First 1
+          if (-not $cfg) { throw "package has no pixel-hostd.json" }
+          Get-Content -Raw $cfg.FullName
+          $cfgJson = Get-Content -Raw $cfg.FullName | ConvertFrom-Json
+          if ($cfgJson.update.list_url -ne $env:LIST_URL) { throw "list_url is not the official image list" }
+          if (@($cfgJson.update.trusted_keys)[0] -ne $env:TRUSTED_KEY) { throw "trusted key mismatch" }
+          if ($cfgJson.update.PSObject.Properties.Name -contains 'program_list_url') { throw "program self-update must stay off in this fork" }
+          if ($cfgJson.test_package) { throw "this is marked a test package" }
+          "package inspection passed"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pixel-installer-real-${{ env.VERSION }}-win-x64
+          path: dist-real/*
+          if-no-files-found: error
