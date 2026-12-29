@@ -56,7 +56,9 @@ jobs:
           "dotnet --version: $version"
           if ($version -notlike "8.0.*") { throw "expected a .NET 8 SDK, got $version" }
 
-      # dotnet publish -v:n, not msbuild: the projects are SDK-style and carry no packaging
+      - uses: microsoft/setup-msbuild@v2
+
+      # msbuild (Visual Studio), not dotnet publish: the projects are SDK-style and carry no packaging
       # project, and windows-latest has the Windows SDK the XAML compiler needs. The
       # Windows App SDK comes from NuGet on restore. Platform=x64 is stated because the
       # projects build x64 only; without it publish defaults to AnyCPU and the Windows
@@ -73,10 +75,7 @@ jobs:
         continue-on-error: false
         shell: pwsh
         run: |
-          dotnet publish -v:n dsa/host/platform/windows/installer/setup-ui/PixelSetup.csproj `
-            -c Release -r win-x64 -p:Platform=x64 --self-contained true `
-            -p:Version=$env:PACKAGE_VERSION -p:InformationalVersion=$env:VERSION `
-            -o publish/PixelSetup
+          msbuild dsa/host/platform/windows/installer/setup-ui/PixelSetup.csproj /restore /v:n /p:Configuration=Release /p:Platform=x64 /p:RuntimeIdentifier=win-x64 /p:SelfContained=true /p:PublishSingleFile=false /p:Version=$env:PACKAGE_VERSION /p:InformationalVersion=$env:VERSION /p:PublishDir=$PWD/publish/PixelSetup/ /t:Publish
           foreach ($file in @("PixelSetup.exe", "mbanative.dll", "Microsoft.UI.Xaml.dll")) {
             if (-not (Test-Path "publish/PixelSetup/$file")) { throw "the setup screens have no $file" }
           }
@@ -85,20 +84,14 @@ jobs:
         continue-on-error: false
         shell: pwsh
         run: |
-          dotnet publish -v:n dsa/host/platform/windows/settings/PixelSettings/PixelSettings.csproj `
-            -c Release -r win-x64 -p:Platform=x64 --self-contained true `
-            -p:Version=$env:PACKAGE_VERSION -p:InformationalVersion=$env:VERSION `
-            -o publish/PixelSettings
+          msbuild dsa/host/platform/windows/settings/PixelSettings/PixelSettings.csproj /restore /v:n /p:Configuration=Release /p:Platform=x64 /p:RuntimeIdentifier=win-x64 /p:SelfContained=true /p:PublishSingleFile=false /p:Version=$env:PACKAGE_VERSION /p:InformationalVersion=$env:VERSION /p:PublishDir=$PWD/publish/PixelSettings/ /t:Publish
           if (-not (Test-Path publish/PixelSettings/PixelSettings.exe)) { throw "no PixelSettings.exe" }
 
       - name: Publish the APK Installer
         continue-on-error: false
         shell: pwsh
         run: |
-          dotnet publish -v:n dsa/host/platform/windows/settings/PixelApkInstaller/PixelApkInstaller.csproj `
-            -c Release -r win-x64 -p:Platform=x64 --self-contained true `
-            -p:Version=$env:PACKAGE_VERSION -p:InformationalVersion=$env:VERSION `
-            -o publish/PixelApkInstaller
+          msbuild dsa/host/platform/windows/settings/PixelApkInstaller/PixelApkInstaller.csproj /restore /v:n /p:Configuration=Release /p:Platform=x64 /p:RuntimeIdentifier=win-x64 /p:SelfContained=true /p:PublishSingleFile=false /p:Version=$env:PACKAGE_VERSION /p:InformationalVersion=$env:VERSION /p:PublishDir=$PWD/publish/PixelApkInstaller/ /t:Publish
           if (-not (Test-Path publish/PixelApkInstaller/PixelApkInstaller.exe)) { throw "no PixelApkInstaller.exe" }
 
       - name: XamlCompiler diagnostics
