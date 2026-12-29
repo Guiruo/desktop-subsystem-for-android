@@ -21,6 +21,7 @@ on:
     paths:
       - "dsa/host/platform/windows/settings/**"
       - "dsa/host/platform/windows/installer/**"
+      - "dsa/host/**"
       - ".github/workflows/winui-fork.yml"
 
 concurrency:
